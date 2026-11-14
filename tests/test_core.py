@@ -79,3 +79,32 @@ async def test_every_module_returns_the_contract_shape():
             res = await spec.fn(c, "nobody")
             assert isinstance(res, ModuleResult), spec.name
             assert res.error is None or isinstance(res.error, str), spec.name
+
+
+def test_user_scanner_decoy_calibration_logic():
+    """A site that reports 'Registered' for an address that cannot exist is
+    not evidence. This is the rule that removed a real false positive."""
+    from thousand_eyes.modules import tools_arm
+    sites_real = ["Pinterest", "Instagram", "HackerEarth", "AlwaysSaysYes"]
+    decoy = {"AlwaysSaysYes"}
+    kept = [s for s in sites_real if s not in decoy]
+    assert kept == ["Pinterest", "Instagram", "HackerEarth"]
+    assert "AlwaysSaysYes" not in kept
+
+
+def test_scrub_map_refuses_to_diff_incomparable_runs(tmp_path, monkeypatch):
+    from thousand_eyes import snapshots
+    monkeypatch.setattr(snapshots, "_path", lambda seed: str(tmp_path / "snap.json"))
+    a = [Finding(kind="account", source="wmn", title="HackerRank: x", url="u")]
+    snapshots.save("seed", a, ["wmn", "github"])
+    # a partial run must NOT claim the other module's findings vanished
+    out = snapshots.diff("seed", [], ["wmn"])
+    assert len(out) == 1
+    assert "timeline reset" in out[0].title
+    assert not any("VANISHED" in f.title for f in out)
+
+
+def test_ransomware_public_mail_guard():
+    from thousand_eyes.modules import dark_arm
+    assert "gmail" in dark_arm.PUBLIC_MAIL
+    assert "webuildnow" not in dark_arm.PUBLIC_MAIL

@@ -1,6 +1,18 @@
 # thousand-eyes — build state
 
-**Status: v1.0.0 working, pushed. 31 modules, 8/8 tests green.**
+**Status: v1.1 working, pushed. 41 modules, 11/11 tests green.**
+
+## Proven end to end (2026-11-14, operator's own identity)
+- email `subject12345@gmail.com` -> **15 confirmed accounts** via user-scanner
+  (Instagram, Freelancer, HackerEarth, Wondershare, HackTheBox, Atlassian, HuggingFace,
+  HackerRank, GitHub, HackerOne, Figma, Canva, Spotify, Coursera, Pinterest)
+  -> identifiability **40.0/100**, ghost control subtracted 2-4 fabricated rows per run.
+- fake address -> **0 findings** (honesty gate holds after every change).
+- breach depth: `test@example.com` -> **16 breaches with data classes** (xposedornot analytics).
+- domain `webuildnow.in` -> RDAP + internetdb + 7/8 modules; SPF single IP, DMARC quarantine.
+- `--verify` on the evidence ledger catches a single tampered byte.
+- one-command install verified from a clean HOME.
+
 
 ## What exists
 
