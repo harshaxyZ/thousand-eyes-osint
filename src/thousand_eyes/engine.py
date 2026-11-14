@@ -284,7 +284,15 @@ class Engine:
         from .snapshots import diff as _snapshot_diff
         try:
             timeline = _snapshot_diff(seed, result.findings, [x.name for x in self.specs_for(seed_type)])
-            result.findings.extend(timeline)
+            # A "timeline reset (module set changed)" entry is a METHOD note: it says the
+            # diff was suppressed because two runs tested different modules. It is not a
+            # claim about the subject, so it must NOT count as a finding - otherwise a
+            # provably-fabricated identity reports "1 finding" (LEAD-2's zero-claim breaks).
+            for t in timeline:
+                if (t.data or {}).get("change") == "reset":
+                    result.skipped.append("scrub-map: " + (t.snippet or "timeline diff suppressed (module set changed)"))
+                else:
+                    result.findings.append(t)
         except Exception:
             timeline = []
         ledger.add(result.findings, RUN_ID)
