@@ -180,3 +180,60 @@ async def pwned_password(client: Client, seed: str) -> ModuleResult:
                                                   snippet="occurrences=" + str(count.strip()), tier=1,
                                                   data={"class": "password", "occurrences": count.strip()})])
     return ModuleResult()
+
+
+async def xposedornot_analytics(client: Client, seed: str) -> ModuleResult:
+    """Breach depth: which datasets, which year, which data classes.
+
+    Existence alone says "you are in a breach". Data classes say *what an
+    attacker already has* - passwords, phone numbers, addresses - which is the
+    difference between a scary line and an actionable one.
+    """
+    url = "https://api.xposedornot.com/v1/breach-analytics"
+    try:
+        resp = await client.get(url, params={"email": seed})
+    except Exception as exc:
+        return ModuleResult(error="xposedornot_analytics: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="xposedornot_analytics: status " + str(resp.status_code))
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult(error="xposedornot_analytics: non-JSON response")
+    if isinstance(d, dict) and d.get("Error"):
+        return ModuleResult()
+
+    out: list[Finding] = []
+    details = []
+    for key in ("ExposedBreaches", "Breaches_Details", "breaches"):
+        v = (d or {}).get(key)
+        if isinstance(v, dict):
+            details = v.get("breaches_details") or v.get("Breaches_Details") or []
+        elif isinstance(v, list):
+            details = v
+        if details:
+            break
+    for b in (details or [])[:15]:
+        if not isinstance(b, dict):
+            continue
+        name = b.get("breach") or b.get("breachID") or b.get("name") or "unknown"
+        year = b.get("xposed_date") or b.get("breach_date") or b.get("year") or ""
+        classes = b.get("xposed_data") or b.get("data_classes") or b.get("data") or ""
+        if isinstance(classes, list):
+            classes = ", ".join(str(c) for c in classes)
+        out.append(Finding(
+            kind="breach", source="xposedornot",
+            title="Breach: " + str(name)[:60] + " (" + str(year)[:12] + ")",
+            url=url, snippet="data classes exposed: " + str(classes)[:140],
+            tier=1, data={"breach": str(name), "class": "breach_data",
+                          "year": str(year)[:12], "data_classes": str(classes)[:200]}))
+
+    risk = (d or {}).get("BreachMetrics") or {}
+    if isinstance(risk, dict) and risk:
+        out.append(Finding(
+            kind="signal", source="xposedornot", title="breach risk breakdown",
+            url=url, snippet="risk=" + str(risk.get("risk") or risk.get("risk_label") or "")[:100],
+            tier=1, data={"class": "breach_risk"}))
+    return ModuleResult(findings=out)

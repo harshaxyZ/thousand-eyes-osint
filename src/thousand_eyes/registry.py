@@ -22,7 +22,7 @@ class ModuleSpec:
 
 def _load():
     from .modules import (
-        gravatar, pgp_keys, mail_posture, hudson_rock, xposedornot, leakcheck,
+        gravatar, pgp_keys, mail_posture, hudson_rock, xposedornot, xposedornot_analytics, leakcheck,
         pwned_password, crtsh, rdap_domain, github_user, keybase, bluesky,
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
@@ -36,6 +36,7 @@ def _load():
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
         ModuleSpec("hudsonrock", ("email",), hudson_rock, "breach"),
         ModuleSpec("xposedornot", ("email",), xposedornot, "breach"),
+        ModuleSpec("xposedornot_analytics", ("email",), xposedornot_analytics, "breach"),
         ModuleSpec("leakcheck", ("email",), leakcheck, "breach"),
         ModuleSpec("pwned_password", ("password",), pwned_password, "breach"),
         ModuleSpec("github", ("handle", "email"), github_user, "account"),

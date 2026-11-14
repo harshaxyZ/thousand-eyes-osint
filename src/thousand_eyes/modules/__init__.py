@@ -8,6 +8,7 @@ pgp_keys = email_arm.pgp_keys
 mail_posture = email_arm.mail_posture
 hudson_rock = email_arm.hudson_rock
 xposedornot = email_arm.xposedornot
+xposedornot_analytics = email_arm.xposedornot_analytics
 leakcheck = email_arm.leakcheck
 pwned_password = email_arm.pwned_password
 
