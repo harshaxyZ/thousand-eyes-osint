@@ -10,6 +10,17 @@ from ..http import Client, describe
 from ..models import Finding, ModuleResult
 
 
+def _name_tokens(seed: str) -> list:
+    return [t for t in re.split(r"[^a-z0-9]+", seed.lower())
+            if len(t) >= 3 and t not in ("gmail", "com", "net", "org", "mail", "the", "and")]
+
+
+def _name_specific(seed: str) -> bool:
+    # Two or more meaningful tokens is a plausible full name. A single common
+    # word is one token - not an identity, so its record hits are candidates only.
+    return len(_name_tokens(seed)) >= 2
+
+
 async def wikidata(client: Client, seed: str) -> ModuleResult:
     url = "https://www.wikidata.org/w/api.php"
     try:
@@ -73,7 +84,7 @@ async def wikipedia(client: Client, seed: str) -> ModuleResult:
     for hit in ((data or {}).get("query") or {}).get("search") or []:
         title = str(hit.get("title") or "")
         snippet = re.sub(r"<[^>]+>", "", str(hit.get("snippet") or ""))[:200]
-        if want and norm(title) == want:
+        if want and norm(title) == want and _name_specific(seed):
             out.append(Finding(kind="record", source="wikipedia",
                                title="Wikipedia: " + title,
                                url="https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
@@ -85,7 +96,7 @@ async def wikipedia(client: Client, seed: str) -> ModuleResult:
                                url="https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
                                snippet=snippet, tier=3, evidence="handle_only", confidence=0.3,
                                data={"class": "wikipedia",
-                                     "attribution": "search hit, title does not equal the seed"}))
+                                     "attribution": "name match, not confirmed identity"}))
     return ModuleResult(findings=out)
 
 
@@ -185,14 +196,29 @@ async def gleif(client: Client, seed: str) -> ModuleResult:
         data = await client.get_json(url, params={"filter[fulltext]": seed, "page[size]": 3})
     except Exception as exc:
         return ModuleResult(error="gleif: " + describe(exc))
+    _tok = _name_tokens(seed)
+    _is_domain = bool(re.match(r"^[a-z0-9.\-]+\.[a-z]{2,}$", seed.lower().strip()))
     out = []
     for r in (data or {}).get("data") or []:
         entity = ((r.get("attributes") or {}).get("entity") or {})
         legal = (entity.get("legalName") or {}).get("name") or ""
-        out.append(Finding(kind="record", source="gleif", title="legal entity: " + str(legal),
-                           url="https://api.gleif.org/api/v1/lei-records/" + str(r.get("id")),
-                           snippet="LEI=" + str(r.get("id")) + " legalName=" + str(legal)[:80],
-                           tier=3, data={"class": "company", "value": legal}))
+        if _tok and not all(t in legal.lower() for t in _tok):
+            continue
+        lei = "https://api.gleif.org/api/v1/lei-records/" + str(r.get("id"))
+        snip = "LEI=" + str(r.get("id")) + " legalName=" + str(legal)[:80]
+        if _is_domain:
+            # a company matching the operator's OWN domain is the operator's entity
+            out.append(Finding(kind="record", source="gleif", title="legal entity: " + str(legal),
+                               url=lei, snippet=snip, tier=3,
+                               data={"class": "company", "value": legal}))
+        else:
+            # a company whose name merely contains a bare person-name is a namesake
+            out.append(Finding(kind="record", source="gleif",
+                               title="name match (unverified): legal entity: " + str(legal)[:40],
+                               url=lei, snippet=snip + " - same person/company NOT established",
+                               tier=3, evidence="handle_only", confidence=0.35,
+                               data={"class": "company", "value": legal,
+                                     "attribution": "namesake-possible"}))
     return ModuleResult(findings=out)
 
 
@@ -210,20 +236,29 @@ async def orcid(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(error="orcid: non-JSON")
     # A record is only ours if the returned name actually carries the seed.
     # ORCID fuzzy-matches hard: without this check it returns strangers' profiles.
-    tokens = [t for t in re.split(r"[^a-z0-9]+", seed.lower()) if len(t) >= 3 and t not in ("gmail", "com", "mail")]
+    # Every significant seed token must be present. "Harsha" alone matches a
+    # thousand academics; a fuzzy first-name hit is a NAMESAKE, never a record
+    # about the subject. A single-token seed is not specific enough to confirm.
+    tokens = _name_tokens(seed)
+    cand = not _name_specific(seed)
     out = []
     for r in (data.get("expanded-result") or [])[:10]:
         given = str(r.get("given-names") or "")
         family = str(r.get("family-names") or "")
         blob = (given + " " + family).lower()
-        if not tokens or not any(t in blob for t in tokens):
+        if not tokens or not all(t in blob for t in tokens):
             continue
         name = (given + " " + family).strip()
         inst = ", ".join((r.get("institution-name") or [])[:2])
-        out.append(Finding(kind="record", source="orcid", title="academic: " + name,
+        out.append(Finding(kind="record", source="orcid",
+                           title=("name match (unverified): academic: " if cand else "academic: ") + name,
                            url="https://orcid.org/" + str(r.get("orcid-id")),
-                           snippet="ORCID=" + str(r.get("orcid-id")) + " institution=" + inst[:80],
-                           tier=2, data={"class": "academic", "value": name}))
+                           snippet="ORCID=" + str(r.get("orcid-id")) + " institution=" + inst[:80] +
+                                   (" - same person NOT established" if cand else ""),
+                           tier=3 if cand else 2,
+                           evidence="handle_only" if cand else "body_named",
+                           confidence=0.35 if cand else 1.0,
+                           data={"class": "academic", "value": name}))
     return ModuleResult(findings=out)
 
 

@@ -489,3 +489,48 @@ async def test_name_search_accounts_are_candidates_not_confirmations():
             assert f.evidence == "handle_only"
             assert "name match" in f.title.lower()
             assert f.data.get("attribution") == "name match, not identity"
+
+
+@pytest.mark.asyncio
+async def test_record_arm_bare_name_is_namesake_not_confirmation():
+    """Regression (2026-11-14): querying the bare name 'Harsha' returned 14 high-confidence
+    records - 11 different ORCID academics, a Wikipedia given-name page, unrelated
+    companies - all presented as facts about the subject. A record matched only by a
+    common name is a NAMESAKE until corroborated: handle_only / 0.35."""
+    from thousand_eyes.modules import records
+
+    class OrcidResp:
+        status_code = 200
+        def json(self):
+            return {"expanded-result": [
+                {"given-names": "Harsha", "family-names": "Hegde", "orcid-id": "0000-1", "institution-name": ["A"]},
+                {"given-names": "Harsha", "family-names": "Ratnani", "orcid-id": "0000-2", "institution-name": ["B"]},
+            ]}
+
+    class OrcidClient:
+        async def get(self, url, params=None, headers=None, **kw): return OrcidResp()
+
+    r = await records.orcid(OrcidClient(), "Harsha")
+    assert r.findings, "bare-name ORCID should still surface candidates"
+    for f in r.findings:
+        assert f.confidence <= 0.35 and f.evidence == "handle_only", "bare-name ORCID must not confirm"
+        assert "name match" in f.title.lower()
+
+    class GleifClient:
+        async def get_json(self, url, params=None, **kw):
+            return {"data": [{"id": "LEI-X", "attributes": {"entity": {"legalName": {"name": "HARSHA HOTELS AND RESORTS"}}}}]}
+
+    rg = await records.gleif(GleifClient(), "Harsha")
+    for f in rg.findings:
+        assert f.confidence <= 0.35 and f.evidence == "handle_only", "a company named 'HARSHA...' is not the person"
+
+    # control: a FULL name still confirms (all tokens present)
+    class OrcidFull:
+        async def get(self, url, params=None, headers=None, **kw):
+            class R:
+                status_code = 200
+                def json(self): return {"expanded-result": [
+                    {"given-names": "Linus", "family-names": "Torvalds", "orcid-id": "0000-9", "institution-name": ["Linux"]}]}
+            return R()
+    rf = await records.orcid(OrcidFull(), "Linus Torvalds")
+    assert any(f.confidence >= 0.9 for f in rf.findings), "a full-name exact match must still confirm"
