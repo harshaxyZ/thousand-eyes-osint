@@ -21,6 +21,29 @@ def _name_specific(seed: str) -> bool:
     return len(_name_tokens(seed)) >= 2
 
 
+def _person_name_matches(seed: str, given: str, family: str) -> bool:
+    """Ordered full-name match for a person record. 'Maria Garcia' must NOT match
+    'Jose Maria Garcia-Garcia' just because both tokens appear somewhere: the seed's
+    FIRST token must be the record's FIRST given name and the seed's LAST token must
+    be in the family name. This is the human naming convention and it rejects the
+    token-containment namesakes ORCID's fuzzy search returns."""
+    stoks = _name_tokens(seed)
+    if not stoks:
+        return False
+    gtoks = [t for t in re.split(r"[^a-z0-9]+", (given or "").lower()) if t]
+    ftoks = [t for t in re.split(r"[^a-z0-9]+", (family or "").lower()) if t]
+    alltoks = gtoks + ftoks
+    if not all(t in alltoks for t in stoks):
+        return False
+    if len(stoks) == 1:
+        return True
+    if not gtoks or gtoks[0] != stoks[0]:
+        return False
+    if not ftoks or stoks[-1] not in ftoks:
+        return False
+    return True
+
+
 async def wikidata(client: Client, seed: str) -> ModuleResult:
     url = "https://www.wikidata.org/w/api.php"
     try:
@@ -250,26 +273,25 @@ async def orcid(client: Client, seed: str) -> ModuleResult:
     # Every significant seed token must be present. "Harsha" alone matches a
     # thousand academics; a fuzzy first-name hit is a NAMESAKE, never a record
     # about the subject. A single-token seed is not specific enough to confirm.
-    tokens = _name_tokens(seed)
-    cand = not _name_specific(seed)
     out = []
     for r in (data.get("expanded-result") or [])[:10]:
         given = str(r.get("given-names") or "")
         family = str(r.get("family-names") or "")
-        blob = (given + " " + family).lower()
-        if not tokens or not all(t in blob for t in tokens):
+        # Ordered match, not token containment: 'Maria Garcia' must not match
+        # 'Jose Maria Garcia-Garcia'. A name is shared by many people, so a hit is
+        # a candidate to verify, never a confirmed record about the subject.
+        if not _person_name_matches(seed, given, family):
             continue
         name = (given + " " + family).strip()
         inst = ", ".join((r.get("institution-name") or [])[:2])
         out.append(Finding(kind="record", source="orcid",
-                           title=("name match (unverified): academic: " if cand else "academic: ") + name,
+                           title="name match (unverified): academic: " + name,
                            url="https://orcid.org/" + str(r.get("orcid-id")),
-                           snippet="ORCID=" + str(r.get("orcid-id")) + " institution=" + inst[:80] +
-                                   (" - same person NOT established" if cand else ""),
-                           tier=3 if cand else 2,
-                           evidence="handle_only" if cand else "body_named",
-                           confidence=0.35 if cand else 1.0,
-                           data={"class": "academic", "value": name}))
+                           snippet="ORCID=" + str(r.get("orcid-id")) + " institution=" + inst[:80]
+                                   + " - verify this is the same person",
+                           tier=3, evidence="handle_only", confidence=0.35,
+                           data={"class": "academic", "value": name,
+                                 "attribution": "name match, identity not established"}))
     return ModuleResult(findings=out)
 
 

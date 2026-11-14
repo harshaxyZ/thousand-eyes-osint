@@ -350,6 +350,22 @@ class Engine:
                     f.data["attribution"] = "derived-name: namesake-possible"
                     f.title = "name match (unverified): " + str(f.title)[:70]
 
+        # A NAME IS NOT AN IDENTITY (record arm). Every record-arm module is seeded by a
+        # bare name, and a name is shared by many people ('Maria Garcia' is dozens of
+        # academics). A record matched only by the name is a CANDIDATE until an
+        # independent anchor corroborates it, so cap name-seed records at handle_only:
+        # the dossier lists them to verify, never claims them as the subject. (Domain
+        # seeds are exempt: a company record for a domain is the operator's own entity.)
+        if seed_type == "name":
+            from .models import EVIDENCE_WEIGHT as _WN
+            for f in result.findings:
+                if f.kind == "record" and f.confidence > _WN["handle_only"]:
+                    f.evidence = "handle_only"
+                    f.confidence = _WN["handle_only"]
+                    f.tier = max(f.tier, 3)
+                    f.data.setdefault("attribution", "name match: identity not established, verify")
+                    f.title = "name match (unverified): " + str(f.title)[:70]
+
         result.skipped = list(dict.fromkeys(result.skipped))
         result.failures = list(dict.fromkeys(result.failures))
         sites_found = sum(1 for f in result.findings if f.kind == "account")

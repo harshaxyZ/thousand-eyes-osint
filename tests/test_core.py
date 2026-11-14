@@ -524,7 +524,9 @@ async def test_record_arm_bare_name_is_namesake_not_confirmation():
     for f in rg.findings:
         assert f.confidence <= 0.35 and f.evidence == "handle_only", "a company named 'HARSHA...' is not the person"
 
-    # control: a FULL name still confirms (all tokens present)
+    # control: a full-name match is still SURFACED, but a name is never an identity -
+    # even an exact full-name ORCID hit is a candidate to verify (0.35), not a confirmed
+    # record at 1.0. "Linus Torvalds" may be unique, "Maria Garcia" is not.
     class OrcidFull:
         async def get(self, url, params=None, headers=None, **kw):
             class R:
@@ -533,7 +535,8 @@ async def test_record_arm_bare_name_is_namesake_not_confirmation():
                     {"given-names": "Linus", "family-names": "Torvalds", "orcid-id": "0000-9", "institution-name": ["Linux"]}]}
             return R()
     rf = await records.orcid(OrcidFull(), "Linus Torvalds")
-    assert any(f.confidence >= 0.9 for f in rf.findings), "a full-name exact match must still confirm"
+    assert rf.findings, "a full-name match must still be surfaced as a candidate"
+    assert all(f.confidence <= 0.35 and f.evidence == "handle_only" for f in rf.findings),         "a name-only match is never a confirmed identity"
 
 
 @pytest.mark.asyncio
@@ -577,3 +580,41 @@ async def test_watchlist_and_courtlistener_never_confirm_a_name_only_hit():
                                  "properties": {"name": ["Linus Torvalds"]}}]}
     rf = await records.opensanctions(OSFull(), "Linus Torvalds")
     assert any(f.confidence >= 0.9 for f in rf.findings), "a full-name exact watchlist hit must confirm"
+
+
+@pytest.mark.asyncio
+async def test_ordered_name_matcher_rejects_token_containment_namesakes():
+    """The worst namesake leak, caught live: querying the common full name
+    'Maria Garcia' returned 12 record-arm findings at confidence 1.0 - ORCID
+    academics who are demonstrably DIFFERENT people ('Jose Maria Garcia-Garcia',
+    'Eva Maria Mas Garcia', 'Jose Maria Garcia Alvarado'). Root cause: ORCID matched
+    by token CONTAINMENT, and any name-only hit confirmed at 1.0. Fix: an ORDERED
+    name matcher (first token = first given name, last token = family) + a name-only
+    match is always a candidate (0.35), never a confirmed record."""
+    from thousand_eyes.modules import records
+
+    # ordered matcher unit checks
+    assert records._person_name_matches("Maria Garcia", "Maria", "Garcia")
+    assert records._person_name_matches("Linus Torvalds", "Linus", "Torvalds")
+    assert not records._person_name_matches("Maria Garcia", "Jose Maria", "Garcia-Garcia"), "containment, not equality"
+    assert not records._person_name_matches("Maria Garcia", "Eva Maria", "Mas Garcia"), "Eva Maria Mas Garcia is not Maria Garcia"
+    assert not records._person_name_matches("Maria Garcia", "Jose Maria", "Garcia Alvarado")
+
+    class OrcidResp:
+        status_code = 200
+        def json(self):
+            return {"expanded-result": [
+                {"given-names": "Jose Maria", "family-names": "Garcia-Garcia", "orcid-id": "A", "institution-name": ["X"]},
+                {"given-names": "Eva Maria", "family-names": "Mas Garcia", "orcid-id": "B", "institution-name": ["Y"]},
+                {"given-names": "Maria", "family-names": "Garcia", "orcid-id": "C", "institution-name": ["Z"]},
+            ]}
+
+    class OrcidClient:
+        async def get(self, url, params=None, headers=None, **kw): return OrcidResp()
+
+    r = await records.orcid(OrcidClient(), "Maria Garcia")
+    titles = [f.title for f in r.findings]
+    # only the exact ordered match survives; the two different people are dropped entirely
+    assert len(r.findings) == 1, f"only the true 'Maria Garcia' should match, got {titles}"
+    assert all(f.confidence <= 0.35 and f.evidence == "handle_only" for f in r.findings), "a name match is never a confirmed identity"
+    assert "verify this is the same person" in r.findings[0].snippet
