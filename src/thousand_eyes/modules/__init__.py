@@ -1,6 +1,6 @@
 """Module namespace - flat re-export so the registry stays one readable list."""
 
-from . import email_arm, handle_arm, domain_arm, ambient, records, wmn
+from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm
 
 gravatar = email_arm.gravatar
 pgp_keys = email_arm.pgp_keys
@@ -38,3 +38,10 @@ gdelt = records.gdelt
 courtlistener = records.courtlistener
 
 wmn_sweep = wmn.sweep
+
+chess_com = social_arm.chess_com
+lichess = social_arm.lichess
+codeberg = social_arm.codeberg
+devto = social_arm.devto
+steam = social_arm.steam
+namemc = social_arm.namemc

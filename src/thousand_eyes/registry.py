@@ -27,6 +27,7 @@ def _load():
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
+        chess_com, lichess, codeberg, devto, steam, namemc,
     )
     return [
         ModuleSpec("gravatar", ("email",), gravatar, "identity"),
@@ -46,6 +47,12 @@ def _load():
         ModuleSpec("reddit", ("handle",), reddit_arctic, "account"),
         ModuleSpec("npm", ("handle", "email"), npm_user, "account"),
         ModuleSpec("wmn", ("handle",), wmn_sweep, "account", weight=5),
+        ModuleSpec("chess_com", ("handle",), chess_com, "account"),
+        ModuleSpec("lichess", ("handle",), lichess, "account"),
+        ModuleSpec("codeberg", ("handle",), codeberg, "account"),
+        ModuleSpec("devto", ("handle",), devto, "account"),
+        ModuleSpec("steam", ("handle",), steam, "account"),
+        ModuleSpec("namemc", ("handle",), namemc, "account"),
         ModuleSpec("crtsh", ("domain",), crtsh, "signal"),
         ModuleSpec("rdap", ("domain",), rdap_domain, "signal"),
         ModuleSpec("urlscan", ("domain",), urlscan, "signal"),
