@@ -268,3 +268,30 @@ async def test_wikipedia_confirms_only_on_exact_title_match():
     empty = {"query": {"search": []}}
     r2 = await wikipedia(FakeClient(empty), "Zzq998877Nonexistent")
     assert r2.findings == []
+
+
+@pytest.mark.asyncio
+async def test_companies_house_confirms_only_exact_person_name():
+    """UK Companies House officer search discriminates a real name from a fake.
+    Only an exact natural-person name match confirms; companies and other names
+    are candidates."""
+    from thousand_eyes.modules import companies_house
+
+    class FakeClient:
+        def __init__(self, html): self.html = html
+        async def get_text(self, url, params=None, **kw): return self.html
+
+    html = '''<ul>
+      <li><a href="/officers/abc/appointments">ELON MUSK</a></li>
+      <li><a href="/officers/def/appointments">ELON TAX LIMITED</a></li>
+      <li><a href="/officers/ghi/appointments">OTHER PERSON</a></li>
+    </ul>'''
+    r = await companies_house(FakeClient(html), "Elon Musk")
+    conf = [f for f in r.findings if f.confidence >= 0.8]
+    assert len(conf) == 1 and "ELON MUSK" in conf[0].title
+    assert conf[0].data["class"] == "directorship"
+    cand = [f for f in r.findings if f.confidence < 0.8]
+    assert cand and all(f.data.get("attribution") for f in cand)
+
+    r2 = await companies_house(FakeClient("<ul></ul>"), "Zzq998877Nonexistent")
+    assert r2.findings == []

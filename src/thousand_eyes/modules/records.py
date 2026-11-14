@@ -89,6 +89,50 @@ async def wikipedia(client: Client, seed: str) -> ModuleResult:
     return ModuleResult(findings=out)
 
 
+_CORP_SUFFIX = re.compile(r"\b(limited|ltd|plc|llp|llc|inc|corp|corporation|company|group|"
+                          r"holdings|enterprises|services|solutions|partnership|trust|"
+                          r"foundation|association|management|capital|investments)\b", re.I)
+
+
+async def companies_house(client: Client, seed: str) -> ModuleResult:
+    """UK Companies House officer search. Control-verified to discriminate: a real
+    person's name returns officer appointment links, a fabricated name returns 0.
+    An exact-name officer match is a genuine public record that a person by this
+    name is a UK company director - but it can never confirm it is THE subject, so
+    the snippet tells the operator to verify it is them."""
+    url = "https://find-and-update.company-information.service.gov.uk/search/officers"
+    try:
+        html = await client.get_text(url, params={"q": seed})
+    except Exception as exc:
+        return ModuleResult(error="companies_house: " + describe(exc))
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", str(t or "").lower())
+    want = norm(seed)
+    out, seen = [], set()
+    for href, txt in re.findall(r'<a[^>]+href="(/officers/[A-Za-z0-9_\-]+/appointments)"[^>]*>(.*?)</a>',
+                                html or "", re.S):
+        name = re.sub(r"<[^>]+>", "", txt).strip()
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        corporate = bool(_CORP_SUFFIX.search(name))
+        if want and norm(name) == want and not corporate:
+            out.append(Finding(kind="record", source="companies_house",
+                               title="UK director (verify): " + name,
+                               url="https://find-and-update.company-information.service.gov.uk" + href,
+                               snippet="officer appointment(s) under this exact name — "
+                                       "confirm it is the subject", tier=1, evidence="body_named",
+                               data={"class": "directorship", "value": name}))
+        else:
+            out.append(Finding(kind="record", source="companies_house",
+                               title="name match (unverified): UK officer " + name[:44],
+                               url="https://find-and-update.company-information.service.gov.uk" + href,
+                               snippet="officer name does not equal the seed or is a company",
+                               tier=3, evidence="handle_only", confidence=0.3,
+                               data={"class": "directorship",
+                                     "attribution": "name does not equal seed"}))
+    return ModuleResult(findings=out)
+
+
 async def opensanctions(client: Client, seed: str) -> ModuleResult:
     url = "https://api.opensanctions.org/search/default"
     try:
