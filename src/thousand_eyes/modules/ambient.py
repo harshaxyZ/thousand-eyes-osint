@@ -38,6 +38,11 @@ async def ahmia(client: Client, seed: str) -> ModuleResult:
         body = await client.get_text(url, params={"q": '"' + seed + '"'})
     except Exception as exc:
         return ModuleResult(error="ahmia: " + describe(exc))
+    # A real result page has result rows. A blocked/limited page does not, and
+    # reporting that as "no dark-web mentions" would be a fabricated negative.
+    if 'class="result"' not in body and "search-results" not in body:
+        return ModuleResult(error="ahmia: served a non-result page (" + str(len(body)) +
+                                  " bytes, no result markers) - blocked or rate limited, not a negative")
     hits = _ONION.findall(body)
     out = []
     for href, title in hits[:10]:
