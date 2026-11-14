@@ -84,15 +84,15 @@ def print_report(result, console=None) -> None:
             by_src.setdefault(f.source, []).append(f)
         for src, rows in sorted(by_src.items(), key=lambda kv: -len(kv[1])):
             steps.append(("1 request", str(len(rows)) + " account(s) via " + src,
-                          ", ".join(dict.fromkeys(str(r.data.get("platform") or r.title) for r in rows[:4]))))
+                          ", ".join(list(dict.fromkeys(str(r.data.get("platform") or r.title) for r in rows[:4])))))
     if breaches:
         steps.append(("1 request", str(len(breaches)) + " breach record(s)",
-                      ", ".join(dict.fromkeys(str(b.data.get("breach")) for b in breaches[:4]))))
+                      ", ".join(list(dict.fromkeys(str(b.data.get("breach")) for b in breaches[:4])))))
     if records:
         steps.append(("1 request", str(len(records)) + " public-record hit(s)",
-                      ", ".join(dict.fromkeys(str(r.title) for r in records[:3]))))
+                      ", ".join(list(dict.fromkeys(str(r.title) for r in records[:3])))))
     if names:
-        steps.append(("1 request", "confirmed name", ", ".join(dict.fromkeys(names)[:3])))
+        steps.append(("1 request", "confirmed name", ", ".join(list(dict.fromkeys(names))[:3])))
     out()
     out("  ADVERSARY REPLAY (what an attacker gets, in the order they ask)", "bold magenta")
     if not steps:
@@ -118,10 +118,10 @@ def print_report(result, console=None) -> None:
     # ---- DOSSIER: the plan's output shape, from confirmed findings only ----
     out()
     out("  DOSSIER", "bold magenta")
-    out("   IDENTITY   " + (", ".join(dict.fromkeys(names))[:84] if names else "no confirmed name"))
-    out("   GEOGRAPHY  " + (", ".join(dict.fromkeys(geos))[:84] if geos else "no confirmed location"))
+    out("   IDENTITY   " + (", ".join(list(dict.fromkeys(names)))[:84] if names else "no confirmed name"))
+    out("   GEOGRAPHY  " + (", ".join(list(dict.fromkeys(geos)))[:84] if geos else "no confirmed location"))
     out("   ACCOUNTS   %d confirmed%s" % (len(accts), ("  e.g. " + ", ".join(
-        dict.fromkeys(f.data.get("platform") or f.title for f in accts[:5]))[:64]) if accts else ""))
+        list(dict.fromkeys(f.data.get("platform") or f.title for f in accts[:5])))[:64]) if accts else ""))
     out("   BREACHES   " + (("%d records: " % len(breaches)) +
         ", ".join(dict.fromkeys(str(f.data.get("breach") or f.title) for f in breaches[:5]))[:72]
         if breaches else "no breach records"))
