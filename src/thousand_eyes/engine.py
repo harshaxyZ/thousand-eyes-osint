@@ -290,7 +290,7 @@ class Engine:
             # provably-fabricated identity reports "1 finding" (LEAD-2's zero-claim breaks).
             for t in timeline:
                 if (t.data or {}).get("change") == "reset":
-                    result.skipped.append("scrub-map: " + (t.snippet or "timeline diff suppressed (module set changed)"))
+                    result.skipped.append(("scrub-map", t.snippet or "timeline diff suppressed (module set changed)"))
                 else:
                     result.findings.append(t)
         except Exception:

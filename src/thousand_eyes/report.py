@@ -154,7 +154,7 @@ def print_report(result, console=None) -> None:
     if result.skipped:
         out()
         out("  SKIPPED (needs a key or a configured endpoint)", "bold yellow")
-        for name, why in result.skipped[:20]:
+        for name, why in _skipped_pairs(result.skipped)[:20]:
             out("   %-18s %s" % (name, why[:96]), "dim")
 
     answered = st.get("ok", 0)
@@ -178,7 +178,7 @@ def to_json(result) -> dict:
         "constellations": constellation(result.findings),
         "findings": [f.to_dict() for f in result.findings],
         "failed": [{"module": n, "reason": w} for n, w in result.failures],
-        "skipped": [{"module": n, "reason": w} for n, w in result.skipped],
+        "skipped": [{"module": n, "reason": w} for n, w in _skipped_pairs(result.skipped)],
     }
 
 
@@ -233,9 +233,23 @@ def write_html(result, path: str) -> str:
             parts.append("<div class='fix'>" + html.escape(n) + " · " + html.escape(w) + "</div>")
     if result.skipped:
         parts.append("<h2>SKIPPED</h2>")
-        for n, w in result.skipped:
+        for n, w in _skipped_pairs(result.skipped):
             parts.append("<div class='fix'>" + html.escape(n) + " · " + html.escape(w) + "</div>")
     parts.append("<h2>VERIFY</h2><div class='sub'>every finding is sha256(source+url+snippet+title)</div>")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(parts))
     return path
+
+
+def _skipped_pairs(entries):
+    """Normalize result.skipped to (name, reason) 2-tuples. The engine has appended
+    both tuples and bare strings historically; a bare string crashed the report with
+    'too many values to unpack' AFTER printing the dossier, so --json was never
+    written and the CLI exited 1 (seen live: report.py:157). Never crash on shape."""
+    out = []
+    for e in entries or []:
+        if isinstance(e, (tuple, list)) and len(e) == 2:
+            out.append((str(e[0]), str(e[1])))
+        else:
+            out.append(("note", str(e)))
+    return out

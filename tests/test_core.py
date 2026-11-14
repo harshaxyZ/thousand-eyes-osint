@@ -641,3 +641,29 @@ async def test_gleif_domain_seed_keeps_company_but_name_seed_downgrades():
     assert rn.findings
     for f in rn.findings:
         assert f.confidence <= 0.35 and f.evidence == "handle_only", "a company matching a bare name is a namesake"
+
+
+def test_report_never_crashes_on_mixed_skipped_entries():
+    """Seen live: the CLI printed the full dossier, then died at report.py:157 with
+    'ValueError: too many values to unpack (expected 2)' because result.skipped held
+    BOTH (name, reason) tuples and a bare string ('scrub-map: ...'). The crash happened
+    AFTER printing, so --json was never written and the process exited 1 - on nearly
+    every real run (most runs have skipped modules). _skipped_pairs must normalize any
+    shape to (name, reason) and never raise."""
+    from thousand_eyes.report import _skipped_pairs, to_json
+
+    mixed = [("circadian", "disabled"), "scrub-map: timeline reset", ("searx", "no endpoint")]
+    pairs = _skipped_pairs(mixed)
+    assert pairs == [("circadian", "disabled"), ("note", "scrub-map: timeline reset"), ("searx", "no endpoint")]
+    assert _skipped_pairs(None) == []
+    assert _skipped_pairs([]) == []
+
+    # to_json serializes skipped without unpacking a bare string
+    class R:
+        seed = "x"; seed_type = "handle"; stats = {}; ghost = {}
+        findings = []; failures = []; checked = {}; skipped = mixed
+        def __init__(self):
+            self.skipped = mixed; self.failures = []; self.findings = []; self.checked = {}
+    j = to_json(R())
+    assert isinstance(j["skipped"], list) and len(j["skipped"]) == 3
+    assert j["skipped"][1]["reason"].startswith("scrub-map")
