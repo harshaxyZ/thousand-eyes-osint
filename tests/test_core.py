@@ -373,3 +373,41 @@ def test_ledger_verify_catches_a_single_tampered_snippet(tmp_path):
 
     ok2, bad2, _, total2 = verify(str(tmp_path / "l.jsonl"))
     assert bad2 == 1 and ok2 == 1 and total2 == 2, "verify must flag exactly the edited line"
+
+
+@pytest.mark.asyncio
+async def test_naver_does_not_report_namesakes_on_a_common_name():
+    """Regression: searching a common given name returned 24 strangers (Harsha Patel
+    MD, Nimmi Harshan, a Preply tutor) as 'mentions' at 1.00. A single common token
+    must NEVER attribute a result, and a full name must match ALL its tokens."""
+    from thousand_eyes.modules import naver
+
+    body = "".join(
+        '<a href="https://github.com/harsha-%d">Harsha person %d</a>' % (i, i)
+        for i in range(5)
+    )
+
+    class FakeResp:
+        status_code = 200
+        text = body
+
+    class FakeClient:
+        async def get(self, url, params=None, **kw): return FakeResp()
+
+    # single common token -> honest gap, zero findings
+    r = await naver(FakeClient(), "Harsha")
+    assert r.findings == [], "a common name must not produce 'mention' findings"
+    assert r.error and "cannot be attributed" in r.error
+
+    # a full multi-token name requires ALL tokens present
+    class TwoTok:
+        async def get(self, url, params=None, **kw):
+            class R:
+                status_code = 200
+                text = ('<a href="https://github.com/linus-torvalds">Linus Torvalds</a>'
+                        '<a href="https://lichess.org/torvaldsnakken">Torvaldsnakken hill</a>')
+            return R()
+    r2 = await naver(TwoTok(), "Linus Torvalds")
+    urls = [f.url for f in r2.findings]
+    assert "https://github.com/linus-torvalds" in urls
+    assert "https://lichess.org/torvaldsnakken" not in urls, "only 'torvalds', not the full name -> rejected"

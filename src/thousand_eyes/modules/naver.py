@@ -43,6 +43,25 @@ async def naver(client: Client, seed: str) -> ModuleResult:
     # them >=4 chars so "com" or "www" cannot make an unrelated hit look relevant.
     raw_needle = seed.lower().lstrip("@")
     tokens = [t for t in re.split(r"[^a-z0-9]+", raw_needle) if len(t) >= 4 and t not in ("www", "com", "net", "org")]
+
+    # ATTRIBUTION RULE. A shared common word is not the subject: querying "Harsha"
+    # returned Harsha Patel MD, Nimmi Harshan, a Preply tutor - 24 strangers, all
+    # "matching" on the 6-char given name. So a match must be specific:
+    #   - >= 2 meaningful tokens (a full name): the blob must contain ALL of them;
+    #   - exactly 1 token: it must be DISTINCTIVE (>=8 chars or carries a digit),
+    #     so "webuildnow" / "subject12345" qualify but a bare "harsha" does not.
+    def _distinctive(t: str) -> bool:
+        return len(t) >= 8 or any(c.isdigit() for c in t)
+
+    def _matched(blob: str) -> bool:
+        if len(tokens) >= 2:
+            return all(t in blob for t in tokens)
+        if len(tokens) == 1:
+            return _distinctive(tokens[0]) and tokens[0] in blob
+        return False
+
+    attrib_ok = len(tokens) >= 2 or (len(tokens) == 1 and _distinctive(tokens[0]))
+
     ext, out = 0, []
     seen = set()
     for raw, label in ANCHOR.findall(body):
@@ -52,7 +71,7 @@ async def naver(client: Client, seed: str) -> ModuleResult:
         ext += 1
         title = _clean(label)[:110]
         blob = (title + " " + raw).lower()
-        if tokens and not any(t in blob for t in tokens):
+        if not _matched(blob):
             continue
         if raw in seen:
             continue
@@ -68,6 +87,9 @@ async def naver(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(error="naver: page had 0 external result anchors - no results or a "
                                   "challenge page, not a negative")
     if not out:
+        if not attrib_ok:
+            return ModuleResult(error="naver: seed is a single common token (" + (tokens[0] if tokens else "?") +
+                                      ") - results cannot be attributed to a specific person, not a negative")
         return ModuleResult(error="naver: " + str(ext) + " external anchors, none carried the seed - "
                                   "results exist but cannot be attributed, not a negative")
     return ModuleResult(findings=out, checked=max(1, ext))
