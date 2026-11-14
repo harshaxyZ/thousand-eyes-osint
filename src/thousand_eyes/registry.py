@@ -27,13 +27,14 @@ def _load():
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
-        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian, github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks, yandex_reverse, naver,
+        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian, github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks, yandex_reverse, naver, ubuntu_keyserver,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),
         ModuleSpec("gravatar", ("email",), gravatar, "identity"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
+        ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
         ModuleSpec("hudsonrock", ("email",), hudson_rock, "breach"),
         ModuleSpec("xposedornot", ("email",), xposedornot, "breach"),

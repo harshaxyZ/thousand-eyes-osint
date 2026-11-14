@@ -1,6 +1,6 @@
 """Module namespace - flat re-export so the registry stays one readable list."""
 
-from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm, tools_arm, dark_arm, commit_arm, academic, devplatforms, search_arm, image_arm, naver as _naver
+from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm, tools_arm, dark_arm, commit_arm, academic, devplatforms, search_arm, image_arm, naver as _naver, pgp2
 from . import circadian as _circ
 
 gravatar = email_arm.gravatar
@@ -68,3 +68,5 @@ brave_dorks = search_arm.brave_dorks
 yandex_reverse = image_arm.yandex_reverse
 
 naver = _naver.naver
+
+ubuntu_keyserver = pgp2.ubuntu_keyserver
