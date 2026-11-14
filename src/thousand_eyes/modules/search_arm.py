@@ -52,9 +52,15 @@ async def brave(client: Client, seed: str) -> ModuleResult:
     if not GATE:
         return ModuleResult(skipped="search: disabled by TE_NO_SEARCH=1")
     try:
-        body = await client.get_text(BRAVE, params={"q": '"' + seed + '"'}, cache=False, timeout=25.0)
+        resp = await client.get(BRAVE, params={"q": '"' + seed + '"'}, cache=False, timeout=25.0)
     except Exception as exc:
         return ModuleResult(error="brave: " + describe(exc))
+    if resp.status_code == 429:
+        return ModuleResult(error="brave: HTTP 429 rate limited - search unavailable from this IP, "
+                                  "needs cooldown or a self-hosted SearXNG (not a negative)")
+    if resp.status_code != 200:
+        return ModuleResult(error="brave: HTTP " + str(resp.status_code))
+    body = resp.text
     if not body or len(body) < 5000:
         return ModuleResult(error="brave: short response (" + str(len(body or "")) + " bytes)")
 
@@ -114,9 +120,12 @@ async def brave_dorks(client: Client, seed: str) -> ModuleResult:
     for dork in DORKS:
         q = dork.format(s=seed)
         try:
-            body = await client.get_text(BRAVE, params={"q": q}, cache=False, timeout=25.0)
+            resp = await client.get(BRAVE, params={"q": q}, cache=False, timeout=25.0)
         except Exception:
             continue
+        if resp.status_code != 200:
+            continue
+        body = resp.text
         checked += 1
         for raw in ANCHOR.findall(body)[:6]:
             u = _unwrap(raw)
