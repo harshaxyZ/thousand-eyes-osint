@@ -18,11 +18,74 @@ async def wikidata(client: Client, seed: str) -> ModuleResult:
     except Exception as exc:
         return ModuleResult(error="wikidata: " + describe(exc))
     out = []
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", str(t or "").lower())
+    want = norm(seed)
     for hit in (data or {}).get("search") or []:
-        out.append(Finding(kind="record", source="wikidata", title="Wikidata: " + str(hit.get("label")),
-                           url="https://www.wikidata.org/wiki/" + str(hit.get("id")),
-                           snippet=str(hit.get("description") or "")[:160], tier=3,
-                           data={"class": "wikidata", "id": hit.get("id")}))
+        label = str(hit.get("label") or "")
+        desc = str(hit.get("description") or "")
+        # wbsearchentities returns SEARCH HITS, not the person: a surname query
+        # legitimately returns an asteroid (9793 Torvalds) and a Norwegian hill
+        # (Torvaldsnakken). Only a label that equals the seed - or a description
+        # that names a human - is a record about the subject; everything else is
+        # a candidate match, reported low and labelled as such.
+        label_hit = norm(label) == want and want
+        is_person = bool(re.search(r"\b(human|person|writer|scientist|engineer|politician|"
+                                   r"actor|athlete|businessman|businesswoman|author|journalist|"
+                                   r"diplomat|officer|born)\b", desc, re.I))
+        # A label match is NOT enough: "Torvalds" the family-name entity, the
+        # asteroid 9793 Torvalds, a village, a genus - all have a label equal to
+        # the seed. Only a description naming a HUMAN confirms a record about a person.
+        not_person = bool(re.search(r"family name|surname|given name|disambiguation|asteroid|"
+                                    r"genus|species|village|municipality|river|island|band|"
+                                    r"album|film|novel|ship|crater|street|company|brand", desc, re.I))
+        if is_person and not not_person and (label_hit or (want and norm(label)[:6] == want[:6])):
+            out.append(Finding(kind="record", source="wikidata", title="Wikidata: " + label,
+                               url="https://www.wikidata.org/wiki/" + str(hit.get("id")),
+                               snippet=(desc or "")[:160], tier=1,
+                               evidence="body_named",
+                               data={"class": "wikidata", "id": hit.get("id"), "value": label}))
+        else:
+            out.append(Finding(kind="record", source="wikidata",
+                               title="name match (unverified): Wikidata: " + label[:50],
+                               url="https://www.wikidata.org/wiki/" + str(hit.get("id")),
+                               snippet=(desc or "")[:160], tier=3,
+                               evidence="handle_only", confidence=0.3,
+                               data={"class": "wikidata", "id": hit.get("id"),
+                                     "attribution": "search hit, not a label match"}))
+    return ModuleResult(findings=out)
+
+
+async def wikipedia(client: Client, seed: str) -> ModuleResult:
+    """Wikipedia article lookup. en.wikipedia.org is the one records row verified to
+    return the ACTUAL person for a real name and 0 hits for a fabricated one - the
+    real-vs-fake control was run before wiring. Only an exact title match confirms;
+    every other search hit is a candidate."""
+    url = "https://en.wikipedia.org/w/api.php"
+    try:
+        data = await client.get_json(url, params={"action": "query", "list": "search",
+                                                  "srsearch": seed, "format": "json",
+                                                  "srlimit": 5})
+    except Exception as exc:
+        return ModuleResult(error="wikipedia: " + describe(exc))
+    out = []
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", str(t or "").lower())
+    want = norm(seed)
+    for hit in ((data or {}).get("query") or {}).get("search") or []:
+        title = str(hit.get("title") or "")
+        snippet = re.sub(r"<[^>]+>", "", str(hit.get("snippet") or ""))[:200]
+        if want and norm(title) == want:
+            out.append(Finding(kind="record", source="wikipedia",
+                               title="Wikipedia: " + title,
+                               url="https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
+                               snippet=snippet, tier=1, evidence="body_named",
+                               data={"class": "wikipedia", "value": title}))
+        else:
+            out.append(Finding(kind="record", source="wikipedia",
+                               title="name match (unverified): Wikipedia: " + title[:50],
+                               url="https://en.wikipedia.org/wiki/" + title.replace(" ", "_"),
+                               snippet=snippet, tier=3, evidence="handle_only", confidence=0.3,
+                               data={"class": "wikipedia",
+                                     "attribution": "search hit, title does not equal the seed"}))
     return ModuleResult(findings=out)
 
 

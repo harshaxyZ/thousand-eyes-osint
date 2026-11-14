@@ -306,8 +306,16 @@ class Engine:
         # surname-ish token returned him. Only records keyed on the original seed
         # can be about the subject.
         from .models import EVIDENCE_WEIGHT as _WE
+        # A derived name that is itself CORROBORATED (two sources agree) is a real
+        # identity, so records fetched for it are about the subject, not a namesake.
+        corroborated_names = set()
+        for f in result.findings:
+            if (f.data or {}).get("class") == "name" and f.confidence >= 0.8:
+                corroborated_names.add(str(f.data.get("value") or "").strip().lower())
         for f in result.findings:
             if f.kind == "record" and f.seed and f.seed.strip().lower() != seed.strip().lower():
+                if f.seed.strip().lower() in corroborated_names:
+                    continue  # records for a corroborated name are about the subject
                 if f.confidence > _WE["handle_only"]:
                     f.evidence = "handle_only"
                     f.confidence = _WE["handle_only"]

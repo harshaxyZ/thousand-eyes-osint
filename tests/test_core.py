@@ -243,3 +243,28 @@ async def test_records_from_a_derived_name_are_namesakes():
         assert f.confidence <= 0.35, "a record for a derived name must be namesake-possible"
         assert f.data.get("attribution") == "derived-name: namesake-possible"
         assert f.title.startswith("name match (unverified)")
+
+
+@pytest.mark.asyncio
+async def test_wikipedia_confirms_only_on_exact_title_match():
+    """en.wikipedia.org is the one records row verified to discriminate a real
+    person from a fabricated one. Only an exact title match confirms."""
+    from thousand_eyes.modules import wikipedia
+
+    class FakeClient:
+        def __init__(self, payload): self.payload = payload
+        async def get_json(self, url, params=None): return self.payload
+
+    real = {"query": {"search": [
+        {"title": "Linus Torvalds", "snippet": "Finnish software engineer"},
+        {"title": "Linux", "snippet": "operating system kernel"},
+    ]}}
+    r = await wikipedia(FakeClient(real), "Linus Torvalds")
+    conf = [f for f in r.findings if f.confidence >= 0.8]
+    assert len(conf) == 1 and conf[0].title == "Wikipedia: Linus Torvalds"
+    others = [f for f in r.findings if f.confidence < 0.8]
+    assert others and all(f.data.get("attribution") for f in others)
+
+    empty = {"query": {"search": []}}
+    r2 = await wikipedia(FakeClient(empty), "Zzq998877Nonexistent")
+    assert r2.findings == []

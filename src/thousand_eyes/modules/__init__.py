@@ -69,6 +69,7 @@ yandex_reverse = image_arm.yandex_reverse
 
 # records
 wikidata = records.wikidata
+wikipedia = records.wikipedia
 opensanctions = records.opensanctions
 gleif = records.gleif
 orcid = records.orcid

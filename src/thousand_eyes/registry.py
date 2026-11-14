@@ -75,6 +75,7 @@ def _load():
         ModuleSpec("searx", ("email", "handle"), searx, "exposure"),
         ModuleSpec("dorks", ("email", "handle"), dorks, "exposure"),
         ModuleSpec("wikidata", ("name", "handle"), wikidata, "record"),
+        ModuleSpec("wikipedia", ("name", "handle"), wikipedia, "record"),
         ModuleSpec("opensanctions", ("name",), opensanctions, "record"),
         ModuleSpec("gleif", ("name", "domain"), gleif, "record"),
         ModuleSpec("orcid", ("name",), orcid, "record"),
