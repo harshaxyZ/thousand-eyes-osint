@@ -45,6 +45,17 @@ fi
 
 "$VENV/bin/python" -m pip install --quiet "numpy>=1.26,<3" >/dev/null 2>&1 && echo "  banner: animated" || echo "  banner: plain (numpy unavailable)"
 
+# user-scanner is the single highest-recall module in the product (verified 16 accounts
+# on a real address vs 0 on a fake one). It is optional so a failed install degrades
+# to a reported gap rather than a broken tool.
+if [ "${THOUSAND_EYES_NO_USERSCAN:-0}" != "1" ]; then
+  if "$VENV/bin/python" -m pip install --quiet "user-scanner>=1.5" >/dev/null 2>&1; then
+    echo "  user-scanner: installed (email -> ~210 registration vectors)"
+  else
+    echo "  user-scanner: SKIPPED (module will report a gap, not a false negative)"
+  fi
+fi
+
 BIN="$HOME/.local/bin"; mkdir -p "$BIN"
 ln -sf "$VENV/bin/thousand-eyes" "$BIN/thousand-eyes" 2>/dev/null || true
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "  add to PATH: export PATH=\"$BIN:\$PATH\"" ;; esac
