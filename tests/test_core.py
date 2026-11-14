@@ -618,3 +618,26 @@ async def test_ordered_name_matcher_rejects_token_containment_namesakes():
     assert len(r.findings) == 1, f"only the true 'Maria Garcia' should match, got {titles}"
     assert all(f.confidence <= 0.35 and f.evidence == "handle_only" for f in r.findings), "a name match is never a confirmed identity"
     assert "verify this is the same person" in r.findings[0].snippet
+
+
+@pytest.mark.asyncio
+async def test_gleif_domain_seed_keeps_company_but_name_seed_downgrades():
+    """Over-suppression guard: the namesake fix must NOT kill legitimate
+    domain->company records. GLEIF is seeded by both name and domain. A company
+    matching the operator's OWN domain (webuildnow.in) is a real record; the SAME
+    company name matched from a bare person-name seed ('Harsha') is a namesake."""
+    from thousand_eyes.modules import records
+
+    class GleifClient:
+        async def get_json(self, url, params=None, **kw):
+            return {"data": [{"id": "LEI-1", "attributes": {"entity": {"legalName": {"name": "HARSHA HOTELS"}}}}]}
+
+    # domain seed: the company is the operator's own entity -> confirmed record (default 1.0)
+    rd = await records.gleif(GleifClient(), "harsha.com")
+    assert rd.findings and rd.findings[0].confidence >= 0.9, "a domain->company record must stay confirmed"
+
+    # name seed: the same company merely shares a word -> candidate, not the subject
+    rn = await records.gleif(GleifClient(), "Harsha")
+    assert rn.findings
+    for f in rn.findings:
+        assert f.confidence <= 0.35 and f.evidence == "handle_only", "a company matching a bare name is a namesake"
