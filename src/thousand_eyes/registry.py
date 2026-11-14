@@ -25,7 +25,7 @@ def _load():
         gravatar, pgp_keys, mail_posture, hudson_rock, xposedornot, xposedornot_analytics, leakcheck,
         pwned_password, crtsh, rdap_domain, github_user, keybase, bluesky,
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
-        ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
+        ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata, wikipedia,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
         chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian,
         github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks,
