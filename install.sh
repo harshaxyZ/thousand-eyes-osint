@@ -21,12 +21,26 @@ mkdir -p "$HOME_DIR"
 echo "  installing dependencies (httpx, rich)"
 "$VENV/bin/python" -m pip install --quiet "httpx[http2]>=0.27,<0.29" "rich>=13,<16" || { echo "  install failed"; exit 1; }
 
-if [ -f "$(dirname "$0")/pyproject.toml" ]; then
+# Install path order matters:
+#   1. a local checkout (the normal case: the user cloned the repo)
+#   2. an explicit source spec via THOUSAND_EYES_SRC (works for a private repo with a token)
+#   3. the public git URL (works once the repo is public)
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$HERE/pyproject.toml" ]; then
   echo "  installing thousand-eyes from this checkout"
-  "$VENV/bin/python" -m pip install --quiet --no-deps -e "$(cd "$(dirname "$0")" && pwd)"
+  "$VENV/bin/python" -m pip install --quiet --no-deps -e "$HERE" || { echo "  local install failed"; exit 1; }
+elif [ -n "${THOUSAND_EYES_SRC:-}" ]; then
+  echo "  installing thousand-eyes from THOUSAND_EYES_SRC"
+  "$VENV/bin/python" -m pip install --quiet --no-deps "$THOUSAND_EYES_SRC" || { echo "  install from THOUSAND_EYES_SRC failed"; exit 1; }
 else
-  echo "  installing thousand-eyes from source"
-  "$VENV/bin/python" -m pip install --quiet --no-deps "git+https://github.com/harshaxyZ/thousand-eyes-osint.git"
+  echo "  installing thousand-eyes from github"
+  if ! "$VENV/bin/python" -m pip install --quiet --no-deps "git+https://github.com/harshaxyZ/thousand-eyes-osint.git"; then
+    echo
+    echo "  that repository is PRIVATE, so an unauthenticated git install cannot work."
+    echo "    clone it first:  git clone REPO_URL && cd thousand-eyes-osint && ./install.sh"
+    echo "    or with a token: THOUSAND_EYES_SRC='git+https://TOKEN@github.com/harshaxyZ/thousand-eyes-osint.git' ./install.sh"
+    exit 1
+  fi
 fi
 
 "$VENV/bin/python" -m pip install --quiet "numpy>=1.26,<3" >/dev/null 2>&1 && echo "  banner: animated" || echo "  banner: plain (numpy unavailable)"
