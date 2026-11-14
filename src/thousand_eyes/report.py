@@ -66,6 +66,30 @@ def print_report(result, console=None) -> None:
         for src, n in sorted(leads.items(), key=lambda kv: -kv[1])[:12]:
             out("   %-34s %d finding(s)" % (src[:34], n), "dim")
 
+    # ---- ADVERSARY REPLAY: what an attacker gets, in the order they'd ask ----
+    steps = []
+    if accts:
+        by_src = {}
+        for f in accts:
+            by_src.setdefault(f.source, []).append(f)
+        for src, rows in sorted(by_src.items(), key=lambda kv: -len(kv[1])):
+            steps.append(("1 request", str(len(rows)) + " account(s) via " + src,
+                          ", ".join(dict.fromkeys(str(r.data.get("platform") or r.title) for r in rows[:4]))))
+    if breaches:
+        steps.append(("1 request", str(len(breaches)) + " breach record(s)",
+                      ", ".join(dict.fromkeys(str(b.data.get("breach")) for b in breaches[:4]))))
+    if records:
+        steps.append(("1 request", str(len(records)) + " public-record hit(s)",
+                      ", ".join(dict.fromkeys(str(r.title) for r in records[:3]))))
+    if names:
+        steps.append(("1 request", "confirmed name", ", ".join(dict.fromkeys(names)[:3])))
+    out()
+    out("  ADVERSARY REPLAY (what an attacker gets, in the order they ask)", "bold magenta")
+    if not steps:
+        out("   nothing found in this run - the same queries on a worse-secured identity is where this pays", "dim")
+    for i, (cost, what, sample) in enumerate(steps[:6], 1):
+        out("   %d. [%s] %s — %s" % (i, cost, what, sample[:64]), "")
+
     expose = identifiability(result.findings, st.get("sites_checked", 0), st.get("sites_found", 0))
     out()
     out("  IDENTIFIABILITY", "bold magenta")
