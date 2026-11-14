@@ -11,6 +11,29 @@ curl -fsSL https://raw.githubusercontent.com/harshaxyZ/thousand-eyes-osint/main/
 thousand-eyes
 ```
 
+## What is verified working, and what is not
+
+Measured on 2026-11-14 against the operator's own identity and a provably-fake control.
+This table is the product's honesty claim; nothing below is aspirational.
+
+| arm | status | evidence |
+|---|---|---|
+| email → accounts (~210 vectors) | **working** | real address → 16 accounts; fake address → 0 |
+| email → GitHub identity | **working** | commit-email search → `github.com/harshaxyZ`, name "Harsha N", repos |
+| email → breach existence | **working** | XposedOrNot / LeakCheck / Hudson Rock, all keyless |
+| email → breach **data classes** | **working** | `test@example.com` → 16 breaches with fields (emails, phones, addresses) |
+| email → OpenPGP key | **working** | keys.openpgp.org, 404 for no key |
+| mail posture (SPF/DMARC/MX) | **working** | DoH; found SPF single-IP + DMARC `quarantine` on the operator's domain |
+| handle → 691-site sweep | **working** | `subject12345` → HackerEarth + HackerRank; `torvalds` → 48 findings |
+| handle → GitHub/HN/SO/Keybase/Bluesky/Mastodon/Telegram/Reddit/npm/chess/lichess/codeberg/dev.to/Steam | **working** | each keyless, each returns only body-confirmed facts |
+| domain → RDAP/CT/urlscan/internetdb | **working** | `webuildnow.in` → dates, 2 IPs, open ports |
+| name → public records | **working** | ORCID, OpenAlex, GLEIF, OpenSanctions, CourtListener, GDELT |
+| **dark web (Ahmia)** | **NOT working** | clearnet 302/0B, Tor 200 but 4.7KB homepage, 0 result rows. Reported as a gap |
+| **web search / dorking** | **NOT working keyless** | Bing ignores the query (served porn for a username), DDG 202, Mojeek 403. Needs self-hosted SearXNG |
+| **timezone inference** | **NOT working** | inferred UTC-10 for a Berlin handle (truth +1/+2). Gated off |
+| **one-hop profile crawling** | **removed** | reported site furniture (why-github, trust-center) as accounts |
+| crates.io / pypi handle lookup | **removed** | keyword matches only, cannot tie an artefact to a person |
+
 ## Why this isn't another username checker
 
 **1. A ghost twin.** Every run invents an identity that cannot exist
