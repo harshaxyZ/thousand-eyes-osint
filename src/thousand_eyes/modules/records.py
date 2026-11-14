@@ -179,14 +179,25 @@ async def opensanctions(client: Client, seed: str) -> ModuleResult:
         data = await client.get_json(url, params={"q": seed, "limit": 5})
     except Exception as exc:
         return ModuleResult(error="opensanctions: " + describe(exc))
+    _tok = _name_tokens(seed)
     out = []
     for r in (data or {}).get("results") or []:
         names = ", ".join(((r.get("properties") or {}).get("name") or [])[:2])
+        # A watchlist entity that merely shares the name is a namesake until every
+        # seed token is present. Falsely naming a person as sanctioned is the worst
+        # possible false positive, so an unconfirmed hit is a candidate only.
+        exact = bool(_tok) and _name_specific(seed) and all(t in names.lower() for t in _tok)
         out.append(Finding(kind="record", source="opensanctions",
-                           title="watchlist: " + str(r.get("caption") or names or "hit"),
+                           title=("watchlist: " if exact else "name match (unverified): watchlist: ")
+                                 + str(r.get("caption") or names or "hit"),
                            url="https://www.opensanctions.org/entities/" + str(r.get("id")) + "/",
-                           snippet="schema=" + str(r.get("schema")) + " names=" + names[:120],
-                           tier=1, data={"class": "sanctions", "value": names}))
+                           snippet="schema=" + str(r.get("schema")) + " names=" + names[:120]
+                                   + ("" if exact else " - subject match NOT established"),
+                           tier=1 if exact else 3,
+                           evidence="body_named" if exact else "handle_only",
+                           confidence=1.0 if exact else 0.35,
+                           data={"class": "sanctions", "value": names,
+                                 **({} if exact else {"attribution": "namesake-possible"})}))
     return ModuleResult(findings=out)
 
 
@@ -306,10 +317,16 @@ async def courtlistener(client: Client, seed: str) -> ModuleResult:
         data = resp.json()
     except Exception:
         return ModuleResult(error="courtlistener: non-JSON")
+    # type=o searches opinion TEXT: a case whose judgement merely mentions the name
+    # is not a case about the person. Party identity is not established by this query,
+    # so every hit is a candidate, never a confirmed record.
     out = []
     for r in (data.get("results") or [])[:5]:
-        out.append(Finding(kind="record", source="courtlistener", title="case: " + str(r.get("caseName"))[:100],
+        out.append(Finding(kind="record", source="courtlistener",
+                           title="name match (unverified): case: " + str(r.get("caseName"))[:100],
                            url="https://www.courtlistener.com" + str(r.get("absolute_url") or ""),
-                           snippet="court=" + str(r.get("court")) + " filed=" + str(r.get("dateFiled")),
-                           tier=2, data={"class": "court"}))
+                           snippet="court=" + str(r.get("court")) + " filed=" + str(r.get("dateFiled"))
+                                   + " - party identity not established",
+                           tier=3, evidence="handle_only", confidence=0.35,
+                           data={"class": "court", "attribution": "text mention, not a party"}))
     return ModuleResult(findings=out)

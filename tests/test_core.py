@@ -534,3 +534,46 @@ async def test_record_arm_bare_name_is_namesake_not_confirmation():
             return R()
     rf = await records.orcid(OrcidFull(), "Linus Torvalds")
     assert any(f.confidence >= 0.9 for f in rf.findings), "a full-name exact match must still confirm"
+
+
+@pytest.mark.asyncio
+async def test_watchlist_and_courtlistener_never_confirm_a_name_only_hit():
+    """Same namesake class as test_record_arm_bare_name_is_namesake_not_confirmation.
+    opensanctions: an entity that merely shares the name must NOT be labelled 'watchlist'
+    at confidence 1.0 (falsely marking a person sanctioned is the worst false positive).
+    courtlistener: type=o searches opinion TEXT, so a case that mentions the name is not a
+    case about the person -> candidate only, never a confirmed record."""
+    from thousand_eyes.modules import records
+
+    class OSClient:
+        async def get_json(self, url, params=None, **kw):
+            return {"results": [{"id": "Q1", "caption": "Harsha Hegde", "schema": "Person",
+                                 "properties": {"name": ["Harsha Hegde"]}}]}
+
+    ro = await records.opensanctions(OSClient(), "Harsha")
+    assert ro.findings
+    for f in ro.findings:
+        assert f.confidence <= 0.35 and f.evidence == "handle_only", "a bare-name watchlist hit must not confirm"
+        assert "name match" in f.title.lower()
+
+    class CLResp:
+        status_code = 200
+        def json(self):
+            return {"results": [{"caseName": "Smith v. Harsha", "court": "ca9",
+                                 "dateFiled": "2020-01-01", "absolute_url": "/opinion/1/"}]}
+
+    class CLClient:
+        async def get(self, url, params=None, headers=None, **kw): return CLResp()
+
+    rc = await records.courtlistener(CLClient(), "Harsha")
+    assert rc.findings
+    for f in rc.findings:
+        assert f.confidence <= 0.35 and f.evidence == "handle_only", "a text-mention case must not confirm a party"
+
+    # control: a full-name watchlist hit (every token present, specific seed) DOES confirm
+    class OSFull:
+        async def get_json(self, url, params=None, **kw):
+            return {"results": [{"id": "Q2", "caption": "Linus Torvalds", "schema": "Person",
+                                 "properties": {"name": ["Linus Torvalds"]}}]}
+    rf = await records.opensanctions(OSFull(), "Linus Torvalds")
+    assert any(f.confidence >= 0.9 for f in rf.findings), "a full-name exact watchlist hit must confirm"
