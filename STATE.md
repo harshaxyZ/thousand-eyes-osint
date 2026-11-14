@@ -21,7 +21,12 @@
 - fake email → **0 findings**, fake handle → **0 findings** (honesty gate holds)
 - `torvalds` handle → **28 findings**, incl. github.com/torvalds + real name + location + company (positive control)
 - `webuildnow.in` domain → **7/7 modules answered**, RDAP dates + internetdb ports + Cloudflare CDN
-- operator's own email/handle → 0 findings on these keyless sources (genuinely thin footprint)
+- operator's own email → 0 findings on these keyless sources (genuinely thin footprint)
+- **full 691-site WMN sweep on `subject12345` → 2 real accounts found**:
+  `hackerearth: subject12345` and `HackerRank: subject12345`, both `e_code=200` with the site's own
+  hit-string present. Truth 0.997, identifiability 25.2/100. This is the first genuine footprint the
+  tool has surfaced on the operator's own identity - the sweep works where maigret reported a Dribbble
+  hit that returns 404 today.
 
 ## Known gaps (next session)
 
