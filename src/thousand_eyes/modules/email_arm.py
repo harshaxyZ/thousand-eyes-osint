@@ -62,12 +62,30 @@ async def pgp_keys(client: Client, seed: str) -> ModuleResult:
                                           evidence="pgp_uid", tier=1, data={"class": "pgp"})])
 
 
+# Two independent resolvers. cloudflare-dns.com speaks the RFC8484 JSON API at
+# /dns-query; dns.google exposes the same Answer schema at /resolve. Verified
+# 2026-11-14: google returns Status:0 + Answer for a real MX and Status:3 (NXDOMAIN)
+# for a name that cannot exist, so a blocked resolver no longer kills the arm.
 DOH = "https://cloudflare-dns.com/dns-query"
+DOH_FALLBACK = "https://dns.google/resolve"
 
 
 async def _doh(client, name, rtype):
-    return await client.get_json(DOH, params={"name": name, "type": rtype},
-                                 headers={"Accept": "application/dns-json"})
+    """Try Cloudflare, then Google. Returns the JSON dict or None."""
+    try:
+        data = await client.get_json(DOH, params={"name": name, "type": rtype},
+                                     headers={"Accept": "application/dns-json"}, timeout=12.0)
+        if isinstance(data, dict) and "Status" in data:
+            return data
+    except Exception:
+        pass
+    try:
+        data = await client.get_json(DOH_FALLBACK, params={"name": name, "type": rtype}, timeout=12.0)
+        if isinstance(data, dict) and "Status" in data:
+            return data
+    except Exception:
+        pass
+    return None
 
 
 async def mail_posture(client: Client, seed: str) -> ModuleResult:
