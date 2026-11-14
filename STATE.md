@@ -63,6 +63,31 @@ The engine ignores the query, so any scraped SERP fabricates mentions. The modul
 appear in the result and rejects redirect wrappers, then reports the measured discard. Gated behind
 TE_BING=1. **A real search layer needs self-hosted SearXNG (`TE_SEARX_URL`).**
 
+## Final state (end of this session)
+
+- **47 modules**, 13 tests green, 36 tracked files, pushed to `harshaxyZ/thousand-eyes-osint`.
+- Every run: Ghost Twin control + coverage line + per-lead cascade view + dossier + adversary replay.
+- Email arm produces the real deliverable: `subject12345@gmail.com` -> **68 confirmed accounts**,
+  IDENTITY (harshaxyZ, Harsha N, Harshan Eppurath), GEOGRAPHY (HYderabad), 5 public records, 43.0/100.
+- Fake identity -> **0 findings** (re-verified after every module added; caught 3 regressions this way).
+- Evidence ledger: 1297 entries verified, 0 tampered.
+
+### Search backends, measured
+- **Brave** works keyless (205KB, real result anchors, dorks return 12 hits). Exact-phrase path is
+  unreliable (JS shell) and reports a measured gap instead of a mention.
+- DuckDuckGo 302/202, Mojeek 403, Qwant 403 error_code 50 (keyed), Startpage 200 but zero seed hits,
+  Bing 200 but unrelated results. **No other keyless SERP works from this IP.**
+
+### Modules deliberately disabled or deleted (and why)
+| item | reason |
+|---|---|
+| ahmia dark web | clearnet 302/0B, Tor 200 but homepage (0 result rows) - reports a gap |
+| circadian timezone | inferred UTC-10 for a Berlin handle (truth +1/+2) - gated behind TE_CIRCADIAN |
+| dot connector | surfaced GitHub nav furniture as accounts - deleted |
+| openalex/S2 namesakes | labelled namesake-possible at 0.35, never presented as the subject's work |
+| huggingface (first version) | reported a profile for any handle - now requires corroboration |
+| crates.io / pypi handle lookup | keyword matches only, cannot tie an artefact to a person |
+
 ## Known gaps (next session)
 
 1. `gdelt` returns 429 from this IP — needs a retry/backoff or a different endpoint.
