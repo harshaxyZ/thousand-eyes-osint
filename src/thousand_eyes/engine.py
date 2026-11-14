@@ -89,46 +89,53 @@ PUBLIC_MAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "liv
 
 
 def derive_next(seed: str, seed_type: str, findings) -> list:
-    """Every confirmed fact is a new seed. This is the wildfire."""
+    """Every confirmed fact is a new seed. This is the wildfire.
+
+    Returns (value, type, speculative). ``speculative`` is True ONLY for handle
+    candidates produced by the name variant lattice: those are guesses, and an
+    account found on one may belong to a different person who shares the guess.
+    The email local part and the domain are NOT speculative - they are the
+    subject's own identifiers, not mutations of a name.
+    """
     out = []
     known = set()
     if seed_type == "email":
         local = seed.split("@")[0].lower()
         if len(local) >= 3 and local not in ("admin", "info", "mail", "contact", "support"):
-            out.append((local, "handle"))
+            out.append((local, "handle", False))
             known.add(local)
         domain = seed.split("@")[-1].lower()
         if domain not in PUBLIC_MAIL:
-            out.append((domain, "domain"))
+            out.append((domain, "domain", False))
     for f in findings:
         cls = (f.data or {}).get("class")
         if cls == "image" and (f.url or "").startswith("http"):
-            out.append((f.url, "image"))
+            out.append((f.url, "image", False))
         val = str((f.data or {}).get("value") or "").strip()
         if cls == "name" and 2 <= len(val) <= 60 and val.lower() not in known:
             # The name ITSELF is a lead: the records arm (Wikidata, OpenAlex,
             # CourtListener, OpenSanctions) only answers name seeds. Without this
             # the email -> name -> public-records chain silently never ran.
-            out.append((val, "name"))
+            out.append((val, "name", False))
             # VARIANT LATTICE: a human's handle is a mutation of their name.
             # Only ASCII, only >=5 chars, capped - and every candidate still has
             # to be confirmed by a site's own hit rule before it becomes a finding.
             for cand in lattice(val):
                 if cand not in known:
-                    out.append((cand, "handle"))
+                    out.append((cand, "handle", True))
                     known.add(cand)
             known.add(val.lower())
         elif cls == "employer" and val and val.lower() not in known:
-            out.append((val.strip(), "name"))
+            out.append((val.strip(), "name", False))
             known.add(val.lower())
     # dedupe, keep order, cap the frontier growth
     seen, final = set(), []
-    for v, t in out:
+    for v, t, spec in out:
         k = (v.lower(), t)
         if k in seen:
             continue
         seen.add(k)
-        final.append((v, t))
+        final.append((v, t, spec))
     return final[:4]
 
 
@@ -171,7 +178,7 @@ class Engine:
         ghost_keys, ghost_count = set(), 0
         ghost_done = False
         max_leads = int(__import__('os').environ.get('TE_MAX_LEADS', '6'))
-        frontier = [(seed, seed_type, 0)]
+        frontier = [(seed, seed_type, 0, False)]
         seen = {(seed.strip().lower(), seed_type)}
         stats = Stats(0)
         ledger = Ledger()
@@ -181,7 +188,7 @@ class Engine:
             tracker.__enter__()
             try:
                 while frontier and time.time() < deadline:
-                    cur_seed, cur_type, depth = frontier.pop(0)
+                    cur_seed, cur_type, depth, cur_spec = frontier.pop(0)
                     specs = self.specs_for(cur_type)
                     if not specs:
                         continue
@@ -241,23 +248,35 @@ class Engine:
                     # handle. Their display name (e.g. "Hemant") is then a stranger's
                     # name, not the subject's. Downgrade identity evidence on any
                     # lead below the seed so it can never read as confirmed.
-                    if depth > 0:
+                    if depth > 0 or cur_spec:
                         from .models import EVIDENCE_WEIGHT as _W
                         for f in arm_findings:
-                            if (f.data or {}).get("class") in ("name", "geo") and f.evidence == "body_named":
+                            _cls = (f.data or {}).get("class")
+                            # name/geo from any non-seed lead, OR any finding at all from a
+                            # SPECULATIVE lattice handle (a name mutation, not the subject's own
+                            # identifier), is handle-reuse evidence until corroborated. An account
+                            # found on "harshan" may belong to a different person entirely.
+                            if _cls in ("name", "geo") and f.evidence == "body_named":
+                                _down = True
+                            elif cur_spec:
+                                _down = True
+                            else:
+                                _down = False
+                            if _down and f.confidence > _W["handle_only"]:
                                 f.evidence = "handle_only"
                                 f.confidence = min(f.confidence, _W["handle_only"])
-                                f.tier = 3
-                                f.data["attribution"] = "derived-lead: may be a different person"
+                                f.tier = max(f.tier, 3)
+                                f.data["attribution"] = ("speculative-handle: name-variant guess, "
+                                                         "may be a different person")
                                 f.data["derived_from"] = cur_seed
                     result.findings.extend(arm_findings)
                     if depth < self.depth and time.time() < deadline and len(seen) < max_leads:
-                        for nxt, ntype in derive_next(cur_seed, cur_type, arm_findings):
+                        for nxt, ntype, nspec in derive_next(cur_seed, cur_type, arm_findings):
                             key = (nxt.strip().lower(), ntype)
                             if key in seen or key[1] == seed_type and key[0] == seed.lower():
                                 continue
                             seen.add(key)
-                            frontier.append((nxt, ntype, depth + 1))
+                            frontier.append((nxt, ntype, depth + 1, bool(nspec)))
                             tracker.update("new lead: " + nxt + " (" + ntype + ")")
             finally:
                 tracker.__exit__()

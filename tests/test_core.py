@@ -117,9 +117,12 @@ def test_derive_next_is_bounded_and_typed():
           Finding(kind="identity", source="gh", title="n2", data={"class": "name", "value": "Someone Else"})]
     out = derive_next("subject12345@gmail.com", "email", fs)
     assert len(out) <= 4, out
-    types = {t for _v, t in out}
+    types = {t for _v, t, _s in out}
     assert types <= {"handle", "name", "domain"}
     assert out[0][1] == "handle"
+    # the email local part is NOT speculative; a lattice name-variant IS
+    flags = {(v, t): sp for v, t, sp in out}
+    assert flags[("subject12345", "handle")] is False
 
 
 @pytest.mark.asyncio
@@ -411,3 +414,47 @@ async def test_naver_does_not_report_namesakes_on_a_common_name():
     urls = [f.url for f in r2.findings]
     assert "https://github.com/linus-torvalds" in urls
     assert "https://lichess.org/torvaldsnakken" not in urls, "only 'torvalds', not the full name -> rejected"
+
+
+@pytest.mark.asyncio
+async def test_speculative_handle_accounts_are_downgraded():
+    """LEAD-35 regression: a handle guessed from the name lattice ("harshan" from
+    "Harsha N") is a DIFFERENT person until corroborated. Its accounts must read
+    handle_only, never 1.0 as the subject's - while the email local-part (the
+    subject's own identifier) stays confirmed."""
+    import os as _os
+    _os.environ["TE_MAX_LEADS"] = "6"
+    import thousand_eyes.engine as E
+    from thousand_eyes.models import Finding, ModuleResult
+    from thousand_eyes.registry import ModuleSpec
+
+    async def fake_wmn(client, seed):
+        return ModuleResult(findings=[Finding(
+            kind="account", source="wmn", title="GitLab: " + seed,
+            url="https://gitlab.com/api/v4/users?username=" + seed, snippet="acct",
+            evidence="body_named", tier=1, confidence=1.0,
+            data={"platform": "gitlab", "constellation": ["wmn"]})])
+
+    async def fake_github(client, seed):
+        if seed.lower().startswith("harsha"):
+            return ModuleResult(findings=[Finding(
+                kind="identity", source="github", title="name", snippet="name=Harsha N",
+                tier=1, confidence=1.0, evidence="body_named",
+                data={"class": "name", "value": "Harsha N"})])
+        return ModuleResult()
+
+    original = E.MODULES
+    E.MODULES = [ModuleSpec("github", ("email", "handle"), fake_github, "account", weight=1),
+                 ModuleSpec("wmn", ("handle",), fake_wmn, "account", weight=5)]
+    try:
+        res = await E.Engine(quiet=True, ghost=False, depth=2).run("subject12345@gmail.com", "email")
+    finally:
+        E.MODULES = original
+
+    accts = {str(f.seed): f for f in res.findings if f.kind == "account"}
+    assert "subject12345" in accts, "the email local-part handle must run"
+    assert accts["subject12345"].confidence >= 0.9, "the subject's own handle stays confirmed"
+    for h in ("harshan", "subject_n", "subject.n"):
+        if h in accts:
+            assert accts[h].confidence <= 0.35, h + " is a lattice guess, must be downgraded"
+            assert "speculative" in (accts[h].data.get("attribution") or "")
