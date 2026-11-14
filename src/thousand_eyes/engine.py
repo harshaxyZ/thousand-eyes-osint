@@ -51,6 +51,44 @@ class ScanResult:
         return out
 
 
+
+PUBLIC_MAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com",
+               "yahoo.com", "icloud.com", "me.com", "proton.me", "protonmail.com",
+               "aol.com", "gmx.com", "yandex.com", "mail.ru", "zoho.com", "qq.com"}
+
+
+def derive_next(seed: str, seed_type: str, findings) -> list:
+    """Every confirmed fact is a new seed. This is the wildfire."""
+    out = []
+    known = set()
+    if seed_type == "email":
+        local = seed.split("@")[0].lower()
+        if len(local) >= 3 and local not in ("admin", "info", "mail", "contact", "support"):
+            out.append((local, "handle"))
+            known.add(local)
+        domain = seed.split("@")[-1].lower()
+        if domain not in PUBLIC_MAIL:
+            out.append((domain, "domain"))
+    for f in findings:
+        cls = (f.data or {}).get("class")
+        val = str((f.data or {}).get("value") or "").strip()
+        if cls == "name" and 2 <= len(val) <= 60 and val.lower() not in known:
+            out.append((val, "name"))
+            known.add(val.lower())
+        elif cls == "employer" and val and val.lower() not in known:
+            out.append((val.strip(), "name"))
+            known.add(val.lower())
+    # dedupe, keep order, cap the frontier growth
+    seen, final = set(), []
+    for v, t in out:
+        k = (v.lower(), t)
+        if k in seen:
+            continue
+        seen.add(k)
+        final.append((v, t))
+    return final[:3]
+
+
 class Engine:
     def __init__(self, budget: float = 180.0, depth: int = 2, quiet: bool = False,
                  tor: str = "", url_log: str = "", cache_ttl: int = 86400,
@@ -85,73 +123,98 @@ class Engine:
 
     async def run(self, seed: str, seed_type: str = "email") -> ScanResult:
         result = ScanResult(seed=seed, seed_type=seed_type)
-        specs = self.specs_for(seed_type)
-        if not specs:
-            result.failures.append(("registry", "no modules answer seed type " + seed_type))
-            return result
-
         decoy = ghost_email() if seed_type == "email" else ghost_handle()
-        ghost_specs = specs if self.ghost else []
-        stats = Stats(total_modules=len(specs) + len(ghost_specs))
         deadline = time.time() + self.budget
-        ghost_keys: set = set()
-        ghost_count = 0
-
+        ghost_keys, ghost_count = set(), 0
+        ghost_done = False
+        frontier = [(seed, seed_type, 0)]
+        seen = {(seed.strip().lower(), seed_type)}
+        stats = Stats(0)
         ledger = Ledger()
+
         async with Client(timeout=12.0, url_log=self.url_log, tor=self.tor) as client:
-            with Tracker(stats, quiet=self.quiet) as tracker:
-                tasks = []
-
-                async def _tagged(spec, target_seed, is_ghost, timeout):
-                    res, elapsed = await self._run_one(client, spec, target_seed, timeout)
-                    return spec, is_ghost, res, elapsed
-
-                for spec in specs:
-                    per = max(4.0, min(30.0, self.budget / max(len(specs), 1) * 2))
-                    tasks.append(asyncio.create_task(_tagged(spec, seed, False, per)))
-                for spec in ghost_specs:
-                    tasks.append(asyncio.create_task(_tagged(spec, decoy, True, 15.0)))
-
-                for fut in asyncio.as_completed(tasks):
-                    spec, is_ghost, res, elapsed = await fut
-                    if is_ghost:
-                        ghost_count += len(res.findings)
-                        for f in res.findings:
-                            ghost_keys.add((f.title or "").strip().lower())
-                            ghost_keys.add((f.url or "").strip().lower())
-                        stats.module_done(spec.name + "~ghost", elapsed, 0, "ghost")
-                        tracker.update("ghost control · " + spec.name)
+            tracker = Tracker(stats, quiet=self.quiet)
+            tracker.__enter__()
+            try:
+                while frontier and time.time() < deadline:
+                    cur_seed, cur_type, depth = frontier.pop(0)
+                    specs = self.specs_for(cur_type)
+                    if not specs:
                         continue
-                    if res.skipped:
-                        result.skipped.append((spec.name, res.skipped))
-                        stats.module_done(spec.name, elapsed, 0, "skipped")
-                    elif res.error:
-                        result.failures.append((spec.name, res.error))
-                        stats.module_done(spec.name, elapsed, 0, "error")
-                    else:
-                        for f in res.findings:
-                            f.seed = seed
-                        result.findings.extend(res.findings)
-                        stats.module_done(spec.name, elapsed, len(res.findings), "ok")
-                    result.checked[spec.name] = res.checked
-                    tracker.update(spec.name + " · " + str(len(res.findings)) + " found")
-                    if time.time() > deadline and not is_ghost:
-                        break
+                    stats.total += len(specs)
+                    if depth == 0:
+                        stats.stage = "seed"
+                    tracker.update("lead " + cur_seed + " (" + cur_type + ", depth " + str(depth) + ")")
+
+                    tasks = []
+
+                    async def _tagged(spec, target_seed, is_ghost, timeout):
+                        res, elapsed = await self._run_one(client, spec, target_seed, timeout)
+                        return spec, is_ghost, res, elapsed
+
+                    for spec in specs:
+                        per = max(4.0, min(30.0, self.budget / max(len(specs), 1) * 2))
+                        tasks.append(asyncio.create_task(_tagged(spec, cur_seed, False, per)))
+                    if self.ghost and not ghost_done and cur_type == seed_type:
+                        stats.total += len(specs)
+                        for spec in specs:
+                            tasks.append(asyncio.create_task(_tagged(spec, decoy, True, 15.0)))
+                        ghost_done = True
+
+                    arm_findings = []
+                    for fut in asyncio.as_completed(tasks):
+                        spec, is_ghost, res, elapsed = await fut
+                        if is_ghost:
+                            ghost_count += len(res.findings)
+                            for f in res.findings:
+                                ghost_keys.add((f.title or "").strip().lower())
+                                ghost_keys.add((f.url or "").strip().lower())
+                            stats.module_done(spec.name + "~ghost", elapsed, 0, "ghost")
+                            continue
+                        if res.skipped:
+                            result.skipped.append((spec.name, res.skipped))
+                            stats.module_done(spec.name, elapsed, 0, "skipped")
+                        elif res.error:
+                            result.failures.append((spec.name, res.error))
+                            stats.module_done(spec.name, elapsed, 0, "error")
+                        else:
+                            for f in res.findings:
+                                f.seed = cur_seed
+                            arm_findings.extend(res.findings)
+                            stats.module_done(spec.name, elapsed, len(res.findings), "ok")
+                        result.checked[spec.name] = res.checked
+                        tracker.update(spec.name + " · " + str(len(res.findings)) + " found")
+
+                    result.findings.extend(arm_findings)
+                    if depth < self.depth and time.time() < deadline:
+                        for nxt, ntype in derive_next(cur_seed, cur_type, arm_findings):
+                            key = (nxt.strip().lower(), ntype)
+                            if key in seen or key[1] == seed_type and key[0] == seed.lower():
+                                continue
+                            seen.add(key)
+                            frontier.append((nxt, ntype, depth + 1))
+                            tracker.update("new lead: " + nxt + " (" + ntype + ")")
+            finally:
+                tracker.__exit__()
 
         ledger.add(result.findings, RUN_ID)
         ledger.close()
 
-        result.ghost = {"decoy": decoy, "findings": ghost_count, "modules": len(ghost_specs)}
+        result.ghost = {"decoy": decoy, "findings": ghost_count, "modules": (stats.total if ghost_done else 0)}
         result.findings = self._dedupe(self._filter_ghost(result.findings, ghost_keys, seed))
+        result.skipped = list(dict.fromkeys(result.skipped))
+        result.failures = list(dict.fromkeys(result.failures))
         sites_found = sum(1 for f in result.findings if f.kind == "account")
         result.stats = {
             "elapsed": round(stats.elapsed(), 1),
-            "modules": len(specs),
+            "modules": max(0, stats.total - stats.ghost),
             "ok": stats.ok, "failed": stats.failed, "skipped": stats.skipped,
+            "ghost": stats.ghost,
             "findings": len(result.findings),
             "requests": client.n_requests, "cached": client.n_cached,
             "sites_checked": sum(result.checked.values()) or sites_found,
             "sites_found": sites_found,
+            "leads": len(seen),
         }
         return result
 

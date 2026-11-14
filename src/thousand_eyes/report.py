@@ -57,6 +57,15 @@ def print_report(result, console=None) -> None:
             if f.snippet:
                 out("          " + f.snippet[:96], "dim")
 
+    leads = {}
+    for f in result.findings:
+        leads[f.seed] = leads.get(f.seed, 0) + 1
+    if len(leads) > 1 or result.seed in leads:
+        out()
+        out("  CASCADE (which lead produced what)", "bold magenta")
+        for src, n in sorted(leads.items(), key=lambda kv: -kv[1])[:12]:
+            out("   %-34s %d finding(s)" % (src[:34], n), "dim")
+
     expose = identifiability(result.findings, st.get("sites_checked", 0), st.get("sites_found", 0))
     out()
     out("  IDENTIFIABILITY", "bold magenta")

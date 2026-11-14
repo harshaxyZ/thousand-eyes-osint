@@ -30,7 +30,7 @@ def _load():
     )
     return [
         ModuleSpec("gravatar", ("email",), gravatar, "identity"),
-        ModuleSpec("pgp", ("email", "handle"), pgp_keys, "key"),
+        ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
         ModuleSpec("hudsonrock", ("email",), hudson_rock, "breach"),
         ModuleSpec("xposedornot", ("email",), xposedornot, "breach"),
