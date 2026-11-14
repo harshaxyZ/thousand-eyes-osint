@@ -4,5 +4,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+.pytest_cache/
+.thousand-eyes/
 reports/
-.C:\\Users*
+C:*
