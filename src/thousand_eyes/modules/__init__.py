@@ -56,6 +56,7 @@ crtsh = domain_arm.crtsh
 rdap_domain = domain_arm.rdap_domain
 urlscan = domain_arm.urlscan
 internetdb = domain_arm.internetdb
+hackertarget = domain_arm.hackertarget
 
 # ambient / search
 wayback = ambient.wayback

@@ -322,3 +322,27 @@ async def test_sec_fulltext_is_a_mention_not_an_identity():
     empty = {"hits": {"total": {"value": 0}, "hits": []}}
     r2 = await sec_fulltext(FakeClient(empty), "Zzq998877Nonexistent")
     assert r2.findings == []
+
+
+@pytest.mark.asyncio
+async def test_hackertarget_flags_off_cdn_origin():
+    """hackertarget passive DNS discriminates a real domain from a fabricated
+    one, and flags any host resolving OFF the shared CDN's edge ranges (the
+    direct-to-origin / WAF-bypass signal)."""
+    from thousand_eyes.modules import hackertarget
+
+    class FakeClient:
+        def __init__(self, text): self.text = text
+        async def get_text(self, url, params=None, **kw): return self.text
+
+    real = ("webuildnow.in,104.21.78.63\n"
+            "mail.webuildnow.in,61.12.77.22\n"
+            "www.webuildnow.in,172.67.217.110\n")
+    r = await hackertarget(FakeClient(real), "webuildnow.in")
+    by_host = {f.data["value"]: f for f in r.findings}
+    assert by_host["mail.webuildnow.in"].data["origin_exposed"] is True
+    assert by_host["www.webuildnow.in"].data["origin_exposed"] is False
+    assert by_host["webuildnow.in"].data["origin_exposed"] is False
+
+    r2 = await hackertarget(FakeClient("error invalid host"), "zzq998877nonexistent.invalid")
+    assert r2.findings == []

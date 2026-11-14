@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import ipaddress
+
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
 
@@ -93,6 +95,57 @@ async def urlscan(client: Client, seed: str) -> ModuleResult:
                            snippet="server=" + str(page.get("server")) + " ip=" + str(page.get("ip")),
                            tier=3, data={"class": "http"}))
     return ModuleResult(findings=out, checked=max(1, len(results)))
+
+
+# Cloudflare's published edge ranges (subset that matters for CDN detection).
+_CF_RANGES = [ipaddress.ip_network(n) for n in (
+    "104.16.0.0/13", "172.64.0.0/13", "104.24.0.0/14", "162.158.0.0/15",
+    "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22",
+    "141.101.64.0/18", "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20",
+    "197.234.240.0/22", "198.41.128.0/17", "131.0.72.0/22",
+)]
+
+
+def _behind_cf(ip: str) -> bool:
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(a in n for n in _CF_RANGES)
+
+
+async def hackertarget(client: Client, seed: str) -> ModuleResult:
+    """Passive-DNS host search (keyless). Control-verified to discriminate: the
+    operator's real domain returns its recorded hosts, a reserved .invalid domain
+    returns "error invalid host". Flags any subdomain resolving to an IP OUTSIDE
+    the shared CDN's ranges - that host bypasses the CDN/WAF and is the classic
+    origin-exposure signal."""
+    domain = _d(seed)
+    url = "https://api.hackertarget.com/hostsearch/"
+    try:
+        text = await client.get_text(url, params={"q": domain}, timeout=30.0)
+    except Exception as exc:
+        return ModuleResult(error="hackertarget: " + describe(exc))
+    out = []
+    for line in (text or "").splitlines():
+        host, _, ip = line.partition(",")
+        host, ip = host.strip(), ip.strip()
+        if not host or not ip:
+            continue
+        try:
+            ipaddress.ip_address(ip)
+        except ValueError:
+            continue
+        exposed = not _behind_cf(ip)
+        out.append(Finding(
+            kind="signal", source="hackertarget",
+            title=("origin IP exposed: " if exposed else "host: ") + host,
+            url="https://api.hackertarget.com/hostsearch/?q=" + domain,
+            snippet=("%s -> %s%s" % (host, ip,
+                     " (not on the CDN edge; direct-to-origin possible)" if exposed else " (CDN edge)")),
+            tier=2 if exposed else 3,
+            data={"class": "infra", "value": host, "ip": ip, "origin_exposed": exposed}))
+    return ModuleResult(findings=out)
 
 
 async def internetdb(client: Client, seed: str) -> ModuleResult:
