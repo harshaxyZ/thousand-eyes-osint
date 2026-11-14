@@ -346,3 +346,30 @@ async def test_hackertarget_flags_off_cdn_origin():
 
     r2 = await hackertarget(FakeClient("error invalid host"), "zzq998877nonexistent.invalid")
     assert r2.findings == []
+
+
+def test_ledger_verify_catches_a_single_tampered_snippet(tmp_path):
+    """The evidence ledger's whole job is to make a post-run edit detectable. This
+    is the load-bearing honesty claim of the product: verify() must pass a clean
+    ledger and flag EXACTLY the tampered line, not silently accept it."""
+    import json as _json
+    from thousand_eyes.ledger import Ledger, verify
+    from thousand_eyes.models import Finding
+
+    led = Ledger(str(tmp_path / "l.jsonl"))
+    led.add([Finding(kind="account", source="github", title="acct", url="https://github.com/x",
+                     snippet="real snippet", evidence="body_named"),
+             Finding(kind="signal", source="crtsh", title="crt", url="https://crt.sh",
+                     snippet="cert row", evidence="handle_only")], "run-1")
+    led.close()
+
+    ok, bad, legacy, total = verify(str(tmp_path / "l.jsonl"))
+    assert (ok, bad, legacy, total) == (2, 0, 0, 2), "a clean ledger must verify fully"
+
+    # tamper exactly one snippet
+    lines = (tmp_path / "l.jsonl").read_text(encoding="utf-8").splitlines()
+    row = _json.loads(lines[0]); row["snippet"] = "EDITED"; lines[0] = _json.dumps(row)
+    (tmp_path / "l.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    ok2, bad2, _, total2 = verify(str(tmp_path / "l.jsonl"))
+    assert bad2 == 1 and ok2 == 1 and total2 == 2, "verify must flag exactly the edited line"
