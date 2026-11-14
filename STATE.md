@@ -40,6 +40,17 @@
   tool has surfaced on the operator's own identity - the sweep works where maigret reported a Dribbble
   hit that returns 404 today.
 
+## Dark web: UNVERIFIED, not shipped as coverage
+
+Tested both paths on 2026-11-14:
+- clearnet `ahmia.fi/search/?q=paypal` -> **302, 0 bytes**, twice
+- Tor `socks5://127.0.0.1:9050`, redirects followed -> **200 but 4,735 bytes**, final URL `https://ahmia.fi/`,
+  **0** occurrences of `class="result"` / `/search/redirect` / `<h4>` / `No results`
+
+Ahmia serves its homepage instead of results to this IP and over Tor. The module now returns an explicit
+gap with the byte count and reason. **No dark-web coverage is claimed.** Any future dark-web claim needs
+a working index (self-hosted Ahmia, Torch) and the same control query (a term guaranteed to have hits).
+
 ## Known gaps (next session)
 
 1. `gdelt` returns 429 from this IP — needs a retry/backoff or a different endpoint.
