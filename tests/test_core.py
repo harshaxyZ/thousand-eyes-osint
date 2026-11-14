@@ -120,3 +120,19 @@ def test_derive_next_is_bounded_and_typed():
     types = {t for _v, t in out}
     assert types <= {"handle", "name", "domain"}
     assert out[0][1] == "handle"
+
+
+@pytest.mark.asyncio
+async def test_huggingface_refuses_a_handle_it_cannot_corroborate():
+    """A JSON object for any handle is not evidence of an account. Regression
+    test for the fake-seed finding that got through on 2026-11-14."""
+    from thousand_eyes.modules import devplatforms
+
+    class FakeClient:
+        async def get_json(self, url, **kw):
+            if "/models" in url:
+                return []
+            return {"user": "whatever", "fullname": None, "bio": None}
+
+    res = await devplatforms.huggingface(FakeClient(), "zzq998877nonexistent4412")
+    assert res.findings == []

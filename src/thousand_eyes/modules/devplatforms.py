@@ -36,12 +36,17 @@ async def huggingface(client: Client, seed: str) -> ModuleResult:
         user = None
     if not isinstance(user, dict):
         return ModuleResult()
-    u = user.get("user") or handle
-    if not isinstance(u, str) or not u:
+    u = str(user.get("user") or "")
+    # The users endpoint answers with a JSON object for ANY handle. Without a
+    # corroborating field this is not a profile - reporting it would be the
+    # templated-URL lie that gosearch and findme were killed for.
+    corp = [user.get(k) for k in ("fullname", "name", "bio", "numModels", "numDatasets")]
+    if not u or u.lower() != handle.lower() or not any(corp):
         return ModuleResult()
     out = [Finding(kind="account", source="huggingface", title="huggingface.co/" + u,
                    url="https://huggingface.co/" + u,
-                   snippet="profile present; fullname=" + str(user.get("fullname"))[:60],
+                   snippet="profile corroborated: fullname=" + str(user.get("fullname"))[:50] +
+                           " models=" + str(user.get("numModels")),
                    tier=2, data={"platform": "huggingface", "constellation": ["huggingface"]})]
     if len(str(user.get("fullname") or "")) > 2:
         out.append(Finding(kind="identity", source="huggingface", title="HuggingFace full name",
