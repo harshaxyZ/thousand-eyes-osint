@@ -19,6 +19,13 @@ async def gravatar(client: Client, seed: str) -> ModuleResult:
         return ModuleResult()
     out = []
     for entry in data.get("entry") or []:
+        # the avatar itself is a pivot: reverse-image it to find other profiles
+        thumb = entry.get("thumbnailUrl") or ("https://www.gravatar.com/avatar/" + digest + "?s=200")
+        out.append(Finding(kind="signal", source="gravatar", title="avatar image",
+                           url=thumb if thumb.startswith("http") else
+                               "https://www.gravatar.com/avatar/" + digest + "?s=200",
+                           snippet="gravatar profile image", tier=2,
+                           data={"class": "image", "value": digest}))
         name = entry.get("displayName")
         if name:
             out.append(Finding(kind="identity", source="gravatar", title="Gravatar name", url=url,

@@ -102,6 +102,8 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
             out.append((domain, "domain"))
     for f in findings:
         cls = (f.data or {}).get("class")
+        if cls == "image" and (f.url or "").startswith("http"):
+            out.append((f.url, "image"))
         val = str((f.data or {}).get("value") or "").strip()
         if cls == "name" and 2 <= len(val) <= 60 and val.lower() not in known:
             # VARIANT LATTICE: a human's handle is a mutation of their name.

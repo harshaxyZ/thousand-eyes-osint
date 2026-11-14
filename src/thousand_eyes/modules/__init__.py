@@ -1,6 +1,6 @@
 """Module namespace - flat re-export so the registry stays one readable list."""
 
-from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm, tools_arm, dark_arm, commit_arm, academic, devplatforms, search_arm
+from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm, tools_arm, dark_arm, commit_arm, academic, devplatforms, search_arm, image_arm
 from . import circadian as _circ
 
 gravatar = email_arm.gravatar
@@ -64,3 +64,5 @@ semantic_scholar = devplatforms.semantic_scholar
 
 brave = search_arm.brave
 brave_dorks = search_arm.brave_dorks
+
+yandex_reverse = image_arm.yandex_reverse
