@@ -85,7 +85,9 @@ async def user_scanner(client: Client, seed: str) -> ModuleResult:
             kind="account", source="user-scanner", title=site + ": " + seed,
             url="", snippet="[" + site + "] registration check returned: Registered",
             evidence="body_named", tier=2,
-            data={"platform": site, "constellation": ["user-scanner"]}))
+            data={"platform": site, "constellation": ["user-scanner"],
+                  "url_resolved": False,
+                  "note": "registration confirmed by the site's own check; profile URL not resolved"}))
 
     hits = len(set(f.data.get("platform") for f in found))
     skipped = 0

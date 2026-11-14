@@ -129,11 +129,14 @@ def print_report(result, console=None) -> None:
     out("  DOSSIER", "bold magenta")
     out("   IDENTITY   " + (", ".join(list(dict.fromkeys(names)))[:84] if names else "no confirmed name"))
     out("   GEOGRAPHY  " + (", ".join(list(dict.fromkeys(geos)))[:84] if geos else "no confirmed location"))
+    unresolved = sum(1 for f in accts if (f.data or {}).get("url_resolved") is False)
     out("   ACCOUNTS   %d confirmed%s" % (len(accts), ("  e.g. " + ", ".join(
         list(dict.fromkeys(f.data.get("platform") or f.title for f in accts[:5])))[:64]) if accts else ""))
     out("   BREACHES   " + (("%d records: " % len(breaches)) +
         ", ".join(dict.fromkeys(str(f.data.get("breach") or f.title) for f in breaches[:5]))[:72]
         if breaches else "no breach records"))
+    if unresolved:
+        out("              %d of them are registration-confirmed without a resolved profile URL" % unresolved, "dim")
     out("   RECORDS    %d public-record hit(s)" % len(records))
     out("   EXPOSURE   %d ambient/hosted mention(s)" % len(exposure))
 
