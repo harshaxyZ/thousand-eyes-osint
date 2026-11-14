@@ -32,9 +32,11 @@ def print_report(result, console=None) -> None:
 
     # these feed both the dossier and the adversary replay - define once, early
     names = [str((f.data or {}).get("value")) for f in result.findings
-             if (f.data or {}).get("class") == "name" and f.data.get("value")]
+             if (f.data or {}).get("class") == "name" and f.data.get("value")
+             and f.confidence >= 0.8]
     geos = [str((f.data or {}).get("value")) for f in result.findings
-            if (f.data or {}).get("class") == "geo" and f.data.get("value")]
+            if (f.data or {}).get("class") == "geo" and f.data.get("value")
+            and f.confidence >= 0.8]
     accts = [f for f in result.findings if f.kind == "account"]
     breaches = [f for f in result.findings if f.kind == "breach"]
     exposure = [f for f in result.findings if f.kind == "exposure"]

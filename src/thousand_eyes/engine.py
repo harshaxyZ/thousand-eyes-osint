@@ -231,6 +231,21 @@ class Engine:
                         result.checked[spec.name] = res.checked
                         tracker.update(spec.name + " · " + str(len(res.findings)) + " found")
 
+                    # A fact learned from a DERIVED lead is not a fact about the seed.
+                    # The cascade derives handles from a name ("torvalds" -> "linus"),
+                    # and another platform may have a different person holding that
+                    # handle. Their display name (e.g. "Hemant") is then a stranger's
+                    # name, not the subject's. Downgrade identity evidence on any
+                    # lead below the seed so it can never read as confirmed.
+                    if depth > 0:
+                        from .models import EVIDENCE_WEIGHT as _W
+                        for f in arm_findings:
+                            if (f.data or {}).get("class") in ("name", "geo") and f.evidence == "body_named":
+                                f.evidence = "handle_only"
+                                f.confidence = min(f.confidence, _W["handle_only"])
+                                f.tier = 3
+                                f.data["attribution"] = "derived-lead: may be a different person"
+                                f.data["derived_from"] = cur_seed
                     result.findings.extend(arm_findings)
                     if depth < self.depth and time.time() < deadline and len(seen) < max_leads:
                         for nxt, ntype in derive_next(cur_seed, cur_type, arm_findings):

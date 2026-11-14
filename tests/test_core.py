@@ -136,3 +136,31 @@ async def test_huggingface_refuses_a_handle_it_cannot_corroborate():
 
     res = await devplatforms.huggingface(FakeClient(), "zzq998877nonexistent4412")
     assert res.findings == []
+
+
+@pytest.mark.asyncio
+async def test_derived_lead_identity_is_downgraded():
+    """A name found on a DERIVED handle must never read as a confirmed fact
+    about the seed. Regression test for 'Hemant' appearing on a torvalds run.
+    """
+    async def fake_module(client, seed):
+        return ModuleResult(findings=[
+            Finding(kind="identity", source="x", title="name", snippet="n=Stranger",
+                    evidence="body_named", tier=1, data={"class": "name", "value": "Stranger"}),
+            Finding(kind="account", source="x", title="acct", snippet="ok",
+                    evidence="body_named", tier=2, data={"platform": "x"}),
+        ])
+
+    from thousand_eyes.registry import ModuleSpec
+    import thousand_eyes.engine as E
+    original = E.MODULES
+    E.MODULES = [ModuleSpec("fake", ("handle",), fake_module, "identity")]
+    try:
+        res = await Engine(quiet=True, ghost=False, depth=2).run("seedhandle", "handle")
+    finally:
+        E.MODULES = original
+    names = [f for f in res.findings if (f.data or {}).get("class") == "name"]
+    assert names, "the module's name finding should still be present"
+    for f in names:
+        assert f.evidence == "handle_only", "derived identity must not stay body_named"
+        assert f.confidence <= 0.35
