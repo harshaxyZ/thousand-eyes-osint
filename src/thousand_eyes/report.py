@@ -8,7 +8,7 @@ import os
 import time
 
 from .engine import RUN_ID
-from .score import constellation, identifiability
+from .score import constellation, correlate, identifiability
 
 TIER_LABEL = {
     "identity": "IDENTITY", "key": "KEYS", "account": "ACCOUNTS", "breach": "BREACHES",
@@ -75,6 +75,15 @@ def print_report(result, console=None) -> None:
         out("  CASCADE (which lead produced what)", "bold magenta")
         for src, n in sorted(leads.items(), key=lambda kv: -kv[1])[:12]:
             out("   %-34s %d finding(s)" % (src[:34], n), "dim")
+
+    # ---- CONNECTED DOTS: which accounts plausibly belong to one human ----
+    corr = correlate(result.findings)
+    if corr["links"]:
+        out()
+        out("  CONNECTED DOTS (evidence stated for every link)", "bold magenta")
+        for l in corr["links"][:6]:
+            who = ", ".join(l.get("platforms") or l.get("sources") or [])[:52]
+            out("   %.2f %-14s %-22s <- %s" % (l["score"], l["type"], str(l["value"])[:22], who))
 
     # ---- ADVERSARY REPLAY: what an attacker gets, in the order they'd ask ----
     steps = []

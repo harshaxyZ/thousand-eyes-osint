@@ -77,6 +77,52 @@ def _verdict(score: float, anchors: int) -> str:
     return band + " - an attacker needs 2 independent anchors to identify you; this run found " + str(anchors) + "."
 
 
+def correlate(findings) -> list:
+    """Connect the dots: link accounts that share a handle or an evidence anchor.
+
+    Two accounts on different platforms carrying the SAME handle are a
+    handle-reuse candidate (0.35), not a proof. Two accounts whose bodies name
+    the same real name or the same linked profile get the stronger class. This
+    is the only place the tool states that accounts belong together, and it
+    always states WHICH evidence earned the link.
+    """
+    import re
+    accts = [f for f in findings if f.kind == "account"]
+    by_platform = {}
+    for f in accts:
+        plat = str((f.data or {}).get("platform") or f.source)
+        by_platform.setdefault(plat, []).append(f)
+
+    # 1. handle reuse across platforms (weak, explicit)
+    handle_groups = {}
+    for f in accts:
+        m = re.search(r"([A-Za-z0-9_.\-]{3,40})\s*$", str(f.title or ""))
+        h = (m.group(1).lower() if m else "")
+        if h:
+            handle_groups.setdefault(h, set()).add(str((f.data or {}).get("platform") or f.source))
+    reuse = [{"handle": h, "platforms": sorted(p)} for h, p in handle_groups.items() if len(p) >= 2]
+
+    # 2. same confirmed name appearing on more than one platform (stronger)
+    by_name = {}
+    for f in findings:
+        if (f.data or {}).get("class") == "name":
+            v = str((f.data or {}).get("value") or "").strip()
+            if len(v) >= 3:
+                by_name.setdefault(v.lower(), set()).add(f.source)
+    shared_names = [{"name": n, "sources": sorted(s)}
+                    for n, s in by_name.items() if len(s) >= 2]
+
+    links = []
+    for r in reuse:
+        links.append({"type": "handle_reuse", "value": r["handle"],
+                      "platforms": r["platforms"], "evidence": "handle_only", "score": 0.35})
+    for n in shared_names:
+        links.append({"type": "shared_name", "value": n["name"],
+                      "sources": n["sources"], "evidence": "body_named", "score": 0.95})
+    links.sort(key=lambda x: -x["score"])
+    return {"links": links, "platforms_seen": sorted(by_platform), "reuse_count": len(reuse)}
+
+
 def constellation(findings) -> list:
     classes: dict = {}
     for f in findings:
