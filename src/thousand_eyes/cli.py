@@ -71,6 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-banner", action="store_true")
     p.add_argument("--no-ghost", action="store_true")
     p.add_argument("--quiet", action="store_true")
+    p.add_argument("--verify", metavar="LEDGER", default="",
+                   help="recompute the sha256 of every finding in a ledger file")
     p.add_argument("--version", action="version", version="thousand-eyes " + __version__)
     return p
 
@@ -93,6 +95,14 @@ async def _run(args, seed: str, seed_type: str) -> int:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
+    if args.verify:
+        from .ledger import verify
+        ok, bad, legacy, total = verify(args.verify)
+        _say("  ledger " + args.verify)
+        _say("  " + str(ok) + " verified · " + str(bad) + " tampered · " +
+             str(legacy) + " legacy (pre-v2, not recomputable) · " + str(total) + " total",
+             "green" if bad == 0 else "red")
+        return 0 if bad == 0 else 1
     if not args.no_banner and sys.stdout.isatty():
         banner_result()
     seed = args.seed
