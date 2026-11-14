@@ -52,6 +52,37 @@ class ScanResult:
 
 
 
+
+
+def lattice(name: str) -> list:
+    """Handle candidates derived from a confirmed display name.
+
+    subject12345 / subject1218 both came from one human called Harsha; this is
+    how a name becomes the set of handles worth testing. Nothing here is ever
+    reported - the candidates must be confirmed by a site's own hit rule.
+    """
+    import re as _re
+    parts = [p for p in _re.split(r"[^A-Za-z0-9]+", name.lower()) if p.isalnum() and p]
+    if not parts:
+        return []
+    joined = "".join(parts)
+    if len(joined) < 5 or len(joined) > 20:
+        return []
+    cands = [joined]
+    if len(parts) >= 2:
+        cands.append(parts[0] + parts[-1])          # harsha + patel
+        cands.append(parts[0][0] + parts[-1])       # hpatel
+        cands.append(parts[0] + "_" + parts[-1])
+        cands.append(parts[0] + "." + parts[-1])
+    cands.append(parts[0] + "_")
+    seen, out = set(), []
+    for c in cands:
+        if 4 <= len(c) <= 24 and c not in seen and c.isascii():
+            seen.add(c)
+            out.append(c)
+    return out[:3]
+
+
 PUBLIC_MAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com",
                "yahoo.com", "icloud.com", "me.com", "proton.me", "protonmail.com",
                "aol.com", "gmx.com", "yandex.com", "mail.ru", "zoho.com", "qq.com"}
@@ -73,7 +104,13 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
         cls = (f.data or {}).get("class")
         val = str((f.data or {}).get("value") or "").strip()
         if cls == "name" and 2 <= len(val) <= 60 and val.lower() not in known:
-            out.append((val, "name"))
+            # VARIANT LATTICE: a human's handle is a mutation of their name.
+            # Only ASCII, only >=5 chars, capped - and every candidate still has
+            # to be confirmed by a site's own hit rule before it becomes a finding.
+            for cand in lattice(val):
+                if cand not in known:
+                    out.append((cand, "handle"))
+                    known.add(cand)
             known.add(val.lower())
         elif cls == "employer" and val and val.lower() not in known:
             out.append((val.strip(), "name"))
