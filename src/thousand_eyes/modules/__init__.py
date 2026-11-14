@@ -1,6 +1,6 @@
 """Module namespace - flat re-export so the registry stays one readable list."""
 
-from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm
+from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm, tools_arm, dark_arm
 
 gravatar = email_arm.gravatar
 pgp_keys = email_arm.pgp_keys
@@ -45,3 +45,7 @@ codeberg = social_arm.codeberg
 devto = social_arm.devto
 steam = social_arm.steam
 namemc = social_arm.namemc
+
+user_scanner = tools_arm.user_scanner
+
+ransomware = dark_arm.ransomware

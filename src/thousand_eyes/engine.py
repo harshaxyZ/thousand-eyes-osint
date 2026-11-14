@@ -153,13 +153,17 @@ class Engine:
                         return spec, is_ghost, res, elapsed
 
                     for spec in specs:
-                        floor = 75.0 if spec.weight > 1 else 6.0
-                        ceil = 120.0 if spec.weight > 1 else 30.0
+                        floor = 240.0 if spec.weight >= 5 else 75.0 if spec.weight > 1 else 6.0
+                        ceil = 300.0 if spec.weight >= 5 else 120.0 if spec.weight > 1 else 30.0
                         per = max(floor, min(ceil, self.budget / max(len(specs), 1) * 2))
                         tasks.append(asyncio.create_task(_tagged(spec, cur_seed, False, per)))
                     if self.ghost and not ghost_done and cur_type == seed_type:
-                        stats.total += len(specs)
-                        for spec in specs:
+                        # Heavy tools (weight>=5) spawn their own processes; running a second
+                        # instance as the decoy corrupts both. They are excluded from the
+                        # ghost pass and rely on the URL/token filters instead.
+                        ghost_specs = [x for x in specs if x.weight < 5]
+                        stats.total += len(ghost_specs)
+                        for spec in ghost_specs:
                             tasks.append(asyncio.create_task(_tagged(spec, decoy, True, 15.0)))
                         ghost_done = True
 
@@ -199,6 +203,12 @@ class Engine:
             finally:
                 tracker.__exit__()
 
+        from .snapshots import diff as _snapshot_diff
+        try:
+            timeline = _snapshot_diff(seed, result.findings, [x.name for x in self.specs_for(seed_type)])
+            result.findings.extend(timeline)
+        except Exception:
+            timeline = []
         ledger.add(result.findings, RUN_ID)
         ledger.close()
 
