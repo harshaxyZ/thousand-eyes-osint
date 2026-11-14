@@ -27,7 +27,7 @@ def _load():
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
-        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian, github_commits,
+        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian, github_commits, openalex,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -70,6 +70,7 @@ def _load():
         ModuleSpec("opensanctions", ("name",), opensanctions, "record"),
         ModuleSpec("gleif", ("name", "domain"), gleif, "record"),
         ModuleSpec("orcid", ("name",), orcid, "record"),
+        ModuleSpec("openalex", ("name",), openalex, "record"),
         ModuleSpec("gdelt", ("name", "handle"), gdelt, "exposure"),
         ModuleSpec("courtlistener", ("name",), courtlistener, "record"),
     ]
