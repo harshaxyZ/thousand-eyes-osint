@@ -1,0 +1,73 @@
+"""Regional search - Naver, keyless.
+
+Measured 2026-11-14 with a negative control:
+  query=webuildnow                  -> 200, 152KB, 82 control-string hits, 12 external anchors
+  query=zzq998877nonexistent4412xq  -> 200,  75KB, 49 echoed hits,  0 external anchors
+
+The echo is the trap: Naver repeats the query in its own furniture, so "the page contains
+the word" proves nothing. Only an external result anchor counts, and the result must carry
+the seed itself - the real query produced github.com/harshaxyZ and an article about a
+different company called "BuildNow", which the token check rejects.
+"""
+
+from __future__ import annotations
+
+import re
+from urllib.parse import urlparse
+
+from ..http import Client, describe
+from ..models import Finding, ModuleResult
+
+NAVER = "https://search.naver.com/search.naver"
+ANCHOR = re.compile(r'<a[^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>', re.S)
+SKIP = ("naver.com", "pstatic.net", "naver.net")
+
+
+def _clean(t: str) -> str:
+    return re.sub(r"<[^>]+>", "", t).replace("&amp;", "&").strip()
+
+
+async def naver(client: Client, seed: str) -> ModuleResult:
+    try:
+        resp = await client.get(NAVER, params={"query": seed}, cache=False, timeout=25.0)
+    except Exception as exc:
+        return ModuleResult(error="naver: " + describe(exc))
+    if resp.status_code in (403, 429):
+        return ModuleResult(error="naver: HTTP " + str(resp.status_code) + " (rate limited)")
+    if resp.status_code != 200:
+        return ModuleResult(error="naver: HTTP " + str(resp.status_code))
+    body = resp.text
+
+    # The seed may be a domain ("webuildnow.in") or a handle. A result URL rarely
+    # repeats the full dotted form, so match meaningful tokens instead - but keep
+    # them >=4 chars so "com" or "www" cannot make an unrelated hit look relevant.
+    raw_needle = seed.lower().lstrip("@")
+    tokens = [t for t in re.split(r"[^a-z0-9]+", raw_needle) if len(t) >= 4 and t not in ("www", "com", "net", "org")]
+    ext, out = 0, []
+    seen = set()
+    for raw, label in ANCHOR.findall(body):
+        host = urlparse(raw).netloc.lower()
+        if not host or any(s in host for s in SKIP):
+            continue
+        ext += 1
+        title = _clean(label)[:110]
+        blob = (title + " " + raw).lower()
+        if tokens and not any(t in blob for t in tokens):
+            continue
+        if raw in seen:
+            continue
+        seen.add(raw)
+        out.append(Finding(kind="exposure", source="naver",
+                           title="mention: " + (title or host[:50]), url=raw,
+                           snippet="Naver result for the query", tier=3,
+                           data={"class": "webmention", "engine": "naver"}))
+        if len(out) >= 10:
+            break
+
+    if ext == 0:
+        return ModuleResult(error="naver: page had 0 external result anchors - no results or a "
+                                  "challenge page, not a negative")
+    if not out:
+        return ModuleResult(error="naver: " + str(ext) + " external anchors, none carried the seed - "
+                                  "results exist but cannot be attributed, not a negative")
+    return ModuleResult(findings=out, checked=max(1, ext))

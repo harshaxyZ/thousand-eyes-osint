@@ -27,7 +27,7 @@ def _load():
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
-        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian, github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks, yandex_reverse,
+        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian, github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks, yandex_reverse, naver,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -64,6 +64,7 @@ def _load():
         ModuleSpec("internetdb", ("domain",), internetdb, "signal"),
         ModuleSpec("wayback", ("domain", "handle", "email"), wayback, "exposure"),
         ModuleSpec("ahmia", ("email", "handle"), ahmia, "exposure"),
+        ModuleSpec("naver", ("email", "handle", "domain", "name"), naver, "exposure", weight=2),
         ModuleSpec("brave", ("email", "handle", "domain", "name"), brave, "exposure", weight=2),
         ModuleSpec("yandex_reverse", ("image",), yandex_reverse, "exposure", weight=3),
         ModuleSpec("brave_dorks", ("email", "handle"), brave_dorks, "exposure", weight=3),
