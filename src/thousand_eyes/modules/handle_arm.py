@@ -32,6 +32,15 @@ async def github_user(client: Client, seed: str) -> ModuleResult:
         m = _re.search(r'<span class="p-name[^"]*"[^>]*>([^<]+)</span>', page) or \
             _re.search(r'<meta property="og:title" content="([^"]+)"', page)
         if not m:
+            # Distinguish "this handle has no GitHub account" from a rate limit.
+            # github.com/<handle> returns 404 for a non-existent user, and calling
+            # that a gap would hide a true negative behind a failure.
+            try:
+                probe = await client.get("https://github.com/" + handle, timeout=12.0)
+                if probe.status_code == 404:
+                    return ModuleResult()      # no such user: a real negative
+            except Exception:
+                pass
             return ModuleResult(error="github: rate limited, and no identity fields in the html fallback")
         name = m.group(1).strip()
         out = [Finding(kind="identity", source="github", title="GitHub real name (html fallback)",
