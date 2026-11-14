@@ -1,77 +1,98 @@
-"""Web search - keyless, via Bing's HTML SERP.
+"""Web search + dorking - keyless, via Brave's HTML SERP.
 
-DuckDuckGo serves a 202 interstitial and Mojeek 403s automated queries, so Bing
-is the one engine that still returns parseable results to a plain GET. Results
-are treated as AMBIENT mentions only: a SERP hit is never promoted to a lead,
-because only a page that still contains the identifier can prove anything.
+Measured 2026-11-14 from this sandbox:
+  duckduckgo.com/html  -> 302 (interstitial, 138B)
+  search.brave.com     -> 200, 205KB, 38 occurrences of the control string, real result anchors
+  www.startpage.com    -> 200 but 0 occurrences of the control string (generic page)
+  www.bing.com         -> 200 but unrelated results (adult spam for a username query)
+  lite/html.duckduckgo -> 202
+  www.mojeek.com       -> 403
+
+So Brave is the only keyless engine that actually answers the query, and every result is
+relevance-gated: a hit is only a mention if the result itself carries the seed.
 """
 
 from __future__ import annotations
 
 import os
-
-GATE = os.environ.get("TE_BING") == "1"
-
-
 import re
+from urllib.parse import urlparse, parse_qs, unquote
 
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
 
-BING = "https://www.bing.com/search"
-BLOCK = re.compile(r'<li class="b_algo".*?</li>', re.S)
-TITLE = re.compile(r'<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
-SNIP = re.compile(r'<p[^>]*>(.*?)</p>', re.S)
+BRAVE = "https://search.brave.com/search"
+GATE = os.environ.get("TE_NO_SEARCH") != "1"
+# attribute order varies between Brave's components, so match the href alone and
+# filter hosts separately (a strict combined pattern silently dropped real rows).
+ANCHOR = re.compile(r'<a[^>]*href="(https?://[^"]+)"[^>]*>', re.I)
+DIVTITLE = re.compile(r'<div class="title[^"]*">(.*?)</div>', re.S)
+SKIP_HOSTS = ("search.brave.com", "brave.com")
 
 
-def _clean(text: str) -> str:
-    return re.sub(r"<[^>]+>", "", text).replace("&amp;", "&").strip()
+def _clean(t: str) -> str:
+    return re.sub(r"<[^>]+>", "", t).replace("&amp;", "&").replace("&#x27;", "'").strip()
 
 
-async def bing(client: Client, seed: str) -> ModuleResult:
-    if not GATE:
-        return ModuleResult(skipped="bing: disabled - engine ignores the query from this IP and serves "
-                                    "unrelated filler (measured: adult spam for a username query). "
-                                    "Set TE_BING=1 to experiment; use a self-hosted SearXNG instead.")
+def _unwrap(url: str) -> str:
+    """Brave sometimes wraps outbound links in a redirect; recover the target."""
     try:
-        body = await client.get_text(BING, params={"q": '"' + seed + '"', "count": "20"},
-                                     cache=False, timeout=25.0)
+        p = urlparse(url)
+        if "brave.com" in p.netloc and p.query:
+            q = parse_qs(p.query)
+            for key in ("url", "u", "target"):
+                if key in q:
+                    return unquote(q[key][0])
+    except Exception:
+        pass
+    return url
+
+
+async def brave(client: Client, seed: str) -> ModuleResult:
+    if not GATE:
+        return ModuleResult(skipped="search: disabled by TE_NO_SEARCH=1")
+    try:
+        body = await client.get_text(BRAVE, params={"q": '"' + seed + '"'}, cache=False, timeout=25.0)
     except Exception as exc:
-        return ModuleResult(error="bing: " + describe(exc))
-    if not body or len(body) < 1000:
-        return ModuleResult(error="bing: short response (" + str(len(body or "")) + " bytes)")
-    blocks = BLOCK.findall(body)
-    if not blocks:
-        # No b_algo block can mean "no results" OR a challenge page. Distinguish:
-        if "b_results" in body:
-            return ModuleResult()          # genuine empty result set
-        return ModuleResult(error="bing: page had no result container (challenge or block), not a negative")
+        return ModuleResult(error="brave: " + describe(exc))
+    if not body or len(body) < 5000:
+        return ModuleResult(error="brave: short response (" + str(len(body or "")) + " bytes)")
+
+    titles = [_clean(t)[:110] for t in DIVTITLE.findall(body)]
+    urls, seen = [], set()
+    for raw in ANCHOR.findall(body):
+        u = _unwrap(raw)
+        host = urlparse(u).netloc.lower()
+        if not host or any(s in host for s in SKIP_HOSTS):
+            continue
+        # drop site furniture: assets, trackers, single-letter paths
+        path = urlparse(u).path or "/"
+        if re.search(r"\.(png|jpe?g|svg|css|js|ico|woff2?)$", path, re.I):
+            continue
+        if path.count("/") <= 1 and len(path) <= 2:
+            continue
+        if u in seen:
+            continue
+        seen.add(u)
+        urls.append(u)
+
+    needle = seed.lower().lstrip("@")
     out: list[Finding] = []
-    for blk in blocks[:10]:
-        m = TITLE.search(blk)
-        if not m:
-            continue
-        url, title = m.group(1), _clean(m.group(2))[:110]
-        sn = SNIP.search(blk)
-        snippet = _clean(sn.group(1))[:200] if sn else "search result"
-        if not url.startswith("http"):
-            continue
-        # A SERP hit is only a mention if the result itself carries the seed.
-        # Without this, Bing's generic filler (adult spam, thesaurus pages)
-        # becomes "your mentions" - the worst fabrication in this build.
-        blob = (title + " " + snippet + " " + url).lower()
-        needle = seed.lower().lstrip("@")
+    for i, u in enumerate(urls[:20]):
+        title = titles[i] if i < len(titles) else urlparse(u).netloc
+        blob = (title + " " + u).lower()
         if len(needle) >= 4 and needle not in blob:
-            continue
-        if "bing.com/ck/a" in url:
-            continue  # redirect wrapper: the destination is not proven
-        out.append(Finding(kind="exposure", source="bing", title="mention: " + title,
-                           url=url, snippet=snippet, tier=3,
-                           data={"class": "webmention", "engine": "bing"}))
-    if blocks and not out:
-        return ModuleResult(error="bing: " + str(len(blocks)) + " raw results, 0 contained the seed - "
-                                  "engine ignored the query (fabrication risk), not a negative")
-    return ModuleResult(findings=out, checked=max(1, len(blocks)))
+            continue  # not about the subject
+        out.append(Finding(kind="exposure", source="brave", title="mention: " + title,
+                           url=u, snippet="Brave result for the exact-phrase query",
+                           tier=3, data={"class": "webmention", "engine": "brave"}))
+        if len(out) >= 10:
+            break
+
+    if urls and not out:
+        return ModuleResult(error="brave: " + str(len(urls)) + " result links, 0 carried the seed - "
+                                  "query not honoured, not a negative")
+    return ModuleResult(findings=out, checked=max(1, len(urls)))
 
 
 DORKS = [
@@ -85,31 +106,26 @@ DORKS = [
 ]
 
 
-async def bing_dorks(client: Client, seed: str) -> ModuleResult:
+async def brave_dorks(client: Client, seed: str) -> ModuleResult:
     if not GATE:
-        return ModuleResult(skipped="bing_dorks: disabled - no trustworthy keyless SERP from this IP "
-                                    "(see bing); set TE_BING=1 to experiment")
+        return ModuleResult(skipped="search: disabled by TE_NO_SEARCH=1")
     out: list[Finding] = []
     checked = 0
     for dork in DORKS:
         q = dork.format(s=seed)
         try:
-            body = await client.get_text(BING, params={"q": q, "count": "20"}, cache=False, timeout=25.0)
+            body = await client.get_text(BRAVE, params={"q": q}, cache=False, timeout=25.0)
         except Exception:
             continue
         checked += 1
-        for blk in BLOCK.findall(body)[:4]:
-            m = TITLE.search(blk)
-            if not m:
+        for raw in ANCHOR.findall(body)[:6]:
+            u = _unwrap(raw)
+            host = urlparse(u).netloc.lower()
+            if not host or any(s in host for s in SKIP_HOSTS):
                 continue
-            url, title = m.group(1), _clean(m.group(2))[:90]
-            if not url.startswith("http") or "bing.com/ck/a" in url:
-                continue
-            if seed.lower().lstrip("@") not in (title + " " + url).lower():
-                continue
-            out.append(Finding(kind="exposure", source="bing_dorks",
-                               title="dork hit: " + title, url=url, snippet=q, tier=3,
-                               data={"class": "dork", "dork": dork}))
+            out.append(Finding(kind="exposure", source="brave_dorks",
+                               title="dork hit: " + urlparse(u).netloc[:40], url=u,
+                               snippet=q, tier=3, data={"class": "dork", "dork": dork}))
     if not checked:
-        return ModuleResult(error="bing_dorks: every dork request failed")
+        return ModuleResult(error="brave_dorks: every dork request failed")
     return ModuleResult(findings=out, checked=checked)

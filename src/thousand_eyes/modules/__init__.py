@@ -62,5 +62,5 @@ openalex = academic.openalex
 huggingface = devplatforms.huggingface
 semantic_scholar = devplatforms.semantic_scholar
 
-bing = search_arm.bing
-bing_dorks = search_arm.bing_dorks
+brave = search_arm.brave
+brave_dorks = search_arm.brave_dorks
