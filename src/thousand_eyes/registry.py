@@ -27,7 +27,9 @@ def _load():
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
-        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian, github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks, yandex_reverse, naver, ubuntu_keyserver,
+        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian,
+        github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks,
+        yandex_reverse, naver, ubuntu_keyserver, bluesky_name, mastodon_search,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -45,6 +47,7 @@ def _load():
         ModuleSpec("keybase", ("handle", "email"), keybase, "account"),
         ModuleSpec("bluesky", ("handle",), bluesky, "account"),
         ModuleSpec("mastodon", ("handle",), mastodon, "account"),
+        ModuleSpec("mastodon_search", ("name",), mastodon_search, "account"),
         ModuleSpec("hackernews", ("handle",), hackernews, "account"),
         ModuleSpec("stackexchange", ("handle",), stackexchange, "account"),
         ModuleSpec("telegram", ("handle",), telegram, "account"),

@@ -1,8 +1,28 @@
 """Module namespace - flat re-export so the registry stays one readable list."""
 
-from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm, tools_arm, dark_arm, commit_arm, academic, devplatforms, search_arm, image_arm, naver as _naver, pgp2
-from . import circadian as _circ
+from . import (
+    academic,
+    ambient,
+    bluesky_name as _bluesky_name,
+    circadian as _circadian,
+    commit_arm,
+    dark_arm,
+    devplatforms,
+    domain_arm,
+    email_arm,
+    handle_arm,
+    image_arm,
+    mastodon_search as _mastodon_search,
+    naver as _naver,
+    pgp2,
+    records,
+    search_arm,
+    social_arm,
+    tools_arm,
+    wmn,
+)
 
+# email
 gravatar = email_arm.gravatar
 pgp_keys = email_arm.pgp_keys
 mail_posture = email_arm.mail_posture
@@ -12,6 +32,7 @@ xposedornot_analytics = email_arm.xposedornot_analytics
 leakcheck = email_arm.leakcheck
 pwned_password = email_arm.pwned_password
 
+# handle
 github_user = handle_arm.github_user
 keybase = handle_arm.keybase
 bluesky = handle_arm.bluesky
@@ -22,25 +43,7 @@ telegram = handle_arm.telegram
 reddit_arctic = handle_arm.reddit_arctic
 npm_user = handle_arm.npm_user
 
-crtsh = domain_arm.crtsh
-rdap_domain = domain_arm.rdap_domain
-urlscan = domain_arm.urlscan
-internetdb = domain_arm.internetdb
-
-wayback = ambient.wayback
-ahmia = ambient.ahmia
-searx = ambient.searx
-dorks = ambient.dorks
-
-wikidata = records.wikidata
-opensanctions = records.opensanctions
-gleif = records.gleif
-orcid = records.orcid
-gdelt = records.gdelt
-courtlistener = records.courtlistener
-
-wmn_sweep = wmn.sweep
-
+# social / hobby
 chess_com = social_arm.chess_com
 lichess = social_arm.lichess
 codeberg = social_arm.codeberg
@@ -48,25 +51,41 @@ devto = social_arm.devto
 steam = social_arm.steam
 namemc = social_arm.namemc
 
-user_scanner = tools_arm.user_scanner
+# domain
+crtsh = domain_arm.crtsh
+rdap_domain = domain_arm.rdap_domain
+urlscan = domain_arm.urlscan
+internetdb = domain_arm.internetdb
 
-ransomware = dark_arm.ransomware
+# ambient / search
+wayback = ambient.wayback
+ahmia = ambient.ahmia
+searx = ambient.searx
+dorks = ambient.dorks
+brave = search_arm.brave
+brave_dorks = search_arm.brave_dorks
+naver = _naver.naver
+yandex_reverse = image_arm.yandex_reverse
 
-
-circadian = _circ.circadian
-
-github_commits = commit_arm.github_commits
-
+# records
+wikidata = records.wikidata
+opensanctions = records.opensanctions
+gleif = records.gleif
+orcid = records.orcid
+gdelt = records.gdelt
+courtlistener = records.courtlistener
 openalex = academic.openalex
-
 huggingface = devplatforms.huggingface
 semantic_scholar = devplatforms.semantic_scholar
 
-brave = search_arm.brave
-brave_dorks = search_arm.brave_dorks
-
-yandex_reverse = image_arm.yandex_reverse
-
-naver = _naver.naver
-
+# keys / identity
 ubuntu_keyserver = pgp2.ubuntu_keyserver
+github_commits = commit_arm.github_commits
+bluesky_name = _bluesky_name.bluesky_name
+mastodon_search = _mastodon_search.mastodon_search
+
+# tools / dark
+user_scanner = tools_arm.user_scanner
+ransomware = dark_arm.ransomware
+circadian = _circadian.circadian
+wmn_sweep = wmn.sweep
