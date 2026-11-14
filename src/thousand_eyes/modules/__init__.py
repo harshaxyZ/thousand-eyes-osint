@@ -1,0 +1,38 @@
+"""Module namespace - flat re-export so the registry stays one readable list."""
+
+from . import email_arm, handle_arm, domain_arm, ambient, records
+
+gravatar = email_arm.gravatar
+pgp_keys = email_arm.pgp_keys
+mail_posture = email_arm.mail_posture
+hudson_rock = email_arm.hudson_rock
+xposedornot = email_arm.xposedornot
+leakcheck = email_arm.leakcheck
+pwned_password = email_arm.pwned_password
+
+github_user = handle_arm.github_user
+keybase = handle_arm.keybase
+bluesky = handle_arm.bluesky
+mastodon = handle_arm.mastodon
+hackernews = handle_arm.hackernews
+stackexchange = handle_arm.stackexchange
+telegram = handle_arm.telegram
+reddit_arctic = handle_arm.reddit_arctic
+npm_user = handle_arm.npm_user
+
+crtsh = domain_arm.crtsh
+rdap_domain = domain_arm.rdap_domain
+urlscan = domain_arm.urlscan
+internetdb = domain_arm.internetdb
+
+wayback = ambient.wayback
+ahmia = ambient.ahmia
+searx = ambient.searx
+dorks = ambient.dorks
+
+wikidata = records.wikidata
+opensanctions = records.opensanctions
+gleif = records.gleif
+orcid = records.orcid
+gdelt = records.gdelt
+courtlistener = records.courtlistener

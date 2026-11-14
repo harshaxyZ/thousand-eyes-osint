@@ -1,0 +1,118 @@
+"""thousand-eyes - the CLI."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import os
+import sys
+
+from . import __version__
+from .engine import Engine
+from .report import print_report, write_html, write_json
+
+try:
+    from rich.console import Console
+    console = Console()
+except Exception:
+    console = None
+
+
+def _say(text: str, style: str = "") -> None:
+    if console:
+        console.print(text, style=style, highlight=False)
+    else:
+        print(text)
+
+
+def detect(seed: str) -> str:
+    s = seed.strip()
+    if "@" in s and "." in s.split("@")[-1]:
+        return "email"
+    if s.startswith("http://") or s.startswith("https://"):
+        return "handle"
+    if s.count(".") == 1 and not s.startswith("."):
+        return "domain"
+    return "handle"
+
+
+def banner_result() -> None:
+    try:
+        from .banner import show_banner
+        show_banner(loops=1)
+    except Exception as exc:
+        _say("  ██ THOUSAND EYES ██", "bold magenta")
+        _say("  (banner unavailable: " + type(exc).__name__ + " — pip install 'thousand-eyes[banner]')", "dim")
+
+
+def prompt_seed() -> str:
+    try:
+        return input("\n  input the email ▸ ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return ""
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="thousand-eyes",
+                                description="Evidence-only OSINT self-audit. One seed in, your public footprint out.")
+    p.add_argument("seed", nargs="?", help="email, handle, or domain")
+    p.add_argument("--handle", action="store_true")
+    p.add_argument("--domain", action="store_true")
+    p.add_argument("--name", action="store_true")
+    p.add_argument("--password", action="store_true", help="check a password via k-anonymity (never uploaded)")
+    p.add_argument("--quick", action="store_true")
+    p.add_argument("--deep", action="store_true")
+    p.add_argument("--budget", type=float, default=0)
+    p.add_argument("--only", default="", help="comma-separated module names")
+    p.add_argument("--tor", default="", metavar="SOCKS")
+    p.add_argument("--json", dest="json_path", default="")
+    p.add_argument("--html", dest="html_path", default="")
+    p.add_argument("--url-log", default="")
+    p.add_argument("--no-banner", action="store_true")
+    p.add_argument("--no-ghost", action="store_true")
+    p.add_argument("--quiet", action="store_true")
+    p.add_argument("--version", action="version", version="thousand-eyes " + __version__)
+    return p
+
+
+async def _run(args, seed: str, seed_type: str) -> int:
+    budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
+    eng = Engine(budget=budget, quiet=args.quiet, tor=args.tor, url_log=args.url_log,
+                 only=[m.strip() for m in args.only.split(",") if m.strip()] or None,
+                 ghost=not args.no_ghost)
+    result = await eng.run(seed, seed_type)
+    print_report(result, console)
+    if args.json_path:
+        write_json(result, args.json_path)
+        _say("  json  -> " + os.path.abspath(args.json_path), "dim")
+    if args.html_path:
+        write_html(result, args.html_path)
+        _say("  html  -> " + os.path.abspath(args.html_path), "dim")
+    return 0
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    if not args.no_banner and sys.stdout.isatty():
+        banner_result()
+    seed = args.seed
+    if not seed:
+        if not sys.stdin.isatty():
+            _say("  no seed given. usage: thousand-eyes you@example.com", "red")
+            return 2
+        seed = prompt_seed()
+    if not seed:
+        _say("  no seed given. bye.", "dim")
+        return 1
+    seed_type = ("password" if args.password else "name" if args.name else
+                 "domain" if args.domain else "handle" if args.handle else detect(seed))
+    _say("\n  auditing " + seed + " as " + seed_type + "\n", "bold")
+    try:
+        return asyncio.run(_run(args, seed, seed_type))
+    except KeyboardInterrupt:
+        _say("\n  interrupted", "yellow")
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

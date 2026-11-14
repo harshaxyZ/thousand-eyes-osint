@@ -1,0 +1,182 @@
+"""Email arm - keyless only."""
+
+from __future__ import annotations
+
+import hashlib
+
+from ..http import Client, describe
+from ..models import Finding, ModuleResult
+
+
+async def gravatar(client: Client, seed: str) -> ModuleResult:
+    digest = hashlib.md5(seed.strip().lower().encode()).hexdigest()
+    url = "https://www.gravatar.com/avatar/" + digest + ".json"
+    try:
+        data = await client.get_json(url)
+    except Exception as exc:
+        return ModuleResult(error="gravatar: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    out = []
+    for entry in data.get("entry") or []:
+        name = entry.get("displayName")
+        if name:
+            out.append(Finding(kind="identity", source="gravatar", title="Gravatar name", url=url,
+                               snippet='displayName="' + str(name) + '"', evidence="body_named",
+                               tier=1, data={"value": name, "class": "name"}))
+        if entry.get("aboutMe"):
+            out.append(Finding(kind="identity", source="gravatar", title="Gravatar bio", url=url,
+                               snippet=str(entry["aboutMe"])[:160], tier=1, data={"class": "bio"}))
+        for acc in entry.get("accounts") or []:
+            u = acc.get("url") or ""
+            if u.startswith("http"):
+                out.append(Finding(kind="account", source="gravatar", title=acc.get("shortname") or u,
+                                   url=u, snippet='accounts[] url="' + u + '"', evidence="bio_link",
+                                   tier=2, data={"platform": acc.get("shortname"), "constellation": ["gravatar"]}))
+    return ModuleResult(findings=out)
+
+
+async def pgp_keys(client: Client, seed: str) -> ModuleResult:
+    if "@" not in seed:
+        return ModuleResult(skipped="pgp: needs an email")
+    url = "https://keys.openpgp.org/vks/v1/by-email/" + seed
+    try:
+        resp = await client.get(url)
+    except Exception as exc:
+        return ModuleResult(error="pgp: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="pgp: status " + str(resp.status_code))
+    if b"BEGIN PGP PUBLIC KEY BLOCK" not in resp.content:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="key", source="pgp", title="OpenPGP key published",
+                                          url=url, snippet="BEGIN PGP PUBLIC KEY BLOCK (" + str(len(resp.content)) + " bytes)",
+                                          evidence="pgp_uid", tier=1, data={"class": "pgp"})])
+
+
+DOH = "https://cloudflare-dns.com/dns-query"
+
+
+async def _doh(client, name, rtype):
+    return await client.get_json(DOH, params={"name": name, "type": rtype},
+                                 headers={"Accept": "application/dns-json"})
+
+
+async def mail_posture(client: Client, seed: str) -> ModuleResult:
+    domain = seed.split("@")[-1] if "@" in seed else seed
+    out = []
+    try:
+        mx = await _doh(client, domain, "MX")
+        answers = (mx or {}).get("Answer") or []
+        if answers:
+            hosts = ", ".join(str(a.get("data", ""))[:60] for a in answers[:3])
+            out.append(Finding(kind="signal", source="mail_posture", title="MX records",
+                               url=DOH, snippet=hosts, tier=3, data={"class": "mail"}))
+        txt = await _doh(client, domain, "TXT")
+        recs = [str(a.get("data", "")) for a in ((txt or {}).get("Answer") or [])]
+        spf = next((r for r in recs if "v=spf1" in r), "")
+        if spf:
+            out.append(Finding(kind="signal", source="mail_posture", title="SPF present", url=DOH,
+                               snippet=spf[:180], tier=3, data={"class": "mail"}))
+        else:
+            out.append(Finding(kind="signal", source="mail_posture", title="SPF missing - domain spoofable",
+                               url=DOH, snippet="no v=spf1 record", tier=1,
+                               data={"class": "mail", "risk": "spoofable"}))
+        dmarc = await _doh(client, "_dmarc." + domain, "TXT")
+        drows = [str(a.get("data", "")) for a in ((dmarc or {}).get("Answer") or [])]
+        policy = next((r for r in drows if "v=DMARC1" in r), "")
+        if policy:
+            weak = "p=none" in policy
+            out.append(Finding(kind="signal", source="mail_posture",
+                               title="DMARC " + ("p=none (unenforced)" if weak else "enforced"),
+                               url=DOH, snippet=policy[:180], tier=1 if weak else 3,
+                               data={"class": "mail"}))
+        else:
+            out.append(Finding(kind="signal", source="mail_posture", title="DMARC missing", url=DOH,
+                               snippet="no _dmarc record", tier=1, data={"class": "mail", "risk": "spoofable"}))
+    except Exception as exc:
+        return ModuleResult(error="mail_posture: " + describe(exc))
+    return ModuleResult(findings=out)
+
+
+async def hudson_rock(client: Client, seed: str) -> ModuleResult:
+    url = "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email"
+    try:
+        data = await client.get_json(url, params={"email": seed})
+    except Exception as exc:
+        return ModuleResult(error="hudsonrock: " + describe(exc))
+    if not data:
+        return ModuleResult(error="hudsonrock: empty response")
+    stealers = data.get("stealers") or []
+    if not stealers:
+        return ModuleResult()
+    out = []
+    for s in stealers[:5]:
+        fam = s.get("stealer_family") or s.get("malware_path") or "unknown"
+        out.append(Finding(kind="breach", source="hudsonrock", title="Infostealer log: " + str(fam),
+                           url=url, snippet=str(s.get("date_compromised") or s.get("computer_name") or "stealer record")[:160],
+                           tier=1, data={"breach": str(fam), "class": "stealer"}))
+    return ModuleResult(findings=out)
+
+
+async def xposedornot(client: Client, seed: str) -> ModuleResult:
+    url = "https://api.xposedornot.com/v1/check-email/" + seed
+    try:
+        resp = await client.get(url)
+    except Exception as exc:
+        return ModuleResult(error="xposedornot: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="xposedornot: status " + str(resp.status_code))
+    try:
+        data = resp.json()
+    except Exception:
+        return ModuleResult(error="xposedornot: non-JSON")
+    breaches = data.get("breaches") or []
+    if breaches and isinstance(breaches[0], list):
+        breaches = breaches[0]
+    return ModuleResult(findings=[
+        Finding(kind="breach", source="xposedornot", title="Breach: " + str(b), url=url,
+                snippet="breaches[]=" + str(b), tier=1, data={"breach": str(b), "class": "breach"})
+        for b in breaches[:15]])
+
+
+async def leakcheck(client: Client, seed: str) -> ModuleResult:
+    url = "https://leakcheck.io/api/public"
+    try:
+        data = await client.get_json(url, params={"check": seed})
+    except Exception as exc:
+        return ModuleResult(error="leakcheck: " + describe(exc))
+    if not data or not data.get("found"):
+        return ModuleResult()
+    out = []
+    for s in (data.get("sources") or [])[:15]:
+        name = s.get("name") if isinstance(s, dict) else str(s)
+        out.append(Finding(kind="breach", source="leakcheck", title="Breach: " + str(name), url=url,
+                           snippet="sources[]=" + str(name), tier=1,
+                           data={"breach": str(name), "class": "breach"}))
+    if data.get("fields"):
+        out.append(Finding(kind="breach", source="leakcheck", title="Leaked field types", url=url,
+                           snippet="fields=" + ",".join(map(str, data["fields"]))[:160], tier=1,
+                           data={"class": "breach_fields"}))
+    return ModuleResult(findings=out)
+
+
+async def pwned_password(client: Client, seed: str) -> ModuleResult:
+    digest = hashlib.sha1(seed.encode("utf-8")).hexdigest().upper()
+    prefix, suffix = digest[:5], digest[5:]
+    url = "https://api.pwnedpasswords.com/range/" + prefix
+    try:
+        body = await client.get_text(url)
+    except Exception as exc:
+        return ModuleResult(error="pwned_password: " + describe(exc))
+    for line in body.splitlines():
+        h, _, count = line.partition(":")
+        if h.strip().upper() == suffix:
+            return ModuleResult(findings=[Finding(kind="breach", source="pwned_password",
+                                                  title="Password appears in breach corpus", url=url,
+                                                  snippet="occurrences=" + str(count.strip()), tier=1,
+                                                  data={"class": "password", "occurrences": count.strip()})])
+    return ModuleResult()

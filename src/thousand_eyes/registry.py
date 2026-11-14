@@ -1,0 +1,67 @@
+"""The registry - one place that declares every free, keyless source."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Awaitable, Callable
+
+from .http import Client
+from .models import ModuleResult
+
+ModuleFn = Callable[[Client, str], Awaitable[ModuleResult]]
+
+
+@dataclass(frozen=True)
+class ModuleSpec:
+    name: str
+    seeds: tuple
+    fn: ModuleFn
+    kind: str
+    weight: int = 1
+
+
+def _load():
+    from .modules import (
+        gravatar, pgp_keys, mail_posture, hudson_rock, xposedornot, leakcheck,
+        pwned_password, crtsh, rdap_domain, github_user, keybase, bluesky,
+        mastodon, hackernews, stackexchange, telegram, reddit_arctic,
+        ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
+        opensanctions, gleif, orcid, gdelt, courtlistener, npm_user,
+    )
+    return [
+        ModuleSpec("gravatar", ("email",), gravatar, "identity"),
+        ModuleSpec("pgp", ("email", "handle"), pgp_keys, "key"),
+        ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
+        ModuleSpec("hudsonrock", ("email",), hudson_rock, "breach"),
+        ModuleSpec("xposedornot", ("email",), xposedornot, "breach"),
+        ModuleSpec("leakcheck", ("email",), leakcheck, "breach"),
+        ModuleSpec("pwned_password", ("password",), pwned_password, "breach"),
+        ModuleSpec("github", ("handle", "email"), github_user, "account"),
+        ModuleSpec("keybase", ("handle", "email"), keybase, "account"),
+        ModuleSpec("bluesky", ("handle",), bluesky, "account"),
+        ModuleSpec("mastodon", ("handle",), mastodon, "account"),
+        ModuleSpec("hackernews", ("handle",), hackernews, "account"),
+        ModuleSpec("stackexchange", ("handle",), stackexchange, "account"),
+        ModuleSpec("telegram", ("handle",), telegram, "account"),
+        ModuleSpec("reddit", ("handle",), reddit_arctic, "account"),
+        ModuleSpec("npm", ("handle", "email"), npm_user, "account"),
+        ModuleSpec("crtsh", ("domain",), crtsh, "signal"),
+        ModuleSpec("rdap", ("domain",), rdap_domain, "signal"),
+        ModuleSpec("urlscan", ("domain",), urlscan, "signal"),
+        ModuleSpec("internetdb", ("domain",), internetdb, "signal"),
+        ModuleSpec("wayback", ("domain", "handle", "email"), wayback, "exposure"),
+        ModuleSpec("ahmia", ("email", "handle"), ahmia, "exposure"),
+        ModuleSpec("searx", ("email", "handle"), searx, "exposure"),
+        ModuleSpec("dorks", ("email", "handle"), dorks, "exposure"),
+        ModuleSpec("wikidata", ("name", "handle"), wikidata, "record"),
+        ModuleSpec("opensanctions", ("name",), opensanctions, "record"),
+        ModuleSpec("gleif", ("name", "domain"), gleif, "record"),
+        ModuleSpec("orcid", ("name",), orcid, "record"),
+        ModuleSpec("gdelt", ("name", "handle"), gdelt, "exposure"),
+        ModuleSpec("courtlistener", ("name",), courtlistener, "record"),
+    ]
+
+
+MODULES = _load()
+SEED_TYPES = ("email", "handle", "domain", "name", "password")
+BY_NAME = {m.name: m for m in MODULES}

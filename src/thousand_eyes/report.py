@@ -1,0 +1,167 @@
+"""Report - terminal, JSON and a sealed HTML dossier."""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+import time
+
+from .engine import RUN_ID
+from .score import constellation, identifiability
+
+TIER_LABEL = {
+    "identity": "IDENTITY", "key": "KEYS", "account": "ACCOUNTS", "breach": "BREACHES",
+    "exposure": "EXPOSURE", "record": "PUBLIC RECORDS", "signal": "SIGNALS", "geo": "GEOGRAPHY",
+}
+ORDER = ["identity", "key", "breach", "account", "record", "exposure", "signal"]
+
+
+def _by_kind(findings):
+    out = {}
+    for f in findings:
+        out.setdefault(f.kind, []).append(f)
+    for v in out.values():
+        v.sort(key=lambda f: (-f.confidence, f.source))
+    return out
+
+
+def print_report(result, console=None) -> None:
+    groups = _by_kind(result.findings)
+    total = len(result.findings)
+
+    def out(line: str = "", style: str = "") -> None:
+        if console:
+            console.print(line, style=style, highlight=False)
+        else:
+            print(line)
+
+    out()
+    out("  THOUSAND EYES · " + result.seed + " (" + result.seed_type + ")")
+    out("  " + "-" * 68, "dim")
+    st = result.stats
+    out("  %d findings · %d modules · %d answered · %d failed · %d skipped · %ss" % (
+        total, st.get("modules", 0), st.get("ok", 0), st.get("failed", 0),
+        st.get("skipped", 0), st.get("elapsed", 0)))
+    out("  %d requests · %d cached · ghost control: %d findings on decoy (subtracted)" % (
+        st.get("requests", 0), st.get("cached", 0), result.ghost.get("findings", 0)))
+
+    for kind in ORDER:
+        rows = groups.get(kind)
+        if not rows:
+            continue
+        out()
+        out("  " + TIER_LABEL.get(kind, kind.upper()) + " (" + str(len(rows)) + ")", "bold magenta")
+        for f in rows[:40]:
+            out("   [%.2f] %-62s %s" % (f.confidence, f.title[:62], f.source), "")
+            if f.snippet:
+                out("          " + f.snippet[:96], "dim")
+
+    expose = identifiability(result.findings, st.get("sites_checked", 0), st.get("sites_found", 0))
+    out()
+    out("  IDENTIFIABILITY", "bold magenta")
+    out("   score " + str(expose["score"]) + "/100 - " + expose["verdict"])
+    for pts, fix in expose["fixes"]:
+        out("   +%-3d %s" % (pts, fix[:96]), "dim")
+
+    const = constellation(result.findings)
+    if const:
+        out()
+        out("  CONSTELLATIONS (probable one-human clusters)", "bold magenta")
+        for c in const[:5]:
+            out("   %-24s size=%-3d truth=%s  evidence=%s" % (
+                c["cluster"], c["size"], c["score"], ",".join(c["evidence"])))
+
+    if result.failures:
+        out()
+        out("  CHECKS THAT FAILED (a gap, not a negative)", "bold yellow")
+        for name, why in result.failures[:20]:
+            out("   %-18s %s" % (name, why[:96]), "dim")
+    if result.skipped:
+        out()
+        out("  SKIPPED (needs a key or a configured endpoint)", "bold yellow")
+        for name, why in result.skipped[:20]:
+            out("   %-18s %s" % (name, why[:96]), "dim")
+
+    answered = st.get("ok", 0)
+    attempted = max(1, st.get("modules", 1))
+    out()
+    out("  source coverage: %d/%d modules answered (%.0f%%) - a gap is reported, never hidden" % (
+        answered, attempted, 100.0 * answered / attempted), "dim")
+    out()
+
+
+def to_json(result) -> dict:
+    return {
+        "run": RUN_ID,
+        "seed": result.seed,
+        "seed_type": result.seed_type,
+        "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "stats": result.stats,
+        "ghost": result.ghost,
+        "identifiability": identifiability(result.findings, result.stats.get("sites_checked", 0),
+                                           result.stats.get("sites_found", 0)),
+        "constellations": constellation(result.findings),
+        "findings": [f.to_dict() for f in result.findings],
+        "failed": [{"module": n, "reason": w} for n, w in result.failures],
+        "skipped": [{"module": n, "reason": w} for n, w in result.skipped],
+    }
+
+
+def write_json(result, path: str) -> str:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(to_json(result), fh, indent=1, ensure_ascii=False)
+    return path
+
+
+_CSS = """
+body{margin:0;background:#0b0b10;color:#e8e6f0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:32px}
+h1{font-size:20px;letter-spacing:.14em;color:#c678dd;margin:0 0 4px}
+h2{font-size:13px;letter-spacing:.14em;color:#c678dd;margin:28px 0 8px;border-bottom:1px solid #23212e;padding-bottom:6px}
+.sub{color:#8b8798;font-size:12px;margin-bottom:24px}
+.row{display:grid;grid-template-columns:52px 1fr 120px;gap:10px;padding:6px 0;border-bottom:1px solid #17151f}
+.conf{color:#98c379}.src{color:#8b8798;font-size:11px}
+.snip{color:#8b8798;font-size:11px;margin-top:2px;word-break:break-all}
+.score{font-size:34px;color:#e5c07b}.fix{color:#8b8798;font-size:12px}
+a{color:inherit;text-decoration:none;border-bottom:1px dotted #3a3648}
+"""
+
+
+def write_html(result, path: str) -> str:
+    data = to_json(result)
+    expose = data["identifiability"]
+    groups = _by_kind(result.findings)
+    parts = [
+        "<!doctype html><meta charset='utf-8'><title>thousand-eyes · " + html.escape(result.seed) + "</title>",
+        "<style>" + _CSS + "</style>",
+        "<h1>THOUSAND EYES</h1>",
+        "<div class='sub'>" + html.escape(result.seed) + " · " + result.seed_type + " · run " + RUN_ID +
+        " · " + str(data["stats"].get("elapsed", 0)) + "s · " + str(len(result.findings)) + " findings</div>",
+        "<h2>IDENTIFIABILITY</h2><div class='score'>" + str(expose["score"]) + "/100</div>",
+        "<div class='sub'>" + html.escape(expose["verdict"]) + "</div>",
+    ]
+    for pts, fix in expose["fixes"]:
+        parts.append("<div class='fix'>+" + str(pts) + " · " + html.escape(fix) + "</div>")
+    for kind in ORDER:
+        rows = groups.get(kind)
+        if not rows:
+            continue
+        parts.append("<h2>" + TIER_LABEL.get(kind, kind) + " (" + str(len(rows)) + ")</h2>")
+        for f in rows:
+            parts.append(
+                "<div class='row'><div class='conf'>" + format(f.confidence, ".2f") + "</div>"
+                "<div><a href='" + html.escape(f.url or "#") + "'>" + html.escape(f.title[:140]) + "</a>"
+                "<div class='snip'>" + html.escape(f.snippet[:220]) + "</div></div>"
+                "<div class='src'>" + html.escape(f.source) + "<br>" + f.digest()[:12] + "</div></div>")
+    if result.failures:
+        parts.append("<h2>CHECKS THAT FAILED</h2>")
+        for n, w in result.failures:
+            parts.append("<div class='fix'>" + html.escape(n) + " · " + html.escape(w) + "</div>")
+    if result.skipped:
+        parts.append("<h2>SKIPPED</h2>")
+        for n, w in result.skipped:
+            parts.append("<div class='fix'>" + html.escape(n) + " · " + html.escape(w) + "</div>")
+    parts.append("<h2>VERIFY</h2><div class='sub'>every finding is sha256(source+url+snippet+title)</div>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(parts))
+    return path

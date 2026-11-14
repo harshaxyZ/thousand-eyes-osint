@@ -1,0 +1,90 @@
+"""Thousand Eyes - evidence model.
+
+Two hard rules, encoded in types:
+  1. A finding exists because a response body said so: source + url + snippet.
+  2. Nothing is deleted for being inconvenient - it is confirmed, or it carries
+     the reason it could not be.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from dataclasses import dataclass, field, asdict
+from typing import Any
+
+EVIDENCE_WEIGHT = {
+    "body_named": 0.95,
+    "pgp_uid": 0.90,
+    "record": 0.88,
+    "pHash": 0.85,
+    "bio_link": 0.80,
+    "co_activity": 0.72,
+    "handle_only": 0.35,
+}
+
+
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
+
+
+@dataclass
+class Finding:
+    kind: str
+    source: str
+    title: str
+    url: str = ""
+    snippet: str = ""
+    confidence: float = 1.0
+    evidence: str = "body_named"
+    seed: str = ""
+    data: dict = field(default_factory=dict)
+    tier: int = 2
+    ts: float = field(default_factory=time.time)
+    status: int | None = None
+
+    def key(self) -> tuple:
+        return (self.kind, (self.title or "").strip().lower(), (self.url or "").strip().lower())
+
+    def digest(self) -> str:
+        return sha256(self.source + "|" + self.url + "|" + self.snippet + "|" + self.title)
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["sha256"] = self.digest()
+        return d
+
+
+@dataclass
+class ModuleResult:
+    findings: list = field(default_factory=list)
+    error: str | None = None
+    skipped: str | None = None
+    checked: int = 1
+
+    def ok(self) -> bool:
+        return self.error is None and self.skipped is None
+
+
+@dataclass
+class Node:
+    type: str
+    value: str
+    depth: int = 0
+    parent: str = ""
+    source: str = ""
+
+    def key(self) -> tuple:
+        return (self.type, self.value.strip().lower())
+
+
+def truth_score(classes) -> float:
+    miss = 1.0
+    for c in classes:
+        miss *= 1.0 - EVIDENCE_WEIGHT.get(c, 0.3)
+    return round(1.0 - miss, 3)
+
+
+def dumps(obj: Any) -> str:
+    return json.dumps(obj, ensure_ascii=False, indent=1, default=str)
