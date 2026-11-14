@@ -1,0 +1,120 @@
+"""WhatsMyName sweep - the backbone of "where does this handle exist".
+
+Reads the community-maintained dataset (WebBreacher/WhatsMyName, CC-BY-SA 4.0)
+and tests a handle against each site using that site's own definition of a hit:
+status code == e_code AND the response body contains e_string and not m_string.
+
+Being dataset-driven is the point: the rules live in one JSON the community
+maintains, not in code that goes stale in this repo.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import random
+from typing import Any
+
+from ..http import Client, describe
+from ..models import Finding, ModuleResult
+
+DATA_URL = "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-data.json"
+CACHE = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
+DEFAULT_LIMIT = int(os.environ.get("TE_WMN_LIMIT", "120"))
+
+
+async def _load(client: Client) -> list:
+    if os.path.exists(CACHE):
+        try:
+            with open(CACHE, encoding="utf-8") as fh:
+                return json.load(fh).get("sites") or []
+        except Exception:
+            pass
+    try:
+        resp = await client.get(DATA_URL, timeout=40.0)
+        if resp.status_code != 200:
+            return []
+        data = resp.json()
+    except Exception:
+        return []
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        with open(CACHE, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+    except Exception:
+        pass
+    return data.get("sites") or []
+
+
+def _url(site: dict, handle: str) -> str:
+    uri = str(site.get("uri_check") or "")
+    return uri.replace("{account}", handle).replace("%s", handle)
+
+
+async def sweep(client: Client, seed: str) -> ModuleResult:
+    handle = seed.split("@")[0] if "@" in seed else seed
+    if not handle or len(handle) < 3:
+        return ModuleResult(skipped="wmn: handle too short to sweep")
+    sites = await _load(client)
+    if not sites:
+        return ModuleResult(error="wmn: dataset unavailable (fetch or cache failed)")
+
+    # Priority order: the sites a real person is most likely to have, then the
+    # rest. Random sampling misses the important ones (it missed Dribbble).
+    PRIORITY = ("github", "gitlab", "reddit", "instagram", "twitter", "x.com", "tiktok",
+                "pinterest", "steam", "spotify", "soundcloud", "medium", "tumblr",
+                "youtube", "twitch", "keybase", "dribbble", "behance", "deviantart",
+                "artstation", "last.fm", "goodreads", "letterboxd", "flickr", "vsco",
+                "quora", "stackoverflow", "hackernews", "dev.to", "dockerhub",
+                "wattpad", "chess.com", "lichess", "duolingo", "strava", "untappd",
+                "codecademy", "khanacademy", "replit", "pastebin", "wordpress")
+
+    def rank(site):
+        name = str(site.get("name") or "").lower()
+        for i, key in enumerate(PRIORITY):
+            if key in name:
+                return i
+        return len(PRIORITY)
+
+    sites = [s for s in sites if s.get("uri_check") and s.get("e_string")]
+    sites.sort(key=rank)
+    sites = sites[:DEFAULT_LIMIT]
+
+    import asyncio
+
+    out: list[Finding] = []
+    checked = 0
+    sem = asyncio.Semaphore(24)
+
+    async def probe(site):
+        nonlocal checked
+        url = _url(site, handle)
+        if not url.startswith("http"):
+            return None
+        async with sem:
+            try:
+                resp = await client.get(url, cache=False, timeout=10.0)
+            except Exception:
+                return None
+            checked += 1
+            body = resp.text or ""
+            if resp.status_code != int(site.get("e_code", 200)):
+                return None
+            e_string = str(site.get("e_string") or "")
+            m_string = str(site.get("m_string") or "")
+            if e_string and e_string not in body:
+                return None
+            if m_string and m_string in body:
+                return None
+            name = str(site.get("name") or "site")
+            return Finding(
+                kind="account", source="wmn", title=name + ": " + handle, url=url,
+                snippet="e_code=" + str(site.get("e_code")) + " e_string=" + e_string[:60],
+                evidence="body_named", tier=2,
+                data={"platform": name, "category": str(site.get("cat") or ""), "constellation": ["wmn"]})
+
+    results = await asyncio.gather(*(probe(s) for s in sites), return_exceptions=True)
+    for r in results:
+        if isinstance(r, Finding):
+            out.append(r)
+    return ModuleResult(findings=out, checked=max(checked, 1))

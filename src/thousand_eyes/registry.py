@@ -26,7 +26,7 @@ def _load():
         pwned_password, crtsh, rdap_domain, github_user, keybase, bluesky,
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
-        opensanctions, gleif, orcid, gdelt, courtlistener, npm_user,
+        opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
     )
     return [
         ModuleSpec("gravatar", ("email",), gravatar, "identity"),
@@ -45,6 +45,7 @@ def _load():
         ModuleSpec("telegram", ("handle",), telegram, "account"),
         ModuleSpec("reddit", ("handle",), reddit_arctic, "account"),
         ModuleSpec("npm", ("handle", "email"), npm_user, "account"),
+        ModuleSpec("wmn", ("handle",), wmn_sweep, "account", weight=5),
         ModuleSpec("crtsh", ("domain",), crtsh, "signal"),
         ModuleSpec("rdap", ("domain",), rdap_domain, "signal"),
         ModuleSpec("urlscan", ("domain",), urlscan, "signal"),

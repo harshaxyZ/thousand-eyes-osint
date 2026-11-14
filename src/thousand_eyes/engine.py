@@ -153,7 +153,9 @@ class Engine:
                         return spec, is_ghost, res, elapsed
 
                     for spec in specs:
-                        per = max(4.0, min(30.0, self.budget / max(len(specs), 1) * 2))
+                        floor = 75.0 if spec.weight > 1 else 6.0
+                        ceil = 120.0 if spec.weight > 1 else 30.0
+                        per = max(floor, min(ceil, self.budget / max(len(specs), 1) * 2))
                         tasks.append(asyncio.create_task(_tagged(spec, cur_seed, False, per)))
                     if self.ghost and not ghost_done and cur_type == seed_type:
                         stats.total += len(specs)

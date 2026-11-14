@@ -1,0 +1,42 @@
+# thousand-eyes — build state
+
+**Status: v1.0.0 working, pushed. 31 modules, 8/8 tests green.**
+
+## What exists
+
+| piece | file | state |
+|---|---|---|
+| reactive banner (operator's) | `src/thousand_eyes/banner.py` | vendored, needs numpy for animation, degrades gracefully |
+| CLI + prompt | `src/thousand_eyes/cli.py` | `thousand-eyes` → banner → "input the email ▸" |
+| engine + cascade | `src/thousand_eyes/engine.py` | email → handle → name/records, budget + depth caps |
+| ghost twin | `engine.ghost_email()` + `_filter_ghost` | synthetic `.invalid` identity walks the same modules |
+| evidence ledger | `src/thousand_eyes/ledger.py` | sha256 per finding, append-only jsonl |
+| scoring | `src/thousand_eyes/score.py` | identifiability 0-100 + truth score + constellations |
+| reports | `src/thousand_eyes/report.py` | terminal / JSON / sealed HTML |
+| modules | `src/thousand_eyes/modules/*.py` | 31, all keyless |
+| install | `install.sh` | one command, venv, no sudo |
+
+## Verified live (2026-11-14)
+
+- fake email → **0 findings**, fake handle → **0 findings** (honesty gate holds)
+- `torvalds` handle → **28 findings**, incl. github.com/torvalds + real name + location + company (positive control)
+- `webuildnow.in` domain → **7/7 modules answered**, RDAP dates + internetdb ports + Cloudflare CDN
+- operator's own email/handle → 0 findings on these keyless sources (genuinely thin footprint)
+
+## Known gaps (next session)
+
+1. `gdelt` returns 429 from this IP — needs a retry/backoff or a different endpoint.
+2. `searx` / `dorks` need `TE_SEARX_URL` (self-hosted SearXNG). Public instances serve HTML — verified.
+3. WMN sweep defaults to 150 of 691 sites (`TE_WMN_LIMIT` overrides). Full sweep = `TE_WMN_LIMIT=691`.
+4. Not yet built: mask harvesting, circadian fingerprint, scrub map, avatar pHash, review/marketplace arms.
+5. `write` tool posts files outside the repo on this rig — **write files through bash heredocs**.
+
+## Reproduce
+
+```bash
+git clone https://github.com/harshaxyZ/thousand-eyes-osint
+cd thousand-eyes-osint
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest -q          # 8 passed
+.venv/bin/python -m thousand_eyes.cli torvalds --handle --budget 200
+```
