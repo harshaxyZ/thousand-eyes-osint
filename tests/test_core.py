@@ -161,6 +161,85 @@ async def test_derived_lead_identity_is_downgraded():
         E.MODULES = original
     names = [f for f in res.findings if (f.data or {}).get("class") == "name"]
     assert names, "the module's name finding should still be present"
+    # A single-source name on a handle seed is now handle-reuse evidence, so the
+    # only way a name survives at body_named is two agreeing sources.
+    derived = [f for f in names if (f.data or {}).get("derived_from")]
     for f in names:
+        assert f.confidence <= 0.35 or "corroborated_by" in (f.data or {})
+    for f in derived:
         assert f.evidence == "handle_only", "derived identity must not stay body_named"
         assert f.confidence <= 0.35
+        assert f.data.get("attribution") == "derived-lead: may be a different person"
+
+
+@pytest.mark.asyncio
+async def test_handle_seed_identity_needs_two_sources():
+    """'torvalds' on HuggingFace is a stranger called Hemant. A name or location
+    found via a handle must be corroborated by a second source to count."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+
+    async def lone(client, seed):
+        return ModuleResult(findings=[Finding(kind="identity", source="huggingface", title="n",
+                                              snippet="fullname=Hemant", tier=1,
+                                              data={"class": "name", "value": "Hemant"})])
+
+    async def agree_a(client, seed):
+        return ModuleResult(findings=[Finding(kind="identity", source="github", title="n-github",
+                                              snippet="name=Real", tier=1,
+                                              data={"class": "name", "value": "Real Person"})])
+
+    async def agree_b(client, seed):
+        return ModuleResult(findings=[Finding(kind="identity", source="mastodon", title="n-mastodon",
+                                              snippet="name=Real", tier=1,
+                                              data={"class": "name", "value": "Real Person"})])
+
+    original = E.MODULES
+    E.MODULES = [ModuleSpec("lone", ("handle",), lone, "identity"),
+                 ModuleSpec("a", ("handle",), agree_a, "identity"),
+                 ModuleSpec("b", ("handle",), agree_b, "identity")]
+    try:
+        res = await Engine(quiet=True, ghost=False, depth=1).run("somehandle", "handle")
+    finally:
+        E.MODULES = original
+
+    by_val = {}
+    for f in res.findings:
+        v = str((f.data or {}).get("value") or "")
+        if v:
+            by_val[v] = f
+    assert by_val["Hemant"].confidence <= 0.35, "an uncorroborated name must not read as confirmed"
+    assert by_val["Real Person"].confidence >= 0.9, "two agreeing sources is corroboration"
+
+
+@pytest.mark.asyncio
+async def test_records_from_a_derived_name_are_namesakes():
+    """'Harshana Rajakaruna' must never be presented as the subject. A record
+    fetched for a derived name is a namesake until corroborated."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+
+    async def rec(client, seed):
+        return ModuleResult(findings=[Finding(kind="record", source="wikidata",
+                                              title="Wikidata: Stranger", snippet="label=Stranger",
+                                              tier=1, data={"class": "wikidata"})])
+
+    async def namer(client, seed):
+        return ModuleResult(findings=[Finding(kind="identity", source="gh", title="name",
+                                              snippet="name=Derived Person", tier=1,
+                                              data={"class": "name", "value": "Derived Person"})])
+
+    original = E.MODULES
+    E.MODULES = [ModuleSpec("namer", ("handle",), namer, "identity"),
+                 ModuleSpec("rec", ("name",), rec, "record")]
+    try:
+        res = await Engine(quiet=True, ghost=False, depth=2).run("somehandle", "handle")
+    finally:
+        E.MODULES = original
+
+    recs = [f for f in res.findings if f.kind == "record"]
+    assert recs, "the record module ran"
+    for f in recs:
+        assert f.confidence <= 0.35, "a record for a derived name must be namesake-possible"
+        assert f.data.get("attribution") == "derived-name: namesake-possible"
+        assert f.title.startswith("name match (unverified)")

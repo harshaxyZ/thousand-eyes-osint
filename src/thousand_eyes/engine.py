@@ -106,6 +106,10 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
             out.append((f.url, "image"))
         val = str((f.data or {}).get("value") or "").strip()
         if cls == "name" and 2 <= len(val) <= 60 and val.lower() not in known:
+            # The name ITSELF is a lead: the records arm (Wikidata, OpenAlex,
+            # CourtListener, OpenSanctions) only answers name seeds. Without this
+            # the email -> name -> public-records chain silently never ran.
+            out.append((val, "name"))
             # VARIANT LATTICE: a human's handle is a mutation of their name.
             # Only ASCII, only >=5 chars, capped - and every candidate still has
             # to be confirmed by a site's own hit rule before it becomes a finding.
@@ -269,6 +273,48 @@ class Engine:
 
         result.ghost = {"decoy": decoy, "findings": ghost_count, "modules": (stats.total if ghost_done else 0)}
         result.findings = self._dedupe(self._filter_ghost(result.findings, ghost_keys, seed))
+
+        # A HANDLE IS NOT A PERSON. Auditing the handle "torvalds" returns whatever
+        # HuggingFace/Lichess users happen to hold that handle - one of them is Linus,
+        # another is a stranger called Hemant. So a name or location found via a handle
+        # seed is only confirmed when at least TWO independent sources agree on it;
+        # otherwise it is handle-reuse evidence (0.35) and must not read as identity.
+        if seed_type == "handle":
+            from collections import defaultdict
+            from .models import EVIDENCE_WEIGHT as _W
+            agree = defaultdict(set)
+            for f in result.findings:
+                if (f.data or {}).get("class") in ("name", "geo"):
+                    val = str((f.data or {}).get("value") or "").strip().lower()
+                    if val:
+                        agree[val].add(f.source)
+            for f in result.findings:
+                if (f.data or {}).get("class") in ("name", "geo"):
+                    val = str((f.data or {}).get("value") or "").strip().lower()
+                    sources = agree.get(val, set())
+                    if len(sources) >= 2:
+                        f.evidence = "body_named"
+                        f.confidence = 1.0
+                        f.data["corroborated_by"] = sorted(sources)
+                    else:
+                        f.evidence = "handle_only"
+                        f.confidence = min(f.confidence, _W["handle_only"])
+                        f.tier = 3
+                        f.data["attribution"] = "handle-reuse: single source, may be a different person"
+        # Records fetched for a DERIVED name are namesakes until proven otherwise.
+        # "Harshana Rajakaruna" is not the operator because a Wikidata search for a
+        # surname-ish token returned him. Only records keyed on the original seed
+        # can be about the subject.
+        from .models import EVIDENCE_WEIGHT as _WE
+        for f in result.findings:
+            if f.kind == "record" and f.seed and f.seed.strip().lower() != seed.strip().lower():
+                if f.confidence > _WE["handle_only"]:
+                    f.evidence = "handle_only"
+                    f.confidence = _WE["handle_only"]
+                    f.tier = max(f.tier, 3)
+                    f.data["attribution"] = "derived-name: namesake-possible"
+                    f.title = "name match (unverified): " + str(f.title)[:70]
+
         result.skipped = list(dict.fromkeys(result.skipped))
         result.failures = list(dict.fromkeys(result.failures))
         sites_found = sum(1 for f in result.findings if f.kind == "account")

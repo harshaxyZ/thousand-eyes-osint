@@ -40,7 +40,7 @@ def print_report(result, console=None) -> None:
     accts = [f for f in result.findings if f.kind == "account"]
     breaches = [f for f in result.findings if f.kind == "breach"]
     exposure = [f for f in result.findings if f.kind == "exposure"]
-    records = [f for f in result.findings if f.kind == "record"]
+    records = [f for f in result.findings if f.kind == "record" and f.confidence >= 0.8]
 
     def out(line: str = "", style: str = "") -> None:
         if console:
@@ -139,7 +139,11 @@ def print_report(result, console=None) -> None:
         if breaches else "no breach records"))
     if unresolved:
         out("              %d of them are registration-confirmed without a resolved profile URL" % unresolved, "dim")
-    out("   RECORDS    %d public-record hit(s)" % len(records))
+    weak_records = sum(1 for f in result.findings
+                       if f.kind == "record" and f.confidence < 0.8)
+    out("   RECORDS    %d corroborated public-record hit(s)" % len(records))
+    if weak_records:
+        out("              %d name-match record(s) withheld as namesake-possible" % weak_records, "dim")
     out("   EXPOSURE   %d ambient/hosted mention(s)" % len(exposure))
 
     if result.failures:
