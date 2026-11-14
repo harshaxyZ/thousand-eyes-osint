@@ -71,6 +71,7 @@ yandex_reverse = image_arm.yandex_reverse
 wikidata = records.wikidata
 wikipedia = records.wikipedia
 companies_house = records.companies_house
+sec_fulltext = records.sec_fulltext
 opensanctions = records.opensanctions
 gleif = records.gleif
 orcid = records.orcid

@@ -94,6 +94,35 @@ _CORP_SUFFIX = re.compile(r"\b(limited|ltd|plc|llp|llc|inc|corp|corporation|comp
                           r"foundation|association|management|capital|investments)\b", re.I)
 
 
+async def sec_fulltext(client: Client, seed: str) -> ModuleResult:
+    """SEC EDGAR full-text search. Control-verified: a real name returns filings,
+    a fabricated name returns 0. A hit is a MENTION (a filing containing the token),
+    not proof the filing is about the subject, so it is reported at handle_only with
+    a snippet that says the token appears in a filing - never 'this is you'."""
+    url = "https://efts.sec.gov/LATEST/search-index"
+    try:
+        data = await client.get_json(url, params={"q": '"' + seed + '"'})
+    except Exception as exc:
+        return ModuleResult(error="sec_fulltext: " + describe(exc))
+    total = (((data or {}).get("hits") or {}).get("total") or {}).get("value") or 0
+    if not total:
+        return ModuleResult(findings=[])
+    out = []
+    for h in ((data or {}).get("hits") or {}).get("hits") or []:
+        src = h.get("_source") or {}
+        names = ", ".join(src.get("display_names") or [])[:120]
+        fid = str(h.get("_id") or "")
+        out.append(Finding(kind="exposure", source="sec_edgar",
+                           title="SEC filing mentions this name: " + (fid.split(":")[-1] or fid)[:60],
+                           url="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany",
+                           snippet=("filings containing the token (not proof it is the subject); "
+                                    "entit(y/ies): " + names)[:200],
+                           tier=3, evidence="handle_only", confidence=0.35,
+                           data={"class": "sec_mention", "total_hits": total,
+                                 "attribution": "token match in SEC filing"}))
+    return ModuleResult(findings=out)
+
+
 async def companies_house(client: Client, seed: str) -> ModuleResult:
     """UK Companies House officer search. Control-verified to discriminate: a real
     person's name returns officer appointment links, a fabricated name returns 0.

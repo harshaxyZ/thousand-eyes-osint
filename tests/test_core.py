@@ -295,3 +295,30 @@ async def test_companies_house_confirms_only_exact_person_name():
 
     r2 = await companies_house(FakeClient("<ul></ul>"), "Zzq998877Nonexistent")
     assert r2.findings == []
+
+
+@pytest.mark.asyncio
+async def test_sec_fulltext_is_a_mention_not_an_identity():
+    """SEC EDGAR full-text discriminates a real name (hits) from a fabricated one
+    (0). A hit is a token mention in a filing, never 'this is you', so it must be
+    reported at handle_only."""
+    from thousand_eyes.modules import sec_fulltext
+
+    class FakeClient:
+        def __init__(self, payload): self.payload = payload
+        async def get_json(self, url, params=None, **kw): return self.payload
+
+    real = {"hits": {"total": {"value": 4795}, "hits": [
+        {"_id": "0001688804-22-000051:rsecex13z23.htm",
+         "_source": {"display_names": ["RSE Collection, LLC (CIK 0001688804)"], "file_date": "2022-06-22"}},
+    ]}}
+    r = await sec_fulltext(FakeClient(real), "Elon Musk")
+    assert r.findings, "a real name should produce mention findings"
+    for f in r.findings:
+        assert f.confidence <= 0.35, "a token mention must not read as confirmed identity"
+        assert f.data.get("attribution") == "token match in SEC filing"
+        assert "not proof it is the subject" in f.snippet
+
+    empty = {"hits": {"total": {"value": 0}, "hits": []}}
+    r2 = await sec_fulltext(FakeClient(empty), "Zzq998877Nonexistent")
+    assert r2.findings == []
