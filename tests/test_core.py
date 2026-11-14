@@ -667,3 +667,17 @@ def test_report_never_crashes_on_mixed_skipped_entries():
     j = to_json(R())
     assert isinstance(j["skipped"], list) and len(j["skipped"]) == 3
     assert j["skipped"][1]["reason"].startswith("scrub-map")
+
+
+def test_truth_score_does_not_inflate_repeated_weak_evidence():
+    """Fabrication defect seen live: the CONSTELLATIONS block printed
+    'wmn size=39 truth=1.0 evidence=handle_only' - asserting 100% certainty that 39
+    accounts are one human, on evidence this very file calls a handle-reuse candidate
+    (0.35), not a proof. Cause: noisy-OR over a MULTISET counted 39 copies of ONE
+    shared-handle signal as 39 independent proofs. Repeated same-class evidence must
+    not converge to 1.0."""
+    assert truth_score(["handle_only"] * 39) == truth_score(["handle_only"]) == 0.35, \
+        "39 copies of one weak signal must stay at a single 0.35, not 1.0"
+    # diverse independent evidence still combines upward
+    assert truth_score(["handle_only", "pHash", "bio_link"]) > truth_score(["handle_only"])
+    assert truth_score([]) == 0.0

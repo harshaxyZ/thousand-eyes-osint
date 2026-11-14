@@ -80,8 +80,14 @@ class Node:
 
 
 def truth_score(classes) -> float:
+    """Noisy-OR over INDEPENDENT evidence classes. Repeated instances of the SAME
+    class are ONE observation, not N proofs: 39 accounts sharing one handle is a
+    single handle-reuse signal, not 39 independent confirmations. Without dedup the
+    score falsely converges to 1.0 (seen live: wmn size=39 truth=1.0 evidence=handle_only,
+    contradicting this file's own doctrine that handle reuse is 'a candidate (0.35),
+    not a proof'). Dedupe first so a big cluster of one weak class stays weak."""
     miss = 1.0
-    for c in classes:
+    for c in set(classes):
         miss *= 1.0 - EVIDENCE_WEIGHT.get(c, 0.3)
     return round(1.0 - miss, 3)
 
