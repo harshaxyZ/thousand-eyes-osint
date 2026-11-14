@@ -27,7 +27,7 @@ def _load():
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, wayback, searx, dorks, wikidata,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
-        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware,
+        chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -46,6 +46,7 @@ def _load():
         ModuleSpec("stackexchange", ("handle",), stackexchange, "account"),
         ModuleSpec("telegram", ("handle",), telegram, "account"),
         ModuleSpec("reddit", ("handle",), reddit_arctic, "account"),
+        ModuleSpec("circadian", ("handle",), circadian, "geo"),
         ModuleSpec("npm", ("handle", "email"), npm_user, "account"),
         ModuleSpec("wmn", ("handle",), wmn_sweep, "account", weight=5),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

@@ -1,6 +1,7 @@
 """Module namespace - flat re-export so the registry stays one readable list."""
 
 from . import email_arm, handle_arm, domain_arm, ambient, records, wmn, social_arm, tools_arm, dark_arm
+from . import circadian as _circ
 
 gravatar = email_arm.gravatar
 pgp_keys = email_arm.pgp_keys
@@ -50,3 +51,5 @@ user_scanner = tools_arm.user_scanner
 
 ransomware = dark_arm.ransomware
 
+
+circadian = _circ.circadian

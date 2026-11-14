@@ -81,6 +81,28 @@ def print_report(result, console=None) -> None:
             out("   %-24s size=%-3d truth=%s  evidence=%s" % (
                 c["cluster"], c["size"], c["score"], ",".join(c["evidence"])))
 
+    # ---- DOSSIER: the plan's output shape, from confirmed findings only ----
+    names = [str((f.data or {}).get("value")) for f in result.findings
+             if (f.data or {}).get("class") == "name" and f.data.get("value")]
+    geos = [str((f.data or {}).get("value")) for f in result.findings
+            if (f.data or {}).get("class") == "geo" and f.data.get("value")]
+    accts = [f for f in result.findings if f.kind == "account"]
+    breaches = [f for f in result.findings if f.kind == "breach"]
+    exposure = [f for f in result.findings if f.kind == "exposure"]
+    records = [f for f in result.findings if f.kind == "record"]
+
+    out()
+    out("  DOSSIER", "bold magenta")
+    out("   IDENTITY   " + (", ".join(dict.fromkeys(names))[:84] if names else "no confirmed name"))
+    out("   GEOGRAPHY  " + (", ".join(dict.fromkeys(geos))[:84] if geos else "no confirmed location"))
+    out("   ACCOUNTS   %d confirmed%s" % (len(accts), ("  e.g. " + ", ".join(
+        dict.fromkeys(f.data.get("platform") or f.title for f in accts[:5]))[:64]) if accts else ""))
+    out("   BREACHES   " + (("%d records: " % len(breaches)) +
+        ", ".join(dict.fromkeys(str(f.data.get("breach") or f.title) for f in breaches[:5]))[:72]
+        if breaches else "no breach records"))
+    out("   RECORDS    %d public-record hit(s)" % len(records))
+    out("   EXPOSURE   %d ambient/hosted mention(s)" % len(exposure))
+
     if result.failures:
         out()
         out("  CHECKS THAT FAILED (a gap, not a negative)", "bold yellow")
