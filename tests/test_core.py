@@ -681,3 +681,17 @@ def test_truth_score_does_not_inflate_repeated_weak_evidence():
     # diverse independent evidence still combines upward
     assert truth_score(["handle_only", "pHash", "bio_link"]) > truth_score(["handle_only"])
     assert truth_score([]) == 0.0
+
+
+def test_record_exposure_ignores_namesake_candidates():
+    """Defect seen live: 50 name-seed records capped at 0.35 ('withheld as namesake-possible',
+    the dossier prints '0 corroborated') still drove record_exposure=1.0 -> +10 score points.
+    The score asserted exposure from data it called unverified. Only corroborated records count."""
+    from thousand_eyes.score import identifiability
+    weak = [Finding(kind="record", source="orcid", title="name match (unverified): academic X",
+                    confidence=0.35, evidence="handle_only") for _ in range(50)]
+    r = identifiability(weak, 0, 0)
+    assert r["parts"]["record_exposure"] == 0.0, "namesake candidates must not count as exposure"
+    assert r["score"] == 0.0
+    strong = [Finding(kind="record", source="gleif", title="legal entity: acme", confidence=1.0, evidence="body_named")]
+    assert identifiability(strong, 0, 0)["parts"]["record_exposure"] > 0.0, "a real record must still count"

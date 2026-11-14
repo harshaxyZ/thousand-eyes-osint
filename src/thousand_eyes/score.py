@@ -26,7 +26,11 @@ def identifiability(findings, sites_checked: int, sites_found: int) -> dict:
     breaches = {f.data.get("breach") for f in findings if f.kind == "breach" and f.data.get("breach")}
     anchors = [f for f in findings if f.kind in ("account", "identity") and f.confidence >= 0.6]
     contact = [f for f in findings if f.kind in ("signal", "exposure") and f.data.get("class") in ("phone", "address")]
-    records = [f for f in findings if f.kind == "record"]
+    # Only CORROBORATED records count as exposure. After the namesake fix, a
+    # name-seed record is capped at 0.35 "withheld as namesake-possible" - it may be
+    # a different person, so it must not inflate record_exposure. Otherwise the score
+    # asserts exposure from data the dossier itself reports as "0 corroborated".
+    records = [f for f in findings if f.kind == "record" and f.confidence >= 0.6]
 
     parts = {
         "breach_spread": min(1.0, len(breaches) / 5.0),
