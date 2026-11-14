@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import re
 
 from ..http import Client, describe
@@ -91,13 +93,24 @@ async def orcid(client: Client, seed: str) -> ModuleResult:
 
 async def gdelt(client: Client, seed: str) -> ModuleResult:
     url = "https://api.gdeltproject.org/api/v2/doc/doc"
-    try:
-        resp = await client.get(url, params={"query": '"' + seed + '"', "mode": "artlist",
-                                             "maxrecords": 10, "format": "json"})
-    except Exception as exc:
-        return ModuleResult(error="gdelt: " + describe(exc))
-    if resp.status_code != 200:
-        return ModuleResult(error="gdelt: status " + str(resp.status_code))
+    params = {"query": '"' + seed + '"', "mode": "artlist", "maxrecords": 10, "format": "json"}
+    # GDELT rate-limits hard (429). Two spaced attempts, then report the gap honestly.
+    resp = None
+    for attempt in range(2):
+        try:
+            resp = await client.get(url, params=params, cache=False, timeout=20.0)
+        except Exception as exc:
+            if attempt:
+                return ModuleResult(error="gdelt: " + describe(exc))
+            await asyncio.sleep(3.0)
+            continue
+        if resp.status_code == 200:
+            break
+        if attempt == 0:
+            await asyncio.sleep(4.0)
+    if resp is None or resp.status_code != 200:
+        code = "no response" if resp is None else "status " + str(resp.status_code)
+        return ModuleResult(error="gdelt: " + code + " (rate limited from this IP; retry later)")
     try:
         data = resp.json()
     except Exception:
