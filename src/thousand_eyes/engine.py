@@ -164,6 +164,7 @@ class Engine:
         deadline = time.time() + self.budget
         ghost_keys, ghost_count = set(), 0
         ghost_done = False
+        max_leads = int(__import__('os').environ.get('TE_MAX_LEADS', '6'))
         frontier = [(seed, seed_type, 0)]
         seen = {(seed.strip().lower(), seed_type)}
         stats = Stats(0)
@@ -229,7 +230,7 @@ class Engine:
                         tracker.update(spec.name + " · " + str(len(res.findings)) + " found")
 
                     result.findings.extend(arm_findings)
-                    if depth < self.depth and time.time() < deadline:
+                    if depth < self.depth and time.time() < deadline and len(seen) < max_leads:
                         for nxt, ntype in derive_next(cur_seed, cur_type, arm_findings):
                             key = (nxt.strip().lower(), ntype)
                             if key in seen or key[1] == seed_type and key[0] == seed.lower():
@@ -264,6 +265,7 @@ class Engine:
             "sites_checked": sum(result.checked.values()) or sites_found,
             "sites_found": sites_found,
             "leads": len(seen),
+            "max_leads": max_leads,
         }
         return result
 

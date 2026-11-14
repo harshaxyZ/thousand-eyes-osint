@@ -108,3 +108,15 @@ def test_ransomware_public_mail_guard():
     from thousand_eyes.modules import dark_arm
     assert "gmail" in dark_arm.PUBLIC_MAIL
     assert "webuildnow" not in dark_arm.PUBLIC_MAIL
+
+
+def test_derive_next_is_bounded_and_typed():
+    from thousand_eyes.engine import derive_next
+    from thousand_eyes.models import Finding
+    fs = [Finding(kind="identity", source="gh", title="n", data={"class": "name", "value": "Harsha N"}),
+          Finding(kind="identity", source="gh", title="n2", data={"class": "name", "value": "Someone Else"})]
+    out = derive_next("subject12345@gmail.com", "email", fs)
+    assert len(out) <= 4, out
+    types = {t for _v, t in out}
+    assert types <= {"handle", "name", "domain"}
+    assert out[0][1] == "handle"
