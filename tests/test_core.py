@@ -458,3 +458,34 @@ async def test_speculative_handle_accounts_are_downgraded():
         if h in accts:
             assert accts[h].confidence <= 0.35, h + " is a lattice guess, must be downgraded"
             assert "speculative" in (accts[h].data.get("attribution") or "")
+
+
+@pytest.mark.asyncio
+async def test_name_search_accounts_are_candidates_not_confirmations():
+    """LEAD-36 regression: searching a NAME returns namesakes ("Harsha N" ->
+    Harshaneeyam Podcast, 'Harsh and Suhana', an ex-Nokia engineer). A name match
+    is a candidate to check by hand, never a confirmed account at 1.0."""
+    from thousand_eyes.modules import bluesky_name, mastodon_search
+
+    class BskyClient:
+        async def get_json(self, url, params=None, **kw):
+            return {"actors": [
+                {"handle": "subjectneeyam.bsky.social", "displayName": "Harshaneeyam Podcast"},
+                {"handle": "harshandsuhana.bsky.social", "displayName": "Harsh and Suhana"},
+            ]}
+
+    class MastClient:
+        async def get_json(self, url, params=None, **kw):
+            return {"accounts": [
+                {"acct": "subject.codes", "display_name": "harsha"},
+            ]}
+
+    for mod, client, needle in [(bluesky_name, BskyClient(), "bsky"),
+                                (mastodon_search, MastClient(), "mastodon")]:
+        r = await mod(client, "Harsha N")
+        assert r.findings, needle + " should surface candidates"
+        for f in r.findings:
+            assert f.confidence <= 0.35, needle + " name match must not confirm at 1.0"
+            assert f.evidence == "handle_only"
+            assert "name match" in f.title.lower()
+            assert f.data.get("attribution") == "name match, not identity"

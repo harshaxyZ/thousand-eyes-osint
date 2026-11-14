@@ -32,13 +32,18 @@ async def bluesky_name(client: Client, seed: str) -> ModuleResult:
         blob = (handle + " " + display).lower()
         if tokens and not all(t in blob for t in tokens):
             continue
+        # A NAME match is not an identity match: searching "Harsha N" returns a
+        # podcast, a couple's account and unrelated Harshas. This is a candidate
+        # to check by hand, reported at handle_only - never a confirmed account.
         out.append(Finding(
             kind="account", source="bluesky_name",
-            title="bsky: " + (display or handle)[:52],
+            title="name match (unverified): bsky " + (display or handle)[:44],
             url=SEARCH + "?q=" + handle if handle else SEARCH,
-            snippet="handle=" + handle + " displayName=" + display[:60],
-            evidence="body_named", tier=2,
+            snippet="handle=" + handle + " displayName=" + display[:60] +
+                    " - same person NOT established",
+            evidence="handle_only", tier=3, confidence=0.35,
             data={"platform": "bluesky", "value": display, "handle": handle,
+                  "attribution": "name match, not identity",
                   "constellation": ["bluesky"]}))
         if len(out) >= 10:
             break

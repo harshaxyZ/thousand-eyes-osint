@@ -33,13 +33,16 @@ async def mastodon_search(client: Client, seed: str) -> ModuleResult:
         blob = (acct + " " + display).lower()
         if tokens and not any(t in blob for t in tokens):
             continue
+        # A NAME match is a candidate, not a confirmed account (see bluesky_name).
         out.append(Finding(
             kind="account", source="mastodon_search",
-            title="mastodon: " + (display or acct)[:50],
+            title="name match (unverified): mastodon " + (display or acct)[:42],
             url=SEARCH + "?q=" + acct if acct else SEARCH,
-            snippet="acct=" + acct + " display_name=" + display[:56],
-            evidence="body_named", tier=2,
+            snippet="acct=" + acct + " display_name=" + display[:56] +
+                    " - same person NOT established",
+            evidence="handle_only", tier=3, confidence=0.35,
             data={"platform": "mastodon", "value": display, "acct": acct,
+                  "attribution": "name match, not identity",
                   "constellation": ["mastodon"]}))
         if len(out) >= 10:
             break
