@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from .models import truth_score
 
 _WEIGHTS = {
@@ -81,6 +83,34 @@ def _verdict(score: float, anchors: int) -> str:
     return band + " - an attacker needs 2 independent anchors to identify you; this run found " + str(anchors) + "."
 
 
+_PUBLIC_MAIL_DOMAINS = {
+    "gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com",
+    "live.com", "msn.com", "icloud.com", "me.com", "proton.me", "protonmail.com",
+    "aol.com", "gmx.com", "mail.com", "mail.ru", "yandex.com", "zoho.com",
+    "gmx.net", "web.de", "qq.com", "163.com",
+}
+
+
+def _shared_handle(title: str) -> str:
+    """The value that links two accounts, extracted from an account title.
+
+    An account confirmed by an email registration ("Pinterest: user@gmail.com")
+    shares its REGISTRATION EMAIL, not its mail domain. Returning the domain let
+    every gmail confirmed account read as linked to every other via a bogus
+    'handle gmail.com' - two different people on gmail would collide. We therefore
+    return the full email (so only the SAME email groups), and never return a bare
+    public-mail domain as a handle."""
+    t = str(title or "")
+    m = re.search(r"([A-Za-z0-9_.%+\-]{2,64}@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})", t)
+    if m:
+        return m.group(1).lower()
+    m = re.search(r"([A-Za-z0-9_.\-]{3,40})\s*$", t)
+    h = (m.group(1).lower() if m else "")
+    if h in _PUBLIC_MAIL_DOMAINS:
+        return ""
+    return h
+
+
 def correlate(findings) -> list:
     """Connect the dots: link accounts that share a handle or an evidence anchor.
 
@@ -100,8 +130,7 @@ def correlate(findings) -> list:
     # 1. handle reuse across platforms (weak, explicit)
     handle_groups = {}
     for f in accts:
-        m = re.search(r"([A-Za-z0-9_.\-]{3,40})\s*$", str(f.title or ""))
-        h = (m.group(1).lower() if m else "")
+        h = _shared_handle(str(f.title or ""))
         if h:
             handle_groups.setdefault(h, set()).add(str((f.data or {}).get("platform") or f.source))
     reuse = [{"handle": h, "platforms": sorted(p)} for h, p in handle_groups.items() if len(p) >= 2]

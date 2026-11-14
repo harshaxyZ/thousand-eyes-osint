@@ -695,3 +695,21 @@ def test_record_exposure_ignores_namesake_candidates():
     assert r["score"] == 0.0
     strong = [Finding(kind="record", source="gleif", title="legal entity: acme", confidence=1.0, evidence="body_named")]
     assert identifiability(strong, 0, 0)["parts"]["record_exposure"] > 0.0, "a real record must still count"
+
+
+def test_dot_connector_never_uses_mail_domain_as_handle():
+    """Defect seen live: the CONNECTED DOTS block printed
+    '0.35 handle_reuse gmail.com <- Atlassian, Canva, Chess.com, Coursera, Figma...'
+    It presented gmail.com (a MAIL DOMAIN) as a shared handle, which would falsely link
+    every account confirmed via a gmail registration - two different people on gmail
+    would both read as 'handle gmail.com'. The connector must link on the registration
+    EMAIL (so only the SAME email groups) and never on a bare mail domain."""
+    from thousand_eyes.score import correlate
+    same = [Finding(kind="account", source="user-scanner", title="Pinterest: subject12345@gmail.com", data={"platform": "Pinterest"}),
+            Finding(kind="account", source="user-scanner", title="Instagram: subject12345@gmail.com", data={"platform": "Instagram"})]
+    r = correlate(same)
+    assert all(l["value"] != "gmail.com" for l in r["links"]), "a mail domain is not a handle"
+    assert any("subject12345@gmail.com" in l["value"] for l in r["links"]), "same email should link"
+    diff = [Finding(kind="account", source="user-scanner", title="Pinterest: alice@gmail.com", data={"platform": "Pinterest"}),
+            Finding(kind="account", source="user-scanner", title="Figma: bob@gmail.com", data={"platform": "Figma"})]
+    assert not correlate(diff)["links"], "two different gmail users must not be linked"
