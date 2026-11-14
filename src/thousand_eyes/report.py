@@ -30,6 +30,16 @@ def print_report(result, console=None) -> None:
     groups = _by_kind(result.findings)
     total = len(result.findings)
 
+    # these feed both the dossier and the adversary replay - define once, early
+    names = [str((f.data or {}).get("value")) for f in result.findings
+             if (f.data or {}).get("class") == "name" and f.data.get("value")]
+    geos = [str((f.data or {}).get("value")) for f in result.findings
+            if (f.data or {}).get("class") == "geo" and f.data.get("value")]
+    accts = [f for f in result.findings if f.kind == "account"]
+    breaches = [f for f in result.findings if f.kind == "breach"]
+    exposure = [f for f in result.findings if f.kind == "exposure"]
+    records = [f for f in result.findings if f.kind == "record"]
+
     def out(line: str = "", style: str = "") -> None:
         if console:
             console.print(line, style=style, highlight=False)
@@ -106,15 +116,6 @@ def print_report(result, console=None) -> None:
                 c["cluster"], c["size"], c["score"], ",".join(c["evidence"])))
 
     # ---- DOSSIER: the plan's output shape, from confirmed findings only ----
-    names = [str((f.data or {}).get("value")) for f in result.findings
-             if (f.data or {}).get("class") == "name" and f.data.get("value")]
-    geos = [str((f.data or {}).get("value")) for f in result.findings
-            if (f.data or {}).get("class") == "geo" and f.data.get("value")]
-    accts = [f for f in result.findings if f.kind == "account"]
-    breaches = [f for f in result.findings if f.kind == "breach"]
-    exposure = [f for f in result.findings if f.kind == "exposure"]
-    records = [f for f in result.findings if f.kind == "record"]
-
     out()
     out("  DOSSIER", "bold magenta")
     out("   IDENTITY   " + (", ".join(dict.fromkeys(names))[:84] if names else "no confirmed name"))

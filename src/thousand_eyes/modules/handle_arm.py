@@ -22,7 +22,22 @@ async def github_user(client: Client, seed: str) -> ModuleResult:
     if resp.status_code == 404:
         return ModuleResult()
     if resp.status_code == 403:
-        return ModuleResult(error="github: rate limited")
+        # API quota is 60/hr unauthenticated. The public profile page carries the
+        # same identity facts, so fall back to it rather than reporting a gap.
+        try:
+            page = await client.get_text("https://github.com/" + handle, timeout=15.0)
+        except Exception as exc:
+            return ModuleResult(error="github: rate limited, html fallback failed (" + describe(exc) + ")")
+        import re as _re
+        m = _re.search(r'<span class="p-name[^"]*"[^>]*>([^<]+)</span>', page) or \
+            _re.search(r'<meta property="og:title" content="([^"]+)"', page)
+        if not m:
+            return ModuleResult(error="github: rate limited, and no identity fields in the html fallback")
+        name = m.group(1).strip()
+        out = [Finding(kind="identity", source="github", title="GitHub real name (html fallback)",
+                       url="https://github.com/" + handle, snippet="og:title/p-name=" + name[:120],
+                       tier=1, data={"value": name, "class": "name"})]
+        return ModuleResult(findings=out)
     if resp.status_code != 200:
         return ModuleResult(error="github: status " + str(resp.status_code))
     d = resp.json()
