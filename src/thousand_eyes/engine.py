@@ -123,7 +123,7 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
             continue
         seen.add(k)
         final.append((v, t))
-    return final[:3]
+    return final[:4]
 
 
 class Engine:

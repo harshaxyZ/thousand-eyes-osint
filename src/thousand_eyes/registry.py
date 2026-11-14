@@ -73,5 +73,5 @@ def _load():
 
 
 MODULES = _load()
-SEED_TYPES = ("email", "handle", "domain", "name", "password")
+SEED_TYPES = ("email", "handle", "domain", "name", "password", "url")
 BY_NAME = {m.name: m for m in MODULES}
