@@ -51,6 +51,18 @@ Ahmia serves its homepage instead of results to this IP and over Tor. The module
 gap with the byte count and reason. **No dark-web coverage is claimed.** Any future dark-web claim needs
 a working index (self-hosted Ahmia, Torch) and the same control query (a term guaranteed to have hits).
 
+## Web search / dorking: UNVERIFIED, gated off
+
+Measured 2026-11-14 from this IP:
+- `www.bing.com/search?q="subject12345"` -> 200, 10 blocks, titles were **adult-site spam**, every URL a
+  `bing.com/ck/a` redirect. `q="webuildnow.in"` -> thesaurus pages for the word "influence".
+- DuckDuckGo lite + html -> **202** interstitial. Mojeek -> **403** automated queries.
+- Public SearXNG instances -> HTML only, or 429.
+
+The engine ignores the query, so any scraped SERP fabricates mentions. The module now requires the seed to
+appear in the result and rejects redirect wrappers, then reports the measured discard. Gated behind
+TE_BING=1. **A real search layer needs self-hosted SearXNG (`TE_SEARX_URL`).**
+
 ## Known gaps (next session)
 
 1. `gdelt` returns 429 from this IP — needs a retry/backoff or a different endpoint.
