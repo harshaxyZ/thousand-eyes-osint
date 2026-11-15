@@ -1065,3 +1065,26 @@ async def test_sibling_swallow_sites_are_gaps_on_429_5xx():
         assert a.error is None, f"{label} {absent} should be a clean absent"
         g = await fn(C(gap), "x")
         assert g.error, f"{label} {gap} must surface as a gap, not absent"
+
+
+async def test_403_is_a_gap_not_absent_everywhere():
+    """Consistency guard: a 403 (Forbidden) means 'could not verify', NOT 'absent', on every
+    HTTP-backed person site. Only a definitive not-found (404, or bsky's 400) is absent. This
+    guards the sibling false-negative fix from drifting (social_arm and the rdap/bsky/mastodon
+    patch initially disagreed on 403)."""
+    from thousand_eyes.modules import domain_arm, handle_arm, social_arm
+
+    class R:
+        def __init__(self, c): self.status_code = c
+        def json(self): return {}
+
+    def C(code):
+        class _C:
+            async def get(self, url, **k): return R(code)
+            async def get_json(self, url, **k): return {}
+        return _C()
+
+    for label, fn in [("rdap", domain_arm.rdap_domain), ("bluesky", handle_arm.bluesky),
+                      ("mastodon", handle_arm.mastodon), ("chess", social_arm.chess_com)]:
+        g = await fn(C(403), "x")
+        assert g.error, f"{label}: 403 must be a gap (could not verify), not silent absent"

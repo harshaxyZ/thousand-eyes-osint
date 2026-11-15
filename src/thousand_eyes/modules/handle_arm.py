@@ -111,10 +111,10 @@ async def bluesky(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(BSKY, params={"actor": handle + ".bsky.social"})
     except Exception as exc:
         return ModuleResult(error="bluesky: " + describe(exc))
-    if resp.status_code == 429 or resp.status_code >= 500:
-        return ModuleResult(error="bluesky: status " + str(resp.status_code))
-    if resp.status_code != 200:
+    if resp.status_code in (400, 404):
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="bluesky: status " + str(resp.status_code))
     d = resp.json()
     cite = BSKY + "?actor=" + str(d.get("handle"))
     out = [Finding(kind="account", source="bluesky", title="bluesky: " + str(d.get("handle")),
@@ -135,10 +135,10 @@ async def mastodon(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url, params={"acct": handle})
     except Exception as exc:
         return ModuleResult(error="mastodon: " + describe(exc))
-    if resp.status_code == 429 or resp.status_code >= 500:
-        return ModuleResult(error="mastodon: status " + str(resp.status_code))
-    if resp.status_code != 200:
+    if resp.status_code == 404:
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="mastodon: status " + str(resp.status_code))
     d = resp.json()
     out = [Finding(kind="account", source="mastodon", title="mastodon.social/@" + str(d.get("username")),
                    url=d.get("url") or url, snippet="acct=" + str(d.get("acct")) + " statuses=" + str(d.get("statuses_count")),

@@ -51,10 +51,10 @@ async def rdap_domain(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url, headers={"Accept": "application/rdap+json"})
     except Exception as exc:
         return ModuleResult(error="rdap: " + describe(exc))
-    if resp.status_code == 429 or resp.status_code >= 500:
-        return ModuleResult(error="rdap: status " + str(resp.status_code))
-    if resp.status_code != 200:
+    if resp.status_code == 404:
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="rdap: status " + str(resp.status_code))
     try:
         d = resp.json()
     except Exception:
