@@ -448,6 +448,23 @@ def print_summary(result, console=None) -> None:
                 shown = _link(label[:80], url, links) if url else _safe(label[:80])
                 out("   " + shown + "  " + _safe(f.source))
 
+    # ---- IDENTITY GRAPH: the peak of the summary, hubs first (max-degree) ----
+    from .score import identity_graph as _igraph
+    _g = _igraph(result.findings)
+    if _g.get("edges"):
+        out()
+        out("  IDENTITY GRAPH (hubs first: what connects to what)", "bold magenta")
+        if _g["hubs"]:
+            hub = _g["hubs"][0]
+            out("   hub: " + _safe(str(hub["id"])) + " (" + str(hub["degree"]) + " edges)", "dim")
+        for e in _g["edges"][:14]:
+            tag = "candidate" if e["candidate"] else "confirmed"
+            out("   %-22s --%s--> %-22s [%s %.2f]" % (
+                _safe(str(e["src"])[:22]), _safe(str(e["rel"])[:14]),
+                _safe(str(e["dst"])[:22]), tag, e["confidence"]))
+        out("   %d nodes · %d edges · every edge carries evidence + confidence" % (
+            _g["node_count"], _g["edge_count"]), "dim")
+
     out()
     out("  TOP 3 THINGS TO DO TODAY", "bold magenta")
     for pts, fix in v["top3"]:
