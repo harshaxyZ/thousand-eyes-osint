@@ -1,6 +1,6 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `37423e8`, live-measured 59 passed, **55 modules**, 44 tracked files
+**Status: hardened. HEAD `4835e29`, live-measured 62 passed, **55 modules**, 44 tracked files
 (assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
 `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
 
@@ -17,7 +17,7 @@ measured gap saying what could not be checked. Two rules above all others:
   ~18 confirmed accounts, `identifiability.score ≈ 38` (a bare-name seed correctly stays
   all-candidates at 0.30–0.35, zero confirmed persons — a name is not an identity).
 
-## The 24 defects found + fixed this session (each has a regression test)
+## The 27 defects found + fixed this session (each has a regression test)
 Every one below was proven (often with the fake-identity control) before the patch, and
 each maps to a named test in tests/test_core.py — that file is the living fix ledger.
 
@@ -47,6 +47,12 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 19. Seed concatenated raw into fetch URLs — URL-encode at fetch sites (no path/query injection).
 20. `--password` run wrote the PLAINTEXT password into JSON/HTML/terminal — masked as "<password redacted>".
 21. Capstone cross-seed honesty-boundary guard added.
+22. Name-seed invariant also caps kind="exposure" (an SEC/search "mention" is a token match, not identity).
+23. Name-seed invariant also caps phone/address CLASS (they feed contact_exposure in the score).
+24. Ghost title-key is decoy-specific AND existence-kinds-only — a constant "SPF missing" absence-signal is never a key (it deleted a real posture warning); existence fabrication is still caught.
+25. Terminal escape injection: C0/C1 control bytes in ingested strings (ESC/BEL/OSC) are stripped at the print boundary in print_report + cli._say (OSC-52 clipboard hijack guard).
+26. Same guard on the live progress line (Tracker.update / render) — `last` carries an attacker-derived seed.
+27. HTML dossier href scheme allowlist — a scraped url="javascript:/data:..." no longer becomes a stored-XSS link when the dossier is shared.
 
 ## Measured surface facts (2026-11, this IP)
 - Keyless HTTP 200: hudsonrock, xposedornot, crt.sh, urlscan, internetdb, keybase, gravatar, arctic-shift.
@@ -65,6 +71,6 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q          # 59 passed
+.venv/bin/python -m pytest -q          # 62 passed
 .venv/bin/python -m thousand_eyes.cli subject12345@gmail.com --budget 200
 ```
