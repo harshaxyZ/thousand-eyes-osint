@@ -1,6 +1,6 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `4835e29`, live-measured 62 passed, **55 modules**, 44 tracked files
+**Status: hardened. HEAD `e93d7fa`, live-measured 63 passed, **55 modules**, 44 tracked files
 (assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
 `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
 
@@ -17,7 +17,7 @@ measured gap saying what could not be checked. Two rules above all others:
   ~18 confirmed accounts, `identifiability.score ≈ 38` (a bare-name seed correctly stays
   all-candidates at 0.30–0.35, zero confirmed persons — a name is not an identity).
 
-## The 27 defects found + fixed this session (each has a regression test)
+## The 28 defects found + fixed this session (each has a regression test)
 Every one below was proven (often with the fake-identity control) before the patch, and
 each maps to a named test in tests/test_core.py — that file is the living fix ledger.
 
@@ -53,6 +53,7 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 25. Terminal escape injection: C0/C1 control bytes in ingested strings (ESC/BEL/OSC) are stripped at the print boundary in print_report + cli._say (OSC-52 clipboard hijack guard).
 26. Same guard on the live progress line (Tracker.update / render) — `last` carries an attacker-derived seed.
 27. HTML dossier href scheme allowlist — a scraped url="javascript:/data:..." no longer becomes a stored-XSS link when the dossier is shared.
+28. HTML dossier BODY text kept C0/C1 control bytes (html.escape strips markup but not ESC/BEL/OSC) — the whole assembled document now runs through report._safe() at write time, so the escape-injection guard (#25/#26) also covers the HTML output boundary.
 
 ## Measured surface facts (2026-11, this IP)
 - Keyless HTTP 200: hudsonrock, xposedornot, crt.sh, urlscan, internetdb, keybase, gravatar, arctic-shift.
