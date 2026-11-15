@@ -224,16 +224,17 @@ class Engine:
                         if is_ghost:
                             ghost_count += len(res.findings)
                             for f in res.findings:
-                                # A ghost key is evidence of fabrication only when it is
-                                # DECOY-SPECIFIC: the decoy appears in the finding. A CONSTANT
-                                # template (mail_posture's "SPF missing - domain spoofable",
-                                # "DMARC missing") is produced for ANY input - decoy included - so
-                                # keying on it says nothing about fabrication and silently deletes a
-                                # REAL domain's true 'SPF missing' warning. Fix #10 closed the URL
-                                # half of this; this closes the TITLE half (same false-negative).
-                                _blob = ((f.title or "") + " " + (f.snippet or "") + " " +
-                                         str((f.data or {}).get("value", ""))).strip().lower()
-                                if _blob and decoy.lower() in _blob:
+                                # A ghost TITLE key is fabrication evidence only for POSITIVE
+                                # EXISTENCE claims. An identity that cannot exist cannot have real
+                                # accounts / records / breaches / keys - a module reporting one for
+                                # the decoy IS fabricating (e.g. gosearch returns "Pwned: 10000
+                                # passwords" for ANY input). So those kinds are keyed by title.
+                                # Absence-style SIGNAL findings are the OPPOSITE: a decoy domain
+                                # legitimately LACKS SPF/DMARC, so keying on signal titles deleted a
+                                # REAL domain's true 'SPF missing' warning (defect #24). Hence:
+                                # title keys only from existence kinds; URL keys only when decoy-
+                                # specific (a shared constant endpoint is not fabrication - #10).
+                                if f.kind in ("account", "identity", "record", "breach", "key"):
                                     ghost_keys.add((f.title or "").strip().lower())
                                 _gu = (f.url or "").strip().lower()
                                 if _gu and decoy.lower() in _gu:

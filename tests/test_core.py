@@ -1219,3 +1219,45 @@ async def test_ghost_title_key_only_when_decoy_specific():
         E.MODULES = orig
     spf = [f for f in res.findings if f.title == "SPF missing - domain spoofable"]
     assert spf, "a real constant-template posture finding must survive the ghost filter"
+
+
+async def test_ghost_key_splits_existence_from_absence():
+    """Defect #24 + its own regression, one guard. The ghost filter must treat the two kinds of
+    decoy finding OPPOSITELY:
+      - an EXISTENCE claim (account/identity/record/breach/key) for the decoy IS fabrication - a
+        nonexistent identity cannot have a real account/breach - so real findings matching that
+        title must be DROPPED (e.g. gosearch 'Pwned: 10000 passwords' fires for ANY input).
+      - an ABSENCE claim (signal: 'SPF missing - domain spoofable') for the decoy is a CORRECT
+        negative (a decoy domain genuinely lacks SPF) - so it must NOT become a key, or the real
+        domain's true 'SPF missing' warning is silently deleted (false negative).
+    A decoy-specific URL remains a key either way (#10)."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+    from thousand_eyes.models import Finding, ModuleResult
+
+    async def fabricator(client, seed):
+        return ModuleResult(findings=[Finding(kind="breach", source="gosearch",
+            title="Pwned: 10000 passwords", url="https://api.xposedornot.com/v1/check-email/" + seed,
+            snippet="", tier=1, data={"breach": "10000"}, seed=seed, confidence=1.0, evidence="body_named")])
+
+    async def posture(client, seed):
+        return ModuleResult(findings=[Finding(kind="signal", source="mail_posture",
+            title="SPF missing - domain spoofable", url="https://cloudflare-dns.com/dns-query",
+            snippet="no v=spf1 record", tier=1, data={"class": "mail"}, seed=seed, confidence=1.0)])
+
+    async def run(seed, st, specs):
+        orig = E.MODULES
+        E.MODULES = specs
+        try:
+            return await E.Engine(quiet=True).run(seed, st)
+        finally:
+            E.MODULES = orig
+
+    # (A) existence fabrication for the decoy -> real fabricated claim dropped
+    r = await run("subject12345@gmail.com", "email", [ModuleSpec("gosearch", ("email",), fabricator, "breach")])
+    assert not [f for f in r.findings if f.source == "gosearch"], \
+        "existence-kind fabrication must be filtered (safety net)"
+    # (B) absence signal for the decoy -> real posture finding survives
+    r = await run("webuildnow.in", "domain", [ModuleSpec("mail_posture", ("domain",), posture, "signal")])
+    assert [f for f in r.findings if f.title == "SPF missing - domain spoofable"], \
+        "real absence-posture warning must survive the ghost filter (false-negative guard)"
