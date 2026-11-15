@@ -17,7 +17,7 @@ measured gap saying what could not be checked. Two rules above all others:
   ~18 confirmed accounts, `identifiability.score ≈ 38` (a bare-name seed correctly stays
   all-candidates at 0.30–0.35, zero confirmed persons — a name is not an identity).
 
-## The 29 defects found + fixed this session (each has a regression test)
+## The 30 defects found + fixed this session (each has a regression test)
 Every one below was proven (often with the fake-identity control) before the patch, and
 each maps to a named test in tests/test_core.py — that file is the living fix ledger.
 
