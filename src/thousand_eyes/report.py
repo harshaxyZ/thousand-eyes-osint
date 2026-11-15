@@ -287,6 +287,20 @@ def write_html(result, path: str) -> str:
         parts.append("<h2>SKIPPED</h2>")
         for n, w in _skipped_pairs(result.skipped):
             parts.append("<div class='fix'>" + html.escape(n) + " · " + html.escape(w) + "</div>")
+    # ---- IDENTITY GRAPH in the shared dossier (hubs first) ----
+    _g = data.get("identity_graph") or {}
+    if _g.get("edges"):
+        parts.append("<h2>IDENTITY GRAPH (" + str(_g["node_count"]) + " nodes, " +
+                     str(_g["edge_count"]) + " edges)</h2>")
+        if _g.get("hubs"):
+            h = _g["hubs"][0]
+            parts.append("<div class='sub'>hub: " + html.escape(str(h["id"])) +
+                         " (" + str(h["degree"]) + " edges)</div>")
+        for e in _g["edges"][:40]:
+            tag = "candidate" if e["candidate"] else "confirmed"
+            parts.append("<div class='fix'>" + html.escape(str(e["src"])[:40]) + " &mdash;" +
+                         html.escape(str(e["rel"])) + "&rarr; " + html.escape(str(e["dst"])[:40]) +
+                         " [" + tag + " " + format(e["confidence"], '.2f') + "]</div>")
     parts.append("<h2>VERIFY</h2><div class='sub'>every finding is sha256(source+url+snippet+title)</div>")
     with open(path, "w", encoding="utf-8") as fh:
         # Strip C0/C1 control bytes from the whole document: html.escape neutralises markup
