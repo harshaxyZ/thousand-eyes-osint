@@ -208,16 +208,30 @@ async def leakcheck(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(error="leakcheck: " + describe(exc))
     if not data or not data.get("found"):
         return ModuleResult()
+    # Breach DEPTH: the public API reports the leaked field TYPES once per email
+    # (fields[] -> e.g. "email","password","hash"). Carry them onto every breach so
+    # the verdict can say WHAT leaked ("passwords"), not just "you are in a breach".
+    fields = [str(x) for x in (data.get("fields") or [])]
+    classes = "; ".join(fields)[:200]
+    has_pw = any(("password" in f.lower() or "hash" in f.lower()) for f in fields)
     out = []
     for s in (data.get("sources") or [])[:15]:
-        name = s.get("name") if isinstance(s, dict) else str(s)
-        out.append(Finding(kind="breach", source="leakcheck", title="Breach: " + str(name), url=url,
-                           snippet="sources[]=" + str(name), tier=1,
-                           data={"breach": str(name), "class": "breach"}))
-    if data.get("fields"):
+        if isinstance(s, dict):
+            name = s.get("name") or s.get("domain") or "unknown"
+            year = str(s.get("date") or s.get("breach_date") or s.get("year") or "")[:10]
+        else:
+            name, year = str(s), ""
+        d = {"breach": str(name), "class": "breach", "data_classes": classes, "has_password": has_pw}
+        if year:
+            d["year"] = year
+        title = "Breach: " + str(name) + ((" (" + year + ")") if year else "")
+        out.append(Finding(kind="breach", source="leakcheck", title=title, url=url,
+                           snippet=("fields=" + classes) if classes else ("sources[]=" + str(name)),
+                           tier=1, data=d))
+    if fields:
         out.append(Finding(kind="breach", source="leakcheck", title="Leaked field types", url=url,
-                           snippet="fields=" + ",".join(map(str, data["fields"]))[:160], tier=1,
-                           data={"class": "breach_fields"}))
+                           snippet="fields=" + ",".join(fields)[:160], tier=1,
+                           data={"class": "breach_fields", "has_password": has_pw, "fields": fields}))
     return ModuleResult(findings=out)
 
 

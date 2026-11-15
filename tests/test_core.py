@@ -1516,3 +1516,52 @@ def test_osc8_link_allowlist_rejects_non_http():
     assert plain == "clickme"
     with_ok = _link("subject1218_", "https://" + "a")
     assert "8;;" in with_ok, "an https URL should wrap in OSC-8"
+
+
+def test_leakcheck_breach_depth_year_and_password_flag():
+    """Breach DEPTH: leakcheck must carry the leaked field TYPE (so 'passwords') onto
+    every breach and flag has_password, and copy a per-source date into year when the
+    API gives one. Existence alone is a scary-looking but hollow line; data classes are
+    what make the verdict concrete ('your Spotify login leaked passwords')."""
+    import asyncio
+    from thousand_eyes.modules import email_arm
+
+    class FakeResp:
+        status_code = 200
+        def __init__(self, payload): self._p = payload
+        def json(self): return self._p
+
+    payload = {
+        "found": 3,
+        "fields": ["email", "password", "ip"],
+        "sources": [
+            {"name": "LinkedIn", "date": "2021-06-22"},
+            {"name": "Wattpad"},
+            "Canva",
+        ],
+    }
+
+    class FakeClient:
+        async def get_json(self, url, params=None, **kw):
+            return payload
+
+    r = asyncio.run(email_arm.leakcheck(FakeClient(), "x@y.z"))
+    breaches = [f for f in r.findings if f.kind == "breach" and f.data.get("class") == "breach"]
+    assert len(breaches) == 3
+    by = {f.data["breach"]: f for f in breaches}
+    # password flag + data classes carried onto every breach
+    assert all(f.data.get("has_password") is True for f in breaches), "has_password must be set: " + str([f.data for f in breaches])
+    assert "password" in by["LinkedIn"].data.get("data_classes", "")
+    # per-source date -> year
+    assert by["LinkedIn"].data.get("year") == "2021-06-22", by["LinkedIn"].data
+    assert "(2021-06-22)" in by["LinkedIn"].title
+    # string source (no date) still works
+    assert by["Canva"].data.get("year", "") == ""
+
+    # control: a breach set with NO password field must NOT claim has_password
+    payload2 = {"found": 1, "fields": ["email"], "sources": [{"name": "ForumOnly"}]}
+    class FakeClient2:
+        async def get_json(self, url, params=None, **kw): return payload2
+    r2 = asyncio.run(email_arm.leakcheck(FakeClient2(), "x@y.z"))
+    b2 = [f for f in r2.findings if f.data.get("class") == "breach"]
+    assert b2 and all(f.data.get("has_password") is False for f in b2), "email-only breach must not read as password leak"
