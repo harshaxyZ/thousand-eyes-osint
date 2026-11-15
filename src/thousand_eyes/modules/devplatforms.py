@@ -6,6 +6,8 @@ own published artefacts that carry a real name, a date and an affiliation?
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
 
@@ -76,7 +78,7 @@ async def semantic_scholar(client: Client, seed: str) -> ModuleResult:
         out.append(Finding(
             kind="record", source="semantic_scholar",
             title="name match (unverified): " + name[:70],
-            url=S2 + "?query=" + seed.replace(" ", "+"),
+            url=S2 + "?query=" + quote(seed.replace(" ", "+")),
             snippet="papers=" + str(a.get("paperCount")) + " h-index=" + str(a.get("hIndex")) +
                     " affiliations=" + affs + " | same name, same person NOT established",
             evidence="handle_only", confidence=0.35, tier=3,

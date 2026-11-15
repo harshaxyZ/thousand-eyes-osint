@@ -983,3 +983,35 @@ async def test_honesty_boundary_holds_across_all_seed_types():
     r = await run("real@github.com", "email", [ModuleSpec("u", ("email",), mk("u", "account", "account"), "account")])
     accts = [f for f in person(r) if f.kind == "account"]
     assert accts and any(f.confidence >= 0.8 for f in accts), "email anchor account should be confirmed"
+
+
+async def test_seed_is_url_encoded_at_fetch_sites():
+    """Defect found by an offline URL recorder: xposedornot built
+    '.../check-email/../../admin?evil=1#frag' from a crafted seed, i.e. the seed was concatenated
+    into the fetch URL RAW, so '/', '?' and '#' altered the outbound request (path traversal + query
+    + fragment injection against a fixed host). Seeds derive from third-party data (Wikipedia titles,
+    Wikidata labels), so this is a real correctness bug. Fetch sites must URL-encode the seed."""
+    from urllib.parse import urlsplit
+    from thousand_eyes.modules import email_arm
+
+    crafted = "../../admin?evil=1#frag"
+    seen = []
+
+    class Rec:
+        async def get(self, url, **kw):
+            seen.append(url)
+            raise RuntimeError("stop")
+        async def get_json(self, url, params=None, **kw):
+            seen.append(url)
+            raise RuntimeError("stop")
+
+    try:
+        await email_arm.xposedornot(Rec(), crafted)
+    except Exception:
+        pass
+    assert seen, "xposedornot should have attempted a request"
+    sp = urlsplit(seen[0])
+    assert sp.netloc == "api.xposedornot.com", "host must stay fixed"
+    assert sp.query == "" and "#" not in seen[0], "seed must not inject query/fragment"
+    assert "../" not in sp.path, "seed must not traverse the path"
+    assert "%2F" in seen[0], "traversal slashes must be percent-encoded"

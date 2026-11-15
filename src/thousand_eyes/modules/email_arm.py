@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from urllib.parse import quote
 
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
@@ -46,7 +47,7 @@ async def gravatar(client: Client, seed: str) -> ModuleResult:
 async def pgp_keys(client: Client, seed: str) -> ModuleResult:
     if "@" not in seed:
         return ModuleResult(skipped="pgp: needs an email")
-    url = "https://keys.openpgp.org/vks/v1/by-email/" + seed
+    url = "https://keys.openpgp.org/vks/v1/by-email/" + quote(seed, safe="@.")
     try:
         resp = await client.get(url)
     except Exception as exc:
@@ -160,7 +161,7 @@ async def hudson_rock(client: Client, seed: str) -> ModuleResult:
 
 
 async def xposedornot(client: Client, seed: str) -> ModuleResult:
-    url = "https://api.xposedornot.com/v1/check-email/" + seed
+    url = "https://api.xposedornot.com/v1/check-email/" + quote(seed, safe="@.")
     try:
         resp = await client.get(url)
     except Exception as exc:
