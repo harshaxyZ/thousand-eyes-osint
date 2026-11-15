@@ -100,7 +100,7 @@ thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q    # 63 passed
+.venv/bin/python -m pytest -q    # 64 passed
 ```
 
 MIT.
