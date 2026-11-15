@@ -900,3 +900,32 @@ async def test_mail_posture_skips_public_provider():
     r = await mail_posture(None, "zzq998877nonexistent4412@gmail.com")
     assert r.findings == [], "public provider must yield no posture findings"
     assert r.skipped and "public provider" in r.skipped, "must be skipped with a reason"
+
+
+async def test_name_arm_caps_account_and_identity_too():
+    """Defect found by a mock sweep: the engine's 'A NAME IS NOT AN IDENTITY' invariant
+    capped kind=record on a name seed but let account/identity at 1.0 pass straight through.
+    A bare name matches a stranger's account exactly as it matches a stranger's record. All
+    three person-kinds must cap at 0.35 on a name seed."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+    from thousand_eyes.models import Finding, ModuleResult
+
+    def mk(src, kind, cls):
+        async def f(client, seed):
+            return ModuleResult(findings=[Finding(kind=kind, source=src, title=src + ": " + seed,
+                url="https://github.com/" + src, snippet="hit", tier=2,
+                data={"class": cls, "value": seed + "-" + cls}, seed=seed, confidence=1.0, evidence="body_named")])
+        return f
+
+    orig = E.MODULES
+    E.MODULES = [ModuleSpec("acc", ("name",), mk("acc", "account", "account"), "account"),
+                 ModuleSpec("idn", ("name",), mk("idn", "identity", "name"), "identity")]
+    try:
+        res = await E.Engine().run("John Smith", "name")
+    finally:
+        E.MODULES = orig
+    person = [f for f in res.findings if f.kind in ("record", "account", "identity")]
+    assert person, "expected person-findings to be downgraded, got none"
+    assert all(f.confidence <= 0.35 for f in person), \
+        f"name seed leaked confident person-finding: {[(f.kind, f.confidence) for f in person]}"
