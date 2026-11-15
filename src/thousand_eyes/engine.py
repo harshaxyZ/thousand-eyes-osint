@@ -225,7 +225,15 @@ class Engine:
                             ghost_count += len(res.findings)
                             for f in res.findings:
                                 ghost_keys.add((f.title or "").strip().lower())
-                                ghost_keys.add((f.url or "").strip().lower())
+                                # A ghost URL is evidence of fabrication only when it is
+                                # DECOY-SPECIFIC: a per-object URL embedding the decoy. A
+                                # CONSTANT endpoint shared by real and decoy findings (a DoH or
+                                # API URL) must NOT become a ghost key, or _filter_ghost deletes
+                                # every real finding on that endpoint (seen live: mail_posture
+                                # on an owned domain reported 0 findings, real MX/SPF/DMARC gone).
+                                _gu = (f.url or "").strip().lower()
+                                if _gu and decoy.lower() in _gu:
+                                    ghost_keys.add(_gu)
                             stats.module_done(spec.name + "~ghost", elapsed, 0, "ghost")
                             continue
                         if res.skipped:

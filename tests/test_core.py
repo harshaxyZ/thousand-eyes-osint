@@ -789,3 +789,46 @@ def test_dossier_accounts_confirmed_excludes_handle_reuse_guesses(capsys):
     out = capsys.readouterr().out
     assert "1 confirmed" in out, "only the 1.0 account is confirmed"
     assert "39 handle-reuse candidate(s) withheld" in out, "39 guesses must be withheld, not confirmed"
+
+
+def test_ghost_filter_keeps_real_findings_on_constant_endpoint():
+    """Defect seen live: on an owned domain with real MX/SPF/DMARC, mail_posture reported 0
+    findings with the ghost control on but 3 with --no-ghost. Cause: mail_posture stamps a
+    CONSTANT endpoint URL (the DoH resolver) on every finding; the ghost pass runs the same
+    module on the decoy, whose findings carry the SAME constant URL; that URL entered
+    ghost_keys and _filter_ghost deleted every real finding on it -> silent false-negative.
+    A ghost URL may only be a key when it is DECOY-SPECIFIC (embeds the decoy)."""
+    from thousand_eyes.engine import Engine
+    from thousand_eyes.models import Finding
+
+    e = Engine(quiet=True, ghost=False)
+    const = "https://cloudflare-dns.com/dns-query"        # in-scope host, shared endpoint
+    decoy = "ghost-zzq9988"
+    real = [
+        Finding(kind="signal", source="mail_posture", title="MX records", url=const, snippet="10 mail.webuildnow.in", tier=3),
+        Finding(kind="signal", source="mail_posture", title="SPF present", url=const, snippet="v=spf1 ip4:61.12.77.22 -all", tier=3),
+        Finding(kind="signal", source="mail_posture", title="DMARC enforced", url=const, snippet="v=DMARC1; p=quarantine", tier=3),
+    ]
+    decoy_f = [
+        Finding(kind="signal", source="mail_posture", title="SPF missing - domain spoofable", url=const, snippet="", tier=1),
+        Finding(kind="signal", source="mail_posture", title="DMARC missing", url=const, snippet="", tier=1),
+    ]
+    # replicate the FIXED ghost-key logic
+    ghost_keys = set()
+    for f in decoy_f:
+        ghost_keys.add((f.title or "").strip().lower())
+        gu = (f.url or "").strip().lower()
+        if gu and decoy in gu:
+            ghost_keys.add(gu)
+    kept = e._filter_ghost(real, ghost_keys, "webuildnow.in")
+    assert len(kept) == 3, "real findings on a shared constant endpoint must survive the ghost filter"
+
+    # control: a finding whose URL embeds the decoy IS fabricated evidence and must be filtered
+    fab_decoy = Finding(kind="account", source="wmn", title="ghost profile", url="https://github.com/" + decoy, tier=3)
+    gk = set()
+    for f in [fab_decoy]:
+        gk.add((f.title or "").strip().lower())
+        gu = (f.url or "").strip().lower()
+        if gu and decoy in gu:
+            gk.add(gu)
+    assert e._filter_ghost([fab_decoy], gk, "webuildnow.in") == [], "a decoy-specific finding must still be filtered"
