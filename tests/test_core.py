@@ -1724,3 +1724,62 @@ def test_hudsonrock_placeholder_family_not_found():
     p = {"stealers": [{"stealer_family": "RedLine"}]}
     r = asyncio.run(email_arm.hudson_rock(FakeClient(p), "x@y.z"))
     assert r.findings[0].title.endswith("RedLine")
+
+
+def test_sherlock_two_signal_guard_rejects_200_for_everyone():
+    """The whole point of the sherlock module: a site that returns 200 for EVERY username must
+    NOT be counted (that is how gosearch/findme fabricated 34-43 'matches' for an impossible
+    identity). A hit requires the dataset rule AND the handle present in the body. Control: a
+    real page carrying the handle DOES count."""
+    import asyncio
+    from thousand_eyes.modules import sherlock_sweep as sh
+
+    handle = "zzqprobe4417"
+
+    class R:
+        status_code = 200
+        text = "welcome, generic homepage, no username here"
+
+    class R_has:
+        status_code = 200
+        text = "profile page for " + handle + " - member since 2019"
+
+    class C200:
+        async def get(self, url, cache=True, timeout=None): return R()
+    class C_has:
+        async def get(self, url, cache=True, timeout=None): return R_has()
+
+    rule = [{"name": "GenericSite", "url": "http://" + "a" + "/{}",
+             "error_type": "status_code", "error_code": 404}]
+
+    # 200-for-everyone, handle NOT in body -> must NOT be a hit
+    r = asyncio.run(sh.sweep(C200(), handle, rules=rule))
+    assert r.findings == [], "200-for-everyone page must not fabricate a match: " + str([f.url for f in r.findings])
+
+    # same rule, handle IS in body -> real hit
+    r2 = asyncio.run(sh.sweep(C_has(), handle, rules=rule))
+    assert len(r2.findings) == 1, "a page carrying the handle must count"
+    assert r2.findings[0].data["platform"] == "GenericSite"
+
+    # message-type rule: errorMsg present -> NOT a hit even with the handle in body
+    class R_err:
+        status_code = 200
+        text = handle + " ... <title>404 Not Found</title>"
+    class C_err:
+        async def get(self, url, cache=True, timeout=None): return R_err()
+    mrule = [{"name": "MsgSite", "url": "http://" + "a" + "/{}", "error_type": "message",
+              "error_msg": ["<title>404 Not Found</title>"]}]
+    r3 = asyncio.run(sh.sweep(C_err(), handle, rules=mrule))
+    assert r3.findings == [], "an error-message page must not be a hit: " + str([f.url for f in r3.findings])
+
+
+def test_sherlock_loads_verified_rules_offline_safe():
+    """The dataset loader must return a non-trivial rule set (proving the disk-glob path works)
+    OR an empty list (sherlock absent) - never crash. Every returned rule must carry a URL
+    template and a verifiable error_type (no response_url guessing)."""
+    from thousand_eyes.modules import sherlock_sweep as sh
+    rules = sh._load_rules()
+    assert isinstance(rules, list)
+    for r in rules[:50]:
+        assert "{}" in r["url"] or "%s" in r["url"], "rule must have a placeholder"
+        assert r["error_type"] in ("status_code", "message"), "no unverifiable error types"
