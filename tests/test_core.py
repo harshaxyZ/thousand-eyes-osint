@@ -1565,3 +1565,27 @@ def test_leakcheck_breach_depth_year_and_password_flag():
     r2 = asyncio.run(email_arm.leakcheck(FakeClient2(), "x@y.z"))
     b2 = [f for f in r2.findings if f.data.get("class") == "breach"]
     assert b2 and all(f.data.get("has_password") is False for f in b2), "email-only breach must not read as password leak"
+
+
+def test_verdict_honours_explicit_has_password_and_names_sites():
+    """leakcheck/xposedornot now set has_password from the API field list. The verdict must
+    honour that flag (authoritative over keyword scan) and NAME the sites that leaked
+    passwords - 'you are in a breach' is hollow, 'LinkedIn leaked your password' is not.
+    Control: a breach whose has_password is False must NOT be named as a password leak."""
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    from thousand_eyes.verdict import build
+
+    r = ScanResult(seed="x@y.z", seed_type="email")
+    r.findings = [
+        # explicit True, no 'password' word anywhere in title/data_classes -> still counts
+        Finding(kind="breach", source="leakcheck", title="Breach: LinkedIn", url="u", confidence=1.0,
+                data={"breach": "LinkedIn", "class": "breach", "has_password": True, "data_classes": "email"}),
+        # explicit False even though data_classes mentions account stuff -> must NOT count
+        Finding(kind="breach", source="leakcheck", title="Breach: ForumOnly", url="u", confidence=1.0,
+                data={"breach": "ForumOnly", "class": "breach", "has_password": False, "data_classes": "email"}),
+    ]
+    v = build(r)
+    para = v["paragraph"]
+    assert "LinkedIn" in para, "password-leaking site must be named: " + para
+    assert "ForumOnly" not in para, "has_password=False breach must not be named as a password leak: " + para

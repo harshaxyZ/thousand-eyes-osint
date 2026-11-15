@@ -19,6 +19,12 @@ def _blob(f) -> str:
 
 
 def breach_has_password(f) -> bool:
+    # Explicit flag (leakcheck/xposedornot set has_password from the API's field list) is
+    # authoritative; the keyword scan is the fallback for modules that only carry free text.
+    if (f.data or {}).get("has_password") is True:
+        return True
+    if (f.data or {}).get("has_password") is False:
+        return False
     return any(m in _blob(f) for m in _PW_MARKERS)
 
 
@@ -78,7 +84,10 @@ def build(result) -> dict:
         plat = ", ".join(platforms) if platforms else "several platforms"
         para.append(f"One email address exposed {n_acc} account(s) you likely own - including {plat}.")
     if pw:
-        bn = ", ".join(_breach_names(pw))
+        # split: breaches that specifically said passwords vs the rest
+        pw_sites = [b for b in pw if (b.data or {}).get("has_password") is True or "password" in _blob(b)]
+        named = pw_sites or pw
+        bn = ", ".join(_breach_names(named))
         para.append(f"The same email sits in {len(pw)} breach record(s) that exposed passwords or credentials"
                     + (f" ({bn})" if bn else "") + ".")
     if stealers:
