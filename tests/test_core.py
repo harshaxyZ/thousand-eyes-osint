@@ -1681,3 +1681,20 @@ def test_summary_email_registration_shows_fact_not_fake_handle():
     assert "email registration confirmed" in out, "registration hit must show the honest fact:\n" + out
     assert "Pinterest : " + seed not in out, "must not echo the seed email as a handle:\n" + out
     assert "somehandle" in out, "a real wmn handle must still render:\n" + out
+
+
+def test_module_timeout_respects_budget_and_remaining():
+    """A --quick run (45s budget) must NOT give a heavy module a 240s leash - the per-module
+    timeout is clamped to the remaining wall clock, so the budget is authoritative. (Measured
+    before fix: --quick overran to 57.6s.) Controls: a deep run still allows the heavy cap, and
+    a near-deadline remaining truncates everything."""
+    from thousand_eyes.engine import module_timeout as mt
+
+    # quick: 45s budget, 45s remaining -> heavy module clamped to 45, not 240
+    assert mt(5, 45, 10, 45) == 45.0
+    # deep: 900s budget, plenty remaining -> heavy module gets its full 240 floor
+    assert mt(5, 900, 10, 900) == 240.0
+    # near-deadline: 3s left -> even a heavy module gets only 3s
+    assert mt(5, 900, 10, 3.0) == 3.0
+    # light module share never below 1s regardless
+    assert mt(1, 45, 10, 0.0) >= 1.0

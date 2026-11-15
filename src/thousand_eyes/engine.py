@@ -139,6 +139,24 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
     return final[:4]
 
 
+def module_timeout(weight: int, budget: float, nspecs: int, remaining: float) -> float:
+    """Per-module timeout, clamped to the remaining wall clock.
+
+    The old formula was max(floor, min(ceil, budget/nspecs*2)) with a 240s floor for heavy
+    modules - so a --quick run with a 45s budget STILL gave every heavy module a 240s leash
+    and overran to 57s (measured). Clamping to `remaining` makes the budget authoritative:
+    a module only earns a long leash when there is real time left to spend it on.
+    """
+    if weight >= 5:
+        floor, cap = 240.0, 300.0
+    elif weight > 1:
+        floor, cap = 75.0, 120.0
+    else:
+        floor, cap = 6.0, 30.0
+    share = max(floor, min(cap, budget / max(nspecs, 1) * 2))
+    return max(1.0, min(share, remaining))
+
+
 class Engine:
     def __init__(self, budget: float = 180.0, depth: int = 2, quiet: bool = False,
                  tor: str = "", url_log: str = "", cache_ttl: int = 86400,
@@ -203,10 +221,9 @@ class Engine:
                         res, elapsed = await self._run_one(client, spec, target_seed, timeout)
                         return spec, is_ghost, res, elapsed
 
+                    remaining = max(1.0, deadline - time.time())
                     for spec in specs:
-                        floor = 240.0 if spec.weight >= 5 else 75.0 if spec.weight > 1 else 6.0
-                        ceil = 300.0 if spec.weight >= 5 else 120.0 if spec.weight > 1 else 30.0
-                        per = max(floor, min(ceil, self.budget / max(len(specs), 1) * 2))
+                        per = module_timeout(spec.weight, self.budget, len(specs), remaining)
                         tasks.append(asyncio.create_task(_tagged(spec, cur_seed, False, per)))
                     if self.ghost and not ghost_done and cur_type == seed_type:
                         # Heavy tools (weight>=5) spawn their own processes; running a second
