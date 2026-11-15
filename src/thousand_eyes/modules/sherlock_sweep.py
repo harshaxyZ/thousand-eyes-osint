@@ -166,32 +166,64 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
     if not todo:
         return ModuleResult(skipped="sherlock: every rule's host is already covered by wmn, or none match the handle shape")
 
+    import random
+    import string as _string
+
     out, checked = [], 0
     deadline = time.time() + SWEEP_SECONDS
     sem = asyncio.Semaphore(CONCURRENCY)
+
+    # A decoy handle shaped like the real one, provably not a real user on any site.
+    decoy = "zq" + "".join(random.choices(_string.ascii_lowercase + _string.digits,
+                                          k=max(6, len(handle) - 2)))
+
+    async def _fetch(rule, h):
+        url = _fill(rule["url"], h)
+        if not url.startswith("http"):
+            return None, url
+        async with sem:
+            try:
+                resp = await client.get(url, cache=False, timeout=10.0)
+            except Exception:
+                return None, url
+            return resp, url
 
     async def probe(r):
         nonlocal checked
         if time.time() > deadline:
             return None
-        url = _fill(r["url"], handle)
-        if not url.startswith("http"):
+        resp, url = await _fetch(r, handle)
+        if resp is None:
             return None
-        async with sem:
-            try:
-                resp = await client.get(url, cache=False, timeout=10.0)
-            except Exception:
-                return None
-            checked += 1
-            if not _matches(r, resp.status_code, resp.text or "", handle):
-                return None
-            return Finding(kind="account", source="sherlock", title=str(r["name"]) + ": " + handle,
-                           url=url, snippet="sherlock rule hit + handle in body",
-                           evidence="body_named", tier=2,
-                           data={"platform": str(r["name"]), "constellation": ["sherlock"]})
+        checked += 1
+        if not _matches(r, resp.status_code, resp.text or "", handle):
+            return None
+        return r, url
 
     results = await asyncio.gather(*(probe(r) for r in todo), return_exceptions=True)
-    for x in results:
-        if isinstance(x, Finding):
-            out.append(x)
+    candidates = [x for x in results if isinstance(x, tuple)]
+
+    # DECOY CALIBRATION (the fix for the fabrication gosearch/findme committed). A site that
+    # returns "hit" for a handle that cannot exist is a 200-for-everyone reflector, not a
+    # detection. Re-probe each candidate with the decoy handle: if the decoy ALSO matches, drop
+    # the site. Only candidates (~tens) are re-probed, not all sites, so it stays fast.
+    async def is_reflector(cand):
+        r, _ = cand
+        if time.time() > deadline:
+            return True  # cannot verify within budget -> drop (never fabricate on a guess)
+        resp, _ = await _fetch(r, decoy)
+        if resp is None:
+            return False  # a failed calibration fetch is not proof of reflection; keep the rule hit
+        return _matches(r, resp.status_code, resp.text or "", decoy)
+
+    refl = await asyncio.gather(*(is_reflector(c) for c in candidates), return_exceptions=True)
+    for cand, is_refl in zip(candidates, refl):
+        if is_refl is True:
+            continue
+        r, url = cand
+        out.append(Finding(kind="account", source="sherlock",
+                           title=str(r["name"]) + ": " + handle, url=url,
+                           snippet="sherlock rule hit + handle in body + decoy-verified",
+                           evidence="body_named", tier=2,
+                           data={"platform": str(r["name"]), "constellation": ["sherlock"]}))
     return ModuleResult(findings=out, checked=max(checked, 1))

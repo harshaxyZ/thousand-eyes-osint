@@ -1840,3 +1840,36 @@ def test_xposedornot_analytics_flags_has_password():
     rows = {f.data["breach"]: f for f in r.findings if f.data.get("class") == "breach_data"}
     assert rows["LinkedIn"].data["has_password"] is True, rows["LinkedIn"].data
     assert rows["ForumOnly"].data["has_password"] is False, rows["ForumOnly"].data
+
+
+def test_sherlock_decoy_calibration_kills_reflectors():
+    """THE fabrication guard. A site that returns 200 + echoes the query for ANY handle is a
+    reflector, not a detection (this is how gosearch/findme 'matched' an impossible identity).
+    Decoy calibration must DROP it: a handle that cannot exist + the same site hitting again
+    => reflector. Control: a site that only hits the real handle is KEPT."""
+    import asyncio
+    from thousand_eyes.modules import sherlock_sweep as sh
+
+    handle = "zzqprobe4417"
+    rule = [{"name": "Site", "url": "http://" + "a" + "/{}", "error_type": "status_code", "error_code": 404}]
+
+    class Reflector:  # 200 + query echoed for every handle
+        async def get(self, url, cache=True, timeout=None):
+            class R: status_code = 200
+            r = R(); r.text = "results for " + url
+            return r
+
+    class Genuine:  # 200 + handle only for real, 404 for decoy
+        async def get(self, url, cache=True, timeout=None):
+            class R: pass
+            r = R()
+            if handle in url:
+                r.status_code, r.text = 200, "profile " + handle
+            else:
+                r.status_code, r.text = 404, "not found"
+            return r
+
+    r = asyncio.run(sh.sweep(Reflector(), handle, rules=rule))
+    assert r.findings == [], "reflector must be dropped by decoy calibration: " + str([f.url for f in r.findings])
+    r2 = asyncio.run(sh.sweep(Genuine(), handle, rules=rule))
+    assert len(r2.findings) == 1, "genuine single-handle hit must survive decoy calibration"
