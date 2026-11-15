@@ -9,7 +9,7 @@ import re
 import time
 
 from .engine import RUN_ID
-from .score import constellation, correlate, identifiability
+from .score import constellation, correlate, identifiability, identity_graph
 
 TIER_LABEL = {
     "identity": "IDENTITY", "key": "KEYS", "account": "ACCOUNTS", "breach": "BREACHES",
@@ -215,6 +215,7 @@ def to_json(result) -> dict:
         "identifiability": identifiability(result.findings, result.stats.get("sites_checked", 0),
                                            result.stats.get("sites_found", 0)),
         "constellations": constellation(result.findings),
+        "identity_graph": identity_graph(result.findings),
         "findings": [f.to_dict() for f in result.findings],
         "failed": [{"module": n, "reason": w} for n, w in result.failures],
         "skipped": [{"module": n, "reason": w} for n, w in _skipped_pairs(result.skipped)],
