@@ -108,12 +108,29 @@ async def mail_posture(client: Client, seed: str) -> ModuleResult:
     out = []
     try:
         mx = await _doh(client, domain, "MX")
+        txt = await _doh(client, domain, "TXT")
+        # Honesty guard (#29): an absent SPF/DMARC record is a real posture finding ONLY when the
+        # apex domain EXISTS and the lookup SUCCEEDED. NXDOMAIN (DoH Status 3) means the domain is
+        # not registered; a failed lookup (_doh -> None) means we cannot tell. Reporting either as
+        # "domain spoofable" would fabricate a security claim about a domain we never observed -
+        # the same mislabel class as attributing a CDN edge to the origin (#11) or a registrar to
+        # the registrant (#12). Both are surfaced as an honest gap, never as a finding.
+        apex = [j for j in (mx, txt) if isinstance(j, dict)]
+        if not apex:
+            return ModuleResult(skipped="mail_posture: SPF/DMARC not checked - DoH lookup failed "
+                                "(no answer from Cloudflare or Google)")
+        _st = [j.get("Status", -1) for j in apex]
+        if all(s == 3 for s in _st):
+            return ModuleResult(skipped="mail_posture: domain does not exist (NXDOMAIN) - "
+                                "no mail posture to assess")
+        if any(s != 0 for s in _st):
+            return ModuleResult(skipped="mail_posture: SPF/DMARC not checked - DNS error Status "
+                                + ",".join(str(s) for s in _st))
         answers = (mx or {}).get("Answer") or []
         if answers:
             hosts = ", ".join(str(a.get("data", ""))[:60] for a in answers[:3])
             out.append(Finding(kind="signal", source="mail_posture", title="MX records",
                                url=DOH, snippet=hosts, tier=3, data={"class": "mail"}))
-        txt = await _doh(client, domain, "TXT")
         recs = [str(a.get("data", "")) for a in ((txt or {}).get("Answer") or [])]
         spf = next((r for r in recs if "v=spf1" in r), "")
         if spf:

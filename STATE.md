@@ -1,6 +1,6 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `e93d7fa`, live-measured 63 passed, **55 modules**, 44 tracked files
+**Status: hardened. HEAD `788f6f2`, live-measured 64 passed, **55 modules**, 44 tracked files
 (assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
 `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
 
@@ -17,7 +17,7 @@ measured gap saying what could not be checked. Two rules above all others:
   ~18 confirmed accounts, `identifiability.score ≈ 38` (a bare-name seed correctly stays
   all-candidates at 0.30–0.35, zero confirmed persons — a name is not an identity).
 
-## The 28 defects found + fixed this session (each has a regression test)
+## The 29 defects found + fixed this session (each has a regression test)
 Every one below was proven (often with the fake-identity control) before the patch, and
 each maps to a named test in tests/test_core.py — that file is the living fix ledger.
 
@@ -54,6 +54,7 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 26. Same guard on the live progress line (Tracker.update / render) — `last` carries an attacker-derived seed.
 27. HTML dossier href scheme allowlist — a scraped url="javascript:/data:..." no longer becomes a stored-XSS link when the dossier is shared.
 28. HTML dossier BODY text kept C0/C1 control bytes (html.escape strips markup but not ESC/BEL/OSC) — the whole assembled document now runs through report._safe() at write time, so the escape-injection guard (#25/#26) also covers the HTML output boundary.
+29. `mail_posture` fabricated "SPF missing - domain spoofable" / "DMARC missing" (tier 1) for a domain that does NOT exist — NXDOMAIN (DoH Status 3) and a failed lookup both have an empty Answer, which the module misread as "exists but misconfigured". Now checks DoH Status: NXDOMAIN/lookup-failure is an honest GAP, never a spoofable finding (same mislabel family as #11 CDN-edge and #12 registrar).
 
 ## Measured surface facts (2026-11, this IP)
 - Keyless HTTP 200: hudsonrock, xposedornot, crt.sh, urlscan, internetdb, keybase, gravatar, arctic-shift.
@@ -72,6 +73,6 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q          # 63 passed
+.venv/bin/python -m pytest -q          # 64 passed
 .venv/bin/python -m thousand_eyes.cli subject12345@gmail.com --budget 200
 ```

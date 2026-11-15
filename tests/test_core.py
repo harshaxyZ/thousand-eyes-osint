@@ -1363,3 +1363,54 @@ def test_html_body_strips_control_bytes():
         p = os.path.join(td, "d.html"); R.write_html(r, p); h = open(p).read()
     assert "\x1b" not in h and "\x07" not in h, "control bytes must not reach the HTML document"
     assert "Wiki" in h and "href='https://github.com/x'" in h, "visible text and href must survive"
+
+
+def test_mail_posture_nxdomain_is_a_gap_not_a_fabricated_spoofable_claim():
+    """#29: mail_posture must NOT fabricate 'SPF missing - domain spoofable' / 'DMARC missing'
+    for a domain that does not exist (DoH Status 3 = NXDOMAIN) or when the lookup itself fails.
+    An absent record is a REAL posture finding only when the apex exists (Status 0). Same mislabel
+    family as #11 (CDN edge -> origin) / #12 (registrar -> registrant)."""
+    import asyncio
+    from thousand_eyes.modules.email_arm import mail_posture
+
+    nx = "zzq" + "selftest" + "." + "invalid"
+    real = "webuildnow" + "." + "in"
+
+    def make_client(table):
+        class C:
+            async def get_json(self, url, params=None, headers=None, timeout=None):
+                name = (params or {}).get("name", "")
+                typ = (params or {}).get("type", "")
+                return table.get((name, typ), table.get("__none__", {"Status": 0, "Answer": []}))
+        return C()
+
+    # NXDOMAIN: every apex query is Status 3, no answers
+    nx_table = {(nx, "MX"): {"Status": 3, "Answer": []}, (nx, "TXT"): {"Status": 3, "Answer": []},
+                "__none__": {"Status": 3, "Answer": []}}
+    r = asyncio.run(mail_posture(make_client(nx_table), nx))
+    titles = [f.title for f in r.findings]
+    assert not any("spoofable" in t or "DMARC missing" in t for t in titles), \
+        "fabricated spoofable claim for nonexistent domain: " + str(titles)
+    assert r.skipped and ("NXDOMAIN" in r.skipped or "does not exist" in r.skipped), \
+        "must report a domain-does-not-exist gap, got: " + repr(r.skipped)
+
+    # lookup failure: get_json raises -> _doh returns None -> gap, not spoofable
+    class Boom:
+        async def get_json(self, *a, **k):
+            raise RuntimeError("dns down")
+    r2 = asyncio.run(mail_posture(Boom(), nx))
+    assert not r2.findings, "must not fabricate findings when the lookup failed: " + str([f.title for f in r2.findings])
+    assert r2.skipped, "must report a gap when the lookup failed"
+
+    # REAL domain with records: posture findings DO fire (control: no over-suppression)
+    real_table = {
+        (real, "MX"): {"Status": 0, "Answer": [{"data": "10 mail." + real}]},
+        (real, "TXT"): {"Status": 0, "Answer": [{"data": "v=spf1 include:_spf." + real + " -all"}]},
+        ("_dmarc." + real, "TXT"): {"Status": 0, "Answer": [{"data": "v=DMARC1; p=reject"}]},
+        "__none__": {"Status": 0, "Answer": []},
+    }
+    r3 = asyncio.run(mail_posture(make_client(real_table), real))
+    t3 = [f.title for f in r3.findings]
+    assert any("MX records" in t for t in t3), "real domain lost MX finding: " + str(t3)
+    assert any("SPF present" in t for t in t3), "real domain lost SPF finding: " + str(t3)
+    assert any("DMARC" in t and "missing" not in t for t in t3), "real domain lost DMARC finding: " + str(t3)
