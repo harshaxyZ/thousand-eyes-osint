@@ -1414,3 +1414,35 @@ def test_mail_posture_nxdomain_is_a_gap_not_a_fabricated_spoofable_claim():
     assert any("MX records" in t for t in t3), "real domain lost MX finding: " + str(t3)
     assert any("SPF present" in t for t in t3), "real domain lost SPF finding: " + str(t3)
     assert any("DMARC" in t and "missing" not in t for t in t3), "real domain lost DMARC finding: " + str(t3)
+
+
+def test_naver_navigation_chip_is_not_a_webmention_finding():
+    """#30: Naver's 'did you mean to visit <url>' shortcut renders as an <a> whose LABEL is the URL
+    itself - the engine echoing OUR query, not a third party mentioning the seed. It must NOT become
+    a webmention/exposure finding (that fabricated exposure for a domain that does not exist).
+    Same failure as the deleted dot-connector: a real result carries a title, not the url as text."""
+    import asyncio
+    import importlib
+    naver_mod = importlib.import_module("thousand_eyes.modules.naver")  # avoid the __init__ shadowing
+
+    seed = "zzq" + "selftest" + "domain" + "." + "invalid"
+    tok = "zzqselftestdomain"
+    real_url = "https://dev.to/" + tok + "-writeup"
+    body = (
+        '<a href="http://' + seed + '/">http://' + seed + '/</a>'
+        '<a href="' + real_url + '">A real writeup about ' + seed + '</a>'
+    )
+
+    class FakeResp:
+        status_code = 200
+        text = body
+
+    class FakeClient:
+        async def get(self, url, params=None, cache=True, timeout=None):
+            return FakeResp()
+
+    r = asyncio.run(naver_mod.naver(FakeClient(), seed))
+    chips = [f for f in r.findings if f.url.rstrip("/") == ("http://" + seed).rstrip("/")]
+    assert not chips, "URL-echo navigation chip leaked as a finding: " + str([f.url for f in chips])
+    titled = [f for f in r.findings if f.url == real_url]
+    assert len(titled) == 1, "the real titled result must survive (no over-suppression): " + str([f.url for f in r.findings])

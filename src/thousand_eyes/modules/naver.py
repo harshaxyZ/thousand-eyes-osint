@@ -62,6 +62,13 @@ async def naver(client: Client, seed: str) -> ModuleResult:
 
     attrib_ok = len(tokens) >= 2 or (len(tokens) == 1 and _distinctive(tokens[0]))
 
+    # A third-party mention cannot be hosted on the seed's OWN domain: a query for a domain
+    # surfaces that domain's homepage as a "result", which is the subject, not a mention (#30).
+    seed_domain = ""
+    _sd = seed.strip().lower().replace("https://", "").replace("http://", "").rstrip("/")
+    if "@" not in _sd and "." in _sd and "/" not in _sd and " " not in _sd:
+        seed_domain = _sd[4:] if _sd.startswith("www.") else _sd
+
     ext, out = 0, []
     seen = set()
     for raw, label in ANCHOR.findall(body):
@@ -70,6 +77,17 @@ async def naver(client: Client, seed: str) -> ModuleResult:
             continue
         ext += 1
         title = _clean(label)[:110]
+        # NAVIGATION-FURNITURE guard (#30): Naver renders its "did you mean to visit X" shortcut
+        # as an <a> whose LABEL is the URL itself. That is the search engine echoing OUR query, not
+        # a third party mentioning the seed. Reporting it as a webmention fabricated an exposure
+        # finding for a domain that does not exist. Same failure as the deleted dot-connector
+        # (GitHub nav furniture reported as accounts): a real result carries a TITLE, not the url.
+        _t = title.strip().rstrip("/")
+        _r = raw.strip().rstrip("/")
+        _host = host[4:] if host.startswith("www.") else host
+        if (not _t or _t == _r or _t == _r.replace("https://", "").replace("http://", "")
+                or (seed_domain and _host == seed_domain)):
+            continue
         blob = (title + " " + raw).lower()
         if not _matched(blob):
             continue
