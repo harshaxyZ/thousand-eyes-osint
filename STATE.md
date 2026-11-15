@@ -1,6 +1,6 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `788f6f2`, live-measured 64 passed, **55 modules**, 44 tracked files
+**Status: hardened. HEAD `cbf28b1`, live-measured 81 passed, **56 modules**, 47 tracked files
 (assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
 `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
 
@@ -17,7 +17,25 @@ measured gap saying what could not be checked. Two rules above all others:
   ~18 confirmed accounts, `identifiability.score ≈ 38` (a bare-name seed correctly stays
   all-candidates at 0.30–0.35, zero confirmed persons — a name is not an identity).
 
-## The 30 defects found + fixed this session (each has a regression test)
+
+## PHASE 2 — breach intelligence + reporting (this build)
+Shipped features (all with regression tests, 81 green):
+- **Verdict engine** (`verdict.py`): plain-English verdict + "what an attacker could do" + top-3 fixes,
+  built ONLY from findings that exist in the run ("fear from facts", never vibe).
+- **Clean findings-only summary** (`print_summary`): verdict + verified footprint as clickable lines +
+  top-3. Excludes gap chatter and scrub-map temporal-diff meta-signals (124->48 real footprint).
+- **OSC-8 clickable handles**: `Instagram : subject1218_` — the handle is a real hyperlink; only
+  http/https/mailto are ever linked (javascript: can never become a live link).
+- **Hidden password prompt**: `--password` reads via getpass, never argv (no shell history leak).
+- **Breach depth**: leakcheck/xposedornot carry year + data-classes + an explicit `has_password` flag;
+  stealer logs (hudsonrock) flag has_password and drive the loudest fix ("sign out all sessions").
+- **HTML dossier** carries the same verdict/attacker/top-3 header (XSS-safe `_safe_href`).
+- **Upscale**: wmn (689 usable) + sherlock (451 verified rules, decoy-calibrated) merged -> more sites,
+  each with a two-signal + decoy guard so a "200-for-everyone" page can NEVER fabricate an account.
+- **Speed**: per-module timeout clamped to remaining budget (fixed --quick 45s->57s overrun);
+  adaptive wmn sweep uses the full dataset with a self-deadline.
+
+## The 33 defects found + fixed this session (each has a regression test)
 Every one below was proven (often with the fake-identity control) before the patch, and
 each maps to a named test in tests/test_core.py — that file is the living fix ledger.
 
@@ -74,6 +92,6 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q          # 64 passed
+.venv/bin/python -m pytest -q          # 81 passed
 .venv/bin/python -m thousand_eyes.cli subject12345@gmail.com --budget 200
 ```
