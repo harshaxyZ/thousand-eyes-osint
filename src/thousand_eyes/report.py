@@ -400,12 +400,23 @@ def print_summary(result, console=None) -> None:
                 platform = str((f.data or {}).get("platform") or (f.title or "").split(":")[0]).strip()
                 handle = str((f.data or {}).get("handle") or "").strip()
                 if not handle:
-                    tail = (f.url or "").rstrip("/").split("/")[-1]
-                    handle = tail if tail and tail.lower() not in ("", "profile") else (f.title or "")
-                if ":" in handle:
-                    handle = handle.split(":")[-1].strip()
-                shown = _link(handle, url, links) if url else _safe(handle)
-                out("   " + _safe(platform) + " : " + shown)
+                    # most modules title an account "Platform: handle"
+                    if ":" in (f.title or ""):
+                        handle = f.title.split(":", 1)[1].strip()
+                    else:
+                        tail = (f.url or "").rstrip("/").split("/")[-1]
+                        handle = tail if tail and tail.lower() not in ("", "profile") else ""
+                # An email-registration hit (user-scanner) has no handle: the "handle" is just the
+                # seed email echoed back. Show the honest fact, never a fake handle, and never a
+                # clickable link that goes nowhere.
+                if not handle or handle.lower() == str(result.seed).lower():
+                    if url:
+                        out("   " + _safe(platform) + " : " + _link("profile", url, links))
+                    else:
+                        out("   " + _safe(platform) + " : email registration confirmed")
+                else:
+                    shown = _link(handle, url, links) if url else _safe(handle)
+                    out("   " + _safe(platform) + " : " + shown)
             elif kind == "breach":
                 name = str((f.data or {}).get("breach") or f.title or "").replace("Breach:", "").strip()
                 year = str((f.data or {}).get("year") or "").strip()

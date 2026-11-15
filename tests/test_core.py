@@ -1648,3 +1648,36 @@ def test_wmn_effective_cap_scales_to_full_dataset():
         assert wmn._effective_cap(689) == 120, "an explicit limit must win"
     finally:
         wmn.DEFAULT_LIMIT, wmn.MAX_SITES = saved_dl, saved_max
+
+
+def test_summary_email_registration_shows_fact_not_fake_handle():
+    """user-scanner confirms 'this email is registered on Platform' but has no handle and no
+    profile URL. The summary must render that as an honest fact ('email registration
+    confirmed'), never echo the seed email back as if it were a handle, and never emit a dead
+    clickable link. A real handle (wmn) still renders as the handle."""
+    import io, contextlib
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    from thousand_eyes.report import print_summary
+    import thousand_eyes.report as rp
+
+    seed = "someone" + "@" + "mail" + "." + "test"
+    r = ScanResult(seed=seed, seed_type="email")
+    r.findings = [
+        Finding(kind="account", source="user-scanner", title="Pinterest: " + seed,
+                url="", confidence=1.0, data={"platform": "Pinterest", "url_resolved": False}),
+        Finding(kind="account", source="wmn", title="hackerearth: somehandle",
+                url="https://" + "a" + "/@somehandle", confidence=1.0, data={"platform": "hackerearth"}),
+    ]
+    buf = io.StringIO()
+    _saved = rp._want_links
+    rp._want_links = lambda: False
+    try:
+        with contextlib.redirect_stdout(buf):
+            print_summary(r, console=None)
+    finally:
+        rp._want_links = _saved
+    out = buf.getvalue()
+    assert "email registration confirmed" in out, "registration hit must show the honest fact:\n" + out
+    assert "Pinterest : " + seed not in out, "must not echo the seed email as a handle:\n" + out
+    assert "somehandle" in out, "a real wmn handle must still render:\n" + out
