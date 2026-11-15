@@ -20,7 +20,19 @@ from ..models import Finding, ModuleResult
 
 DATA_URL = "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-data.json"
 CACHE = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
-DEFAULT_LIMIT = int(os.environ.get("TE_WMN_LIMIT", "120"))
+# 0 = use the whole usable dataset (capped at MAX_SITES); an explicit TE_WMN_LIMIT still wins.
+DEFAULT_LIMIT = int(os.environ.get("TE_WMN_LIMIT", "0"))
+MAX_SITES = int(os.environ.get("TE_WMN_MAX", "2000"))
+# self-imposed wall clock so a full sweep cannot overrun the engine per-module budget
+SWEEP_SECONDS = float(os.environ.get("TE_WMN_SECONDS", "200"))
+CONCURRENCY = int(os.environ.get("TE_WMN_CONC", "32"))
+
+
+def _effective_cap(usable: int) -> int:
+    """How many sites a sweep actually probes: an explicit TE_WMN_LIMIT wins;
+    otherwise the whole usable dataset, capped at MAX_SITES."""
+    cap = DEFAULT_LIMIT if DEFAULT_LIMIT > 0 else MAX_SITES
+    return max(0, min(usable, cap))
 
 
 async def _load(client: Client) -> list:
@@ -78,16 +90,20 @@ async def sweep(client: Client, seed: str) -> ModuleResult:
 
     sites = [s for s in sites if s.get("uri_check") and s.get("e_string")]
     sites.sort(key=rank)
-    sites = sites[:DEFAULT_LIMIT]
+    sites = sites[:_effective_cap(len(sites))]
 
     import asyncio
 
+    import time as _time
     out: list[Finding] = []
     checked = 0
-    sem = asyncio.Semaphore(24)
+    deadline = _time.time() + SWEEP_SECONDS
+    sem = asyncio.Semaphore(CONCURRENCY)
 
     async def probe(site):
         nonlocal checked
+        if _time.time() > deadline:
+            return None  # self-deadline: never overrun the engine's per-module budget
         url = _url(site, handle)
         if not url.startswith("http"):
             return None

@@ -1632,3 +1632,19 @@ def test_stealer_drives_loudest_verdict_fix():
     assert any("sign out all sessions" in m for _, m in v["top3"]), "stealer must drive the loudest fix: " + str(v["top3"])
     assert any("session" in a.lower() or "replay" in a.lower() for a in v["attack"]) or v["attack"], \
         "stealer should produce an attack line"
+
+
+def test_wmn_effective_cap_scales_to_full_dataset():
+    """Upscale: with no explicit limit the sweep must cover the WHOLE usable dataset
+    (capped at MAX_SITES), not the old 120. An explicit TE_WMN_LIMIT still wins."""
+    import thousand_eyes.modules.wmn as wmn
+
+    saved_dl, saved_max = wmn.DEFAULT_LIMIT, wmn.MAX_SITES
+    try:
+        wmn.DEFAULT_LIMIT, wmn.MAX_SITES = 0, 2000
+        assert wmn._effective_cap(689) == 689, "full dataset (689) must be used, not truncated"
+        assert wmn._effective_cap(5000) == 2000, "must cap at MAX_SITES, not blow up"
+        wmn.DEFAULT_LIMIT = 120
+        assert wmn._effective_cap(689) == 120, "an explicit limit must win"
+    finally:
+        wmn.DEFAULT_LIMIT, wmn.MAX_SITES = saved_dl, saved_max
