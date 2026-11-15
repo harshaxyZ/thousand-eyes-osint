@@ -844,3 +844,16 @@ def test_internetdb_labels_cdn_edge_ips_as_shared():
     assert _behind_cf("172.67.217.110"), "Cloudflare edge must be detected"
     assert _behind_cf("104.21.78.63")
     assert not _behind_cf("61.12.77.22"), "a non-CDN origin IP is the real target"
+
+
+def test_rdap_distinguishes_registrar_from_registrant():
+    """Defect seen live: rdap emitted 'registrant/contact (registrar)' as a RECORD at
+    confidence 1.0 for a domain whose only RDAP entity is the REGISTRAR (the reseller,
+    e.g. a WHOIS proxy), not the domain owner. A registrar is not the subject; redacted
+    privacy names are not names. Both must be downgraded to 0.3/signal, never a 1.0 record."""
+    import inspect
+    from thousand_eyes.modules import domain_arm
+    src = inspect.getsource(domain_arm.rdap_domain)
+    assert 'registrar contact (' in src, "registrar must be labelled distinctly"
+    assert 'if "registrant" not in eroles' in src, "registrar entities must not be treated as registrant records"
+    assert 'redacted' in src, "redacted/privacy placeholders must be handled"

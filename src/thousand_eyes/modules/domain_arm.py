@@ -64,7 +64,8 @@ async def rdap_domain(client: Client, seed: str) -> ModuleResult:
                                url=url, snippet=str(ev.get("eventAction")) + "=" + str(ev.get("eventDate"))[:40],
                                tier=3, data={"class": "domain"}))
     for ent in d.get("entities") or []:
-        roles = ",".join(ent.get("roles") or [])
+        eroles = ent.get("roles") or []
+        roles = ",".join(eroles)
         name = ""
         try:
             for item in (ent.get("vcardArray") or [])[1]:
@@ -72,10 +73,31 @@ async def rdap_domain(client: Client, seed: str) -> ModuleResult:
                     name = str(item[3])
         except Exception:
             pass
-        if name:
-            out.append(Finding(kind="record", source="rdap", title="registrant/contact (" + roles + ")",
-                               url=url, snippet="vcard fn=" + name[:80], tier=2,
-                               data={"class": "registrant", "value": name}))
+        if not name:
+            continue
+        low = name.lower()
+        # Redacted / privacy placeholders are not a name about the subject.
+        if any(m in low for m in ("redacted", "not disclosed", "data protected", "privacy",
+                                   "whoisguard", "withheld", "statutory masking")):
+            out.append(Finding(kind="signal", source="rdap",
+                               title="registrant redacted (" + roles + ")", url=url,
+                               snippet="vcard fn=" + name[:80], tier=3,
+                               evidence="handle_only", confidence=0.3,
+                               data={"class": "registrant", "redacted": True}))
+            continue
+        # A REGISTRAR is the reseller (GoDaddy, etc.), NOT the domain owner. Emitting it
+        # as a confident record 'about the subject' is the same mislabel class as naming
+        # a CDN edge as the origin: it presents a third party as the subject.
+        if "registrant" not in eroles:
+            out.append(Finding(kind="signal", source="rdap",
+                               title="registrar contact (" + roles + ")", url=url,
+                               snippet="vcard fn=" + name[:80], tier=3,
+                               evidence="handle_only", confidence=0.3,
+                               data={"class": "registrar", "value": name}))
+            continue
+        out.append(Finding(kind="record", source="rdap", title="registrant/contact (" + roles + ")",
+                           url=url, snippet="vcard fn=" + name[:80], tier=2,
+                           data={"class": "registrant", "value": name}))
     return ModuleResult(findings=out)
 
 
