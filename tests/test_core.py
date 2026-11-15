@@ -746,3 +746,21 @@ async def test_handle_seed_downgrades_employer_url_bio_too():
         if (f.data or {}).get("class") in ("employer", "bio", "url"):
             assert f.confidence <= 0.35 and f.evidence == "handle_only", \
                 f"class {(f.data or {}).get('class')} escaped the handle-seed guard"
+
+
+def test_derive_next_marks_low_confidence_names_speculative():
+    """Defect seen live: derive_next promoted ANY class=='name' value to a NON-speculative
+    seed - including a name at 0.35/handle_only that the tool itself labelled 'may be a
+    different person'. A reused-handle account's display name (e.g. chess.com's 'Harshan
+    Eppurath') then became a trusted lead the cascade pivoted around. A sub-threshold name
+    is a guess and must be promoted speculative (subtree treated as namesake-possible)."""
+    from thousand_eyes.engine import derive_next
+    lo = Finding(kind="identity", source="chess.com", title="real name", confidence=0.35,
+                 evidence="handle_only", data={"class": "name", "value": "Harshan Eppurath"})
+    o = derive_next("x@example.com", "email", [lo])
+    names = [t for t in o if t[1] == "name"]
+    assert names and all(t[2] is True for t in names), "0.35 name must be speculative"
+    hi = Finding(kind="identity", source="github", title="commit author", confidence=1.0,
+                 evidence="body_named", data={"class": "name", "value": "Harsha N"})
+    oh = [t for t in derive_next("x@example.com", "email", [hi]) if t[1] == "name"]
+    assert oh and all(t[2] is False for t in oh), "1.0 name must stay non-speculative"

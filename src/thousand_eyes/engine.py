@@ -116,7 +116,7 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
             # The name ITSELF is a lead: the records arm (Wikidata, OpenAlex,
             # CourtListener, OpenSanctions) only answers name seeds. Without this
             # the email -> name -> public-records chain silently never ran.
-            out.append((val, "name", False))
+            out.append((val, "name", f.confidence < 0.6))
             # VARIANT LATTICE: a human's handle is a mutation of their name.
             # Only ASCII, only >=5 chars, capped - and every candidate still has
             # to be confirmed by a site's own hit rule before it becomes a finding.
@@ -126,7 +126,7 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
                     known.add(cand)
             known.add(val.lower())
         elif cls == "employer" and val and val.lower() not in known:
-            out.append((val.strip(), "name", False))
+            out.append((val.strip(), "name", f.confidence < 0.6))
             known.add(val.lower())
     # dedupe, keep order, cap the frontier growth
     seen, final = set(), []
