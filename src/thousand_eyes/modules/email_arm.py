@@ -169,8 +169,15 @@ async def hudson_rock(client: Client, seed: str) -> ModuleResult:
     if not stealers:
         return ModuleResult()
     out = []
+    # Hudson Rock returns the literal string "Not Found" as a placeholder for an unknown
+    # stealer family. Treat placeholder/garbage values as absent so the title reads
+    # "unidentified stealer", never "Infostealer log: Not Found" (a broken-looking label).
+    _PLACEHOLDER = {"not found", "unknown", "n/a", "na", "none", "null", "", "-"}
+    def _clean(v):
+        t = str(v or "").strip()
+        return "" if t.lower() in _PLACEHOLDER else t
     for s in stealers[:5]:
-        fam = s.get("stealer_family") or s.get("malware_path") or "unknown"
+        fam = _clean(s.get("stealer_family")) or _clean(s.get("malware_path")) or "unidentified stealer"
         # A stealer log is not a stale email list: it is saved passwords + live session
         # cookies lifted from an infected machine. has_password=True so the verdict escalates
         # it to the loudest rung ("change every password and sign out all sessions TODAY").

@@ -1698,3 +1698,29 @@ def test_module_timeout_respects_budget_and_remaining():
     assert mt(5, 900, 10, 3.0) == 3.0
     # light module share never below 1s regardless
     assert mt(1, 45, 10, 0.0) >= 1.0
+
+
+def test_hudsonrock_placeholder_family_not_found():
+    """Hudson Rock returns the literal string 'Not Found' (and similar placeholders) as a
+    stealer-family value. The finding must read 'unidentified stealer', never the broken-looking
+    'Infostealer log: Not Found'. Control: a real family name is preserved verbatim."""
+    import asyncio
+    from thousand_eyes.modules import email_arm
+
+    class FakeClient:
+        def __init__(self, payload): self.payload = payload
+        async def get_json(self, url, params=None, **kw): return self.payload
+
+    # placeholder values -> "unidentified stealer"
+    for junk in ("Not Found", "unknown", "N/A", "", None):
+        p = {"stealers": [{"stealer_family": junk, "date_compromised": "2024-01-01"}]}
+        r = asyncio.run(email_arm.hudson_rock(FakeClient(p), "x@y.z"))
+        assert r.findings, "should still produce a stealer finding"
+        t = r.findings[0].title
+        assert "Not Found" not in t and t.endswith("unidentified stealer"), "junk family %r -> %r" % (junk, t)
+        assert r.findings[0].data["has_password"] is True
+
+    # a real family survives verbatim
+    p = {"stealers": [{"stealer_family": "RedLine"}]}
+    r = asyncio.run(email_arm.hudson_rock(FakeClient(p), "x@y.z"))
+    assert r.findings[0].title.endswith("RedLine")
