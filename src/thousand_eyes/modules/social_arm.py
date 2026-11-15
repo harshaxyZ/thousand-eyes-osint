@@ -28,8 +28,10 @@ async def chess_com(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url)
     except Exception as exc:
         return ModuleResult(error="chess.com: " + describe(exc))
-    if resp.status_code != 200:
+    if resp.status_code == 404:
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="chess.com: status " + str(resp.status_code))
     d = resp.json()
     out = [_acct("chess.com", "chess.com/" + str(d.get("username")), d.get("url") or url,
                  "name=" + str(d.get("name")) + " country=" + str(d.get("country")) +
@@ -52,8 +54,10 @@ async def lichess(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url)
     except Exception as exc:
         return ModuleResult(error="lichess: " + describe(exc))
-    if resp.status_code != 200:
+    if resp.status_code == 404:
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="lichess: status " + str(resp.status_code))
     d = resp.json()
     out = [_acct("lichess", "lichess.org/@" + str(d.get("username")), d.get("url") or url,
                  "title=" + str(d.get("title")) + " created=" + str(d.get("createdAt")))]
@@ -73,8 +77,10 @@ async def codeberg(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url)
     except Exception as exc:
         return ModuleResult(error="codeberg: " + describe(exc))
-    if resp.status_code != 200:
+    if resp.status_code == 404:
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="codeberg: status " + str(resp.status_code))
     d = resp.json()
     out = [_acct("codeberg", "codeberg.org/" + str(d.get("login")), d.get("html_url") or url,
                  "full_name=" + str(d.get("full_name")) + " created=" + str(d.get("created")))]
@@ -92,8 +98,10 @@ async def devto(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url, params={"url": h})
     except Exception as exc:
         return ModuleResult(error="devto: " + describe(exc))
-    if resp.status_code != 200:
+    if resp.status_code == 404:
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="devto: status " + str(resp.status_code))
     d = resp.json()
     out = [_acct("devto", "dev.to/" + str(d.get("username")), url,
                  "name=" + str(d.get("name")) + " joined=" + str(d.get("joined_at")))]
@@ -132,7 +140,9 @@ async def namemc(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url)
     except Exception as exc:
         return ModuleResult(error="namemc: " + describe(exc))
-    if resp.status_code != 200:
+    if resp.status_code == 404:
         return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="namemc: status " + str(resp.status_code))
     return ModuleResult(findings=[_acct("namemc", "namemc.com/profile/" + h, url,
                                         "profile page returned " + str(resp.status_code))])

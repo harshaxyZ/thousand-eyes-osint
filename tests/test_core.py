@@ -1015,3 +1015,27 @@ async def test_seed_is_url_encoded_at_fetch_sites():
     assert sp.query == "" and "#" not in seen[0], "seed must not inject query/fragment"
     assert "../" not in sp.path, "seed must not traverse the path"
     assert "%2F" in seen[0], "traversal slashes must be percent-encoded"
+
+
+async def test_social_arm_rate_limit_is_a_gap_not_absence():
+    """Defect: social_arm sites treated ANY non-200 (429 rate-limit, 403 bot-block, 500) as an
+    empty result, indistinguishable from a real 404 'account does not exist'. An OSINT tool that
+    reports 'no account here' when it was actually rate-limited lies by omission. A 404 is
+    (checked, absent) -> empty; any other non-200 is (could not check) -> a gap/error."""
+    from thousand_eyes.modules import social_arm
+
+    class Resp:
+        def __init__(self, c): self.status_code = c
+        def json(self): return {}
+
+    class C404:
+        async def get(self, url, **k): return Resp(404)
+
+    class C429:
+        async def get(self, url, **k): return Resp(429)
+
+    for mod in (social_arm.chess_com, social_arm.lichess, social_arm.codeberg, social_arm.namemc):
+        r = await mod(C404(), "nobody")
+        assert r.findings == [] and r.error is None, "404 must be a clean 'absent', not a gap"
+        r = await mod(C429(), "somebody")
+        assert r.error and "429" in r.error, "429 must surface as a gap, not 'no account'"
