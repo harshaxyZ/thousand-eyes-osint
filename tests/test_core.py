@@ -1141,3 +1141,29 @@ def test_correlate_shared_name_strength_is_weakest_contributor():
             if l["type"] == "shared_name"]
     assert conf and conf[0]["score"] >= 0.9 and conf[0]["evidence"] == "body_named", \
         "two confirmed names should still correlate strongly"
+
+
+async def test_name_arm_caps_exposure_too():
+    """Defect #22: the name-seed invariant capped record/account/identity but let kind='exposure'
+    at 1.0 through. On a bare name, an exposure finding (SEC filing mention, search hit) is a TOKEN
+    match - 'Harsha' appears in a filing that could be any of a million Harshas - never the subject.
+    The modules self-cap today, but the engine backstop must cover exposure too."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+    from thousand_eyes.models import Finding, ModuleResult
+
+    async def fake_exposure(client, seed):
+        return ModuleResult(findings=[Finding(kind="exposure", source="sec_edgar",
+            title="SEC filing mentions: " + seed, url="https://www.sec.gov/", snippet="token appears",
+            tier=2, data={"class": "sec_mention", "value": seed + "-filing"}, seed=seed,
+            confidence=1.0, evidence="body_named")])
+
+    orig = E.MODULES
+    E.MODULES = [ModuleSpec("sec_fulltext", ("name",), fake_exposure, "exposure")]
+    try:
+        res = await E.Engine().run("John Smith", "name")
+    finally:
+        E.MODULES = orig
+    ex = [f for f in res.findings if f.kind == "exposure"]
+    assert ex, "expected the exposure finding (capped, not dropped)"
+    assert all(f.confidence <= 0.35 for f in ex), f"exposure leaked on name seed: {[f.confidence for f in ex]}"
