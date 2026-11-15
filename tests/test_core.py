@@ -1318,3 +1318,27 @@ def test_progress_line_strips_escape_injection():
     r = render(s, evil)
     txt = getattr(r, "plain", None) or str(r)
     assert "\x1b" not in txt and "\x07" not in txt
+
+
+def test_dossier_href_scheme_allowlist():
+    """Defect #27: write_html put the finding's scraped url into <a href='...'> with only
+    html.escape, which does NOT block the scheme. A finding whose url is javascript:alert(1) or
+    data:text/html,<script>... became a LIVE XSS link in the shareable HTML dossier. Allow only
+    http/https/mailto in href; neutralise everything else to '#'."""
+    import tempfile, os
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    import thousand_eyes.report as R
+
+    def build(url):
+        r = ScanResult(seed="webuildnow.in", seed_type="domain")
+        r.findings = [Finding(kind="account", source="s", title="t", url=url, snippet="sn",
+            tier=1, confidence=1.0, data={"platform": "x", "constellation": ["x"]})]
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "d.html"); R.write_html(r, p); return open(p).read()
+
+    for bad in ("javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "vbscript:msgbox(1)"):
+        h = build(bad)
+        assert "href='javascript:" not in h and "href='data:" not in h and "href='vbscript:" not in h, \
+            f"dangerous scheme {bad} survived into dossier href"
+    assert "github.com/harshaxyZ" in build("https://github.com/harshaxyZ"), "a legit https link must be kept"

@@ -28,6 +28,16 @@ _TERM_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\x80-\x9f]")
 def _safe(text):
     return _TERM_CTRL.sub("", text) if isinstance(text, str) else text
 
+def _safe_href(url) -> str:
+    """A finding's url is scraped third-party data. html.escape does NOT neutralise the scheme,
+    so href='javascript:alert(1)' (or data:text/html,...) becomes a LIVE XSS vector when the
+    operator shares the HTML dossier. Allow only http/https/mailto; anything else becomes '#'."""
+    u = str(url or "").strip()
+    low = u.lower()
+    if low.startswith(("http://", "https://", "mailto:")):
+        return html.escape(u)
+    return "#"
+
 
 def _seed_label(result) -> str:
     """A PASSWORD seed must never appear in any output artifact. The k-anonymity module only
@@ -253,7 +263,7 @@ def write_html(result, path: str) -> str:
         for f in rows:
             parts.append(
                 "<div class='row'><div class='conf'>" + format(f.confidence, ".2f") + "</div>"
-                "<div><a href='" + html.escape(f.url or "#") + "'>" + html.escape(f.title[:140]) + "</a>"
+                "<div><a href='" + _safe_href(f.url) + "'>" + html.escape(f.title[:140]) + "</a>"
                 "<div class='snip'>" + html.escape(f.snippet[:220]) + "</div></div>"
                 "<div class='src'>" + html.escape(f.source) + "<br>" + f.digest()[:12] + "</div></div>")
     if result.failures:
