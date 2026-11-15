@@ -224,13 +224,17 @@ class Engine:
                         if is_ghost:
                             ghost_count += len(res.findings)
                             for f in res.findings:
-                                ghost_keys.add((f.title or "").strip().lower())
-                                # A ghost URL is evidence of fabrication only when it is
-                                # DECOY-SPECIFIC: a per-object URL embedding the decoy. A
-                                # CONSTANT endpoint shared by real and decoy findings (a DoH or
-                                # API URL) must NOT become a ghost key, or _filter_ghost deletes
-                                # every real finding on that endpoint (seen live: mail_posture
-                                # on an owned domain reported 0 findings, real MX/SPF/DMARC gone).
+                                # A ghost key is evidence of fabrication only when it is
+                                # DECOY-SPECIFIC: the decoy appears in the finding. A CONSTANT
+                                # template (mail_posture's "SPF missing - domain spoofable",
+                                # "DMARC missing") is produced for ANY input - decoy included - so
+                                # keying on it says nothing about fabrication and silently deletes a
+                                # REAL domain's true 'SPF missing' warning. Fix #10 closed the URL
+                                # half of this; this closes the TITLE half (same false-negative).
+                                _blob = ((f.title or "") + " " + (f.snippet or "") + " " +
+                                         str((f.data or {}).get("value", ""))).strip().lower()
+                                if _blob and decoy.lower() in _blob:
+                                    ghost_keys.add((f.title or "").strip().lower())
                                 _gu = (f.url or "").strip().lower()
                                 if _gu and decoy.lower() in _gu:
                                     ghost_keys.add(_gu)

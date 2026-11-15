@@ -1193,3 +1193,29 @@ async def test_name_arm_caps_phone_address_class_too():
     ph = [f for f in res.findings if (f.data or {}).get("class") == "phone"]
     assert ph, "expected the phone finding (capped, not dropped)"
     assert all(f.confidence <= 0.35 for f in ph), f"phone leaked on name seed: {[f.confidence for f in ph]}"
+
+
+async def test_ghost_title_key_only_when_decoy_specific():
+    """Defect #24: the ghost pass added EVERY decoy finding's TITLE to ghost_keys, so a module
+    emitting a CONSTANT template title (mail_posture: 'SPF missing - domain spoofable') had its
+    REAL finding deleted whenever the decoy - a random handle, also with no DNS - produced the
+    identical constant title. Fix #10 closed the URL half; constant titles must not be ghost keys.
+    A ghost key is fabrication evidence only when it is DECOY-SPECIFIC."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+    from thousand_eyes.models import Finding, ModuleResult
+
+    async def const_posture(client, seed):
+        return ModuleResult(findings=[Finding(kind="signal", source="mail_posture",
+            title="SPF missing - domain spoofable", url="https://cloudflare-dns.com/dns-query",
+            snippet="no v=spf1 record", tier=1, data={"class": "mail"}, seed=seed,
+            confidence=1.0)])
+
+    orig = E.MODULES
+    E.MODULES = [ModuleSpec("mail_posture", ("domain",), const_posture, "signal")]
+    try:
+        res = await E.Engine(quiet=True).run("webuildnow.in", "domain")
+    finally:
+        E.MODULES = orig
+    spf = [f for f in res.findings if f.title == "SPF missing - domain spoofable"]
+    assert spf, "a real constant-template posture finding must survive the ghost filter"
