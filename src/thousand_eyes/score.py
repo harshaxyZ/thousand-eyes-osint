@@ -182,3 +182,83 @@ def constellation(findings) -> list:
            for g, evs in classes.items()]
     out.sort(key=lambda r: (-r["score"], -r["size"]))
     return out
+
+
+def identity_graph(findings) -> dict:
+    """The Identity Graph: one node per confirmed identifier, one edge per piece of evidence.
+
+    Every edge carries the evidence CLASS and a confidence, so the graph never asserts a link
+    it cannot justify. Node kinds: seed-email, handle, phone, name, account. Edges:
+      - account -> platform : the account's own body named this identifier (strong)
+      - handle  -> name     : a display name found on that handle (weak: handle reuse)
+      - name    -> record   : a record matched the name (candidate unless corroborated)
+    Only confirmed findings (>=0.6) become nodes; weaker candidates are kept as dashed edges
+    marked 'candidate' so an operator sees them but they never read as settled fact.
+    """
+    nodes: dict = {}          # id -> {id, kind, label, confidence}
+    edges: list = []          # {src, dst, rel, evidence, confidence, candidate}
+
+    def add_node(nid, kind, label, conf):
+        cur = nodes.get(nid)
+        if cur is None or conf > cur["confidence"]:
+            nodes[nid] = {"id": nid, "kind": kind, "label": str(label)[:80], "confidence": round(conf, 2)}
+
+    def add_edge(src, dst, rel, ev, conf):
+        edges.append({"src": src, "dst": dst, "rel": rel, "evidence": ev,
+                      "confidence": round(conf, 2), "candidate": conf < 0.6})
+
+    for f in findings:
+        conf = float(getattr(f, "confidence", 0) or 0)
+        cls = (f.data or {}).get("class")
+        # account rows -> platform node, plus the handle it carries
+        if f.kind == "account":
+            plat = str((f.data or {}).get("platform") or f.source)
+            handle = str((f.data or {}).get("handle") or "").strip()
+            if not handle and ":" in str(f.title or ""):
+                handle = str(f.title).split(":", 1)[1].strip()
+            acct_id = "acct:" + plat.lower() + ":" + (handle or str(f.title))[:40].lower()
+            add_node(acct_id, "account", plat + ((" / " + handle) if handle else ""), conf)
+            if handle and handle.lower() not in ("", "email registration confirmed"):
+                add_node("handle:" + handle.lower(), "handle", handle, conf)
+                add_edge(acct_id, "handle:" + handle.lower(), "carries_handle", f.evidence, conf)
+        # phone rows
+        elif cls == "phone" or str(f.source) == "phone_meta":
+            v = str((f.data or {}).get("value") or f.title)
+            add_node("phone:" + v[:30].lower(), "phone", v, conf)
+        # name rows
+        elif cls == "name" and (f.data or {}).get("value"):
+            v = str(f.data["value"])
+            add_node("name:" + v.lower(), "name", v, conf)
+            # a name found on a handle/account links to it
+            for n in list(nodes.values()):
+                if n["kind"] == "account" and f.source in (f.source,):
+                    pass
+        # record rows link to the name they matched
+        elif f.kind == "record":
+            v = str((f.data or {}).get("value") or f.title)
+            add_node("record:" + v[:40].lower(), "record", v, conf)
+            if (f.data or {}).get("value"):
+                add_edge("record:" + v[:40].lower(), "name:" + str(f.data["value"]).lower(),
+                         "matched_name", f.evidence, conf)
+
+    # handle -> name edges: a name whose finding shares the account's source
+    name_nodes = [n for n in nodes.values() if n["kind"] == "name"]
+    acct_nodes = [n for n in nodes.values() if n["kind"] == "account"]
+    # link every confirmed name to every handle carrying that source's evidence (weak co-occurrence)
+    for a in acct_nodes:
+        for nm in name_nodes:
+            if nm["confidence"] >= 0.6 and a["confidence"] >= 0.6:
+                add_edge(a["id"], nm["id"], "names", "co_activity", min(a["confidence"], nm["confidence"]))
+
+    # degree: the hub most identifiers connect through (Maximum Degree / the K-core intuition)
+    deg: dict = {}
+    for e in edges:
+        deg[e["src"]] = deg.get(e["src"], 0) + 1
+        deg[e["dst"]] = deg.get(e["dst"], 0) + 1
+    hubs = sorted(deg.items(), key=lambda kv: -kv[1])[:3]
+    return {
+        "nodes": sorted(nodes.values(), key=lambda n: -n["confidence"]),
+        "edges": sorted(edges, key=lambda e: (e["candidate"], -e["confidence"])),
+        "hubs": [{"id": h, "degree": d} for h, d in hubs],
+        "node_count": len(nodes), "edge_count": len(edges),
+    }

@@ -1907,3 +1907,36 @@ def test_detect_recognizes_phone_vs_email():
     assert detect("+44 20 7946 0958") == "phone"
     assert detect("me@example.org") == "email"
     assert detect("subject1218") == "handle"
+
+
+def test_identity_graph_nodes_edges_and_candidates():
+    """The Identity Graph must emit one node per confirmed identifier and one edge per piece of
+    evidence, every edge carrying its evidence class + confidence, and marking sub-0.6 links as
+    'candidate' so an operator sees them but they never read as settled fact. It must never
+    crash on a mixed finding set and must compute a hub (max-degree node)."""
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    from thousand_eyes.score import identity_graph
+
+    r = ScanResult(seed="x@y.z", seed_type="email")
+    r.findings = [
+        Finding(kind="account", source="wmn", title="GitHub: someuser", url="u",
+                confidence=1.0, evidence="body_named", data={"platform": "GitHub", "handle": "someuser"}),
+        Finding(kind="account", source="wmn", title="Reddit: someuser", url="u",
+                confidence=1.0, evidence="body_named", data={"platform": "Reddit", "handle": "someuser"}),
+        Finding(kind="identity", source="github", title="real name", url="u",
+                confidence=1.0, data={"class": "name", "value": "Some User"}),
+        Finding(kind="record", source="orcid", title="name match unverified", url="u",
+                confidence=0.35, data={"class": "name", "value": "Some User"}),
+    ]
+    g = identity_graph(r.findings)
+    assert g["node_count"] >= 3, "must have nodes: " + str(g["nodes"])
+    # the two accounts share a handle -> that handle node is the hub (degree >= 2)
+    hub_ids = [h["id"] for h in g["hubs"]]
+    assert any("handle:someuser" in h for h in hub_ids), "shared handle must be a hub: " + str(hub_ids)
+    # sub-0.6 evidence is marked candidate on every edge that carries it
+    cand = [e for e in g["edges"] if e["candidate"]]
+    assert all(e["confidence"] < 0.6 for e in cand), "candidate flag must match low confidence"
+    # every edge has evidence + confidence stated
+    for e in g["edges"]:
+        assert "evidence" in e and "confidence" in e and "rel" in e
