@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 
@@ -54,7 +55,18 @@ def fmt(sec: float) -> str:
     return str(sec) + "s" if sec < 60 else str(sec // 60) + "m" + str(sec % 60).zfill(2) + "s"
 
 
+_TERM_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\x80-\x9f]")
+
+
+def _safe(text):
+    # Terminal escape-injection guard (sibling of the print_report/#25 fix): the
+    # progress line carries `last` = "lead " + cur_seed, and cur_seed can be a
+    # third-party-derived string. Strip C0/C1 control bytes before they reach a TTY.
+    return _TERM_CTRL.sub("", text) if isinstance(text, str) else text
+
+
 def render(stats: Stats, last: str = ""):
+    last = _safe(last)
     if not RICH:
         return Text("[" + str(stats.done) + "/" + str(stats.total) + "] " + last)
     w = 28
@@ -90,6 +102,7 @@ class Tracker:
             self.live.stop()
 
     def update(self, last: str = "") -> None:
+        last = _safe(last)
         if self.live:
             self.live.update(render(self.stats, last))
         elif not self.quiet:

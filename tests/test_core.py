@@ -1293,3 +1293,28 @@ def test_terminal_output_strips_escape_injection():
         C._say("\x1b]0;X\x07hello")
     o2 = b2.getvalue()
     assert "\x1b" not in o2 and "\x07" not in o2 and "hello" in o2
+
+
+def test_progress_line_strips_escape_injection():
+    """Sibling of #25: Tracker.update() prints `last` = "lead " + cur_seed, where cur_seed can be a
+    third-party-derived string (derive_next pulls names/handles out of Wikipedia/Wikidata/etc). Both
+    the rich render() path AND the plain-print fallback must strip C0/C1 control bytes (ESC 0x1b,
+    BEL 0x07, OSC) or a crafted seed manipulates the operator's terminal (OSC-52 clipboard / title)."""
+    import io, contextlib
+    from thousand_eyes.progress import Stats, render, Tracker, _safe
+
+    evil = "lead \x1b]0;PWNED\x07\x1b[2Jbadhandle"
+    assert "\x1b" not in _safe(evil) and "\x07" not in _safe(evil)
+    assert "badhandle" in _safe(evil), "visible text must survive"
+
+    s = Stats(10); s.done = 3
+    t = Tracker(s); t.quiet = False; t.live = None
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        t.update(evil)
+    out = buf.getvalue()
+    assert "\x1b" not in out and "\x07" not in out, "plain-fallback progress line must not carry control bytes"
+
+    r = render(s, evil)
+    txt = getattr(r, "plain", None) or str(r)
+    assert "\x1b" not in txt and "\x07" not in txt
