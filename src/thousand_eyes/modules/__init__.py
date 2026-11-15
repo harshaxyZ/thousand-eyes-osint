@@ -15,6 +15,7 @@ from . import (
     mastodon_search as _mastodon_search,
     naver as _naver,
     pgp2,
+    phone_arm,
     records,
     search_arm,
     social_arm,
@@ -93,3 +94,4 @@ user_scanner = tools_arm.user_scanner
 ransomware = dark_arm.ransomware
 circadian = _circadian.circadian
 wmn_sweep = wmn.sweep
+phone_meta = phone_arm.phone_meta

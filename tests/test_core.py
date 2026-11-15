@@ -1873,3 +1873,37 @@ def test_sherlock_decoy_calibration_kills_reflectors():
     assert r.findings == [], "reflector must be dropped by decoy calibration: " + str([f.url for f in r.findings])
     r2 = asyncio.run(sh.sweep(Genuine(), handle, rules=rule))
     assert len(r2.findings) == 1, "genuine single-handle hit must survive decoy calibration"
+
+
+def test_phone_meta_offline_region_and_gap():
+    """Phone seed (Phase 3): offline libphonenumber metadata from the number itself - country,
+    region, timezone, line type - with NO network and NO subscriber lookup. Honesty controls:
+    a real number yields country/timezone facts; an impossible number returns a GAP (skipped),
+    never a guess; every finding carries the 'number-range metadata' attribution so the dossier
+    never reads as 'this person lives here'."""
+    import asyncio
+    from thousand_eyes.modules import phone_arm
+
+    # a valid US number -> facts about country + timezone
+    r = asyncio.run(phone_arm.phone_meta(None, "+14155552671"))
+    vals = {f.data.get("value") for f in r.findings}
+    titles = {f.title for f in r.findings}
+    assert "US" in vals, "must resolve country US: " + str(vals)
+    assert any("America/" in str(v) for v in vals), "must resolve a timezone: " + str(vals)
+    assert all((f.data or {}).get("attribution", "").startswith("number-range") for f in r.findings), \
+        "every phone fact must be labelled range-metadata, not a subscriber claim"
+
+    # an impossible number -> gap, never a fabricated finding
+    r2 = asyncio.run(phone_arm.phone_meta(None, "+1"))
+    assert not r2.findings, "an unparseable number must not produce findings"
+    assert r2.skipped, "an unparseable number must report an honest gap"
+
+
+def test_detect_recognizes_phone_vs_email():
+    """Seed-type detection: an E.164 phone is 'phone', an email is 'email', a bare handle is
+    'handle'. A phone must never be misread as a handle (which would sweep it across 900 sites)."""
+    from thousand_eyes.cli import detect
+    assert detect("+14155552671") == "phone"
+    assert detect("+44 20 7946 0958") == "phone"
+    assert detect("me@example.org") == "email"
+    assert detect("subject1218") == "handle"

@@ -33,6 +33,10 @@ def _say(text: str, style: str = "") -> None:
 
 def detect(seed: str) -> str:
     s = seed.strip()
+    import re as _re
+    # a phone: optional +, then digits/spaces/dashes/parens, >=7 digits, no dot/at
+    if _re.fullmatch(r"\+?[\d][\d\s().-]{5,}", s) and sum(c.isdigit() for c in s) >= 7 and "@" not in s:
+        return "phone"
     if "@" in s and "." in s.split("@")[-1]:
         return "email"
     if s.startswith("http://") or s.startswith("https://"):
@@ -65,6 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--handle", action="store_true")
     p.add_argument("--domain", action="store_true")
     p.add_argument("--name", action="store_true")
+    p.add_argument("--phone", action="store_true")
     p.add_argument("--password", action="store_true", help="check a password via k-anonymity (never uploaded)")
     p.add_argument("--quick", action="store_true")
     p.add_argument("--deep", action="store_true")
@@ -135,7 +140,7 @@ def main(argv=None) -> int:
             _say("  no seed given. bye.", "dim")
             return 1
         seed_type = ("name" if args.name else "domain" if args.domain else
-                     "handle" if args.handle else detect(seed))
+                     "phone" if args.phone else "handle" if args.handle else detect(seed))
     _shown = "<password redacted>" if seed_type == "password" else seed
     _say("\n  auditing " + _shown + " as " + seed_type + "\n", "bold")
     try:

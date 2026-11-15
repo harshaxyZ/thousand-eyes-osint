@@ -28,6 +28,7 @@ def _load():
         ahmia, urlscan, internetdb, hackertarget, wayback, searx, dorks, wikidata, wikipedia, companies_house, sec_fulltext,
         opensanctions, gleif, orcid, gdelt, courtlistener, npm_user, wmn_sweep,
         sherlock_sweep,
+        phone_meta,
         chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian,
         github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks,
         yandex_reverse, naver, ubuntu_keyserver, bluesky_name, mastodon_search,
@@ -57,6 +58,7 @@ def _load():
         ModuleSpec("npm", ("handle", "email"), npm_user, "account"),
         ModuleSpec("wmn", ("handle",), wmn_sweep, "account", weight=5),
         ModuleSpec("sherlock", ("handle",), sherlock_sweep.sweep, "account", weight=2),
+        ModuleSpec("phone_meta", ("phone",), phone_meta, "identity"),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
         ModuleSpec("lichess", ("handle",), lichess, "account"),
         ModuleSpec("codeberg", ("handle",), codeberg, "account"),
@@ -93,5 +95,5 @@ def _load():
 
 
 MODULES = _load()
-SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image")
+SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone")
 BY_NAME = {m.name: m for m in MODULES}
