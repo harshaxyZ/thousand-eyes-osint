@@ -72,6 +72,6 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q          # 62 passed
+.venv/bin/python -m pytest -q          # 63 passed
 .venv/bin/python -m thousand_eyes.cli subject12345@gmail.com --budget 200
 ```
