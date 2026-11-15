@@ -55,6 +55,7 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 27. HTML dossier href scheme allowlist — a scraped url="javascript:/data:..." no longer becomes a stored-XSS link when the dossier is shared.
 28. HTML dossier BODY text kept C0/C1 control bytes (html.escape strips markup but not ESC/BEL/OSC) — the whole assembled document now runs through report._safe() at write time, so the escape-injection guard (#25/#26) also covers the HTML output boundary.
 29. `mail_posture` fabricated "SPF missing - domain spoofable" / "DMARC missing" (tier 1) for a domain that does NOT exist — NXDOMAIN (DoH Status 3) and a failed lookup both have an empty Answer, which the module misread as "exists but misconfigured". Now checks DoH Status: NXDOMAIN/lookup-failure is an honest GAP, never a spoofable finding (same mislabel family as #11 CDN-edge and #12 registrar).
+30. `naver` reported its OWN "did you mean to visit <url>" navigation chip AND the seed's own domain homepage as a `webmention`/exposure finding — the search engine echoing our query, not a third party mentioning the seed (fabricated exposure for a domain that does not exist). Now rejects label==url nav chips and self-domain links: a real mention is a third party with a title, not the URL as its own text.
 
 ## Measured surface facts (2026-11, this IP)
 - Keyless HTTP 200: hudsonrock, xposedornot, crt.sh, urlscan, internetdb, keybase, gravatar, arctic-shift.
