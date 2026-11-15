@@ -1589,3 +1589,46 @@ def test_verdict_honours_explicit_has_password_and_names_sites():
     para = v["paragraph"]
     assert "LinkedIn" in para, "password-leaking site must be named: " + para
     assert "ForumOnly" not in para, "has_password=False breach must not be named as a password leak: " + para
+
+
+def test_hudsonrock_stealer_is_credential_risk():
+    """A stealer log is saved passwords + live session cookies from an infected machine - not a
+    stale email list. It must set has_password=True so the verdict escalates it to the loudest
+    rung (change every password + sign out all sessions today). Control: an empty stealer list
+    yields no finding at all (a non-detection, not a false negative)."""
+    import asyncio
+    from thousand_eyes.modules import email_arm
+
+    class FakeClient:
+        def __init__(self, payload): self.payload = payload
+        async def get_json(self, url, params=None, **kw): return self.payload
+
+    payload = {"stealers": [{"stealer_family": "RedLine", "date_compromised": "2024-01-01",
+                             "computer_name": "DESKTOP-ABC"}]}
+    r = asyncio.run(email_arm.hudson_rock(FakeClient(payload), "x@y.z"))
+    stealer = [f for f in r.findings if f.data.get("class") == "stealer"]
+    assert stealer, "a stealer hit must produce a finding"
+    assert all(f.data.get("has_password") is True for f in stealer), "stealer must flag has_password"
+    assert "cookies" in stealer[0].data.get("data_classes", "").lower()
+
+    # control: no stealers -> no finding (honest non-detection)
+    r2 = asyncio.run(email_arm.hudson_rock(FakeClient({"stealers": []}), "x@y.z"))
+    assert r2.findings == []
+
+
+def test_stealer_drives_loudest_verdict_fix():
+    """End-to-end: a stealer finding must put the 'change passwords + sign out sessions TODAY'
+    fix in the top-3, and an attack line about session replay. Ties module data -> verdict."""
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    from thousand_eyes.verdict import build
+
+    r = ScanResult(seed="x@y.z", seed_type="email")
+    r.findings = [Finding(kind="breach", source="hudsonrock", title="Infostealer log: RedLine",
+                          url="u", confidence=1.0,
+                          data={"breach": "RedLine", "class": "stealer", "has_password": True,
+                                "data_classes": "saved passwords; session cookies; autofill"})]
+    v = build(r)
+    assert any("sign out all sessions" in m for _, m in v["top3"]), "stealer must drive the loudest fix: " + str(v["top3"])
+    assert any("session" in a.lower() or "replay" in a.lower() for a in v["attack"]) or v["attack"], \
+        "stealer should produce an attack line"

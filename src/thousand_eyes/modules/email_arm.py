@@ -171,9 +171,13 @@ async def hudson_rock(client: Client, seed: str) -> ModuleResult:
     out = []
     for s in stealers[:5]:
         fam = s.get("stealer_family") or s.get("malware_path") or "unknown"
+        # A stealer log is not a stale email list: it is saved passwords + live session
+        # cookies lifted from an infected machine. has_password=True so the verdict escalates
+        # it to the loudest rung ("change every password and sign out all sessions TODAY").
         out.append(Finding(kind="breach", source="hudsonrock", title="Infostealer log: " + str(fam),
                            url=url, snippet=str(s.get("date_compromised") or s.get("computer_name") or "stealer record")[:160],
-                           tier=1, data={"breach": str(fam), "class": "stealer"}))
+                           tier=1, data={"breach": str(fam), "class": "stealer", "has_password": True,
+                                         "data_classes": "saved passwords; session cookies; autofill"}))
     return ModuleResult(findings=out)
 
 
