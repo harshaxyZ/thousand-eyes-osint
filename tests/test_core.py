@@ -1110,3 +1110,34 @@ def test_password_seed_never_leaks_into_outputs():
 
     # control: a non-password seed is still shown (no over-masking)
     assert _seed_label(ScanResult(seed="subject12345@gmail.com", seed_type="email")) == "subject12345@gmail.com"
+
+
+def test_correlate_shared_name_strength_is_weakest_contributor():
+    """Defect #21 (found via repro): correlate() grouped name-class findings by value with NO
+    confidence filter and scored any name from >=2 sources as 0.95/body_named. So two name-only
+    CANDIDATES - 'John Smith' from wikidata and openalex, each capped at 0.35 by the engineering
+    fix #2/#15 - were re-promoted into a 0.95 'these belong together' identity link, undoing the
+    namesake cap one layer up in CONNECTED DOTS. A shared-name link must be only as strong as its
+    weakest contributor: every source confirmed (>=0.6) -> body_named/0.95; otherwise handle_only
+    at the minimum confidence."""
+    from thousand_eyes.models import Finding
+    from thousand_eyes.score import correlate
+
+    def mk(src, conf, ev):
+        return Finding(kind="record", source=src, title="x", url="https://github.com/" + src,
+                       snippet="", tier=3, confidence=conf, evidence=ev,
+                       data={"class": "name", "value": "John Smith"})
+
+    # two candidates -> link must stay handle_only at <=0.35
+    cand = [l for l in correlate([mk("wikidata", 0.35, "handle_only"),
+                                  mk("openalex", 0.35, "handle_only")])["links"]
+            if l["type"] == "shared_name"]
+    assert cand and cand[0]["score"] <= 0.35 and cand[0]["evidence"] == "handle_only", \
+        "two name-only candidates must not be linked as a confident identity"
+
+    # two confirmed -> link may be strong
+    conf = [l for l in correlate([mk("github", 1.0, "body_named"),
+                                  mk("keybase", 1.0, "body_named")])["links"]
+            if l["type"] == "shared_name"]
+    assert conf and conf[0]["score"] >= 0.9 and conf[0]["evidence"] == "body_named", \
+        "two confirmed names should still correlate strongly"

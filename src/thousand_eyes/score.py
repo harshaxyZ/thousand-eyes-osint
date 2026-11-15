@@ -135,15 +135,30 @@ def correlate(findings) -> list:
             handle_groups.setdefault(h, set()).add(str((f.data or {}).get("platform") or f.source))
     reuse = [{"handle": h, "platforms": sorted(p)} for h, p in handle_groups.items() if len(p) >= 2]
 
-    # 2. same confirmed name appearing on more than one platform (stronger)
+    # 2. same name appearing from more than one source. A link is only as strong as its
+    # WEAKEST contributor: two name-only CANDIDATES ("John Smith" from two directories) are
+    # still two different strangers who share a common name. Scoring them 0.95/body_named
+    # here would undo the finding-level namesake cap (fix #2/#15) one layer up. So a shared
+    # name is 'confirmed' only when EVERY contributing finding is itself confirmed (>=0.6);
+    # otherwise the link carries handle_only at the weakest confidence.
+    from .models import EVIDENCE_WEIGHT as _WSC
     by_name = {}
     for f in findings:
         if (f.data or {}).get("class") == "name":
             v = str((f.data or {}).get("value") or "").strip()
             if len(v) >= 3:
-                by_name.setdefault(v.lower(), set()).add(f.source)
-    shared_names = [{"name": n, "sources": sorted(s)}
-                    for n, s in by_name.items() if len(s) >= 2]
+                by_name.setdefault(v.lower(), []).append(f)
+    shared_names = []
+    for n, fs in by_name.items():
+        srcs = sorted({f.source for f in fs})
+        if len(srcs) < 2:
+            continue
+        if all(f.confidence >= 0.6 for f in fs):
+            shared_names.append({"name": n, "sources": srcs, "evidence": "body_named", "score": 0.95})
+        else:
+            weakest = min((f.confidence for f in fs), default=_WSC["handle_only"])
+            shared_names.append({"name": n, "sources": srcs, "evidence": "handle_only",
+                                 "score": min(weakest, _WSC["handle_only"])})
 
     links = []
     for r in reuse:
@@ -151,7 +166,7 @@ def correlate(findings) -> list:
                       "platforms": r["platforms"], "evidence": "handle_only", "score": 0.35})
     for n in shared_names:
         links.append({"type": "shared_name", "value": n["name"],
-                      "sources": n["sources"], "evidence": "body_named", "score": 0.95})
+                      "sources": n["sources"], "evidence": n["evidence"], "score": n["score"]})
     links.sort(key=lambda x: -x["score"])
     return {"links": links, "platforms_seen": sorted(by_platform), "reuse_count": len(reuse)}
 
