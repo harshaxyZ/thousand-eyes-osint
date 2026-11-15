@@ -1446,3 +1446,73 @@ def test_naver_navigation_chip_is_not_a_webmention_finding():
     assert not chips, "URL-echo navigation chip leaked as a finding: " + str([f.url for f in chips])
     titled = [f for f in r.findings if f.url == real_url]
     assert len(titled) == 1, "the real titled result must survive (no over-suppression): " + str([f.url for f in r.findings])
+
+
+def test_verdict_fear_from_facts_only():
+    """The verdict must never invent risk: a clean run yields no 'attacker' lines,
+    and a breached-password run cites them. Every scary sentence traces to a finding."""
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    from thousand_eyes.verdict import build
+
+    # clean run: a couple of accounts, no breach -> no attack narrative, benign top3
+    r = ScanResult(seed="x@y.z", seed_type="email")
+    r.findings = [Finding(kind="account", source="wmn", title="GitHub: h", url="u",
+                          confidence=1.0, data={"platform": "GitHub"})]
+    v = build(r)
+    assert v["attack"] == [], "clean run must not claim an attacker path: " + str(v["attack"])
+    # 1 account (no breach) -> the 2FA fix, not the zero-finding fallback
+    assert any("two-factor" in m for _, m in v["top3"])
+
+    # truly empty run -> benign fallback, still no scaremongering
+    r0 = ScanResult(seed="x@y.z", seed_type="email")
+    r0.findings = []
+    v0 = build(r0)
+    assert v0["attack"] == []
+    assert any("unique passwords" in m for _, m in v0["top3"])
+
+    # breached password + accounts -> attack narrative cites credential stuffing
+    r2 = ScanResult(seed="x@y.z", seed_type="email")
+    r2.findings = [
+        Finding(kind="account", source="user-scanner", title="Spotify: x", url="u",
+                confidence=1.0, data={"platform": "Spotify"}),
+        Finding(kind="breach", source="xposedornot", title="Breach: Linkedin (2021)", url="u",
+                confidence=1.0, data={"breach": "Linkedin", "year": "2021", "data_classes": "Passwords"}),
+    ]
+    v2 = build(r2)
+    assert v2["attack"], "a password breach + accounts must produce an attack line"
+    assert any("credential-stuffing" in a for a in v2["attack"])
+    assert v2["top3"] and "Rotate the password" in v2["top3"][0][1]
+
+
+def test_summary_shows_only_verified_findings():
+    """display gate: a 0.35 handle-reuse guess must NOT print as if it were the
+    subject's account; a 1.0 confirmed account must. Never a delete - only display."""
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    from thousand_eyes.report import verified_only
+
+    r = ScanResult(seed="h", seed_type="handle")
+    r.findings = [
+        Finding(kind="account", source="wmn", title="Pinterest: h", url="u", confidence=1.0),
+        Finding(kind="account", source="wmn", title="some-stranger: h", url="u", confidence=0.35),
+        Finding(kind="record", source="orcid", title="name match unverified", url="u", confidence=0.35),
+        Finding(kind="breach", source="xposedornot", title="Breach: X", url="u", confidence=1.0),
+    ]
+    shown = verified_only(r)
+    kinds = [(f.source, f.confidence) for f in shown]
+    assert ("wmn", 1.0) in kinds
+    assert ("xposedornot", 1.0) in kinds
+    assert all(f.confidence >= 0.6 for f in shown), "no weak candidate may pass the display gate: " + str(kinds)
+
+
+def test_osc8_link_allowlist_rejects_non_http():
+    """The handle hyperlink must only ever wrap http/https/mailto. A scraped
+    javascript: URL must render as plain text, never a live link (same rule as
+    _safe_href for the HTML dossier)."""
+    from thousand_eyes.report import _link
+    plain = _link("clickme", "javascript:alert(1)")
+    assert "8;;" not in plain, "javascript: URL must not become a hyperlink: " + repr(plain)
+    assert plain == "clickme"
+    with_ok = _link("subject1218_", "https://" + "a")
+    assert "8;;" in with_ok, "an https URL should wrap in OSC-8"

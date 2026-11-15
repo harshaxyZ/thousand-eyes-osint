@@ -296,3 +296,134 @@ def _skipped_pairs(entries):
         else:
             out.append(("note", str(e)))
     return out
+
+
+# ---------------------------------------------------------------------------
+# OSC-8 clickable links. In a modern terminal a confirmed handle renders as a
+# hyperlink (ctrl/cmd-click opens the real profile). The URL is scraped data, so
+# only http/https/mailto are ever linked (same allowlist as _safe_href) - a
+# javascript: URL can never become a live link. When output is piped (no TTY)
+# the wrapper is skipped and only plain text is emitted.
+# ---------------------------------------------------------------------------
+_OSC8_OPEN = "\x1b]8;;"
+_OSC8_END = "\x1b]8;;\x1b\\"
+
+
+def _link(text, url, enabled: bool = True) -> str:
+    t = _safe(str(text or ""))
+    u = str(url or "").strip()
+    if not enabled or not u.lower().startswith(("http://", "https://", "mailto:")):
+        return t
+    # the URL is third-party data too: strip control bytes so it cannot break the OSC envelope
+    u = _safe(u)
+    return _OSC8_OPEN + u + "\x1b\\" + t + _OSC8_END
+
+
+def _want_links() -> bool:
+    import sys
+    try:
+        if not sys.stdout.isatty():
+            return False
+    except Exception:
+        return False
+    import os
+    if os.environ.get("TE_PLAIN") or os.environ.get("NO_COLOR"):
+        return False
+    return True
+
+
+def verified_only(result) -> list:
+    """Findings worth SHOWING a human: confirmed evidence only. A 0.35 handle-reuse
+    guess or a namesake-possible record is not 'your account' and is never printed
+    as if it were. This is a DISPLAY gate, not a delete: the JSON/HTML dossier still
+    carries every finding for the forensic record."""
+    out = []
+    for f in result.findings:
+        cls = (f.data or {}).get("class")
+        if f.kind in ("account", "identity", "key", "record", "breach", "exposure") and f.confidence >= 0.6:
+            out.append(f)
+        elif f.kind == "signal" and f.confidence >= 0.9 and cls not in ("name", "geo"):
+            out.append(f)
+    return out
+
+
+def _profile_url(f) -> str:
+    u = (f.url or "").strip()
+    if u.lower().startswith(("http://", "https://")):
+        return u
+    pu = str((f.data or {}).get("profile_url") or "").strip()
+    return pu if pu.lower().startswith(("http://", "https://")) else ""
+
+
+def print_summary(result, console=None) -> None:
+    """The clean, findings-only view: plain-English verdict, what an attacker could
+    do, the confirmed footprint as CLICKABLE lines, and a top-3 fix list. No gap
+    chatter, no 'not found', no background noise - only what was verified."""
+    import textwrap
+    from .verdict import build as build_verdict
+    links = _want_links()
+    v = build_verdict(result)
+
+    def out(line: str = "", style: str = "") -> None:
+        line = _safe(line)
+        if console:
+            console.print(line, style=style, highlight=False)
+        else:
+            print(line)
+
+    out()
+    out("  THOUSAND EYES · " + _seed_label(result) + " (" + result.seed_type + ")", "bold magenta")
+    out("  " + "-" * 68, "dim")
+    out()
+    for ln in textwrap.wrap(v["paragraph"], 92):
+        out("  " + ln)
+    if v["attack"]:
+        out()
+        out("  WHAT AN ATTACKER COULD DO", "bold magenta")
+        for ln in v["attack"]:
+            for wrapped in textwrap.wrap(ln, 90):
+                out("   " + wrapped)
+
+    vf = verified_only(result)
+    groups = _by_kind(vf)
+    LABEL = {"identity": "IDENTITY", "account": "ACCOUNTS", "breach": "BREACHES",
+             "record": "PUBLIC RECORDS", "exposure": "MENTIONS", "key": "KEYS", "signal": "SIGNALS"}
+    for kind in ("identity", "account", "breach", "record", "exposure", "key", "signal"):
+        rows = groups.get(kind)
+        if not rows:
+            continue
+        out()
+        out("  " + LABEL.get(kind, kind.upper()) + " (" + str(len(rows)) + ")", "bold magenta")
+        for f in rows[:50]:
+            url = _profile_url(f)
+            if kind == "account":
+                platform = str((f.data or {}).get("platform") or (f.title or "").split(":")[0]).strip()
+                handle = str((f.data or {}).get("handle") or "").strip()
+                if not handle:
+                    tail = (f.url or "").rstrip("/").split("/")[-1]
+                    handle = tail if tail and tail.lower() not in ("", "profile") else (f.title or "")
+                if ":" in handle:
+                    handle = handle.split(":")[-1].strip()
+                shown = _link(handle, url, links) if url else _safe(handle)
+                out("   " + _safe(platform) + " : " + shown)
+            elif kind == "breach":
+                name = str((f.data or {}).get("breach") or f.title or "").replace("Breach:", "").strip()
+                year = str((f.data or {}).get("year") or "").strip()
+                cls = str((f.data or {}).get("data_classes") or "").strip()
+                tail = (" (" + _safe(year) + ")") if year else ""
+                extra = ("  · " + _safe(cls[:60])) if cls else ""
+                shown = _link(name, url, links) if url else _safe(name)
+                out("   " + shown + tail + extra)
+            else:
+                label = str((f.data or {}).get("value") or f.title or "").strip()
+                shown = _link(label[:80], url, links) if url else _safe(label[:80])
+                out("   " + shown + "  " + _safe(f.source))
+
+    out()
+    out("  TOP 3 THINGS TO DO TODAY", "bold magenta")
+    for pts, fix in v["top3"]:
+        out("   " + pts + "  " + fix)
+    out()
+    if links:
+        out("  (handles are clickable - ctrl/cmd-click opens the profile)", "dim")
+    out()

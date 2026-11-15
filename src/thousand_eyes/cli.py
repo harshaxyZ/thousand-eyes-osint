@@ -11,7 +11,7 @@ import sys
 
 from . import __version__
 from .engine import Engine
-from .report import print_report, write_html, write_json
+from .report import print_report, print_summary, write_html, write_json
 
 try:
     from rich.console import Console
@@ -74,6 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", dest="json_path", default="")
     p.add_argument("--html", dest="html_path", default="")
     p.add_argument("--url-log", default="")
+    p.add_argument("--full", action="store_true", help="verbose grouped report instead of the clean summary")
     p.add_argument("--no-banner", action="store_true")
     p.add_argument("--no-ghost", action="store_true")
     p.add_argument("--quiet", action="store_true")
@@ -89,7 +90,10 @@ async def _run(args, seed: str, seed_type: str) -> int:
                  only=[m.strip() for m in args.only.split(",") if m.strip()] or None,
                  ghost=not args.no_ghost)
     result = await eng.run(seed, seed_type)
-    print_report(result, console)
+    if args.full:
+        print_report(result, console)
+    else:
+        print_summary(result, console)
     if args.json_path:
         write_json(result, args.json_path)
         _say("  json  -> " + os.path.abspath(args.json_path), "dim")
@@ -111,17 +115,27 @@ def main(argv=None) -> int:
         return 0 if bad == 0 else 1
     if not args.no_banner and sys.stdout.isatty():
         banner_result()
-    seed = args.seed
-    if not seed:
-        if not sys.stdin.isatty():
-            _say("  no seed given. usage: thousand-eyes you@example.com", "red")
-            return 2
-        seed = prompt_seed()
-    if not seed:
-        _say("  no seed given. bye.", "dim")
-        return 1
-    seed_type = ("password" if args.password else "name" if args.name else
-                 "domain" if args.domain else "handle" if args.handle else detect(seed))
+    # A password is NEVER taken from argv (it would land in shell history / process list).
+    # --password always reads it from a hidden prompt.
+    if args.password:
+        import getpass
+        seed = getpass.getpass("\n  password (hidden, only a SHA-1 prefix leaves this box) \u25b8 ")
+        if not seed:
+            _say("  no password given. bye.", "dim")
+            return 1
+        seed_type = "password"
+    else:
+        seed = args.seed
+        if not seed:
+            if not sys.stdin.isatty():
+                _say("  no seed given. usage: thousand-eyes you@example.com", "red")
+                return 2
+            seed = prompt_seed()
+        if not seed:
+            _say("  no seed given. bye.", "dim")
+            return 1
+        seed_type = ("name" if args.name else "domain" if args.domain else
+                     "handle" if args.handle else detect(seed))
     _shown = "<password redacted>" if seed_type == "password" else seed
     _say("\n  auditing " + _shown + " as " + seed_type + "\n", "bold")
     try:
