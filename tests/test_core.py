@@ -929,3 +929,57 @@ async def test_name_arm_caps_account_and_identity_too():
     assert person, "expected person-findings to be downgraded, got none"
     assert all(f.confidence <= 0.35 for f in person), \
         f"name seed leaked confident person-finding: {[(f.kind, f.confidence) for f in person]}"
+
+
+async def test_honesty_boundary_holds_across_all_seed_types():
+    """Capstone integration guard for the fabrication class (fixes #1-15). Encodes the truth
+    boundary in ONE test so a regression in any individual cap is caught at once:
+      - a bare NAME seed never confirms a person (name/account/identity) at >=0.6 - a name is
+        shared by many people;
+      - a HANDLE seed confirms a derived NAME only when >=2 independent sources agree (handle
+        reuse means one source may be a stranger);
+      - an EMAIL seed's direct account anchor may stay 1.0 (the email IS the identity).
+    Mocks echo the seed so the ghost decoy returns a different value and is not subtracted."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+    from thousand_eyes.models import Finding, ModuleResult
+
+    def mk(src, kind, cls):
+        async def f(client, seed):
+            return ModuleResult(findings=[Finding(kind=kind, source=src, title=src + ": " + seed,
+                url="https://github.com/" + src, snippet="hit", tier=2,
+                data={"class": cls, "value": seed + "-" + cls}, seed=seed, confidence=1.0, evidence="body_named")])
+        return f
+
+    async def run(seed, st, specs):
+        orig = E.MODULES
+        E.MODULES = specs
+        try:
+            return await E.Engine().run(seed, st)
+        finally:
+            E.MODULES = orig
+
+    def person(res):
+        return [f for f in res.findings
+                if f.kind in ("record", "account", "identity") and f.source in ("a", "b", "g", "u")]
+
+    # 1) name seed: no person-finding may exceed 0.35
+    r = await run("John Smith", "name", [ModuleSpec("a", ("name",), mk("a", "account", "account"), "account")])
+    assert person(r), "name seed should still surface the (capped) account"
+    assert all(f.confidence <= 0.35 for f in person(r)), "a bare name must never confirm a person at >=0.6"
+
+    # 2) handle seed, one source names the person: stays a candidate (handle reuse)
+    r = await run("torvalds", "handle", [ModuleSpec("g", ("handle",), mk("g", "identity", "name"), "identity")])
+    names = [f for f in person(r) if f.kind == "identity"]
+    assert names and all(f.confidence <= 0.35 for f in names), "single-source handle->name must stay unconfirmed"
+
+    # 3) handle seed, two independent sources agree: name may be confirmed >=0.8
+    r = await run("torvalds", "handle", [ModuleSpec("g", ("handle",), mk("g", "identity", "name"), "identity"),
+                                         ModuleSpec("b", ("handle",), mk("b", "identity", "name"), "identity")])
+    names = [f for f in person(r) if f.kind == "identity"]
+    assert any(f.confidence >= 0.8 for f in names), "two agreeing sources should corroborate the name"
+
+    # 4) email seed: direct account anchor may stay >=0.8
+    r = await run("real@github.com", "email", [ModuleSpec("u", ("email",), mk("u", "account", "account"), "account")])
+    accts = [f for f in person(r) if f.kind == "account"]
+    assert accts and any(f.confidence >= 0.8 for f in accts), "email anchor account should be confirmed"
