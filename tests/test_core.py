@@ -713,3 +713,36 @@ def test_dot_connector_never_uses_mail_domain_as_handle():
     diff = [Finding(kind="account", source="user-scanner", title="Pinterest: alice@gmail.com", data={"platform": "Pinterest"}),
             Finding(kind="account", source="user-scanner", title="Figma: bob@gmail.com", data={"platform": "Figma"})]
     assert not correlate(diff)["links"], "two different gmail users must not be linked"
+
+
+@pytest.mark.asyncio
+async def test_handle_seed_downgrades_employer_url_bio_too():
+    """The 'A HANDLE IS NOT A PERSON' guard only downgraded class in ('name','geo'),
+    but handle_arm emits identity facts as class employer/url/bio as well. On a handle
+    seed those describe WHOEVER holds the handle (possibly a stranger) yet stayed at
+    body_named / 1.0. All person-identity classes must downgrade unless 2 sources agree."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+
+    async def gh(client, seed):
+        return ModuleResult(findings=[
+            Finding(kind="account", source="github", title="github.com/"+seed, tier=2,
+                    data={"platform": "github", "constellation": ["github"]}),
+            Finding(kind="identity", source="github", title="GitHub company",
+                    snippet="company=StrangerCorp", tier=2, data={"value": "StrangerCorp", "class": "employer"}),
+            Finding(kind="identity", source="github", title="GitHub bio",
+                    snippet="bio=x", tier=2, data={"value": "x", "class": "bio"}),
+            Finding(kind="identity", source="github", title="GitHub linked site",
+                    snippet="blog=evil.example", tier=2, data={"value": "evil.example", "class": "url"}),
+        ])
+
+    original = E.MODULES
+    E.MODULES = [ModuleSpec("github", ("handle",), gh, "account")]
+    try:
+        res = await E.Engine(quiet=True, ghost=False, depth=0, budget=30).run("torvalds", "handle")
+    finally:
+        E.MODULES = original
+    for f in res.findings:
+        if (f.data or {}).get("class") in ("employer", "bio", "url"):
+            assert f.confidence <= 0.35 and f.evidence == "handle_only", \
+                f"class {(f.data or {}).get('class')} escaped the handle-seed guard"

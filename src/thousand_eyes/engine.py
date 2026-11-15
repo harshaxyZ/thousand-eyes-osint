@@ -311,12 +311,12 @@ class Engine:
             from .models import EVIDENCE_WEIGHT as _W
             agree = defaultdict(set)
             for f in result.findings:
-                if (f.data or {}).get("class") in ("name", "geo"):
+                if (f.data or {}).get("class") in ("name", "geo", "employer", "url", "bio"):
                     val = str((f.data or {}).get("value") or "").strip().lower()
                     if val:
                         agree[val].add(f.source)
             for f in result.findings:
-                if (f.data or {}).get("class") in ("name", "geo"):
+                if (f.data or {}).get("class") in ("name", "geo", "employer", "url", "bio"):
                     val = str((f.data or {}).get("value") or "").strip().lower()
                     sources = agree.get(val, set())
                     if len(sources) >= 2:
