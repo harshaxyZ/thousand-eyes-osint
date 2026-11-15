@@ -1,5 +1,9 @@
 # thousand-eyes
 
+<p align="center">
+  <img src="assets/banner.svg" alt="thousand-eyes — one seed in, your whole public footprint out" width="100%">
+</p>
+
 **One seed in. Your whole public footprint out.**
 
 An OSINT self-audit that behaves like an investigator: every confirmed fact becomes a new
@@ -19,14 +23,14 @@ This table is the product's honesty claim; nothing below is aspirational.
 | arm | status | evidence |
 |---|---|---|
 | email → accounts (~210 vectors) | **working** | real address → 16 accounts; fake address → 0 |
-| email → GitHub identity | **working** | commit-email search → `github.com/harshaxyZ`, name "Harsha N", repos |
+| email → GitHub identity | **working** | commit-email search → `github.com/your-handle`, real name, repos |
 | email → breach existence | **working** | XposedOrNot / LeakCheck / Hudson Rock, all keyless |
 | email → breach **data classes** | **working** | `test@example.com` → 16 breaches with fields (emails, phones, addresses) |
 | email → OpenPGP key | **working** | keys.openpgp.org, 404 for no key |
 | mail posture (SPF/DMARC/MX) | **working** | DoH; found SPF single-IP + DMARC `quarantine` on the operator's domain |
-| handle → 691-site sweep | **working** | `subject12345` → HackerEarth + HackerRank; `torvalds` → 48 findings |
+| handle → 691-site sweep | **working** | `yourhandle` → HackerEarth + HackerRank; `torvalds` → 48 findings |
 | handle → GitHub/HN/SO/Keybase/Bluesky/Mastodon/Telegram/Reddit/npm/chess/lichess/codeberg/dev.to/Steam | **working** | each keyless, each returns only body-confirmed facts |
-| domain → RDAP/CT/urlscan/internetdb | **working** | `webuildnow.in` → dates, 2 IPs, open ports |
+| domain → RDAP/CT/urlscan/internetdb | **working** | `your-domain` → dates, 2 IPs, open ports |
 | name → public records | **working** | ORCID, OpenAlex, GLEIF, OpenSanctions, CourtListener, GDELT |
 | **dark web (Ahmia)** | **NOT working** | clearnet 302/0B, Tor 200 but 4.7KB homepage, 0 result rows. Reported as a gap |
 | **web search / dorking** | **NOT working keyless** | Bing ignores the query (served porn for a username), DDG 202, Mojeek 403. Needs self-hosted SearXNG |
@@ -70,8 +74,8 @@ The report ends with an identifiability score and fixes ranked by points recover
 thousand-eyes                          # banner, then prompts for the email
 thousand-eyes you@example.com
 thousand-eyes you@example.com --deep   # 900s budget
-thousand-eyes subject1218 --handle
-thousand-eyes webuildnow.in --domain
+thousand-eyes yourhandle --handle
+thousand-eyes your-domain --domain
 thousand-eyes "Jane Doe" --name
 thousand-eyes --password 'hunter2'     # k-anonymity, never uploaded
 thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
@@ -100,7 +104,7 @@ thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q    # 64 passed
+.venv/bin/python -m pytest -q    # 65 passed
 ```
 
 MIT.
