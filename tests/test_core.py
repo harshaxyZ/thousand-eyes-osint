@@ -1261,3 +1261,35 @@ async def test_ghost_key_splits_existence_from_absence():
     r = await run("webuildnow.in", "domain", [ModuleSpec("mail_posture", ("domain",), posture, "signal")])
     assert [f for f in r.findings if f.title == "SPF missing - domain spoofable"], \
         "real absence-posture warning must survive the ghost filter (false-negative guard)"
+
+
+def test_terminal_output_strips_escape_injection():
+    """Defect #25: ingested third-party strings (Wikipedia titles, Wikidata labels, profile bios,
+    snippets) are attacker-influenced and may carry C0/C1 control bytes - ESC (0x1b), BEL (0x07),
+    OSC sequences. print_report/print to a TTY would EXECUTE them (OSC-52 clipboard hijack,
+    window-title / screen manipulation). The print boundary must strip control bytes, keeping the
+    visible text."""
+    import io, contextlib
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    import thousand_eyes.report as R
+    import thousand_eyes.cli as C
+
+    r = ScanResult(seed="webuildnow.in", seed_type="domain")
+    r.findings = [Finding(kind="account", source="wikipedia",
+        title="\x1b]0;PWNED\x07\x1b[2Jevil-account", url="https://github.com/x",
+        snippet="\x1b[31mred\x1b[0m\x07", tier=1, confidence=1.0,
+        data={"platform": "x", "constellation": ["x"]})]
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        R.print_report(r, console=None)
+    out = buf.getvalue()
+    assert "\x1b" not in out, "ESC byte must not reach the terminal"
+    assert "\x07" not in out, "BEL byte must not reach the terminal"
+    assert "evil" in out, "visible text must survive stripping"
+
+    b2 = io.StringIO()
+    with contextlib.redirect_stdout(b2):
+        C._say("\x1b]0;X\x07hello")
+    o2 = b2.getvalue()
+    assert "\x1b" not in o2 and "\x07" not in o2 and "hello" in o2

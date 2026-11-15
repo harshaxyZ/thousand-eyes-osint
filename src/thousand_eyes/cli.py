@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import argparse
 import asyncio
 import os
@@ -18,7 +20,11 @@ except Exception:
     console = None
 
 
+_TERM_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\x80-\x9f]")
+
+
 def _say(text: str, style: str = "") -> None:
+    text = _TERM_CTRL.sub("", text) if isinstance(text, str) else text
     if console:
         console.print(text, style=style, highlight=False)
     else:

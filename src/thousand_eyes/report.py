@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import time
 
 from .engine import RUN_ID
@@ -15,6 +16,17 @@ TIER_LABEL = {
     "exposure": "EXPOSURE", "record": "PUBLIC RECORDS", "signal": "SIGNALS", "geo": "GEOGRAPHY",
 }
 ORDER = ["identity", "key", "breach", "account", "record", "exposure", "signal"]
+
+
+# Terminal escape-injection guard: ingested third-party strings (Wikipedia titles, bios,
+# snippets) are attacker-influenced and may carry C0/C1 control bytes (ESC 0x1b, BEL 0x07,
+# OSC, ...) that a terminal would execute - OSC-52 clipboard hijack, window-title / screen
+# manipulation. Strip them at the print boundary so only visible text reaches the TTY.
+_TERM_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\x80-\x9f]")
+
+
+def _safe(text):
+    return _TERM_CTRL.sub("", text) if isinstance(text, str) else text
 
 
 def _seed_label(result) -> str:
@@ -56,6 +68,7 @@ def print_report(result, console=None) -> None:
     records = [f for f in result.findings if f.kind == "record" and f.confidence >= 0.8]
 
     def out(line: str = "", style: str = "") -> None:
+        line = _safe(line)
         if console:
             console.print(line, style=style, highlight=False)
         else:
