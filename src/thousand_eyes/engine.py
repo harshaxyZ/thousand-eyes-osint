@@ -374,6 +374,26 @@ class Engine:
                     f.data.setdefault("attribution", "name match: identity not established, verify")
                     f.title = "name match (unverified): " + str(f.title)[:70]
 
+        # A HANDLE IS NOT A PERSON (record arm). wikidata/wikipedia accept a handle seed
+        # and search the HANDLE STRING as if it were a name - 'torvalds' returns a Wikidata
+        # entity for a possibly different Torvalds. Fix #2 capped this for name seeds only;
+        # the handle guard above covers classes name/geo/employer/url/bio, NOT the record
+        # classes (wikidata/wikipedia). So a handle seed could still surface a 1.0 record
+        # about a stranger. Cap it identically, unless the record's value is a name already
+        # corroborated by two independent sources in THIS run (then it is the subject).
+        if seed_type == "handle":
+            from .models import EVIDENCE_WEIGHT as _WH
+            for f in result.findings:
+                if f.kind == "record" and f.confidence > _WH["handle_only"]:
+                    val = str((f.data or {}).get("value") or "").strip().lower()
+                    if val and val in corroborated_names:
+                        continue
+                    f.evidence = "handle_only"
+                    f.confidence = _WH["handle_only"]
+                    f.tier = max(f.tier, 3)
+                    f.data.setdefault("attribution", "handle match: identity not established, verify")
+                    f.title = "handle match (unverified): " + str(f.title)[:70]
+
         result.skipped = list(dict.fromkeys(result.skipped))
         result.failures = list(dict.fromkeys(result.failures))
         sites_found = sum(1 for f in result.findings if f.kind == "account")

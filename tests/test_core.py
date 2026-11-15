@@ -857,3 +857,33 @@ def test_rdap_distinguishes_registrar_from_registrant():
     assert 'registrar contact (' in src, "registrar must be labelled distinctly"
     assert 'if "registrant" not in eroles' in src, "registrar entities must not be treated as registrant records"
     assert 'redacted' in src, "redacted/privacy placeholders must be handled"
+
+
+async def test_handle_seed_record_arm_is_capped():
+    """Defect (via mock): a HANDLE seed into a record-arm module (wikidata/wikipedia accept
+    ("name","handle") seeds and search the handle string as a name) came back at 1.0/body_named
+    - a confident record about a DIFFERENT person. Fix #2 capped name seeds only; the handle
+    guard (fix #7) covers classes name/geo/employer/url/bio, not record classes. Fix #13 caps
+    handle-seed records at 0.35 unless their value is a corroborated name. The fake echoes the
+    seed so the decoy ghost returns a DIFFERENT value and is not subtracted (isolates the cap)."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+    from thousand_eyes.models import Finding, ModuleResult
+
+    async def fake_wd(client, seed):
+        return ModuleResult(findings=[Finding(kind="record", source="wikidata",
+            title="Wikidata: entity for " + seed, url="https://www.wikidata.org/", snippet="hit",
+            tier=2, data={"class": "wikidata", "value": seed + " entity"},
+            seed=seed, confidence=1.0, evidence="body_named")])
+
+    for st in ("handle", "name"):
+        orig = E.MODULES
+        E.MODULES = [ModuleSpec("wikidata", ("name", "handle"), fake_wd, "record")]
+        try:
+            res = await E.Engine().run("torvalds", st)
+        finally:
+            E.MODULES = orig
+        recs = [x for x in res.findings if x.kind == "record"]
+        assert recs, f"{st}: expected a capped record, got none"
+        assert all(f.confidence <= 0.35 for f in recs), \
+            f"{st} seed leaked a confident namesake record: {[f.confidence for f in recs]}"
