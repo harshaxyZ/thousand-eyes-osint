@@ -339,6 +339,11 @@ def verified_only(result) -> list:
     carries every finding for the forensic record."""
     out = []
     for f in result.findings:
+        # scrub-map entries are TEMPORAL DIFF meta-signals ("NEW since last run: X"), not
+        # footprint facts. On any repeat run they are dozens of lines of change-noise and
+        # belong in the --full report, never the clean "here is your footprint" view.
+        if f.source == "scrub-map":
+            continue
         cls = (f.data or {}).get("class")
         if f.kind in ("account", "identity", "key", "record", "breach", "exposure") and f.confidence >= 0.6:
             out.append(f)
