@@ -1088,3 +1088,25 @@ async def test_403_is_a_gap_not_absent_everywhere():
                       ("mastodon", handle_arm.mastodon), ("chess", social_arm.chess_com)]:
         g = await fn(C(403), "x")
         assert g.error, f"{label}: 403 must be a gap (could not verify), not silent absent"
+
+
+def test_password_seed_never_leaks_into_outputs():
+    """Defect #20: a --password run writes the PLAINTEXT password into the JSON/HTML dossier and
+    the terminal header. The k-anonymity module only ever sends the SHA-1 prefix, so persisting
+    the plaintext seed in a shareable artifact defeats the module's 'never uploaded' promise the
+    moment the dossier is shared. A password seed must be masked in EVERY output; other seeds
+    must stay visible."""
+    import json, tempfile, os
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.report import to_json, write_html, _seed_label
+
+    r = ScanResult(seed="hunter2SECRET", seed_type="password")
+    assert _seed_label(r) == "<password redacted>"
+    assert "hunter2SECRET" not in json.dumps(to_json(r)), "password must not appear in JSON export"
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "d.html")
+        write_html(r, p)
+        assert "hunter2SECRET" not in open(p).read(), "password must not appear in HTML dossier"
+
+    # control: a non-password seed is still shown (no over-masking)
+    assert _seed_label(ScanResult(seed="subject12345@gmail.com", seed_type="email")) == "subject12345@gmail.com"

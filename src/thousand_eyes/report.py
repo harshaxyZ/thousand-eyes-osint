@@ -17,6 +17,16 @@ TIER_LABEL = {
 ORDER = ["identity", "key", "breach", "account", "record", "exposure", "signal"]
 
 
+def _seed_label(result) -> str:
+    """A PASSWORD seed must never appear in any output artifact. The k-anonymity module only
+    ever sends the SHA-1 prefix, so printing/exporting the plaintext password in the terminal,
+    the JSON export or the HTML dossier leaks the password the moment the dossier is shared -
+    defeating the module's entire 'never uploaded' promise. Mask it everywhere."""
+    if getattr(result, "seed_type", "") == "password":
+        return "<password redacted>"
+    return result.seed
+
+
 def _by_kind(findings):
     out = {}
     for f in findings:
@@ -52,7 +62,7 @@ def print_report(result, console=None) -> None:
             print(line)
 
     out()
-    out("  THOUSAND EYES · " + result.seed + " (" + result.seed_type + ")")
+    out("  THOUSAND EYES · " + _seed_label(result) + " (" + result.seed_type + ")")
     out("  " + "-" * 68, "dim")
     st = result.stats
     out("  %d findings · %d modules · %d answered · %d failed · %d skipped · %ss" % (
@@ -174,7 +184,7 @@ def print_report(result, console=None) -> None:
 def to_json(result) -> dict:
     return {
         "run": RUN_ID,
-        "seed": result.seed,
+        "seed": _seed_label(result),
         "seed_type": result.seed_type,
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "stats": result.stats,
@@ -212,10 +222,10 @@ def write_html(result, path: str) -> str:
     expose = data["identifiability"]
     groups = _by_kind(result.findings)
     parts = [
-        "<!doctype html><meta charset='utf-8'><title>thousand-eyes · " + html.escape(result.seed) + "</title>",
+        "<!doctype html><meta charset='utf-8'><title>thousand-eyes · " + html.escape(_seed_label(result)) + "</title>",
         "<style>" + _CSS + "</style>",
         "<h1>THOUSAND EYES</h1>",
-        "<div class='sub'>" + html.escape(result.seed) + " · " + result.seed_type + " · run " + RUN_ID +
+        "<div class='sub'>" + html.escape(_seed_label(result)) + " · " + result.seed_type + " · run " + RUN_ID +
         " · " + str(data["stats"].get("elapsed", 0)) + "s · " + str(len(result.findings)) + " findings</div>",
         "<h2>IDENTIFIABILITY</h2><div class='score'>" + str(expose["score"]) + "/100</div>",
         "<div class='sub'>" + html.escape(expose["verdict"]) + "</div>",

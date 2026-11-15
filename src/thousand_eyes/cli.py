@@ -116,7 +116,8 @@ def main(argv=None) -> int:
         return 1
     seed_type = ("password" if args.password else "name" if args.name else
                  "domain" if args.domain else "handle" if args.handle else detect(seed))
-    _say("\n  auditing " + seed + " as " + seed_type + "\n", "bold")
+    _shown = "<password redacted>" if seed_type == "password" else seed
+    _say("\n  auditing " + _shown + " as " + seed_type + "\n", "bold")
     try:
         return asyncio.run(_run(args, seed, seed_type))
     except KeyboardInterrupt:
