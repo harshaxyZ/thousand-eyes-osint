@@ -887,3 +887,16 @@ async def test_handle_seed_record_arm_is_capped():
         assert recs, f"{st}: expected a capped record, got none"
         assert all(f.confidence <= 0.35 for f in recs), \
             f"{st} seed leaked a confident namesake record: {[f.confidence for f in recs]}"
+
+
+async def test_mail_posture_skips_public_provider():
+    """Defect seen live: mail_posture reported gmail.com's shared provider infrastructure
+    (MX/SPF/DMARC, all Google's) under a fake @gmail.com identity as if it were the subject's
+    own posture - the same mislabel class as naming a CDN edge the origin (#11) or a registrar
+    the registrant (#12). It must skip public providers (ransomware + score._shared_handle
+    already do) but still report posture for a domain the subject owns."""
+    from thousand_eyes.modules.email_arm import _PUBLIC_MAIL, mail_posture
+    assert "gmail.com" in _PUBLIC_MAIL
+    r = await mail_posture(None, "zzq998877nonexistent4412@gmail.com")
+    assert r.findings == [], "public provider must yield no posture findings"
+    assert r.skipped and "public provider" in r.skipped, "must be skipped with a reason"

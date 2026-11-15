@@ -88,8 +88,22 @@ async def _doh(client, name, rtype):
     return None
 
 
+# Shared public mail providers. SPF/DMARC/MX for these belong to the PROVIDER (Google,
+# Microsoft, Yahoo...), not the subject - reporting them as the subject's own posture is the
+# same mislabel class as naming a CDN edge the origin (#11) or a registrar the registrant (#12).
+# The ransomware and score modules already refuse public providers; mail_posture must too.
+_PUBLIC_MAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com",
+                "yahoo.com", "icloud.com", "me.com", "proton.me", "protonmail.com",
+                "aol.com", "gmx.com", "yandex.com", "mail.ru", "zoho.com", "qq.com"}
+
+
 async def mail_posture(client: Client, seed: str) -> ModuleResult:
     domain = seed.split("@")[-1] if "@" in seed else seed
+    dom = domain.strip().lower()
+    if dom in _PUBLIC_MAIL:
+        return ModuleResult(skipped="mail_posture: public provider (" + dom + ") - SPF/DMARC/MX "
+                            "belong to the provider, not the subject; use --domain on a domain "
+                            "you own for real posture")
     out = []
     try:
         mx = await _doh(client, domain, "MX")
