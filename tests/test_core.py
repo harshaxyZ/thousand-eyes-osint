@@ -1167,3 +1167,29 @@ async def test_name_arm_caps_exposure_too():
     ex = [f for f in res.findings if f.kind == "exposure"]
     assert ex, "expected the exposure finding (capped, not dropped)"
     assert all(f.confidence <= 0.35 for f in ex), f"exposure leaked on name seed: {[f.confidence for f in ex]}"
+
+
+async def test_name_arm_caps_phone_address_class_too():
+    """Completes fix #22: a bare-name seed must not surface a stranger's phone/address as the
+    subject's. identifiability() counts class in ('phone','address') toward contact_exposure; those
+    can arrive as kind='signal', which the earlier kind-only cap (record/account/identity/exposure)
+    missed. The name-arm backstop must cap by class too."""
+    import thousand_eyes.engine as E
+    from thousand_eyes.registry import ModuleSpec
+    from thousand_eyes.models import Finding, ModuleResult
+
+    async def fake_phone(client, seed):
+        return ModuleResult(findings=[Finding(kind="signal", source="naver",
+            title="phone on listing for " + seed, url="https://github.com/phone-" + seed,
+            snippet="phone=+1-555-0100-" + seed, tier=2, data={"class": "phone", "value": "+1-555-0100-" + seed},
+            seed=seed, confidence=1.0, evidence="body_named")])
+
+    orig = E.MODULES
+    E.MODULES = [ModuleSpec("naver", ("name",), fake_phone, "signal")]
+    try:
+        res = await E.Engine().run("John Smith", "name")
+    finally:
+        E.MODULES = orig
+    ph = [f for f in res.findings if (f.data or {}).get("class") == "phone"]
+    assert ph, "expected the phone finding (capped, not dropped)"
+    assert all(f.confidence <= 0.35 for f in ph), f"phone leaked on name seed: {[f.confidence for f in ph]}"

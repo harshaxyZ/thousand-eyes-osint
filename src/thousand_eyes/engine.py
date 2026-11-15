@@ -370,7 +370,13 @@ class Engine:
                 # account and identity are as namesake-prone as record on a bare name:
                 # "Harsha N" matches a stranger's GitHub account exactly as it matches a
                 # stranger's ORCID record. Cap all three at handle_only on a name seed.
-                if f.kind in ("record", "account", "identity", "exposure") and f.confidence > _WN["handle_only"]:
+                # Cap by KIND and by CLASS. identifiability() counts class in
+                # ("phone","address") toward contact_exposure, and those can arrive as
+                # kind="signal"; a bare name must not let a stranger's phone/address read
+                # as the subject's (same class as the exposure kind, fix #22/#23).
+                _cls = (f.data or {}).get("class")
+                if (f.kind in ("record", "account", "identity", "exposure")
+                        or _cls in ("phone", "address")) and f.confidence > _WN["handle_only"]:
                     f.evidence = "handle_only"
                     f.confidence = _WN["handle_only"]
                     f.tier = max(f.tier, 3)
