@@ -1342,3 +1342,24 @@ def test_dossier_href_scheme_allowlist():
         assert "href='javascript:" not in h and "href='data:" not in h and "href='vbscript:" not in h, \
             f"dangerous scheme {bad} survived into dossier href"
     assert "github.com/harshaxyZ" in build("https://github.com/harshaxyZ"), "a legit https link must be kept"
+
+
+def test_html_body_strips_control_bytes():
+    """Sibling of #25/#27: write_html renders ingested title/snippet through html.escape, which
+    neutralises markup but NOT C0/C1 control bytes. A title carrying ESC/BEL/OSC survived into the
+    HTML body text - harmless rendered in a browser, but executes if the dossier .html is cat'd or
+    opened in a terminal viewer. The whole document must be control-byte-stripped at write time,
+    while visible text and legit hrefs are preserved."""
+    import tempfile, os
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    import thousand_eyes.report as R
+
+    r = ScanResult(seed="webuildnow.in", seed_type="domain")
+    r.findings = [Finding(kind="record", source="wikipedia",
+        title="Wiki\x1b]0;PWN\x07\x1b[2Jevil", url="https://github.com/x",
+        snippet="bio\x1b[31mred\x1b[0m", tier=1, confidence=0.9, data={"class": "name", "value": "evil"})]
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "d.html"); R.write_html(r, p); h = open(p).read()
+    assert "\x1b" not in h and "\x07" not in h, "control bytes must not reach the HTML document"
+    assert "Wiki" in h and "href='https://github.com/x'" in h, "visible text and href must survive"

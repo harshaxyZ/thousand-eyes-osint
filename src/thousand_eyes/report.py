@@ -276,7 +276,11 @@ def write_html(result, path: str) -> str:
             parts.append("<div class='fix'>" + html.escape(n) + " · " + html.escape(w) + "</div>")
     parts.append("<h2>VERIFY</h2><div class='sub'>every finding is sha256(source+url+snippet+title)</div>")
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(parts))
+        # Strip C0/C1 control bytes from the whole document: html.escape neutralises markup
+        # but NOT control bytes, so an ingested title/snippet with ESC/BEL/OSC would survive
+        # into the body text (harmless in a browser, but executes if the .html is cat'd or fed
+        # to a terminal-viewer). Same guard as the terminal/cli/progress boundaries (#25/#26).
+        fh.write(_safe("\n".join(parts)))
     return path
 
 
