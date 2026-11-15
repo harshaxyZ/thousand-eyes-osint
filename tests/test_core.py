@@ -1813,3 +1813,30 @@ def test_html_dossier_carries_verdict_header():
     assert "TOP 3 THINGS TO DO TODAY" in h
     assert "IDENTIFIABILITY" in h
     assert "javascript:alert" not in h, "a javascript: href must be neutralised in the dossier"
+
+
+def test_xposedornot_analytics_flags_has_password():
+    """The deep-breach analytics module names WHAT leaked. When the data-class list mentions
+    passwords/hashes/credentials it must set has_password=True so the verdict escalates it;
+    an email-only breach must set False. This ties the module's classification to the verdict."""
+    import asyncio
+    from thousand_eyes.modules import email_arm
+
+    class FakeResp:
+        status_code = 200
+        def __init__(self, p): self._p = p
+        def json(self): return self._p
+
+    payload = {"ExposedBreaches": {"breaches_details": [
+        {"breach": "LinkedIn", "xposed_date": "2021", "xposed_data": "Emails;Passwords"},
+        {"breach": "ForumOnly", "xposed_date": "2019", "xposed_data": "Emails"},
+    ]}}
+
+    class FakeClient:
+        async def get(self, url, params=None, headers=None, timeout=None):
+            return FakeResp(payload)
+
+    r = asyncio.run(email_arm.xposedornot_analytics(FakeClient(), "x@y.z"))
+    rows = {f.data["breach"]: f for f in r.findings if f.data.get("class") == "breach_data"}
+    assert rows["LinkedIn"].data["has_password"] is True, rows["LinkedIn"].data
+    assert rows["ForumOnly"].data["has_password"] is False, rows["ForumOnly"].data

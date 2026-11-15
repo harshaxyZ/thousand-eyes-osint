@@ -305,12 +305,18 @@ async def xposedornot_analytics(client: Client, seed: str) -> ModuleResult:
         classes = b.get("xposed_data") or b.get("data_classes") or b.get("data") or ""
         if isinstance(classes, list):
             classes = ", ".join(str(c) for c in classes)
+        # Explicit credential flag from the data-class list, so the verdict escalates a
+        # password-bearing deep breach to the same rung as leakcheck/stealer rather than
+        # relying on the keyword fallback (covers "Passwords","Hashed passwords","Passwords (plaintext)").
+        _cl = str(classes).lower()
+        _has_pw = any(k in _cl for k in ("password", "hash", "credential", "secret"))
         out.append(Finding(
             kind="breach", source="xposedornot",
             title="Breach: " + str(name)[:60] + " (" + str(year)[:12] + ")",
             url=url, snippet="data classes exposed: " + str(classes)[:140],
             tier=1, data={"breach": str(name), "class": "breach_data",
-                          "year": str(year)[:12], "data_classes": str(classes)[:200]}))
+                          "year": str(year)[:12], "data_classes": str(classes)[:200],
+                          "has_password": _has_pw}))
 
     risk = (d or {}).get("BreachMetrics") or {}
     if isinstance(risk, dict) and risk:
