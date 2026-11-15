@@ -764,3 +764,28 @@ def test_derive_next_marks_low_confidence_names_speculative():
                  evidence="body_named", data={"class": "name", "value": "Harsha N"})
     oh = [t for t in derive_next("x@example.com", "email", [hi]) if t[1] == "name"]
     assert oh and all(t[2] is False for t in oh), "1.0 name must stay non-speculative"
+
+
+def test_dossier_accounts_confirmed_excludes_handle_reuse_guesses(capsys):
+    """Defect seen live: the DOSSIER printed 'ACCOUNTS 72 confirmed' but the CONSTELLATIONS
+    block showed 'wmn size=39 evidence=handle_only' - ~39 of those were 0.35 handle-REUSE
+    guesses (the same handle elsewhere may be a different person), labelled 'confirmed'.
+    The dossier count must include only confidence>=0.6 accounts; the rest are withheld."""
+    from thousand_eyes.models import Finding
+    from thousand_eyes.report import print_report
+
+    class R:
+        seed = "x@example.com"; seed_type = "email"; ghost = {"findings": 0}
+        stats = {"modules": 1, "ok": 1, "failed": 0, "skipped": 0, "elapsed": 0,
+                 "requests": 0, "cached": 0, "sites_checked": 0, "sites_found": 0}
+        failures = []; skipped = []; checked = {}; findings = []
+
+    r = R()
+    r.findings = [Finding(kind="account", source="user-scanner", title="Pinterest: x",
+                          confidence=1.0, evidence="body_named", data={"platform": "Pinterest"})]
+    r.findings += [Finding(kind="account", source="wmn", title="site%d" % i, confidence=0.35,
+                           evidence="handle_only", data={"platform": "site%d" % i}) for i in range(39)]
+    print_report(r, None)
+    out = capsys.readouterr().out
+    assert "1 confirmed" in out, "only the 1.0 account is confirmed"
+    assert "39 handle-reuse candidate(s) withheld" in out, "39 guesses must be withheld, not confirmed"

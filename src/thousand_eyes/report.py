@@ -38,6 +38,9 @@ def print_report(result, console=None) -> None:
             if (f.data or {}).get("class") == "geo" and f.data.get("value")
             and f.confidence >= 0.8]
     accts = [f for f in result.findings if f.kind == "account"]
+    # "confirmed" must mean confirmed: a 0.35 handle_only account is a handle-REUSE guess
+    # (the same handle on a site may be a different person), not a confirmed account.
+    accts_confirmed = [f for f in accts if f.confidence >= 0.6]
     breaches = [f for f in result.findings if f.kind == "breach"]
     exposure = [f for f in result.findings if f.kind == "exposure"]
     records = [f for f in result.findings if f.kind == "record" and f.confidence >= 0.8]
@@ -132,8 +135,11 @@ def print_report(result, console=None) -> None:
     out("   IDENTITY   " + (", ".join(list(dict.fromkeys(names)))[:84] if names else "no confirmed name"))
     out("   GEOGRAPHY  " + (", ".join(list(dict.fromkeys(geos)))[:84] if geos else "no confirmed location"))
     unresolved = sum(1 for f in accts if (f.data or {}).get("url_resolved") is False)
-    out("   ACCOUNTS   %d confirmed%s" % (len(accts), ("  e.g. " + ", ".join(
-        list(dict.fromkeys(f.data.get("platform") or f.title for f in accts[:5])))[:64]) if accts else ""))
+    out("   ACCOUNTS   %d confirmed%s" % (len(accts_confirmed), ("  e.g. " + ", ".join(
+        list(dict.fromkeys(f.data.get("platform") or f.title for f in accts_confirmed[:5])))[:64]) if accts_confirmed else ""))
+    weak_accts = len(accts) - len(accts_confirmed)
+    if weak_accts:
+        out("              %d handle-reuse candidate(s) withheld as unconfirmed" % weak_accts, "dim")
     out("   BREACHES   " + (("%d records: " % len(breaches)) +
         ", ".join(dict.fromkeys(str(f.data.get("breach") or f.title) for f in breaches[:5]))[:72]
         if breaches else "no breach records"))
