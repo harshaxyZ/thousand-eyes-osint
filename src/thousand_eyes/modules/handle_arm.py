@@ -111,6 +111,8 @@ async def bluesky(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(BSKY, params={"actor": handle + ".bsky.social"})
     except Exception as exc:
         return ModuleResult(error="bluesky: " + describe(exc))
+    if resp.status_code == 429 or resp.status_code >= 500:
+        return ModuleResult(error="bluesky: status " + str(resp.status_code))
     if resp.status_code != 200:
         return ModuleResult()
     d = resp.json()
@@ -133,6 +135,8 @@ async def mastodon(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(url, params={"acct": handle})
     except Exception as exc:
         return ModuleResult(error="mastodon: " + describe(exc))
+    if resp.status_code == 429 or resp.status_code >= 500:
+        return ModuleResult(error="mastodon: status " + str(resp.status_code))
     if resp.status_code != 200:
         return ModuleResult()
     d = resp.json()

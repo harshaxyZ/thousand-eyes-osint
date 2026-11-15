@@ -1039,3 +1039,29 @@ async def test_social_arm_rate_limit_is_a_gap_not_absence():
         assert r.findings == [] and r.error is None, "404 must be a clean 'absent', not a gap"
         r = await mod(C429(), "somebody")
         assert r.error and "429" in r.error, "429 must surface as a gap, not 'no account'"
+
+
+async def test_sibling_swallow_sites_are_gaps_on_429_5xx():
+    """Sibling of the social_arm false-negative: rdap_domain, bluesky and mastodon also did
+    '!= 200 -> empty', so a 429 rate-limit or 5xx looked like a clean 'absent'. Rule: a genuine
+    not-found (404, or 400 for bsky) is absent; 429/5xx is a GAP ('could not check')."""
+    from thousand_eyes.modules import domain_arm, handle_arm
+
+    class R:
+        def __init__(self, c): self.status_code = c
+        def json(self): return {}
+
+    def C(code):
+        class _C:
+            async def get(self, url, **k): return R(code)
+            async def get_json(self, url, **k): return {}
+        return _C()
+
+    cases = [("rdap", domain_arm.rdap_domain, 404, 429),
+             ("bluesky", handle_arm.bluesky, 400, 500),
+             ("mastodon", handle_arm.mastodon, 404, 429)]
+    for label, fn, absent, gap in cases:
+        a = await fn(C(absent), "x")
+        assert a.error is None, f"{label} {absent} should be a clean absent"
+        g = await fn(C(gap), "x")
+        assert g.error, f"{label} {gap} must surface as a gap, not absent"
