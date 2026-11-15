@@ -1783,3 +1783,33 @@ def test_sherlock_loads_verified_rules_offline_safe():
     for r in rules[:50]:
         assert "{}" in r["url"] or "%s" in r["url"], "rule must have a placeholder"
         assert r["error_type"] in ("status_code", "message"), "no unverifiable error types"
+
+
+def test_html_dossier_carries_verdict_header():
+    """The HTML dossier is the artifact a user SHARES - it must carry the same 'fear from facts'
+    header as the terminal: VERDICT, WHAT AN ATTACKER COULD DO, TOP 3 THINGS TODAY. And it must
+    stay XSS-safe: a javascript: url in a finding never becomes a live href. Control: the
+    IDENTIFIABILITY block (pre-existing) is still present."""
+    import tempfile, os
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.models import Finding
+    from thousand_eyes.report import write_html
+
+    r = ScanResult(seed="x@y.z", seed_type="email")
+    r.stats = {"elapsed": 1, "findings": 1}
+    r.ghost = {}
+    r.findings = [
+        Finding(kind="account", source="wmn", title="GH: h", url="u", confidence=1.0,
+                data={"platform": "GH"}),
+        Finding(kind="breach", source="leakcheck", title="Breach: X", url="javascript:alert(1)",
+                confidence=1.0, data={"breach": "X", "has_password": True}),
+    ]
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "d.html")
+        write_html(r, p)
+        h = open(p, encoding="utf-8").read()
+    assert "VERDICT" in h
+    assert "WHAT AN ATTACKER COULD DO" in h
+    assert "TOP 3 THINGS TO DO TODAY" in h
+    assert "IDENTIFIABILITY" in h
+    assert "javascript:alert" not in h, "a javascript: href must be neutralised in the dossier"

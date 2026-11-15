@@ -244,6 +244,17 @@ def write_html(result, path: str) -> str:
     data = to_json(result)
     expose = data["identifiability"]
     groups = _by_kind(result.findings)
+    # The same "fear from facts" header the terminal shows, so a SHARED dossier reads the
+    # same: a plain-English verdict, what an attacker could do, and the top-3 fixes. Every
+    # sentence is built only from this run's real findings (verdict.build).
+    from .verdict import build as _build_verdict
+    _v = _build_verdict(result)
+    _verdict_parts = ["<h2>VERDICT</h2><div class='sub'>" + html.escape(_v["paragraph"]) + "</div>"]
+    if _v["attack"]:
+        _verdict_parts.append("<h2>WHAT AN ATTACKER COULD DO</h2>")
+        _verdict_parts += ["<div class='fix'>" + html.escape(a) + "</div>" for a in _v["attack"]]
+    _verdict_parts.append("<h2>TOP 3 THINGS TO DO TODAY</h2>")
+    _verdict_parts += ["<div class='fix'>" + html.escape(pts) + " · " + html.escape(msg) + "</div>" for pts, msg in _v["top3"]]
     parts = [
         "<!doctype html><meta charset='utf-8'><title>thousand-eyes · " + html.escape(_seed_label(result)) + "</title>",
         "<style>" + _CSS + "</style>",
@@ -253,6 +264,7 @@ def write_html(result, path: str) -> str:
         "<h2>IDENTIFIABILITY</h2><div class='score'>" + str(expose["score"]) + "/100</div>",
         "<div class='sub'>" + html.escape(expose["verdict"]) + "</div>",
     ]
+    parts[4:4] = _verdict_parts   # insert verdict before IDENTIFIABILITY
     for pts, fix in expose["fixes"]:
         parts.append("<div class='fix'>+" + str(pts) + " · " + html.escape(fix) + "</div>")
     for kind in ORDER:
