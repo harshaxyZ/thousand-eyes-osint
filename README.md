@@ -1,7 +1,7 @@
 # thousand-eyes
 
 <p align="center">
-  <img src="assets/banner.svg" alt="thousand-eyes — one seed in, your whole public footprint out" width="100%">
+  <img src="docs/banner.png" alt="thousand-eyes — one seed in, your whole public footprint out" width="100%">
 </p>
 
 **One seed in. Your whole public footprint out.**
