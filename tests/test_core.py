@@ -832,3 +832,15 @@ def test_ghost_filter_keeps_real_findings_on_constant_endpoint():
         if gu and decoy in gu:
             gk.add(gu)
     assert e._filter_ghost([fab_decoy], gk, "webuildnow.in") == [], "a decoy-specific finding must still be filtered"
+
+
+def test_internetdb_labels_cdn_edge_ips_as_shared():
+    """Defect seen live: internetdb printed 'exposed services on 172.67.217.110' /
+    '104.21.78.63' - Cloudflare anycast edge IPs shared by millions of sites - as if they
+    were the target's own exposed surface. The module had _behind_cf() and used it in
+    hackertarget but not internetdb. CDN-edge IPs must be labelled shared (tier 3), never
+    presented as the subject's origin exposure."""
+    from thousand_eyes.modules.domain_arm import _behind_cf
+    assert _behind_cf("172.67.217.110"), "Cloudflare edge must be detected"
+    assert _behind_cf("104.21.78.63")
+    assert not _behind_cf("61.12.77.22"), "a non-CDN origin IP is the real target"

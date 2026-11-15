@@ -169,8 +169,18 @@ async def internetdb(client: Client, seed: str) -> ModuleResult:
         ports = d.get("ports") or []
         tags = d.get("tags") or []
         if ports or tags:
-            out.append(Finding(kind="signal", source="internetdb", title="exposed services on " + ip,
-                               url="https://internetdb.shodan.io/" + ip,
-                               snippet="ports=" + str(ports) + " tags=" + str(tags),
-                               tier=2, data={"class": "infra", "value": ip, "ports": ports}))
+            # A CDN-fronted domain's A record points at the CDN's SHARED anycast edge
+            # (e.g. Cloudflare 172.67.x / 104.21.x). Those ports belong to the CDN, not
+            # the customer's origin - reporting them as "the target's exposed services"
+            # misattributes a shared surface to the subject. Label them honestly and
+            # lower the tier; the real origin surfaces via hackertarget (off-CDN IP).
+            cdn = _behind_cf(ip)
+            out.append(Finding(
+                kind="signal", source="internetdb",
+                title=("CDN edge IP " + ip + " (shared, not the origin)") if cdn else ("exposed services on " + ip),
+                url="https://internetdb.shodan.io/" + ip,
+                snippet=("ports=" + str(ports) + " tags=" + str(tags)) +
+                        (" [CDN shared edge: these ports are the CDN's, NOT this target's origin]" if cdn else ""),
+                tier=3 if cdn else 2,
+                data={"class": "infra", "value": ip, "ports": ports, "cdn": cdn}))
     return ModuleResult(findings=out)
