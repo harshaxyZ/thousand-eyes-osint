@@ -523,14 +523,18 @@ def print_dossier(result, console=None) -> None:
 
     out()
     out("  THOUSAND EYES · SELF-AUDIT DOSSIER", "bold magenta")
-    out("  " + "-" * 68, "dim")
+    out("  " + "─" * 68, "dim")
     for key, label in SECTION_LABEL:
         rows = d.get(key) or []
         if not rows:
             continue
         out()
-        out("  " + label + " (" + str(len(rows)) + ")", "bold magenta")
+        out("  " + label + "  [" + str(len(rows)) + "]", "bold magenta")
+        out("  " + "─" * 68, "dim")
         for line, url in rows[:60]:
             shown = _link(str(line)[:90], url, links) if url else _safe(str(line)[:90])
             out("   " + shown)
+    out()
+    if links:
+        out("  (proof links are clickable - ctrl/cmd-click opens the source)", "dim")
     out()
