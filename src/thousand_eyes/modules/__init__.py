@@ -16,6 +16,7 @@ from . import (
     naver as _naver,
     pgp2,
     phone_arm,
+    recovery_arm as _recovery_arm,
     records,
     search_arm,
     social_arm,
@@ -95,3 +96,4 @@ ransomware = dark_arm.ransomware
 circadian = _circadian.circadian
 wmn_sweep = wmn.sweep
 phone_meta = phone_arm.phone_meta
+recovery_probe = _recovery_arm.recovery_probe
