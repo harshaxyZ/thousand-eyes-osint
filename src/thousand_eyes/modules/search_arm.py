@@ -199,23 +199,23 @@ async def brave_dorks(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(skipped="search: disabled by TE_NO_SEARCH=1")
     out: list[Finding] = []
     checked = 0
+    needle = seed.lower().lstrip("@")
     for dork in DORKS:
         q = dork.format(s=seed)
-        try:
-            resp = await client.get(BRAVE, params={"q": q}, cache=False, timeout=25.0)
-        except Exception:
+        rows, avail = await serp_rows(client, q)
+        if not avail:
             continue
-        if resp.status_code != 200:
-            continue
-        body = resp.text
         checked += 1
-        for raw in ANCHOR.findall(body)[:6]:
-            u = _unwrap(raw)
+        for u, title, blob in rows[:10]:
             host = urlparse(u).netloc.lower()
-            if not host or any(s in host for s in SKIP_HOSTS):
+            if not host:
+                continue
+            # relevance gate: a dork "hit" is only a mention if the result itself
+            # carries the seed - otherwise it is engine furniture, not a finding
+            if needle not in blob.lower():
                 continue
             out.append(Finding(kind="exposure", source="brave_dorks",
-                               title="dork hit: " + urlparse(u).netloc[:40], url=u,
+                               title="dork hit: " + host[:40], url=u,
                                snippet=q, tier=3, data={"class": "dork", "dork": dork}))
     if not checked:
         return ModuleResult(error="brave_dorks: every dork request failed")
