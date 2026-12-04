@@ -30,8 +30,12 @@ from ..http import Client
 from ..models import Finding, ModuleResult
 
 SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "150"))
-CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "32"))
-MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "800"))
+CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "48"))
+# Full coverage: the honestly-checkable maigret subset is ~2750 rules; wmn+sherlock
+# add ~1100 more distinct hosts. 3200 is the ceiling that reaches the 3000-4000
+# platform target without re-probing a host twice. The deadline (SWEEP_SECONDS)
+# remains the real governor - MAX_SITES only stops rule selection.
+MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "3200"))
 
 
 def _db_path() -> str:
