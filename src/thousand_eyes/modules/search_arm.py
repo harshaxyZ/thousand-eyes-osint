@@ -68,12 +68,19 @@ SKIP_HOSTS = ("search.brave.com", "brave.com")
 def _ddgs_sync(q: str, max_results: int = 8):
     """ddgs (DuckDuckGo HTML, keyless) - the measured-working fallback from this
     box. Returns None on transport failure (engine unavailable), [] on a clean
-    empty answer (a real negative). The distinction the dossier needs."""
-    try:
-        from ddgs import DDGS
-        return DDGS().text(q, max_results=max_results) or []
-    except Exception:
-        return None
+    empty answer (a real negative). The distinction the dossier needs.
+
+    One retry on timeout: measured behavior is that quoted dork queries work
+    but intermittently time out, and a second attempt usually lands - still
+    None if both fail, so 'unavailable' never becomes a silent 'no results'."""
+    from ddgs import DDGS
+    for attempt in (1, 2):
+        try:
+            return DDGS().text(q, max_results=max_results) or []
+        except Exception:
+            if attempt == 2:
+                return None
+    return None
 
 
 async def serp_rows(client: Client, q: str, timeout: float = 25.0):
