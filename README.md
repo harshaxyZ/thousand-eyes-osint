@@ -28,12 +28,12 @@ This table is the product's honesty claim; nothing below is aspirational.
 | email → breach **data classes** | **working** | `test@example.com` → 16 breaches with fields (emails, phones, addresses) |
 | email → OpenPGP key | **working** | keys.openpgp.org, 404 for no key |
 | mail posture (SPF/DMARC/MX) | **working** | DoH; found SPF single-IP + DMARC `quarantine` on the operator's domain |
-| handle → 691-site sweep | **working** | `yourhandle` → HackerEarth + HackerRank; `torvalds` → 48 findings |
+| handle → 3029-host sweep (wmn 663 + sherlock 445 + maigret 2543, dedup'd) | **working** | `yourhandle` → HackerEarth + HackerRank; `torvalds` → 36 verified hits (decoy-calibrated) |
 | handle → GitHub/HN/SO/Keybase/Bluesky/Mastodon/Telegram/Reddit/npm/chess/lichess/codeberg/dev.to/Steam | **working** | each keyless, each returns only body-confirmed facts |
 | domain → RDAP/CT/urlscan/internetdb | **working** | `your-domain` → dates, 2 IPs, open ports |
 | name → public records | **working** | ORCID, OpenAlex, GLEIF, OpenSanctions, CourtListener, GDELT |
 | **dark web (Ahmia)** | **NOT working** | clearnet 302/0B, Tor 200 but 4.7KB homepage, 0 result rows. Reported as a gap |
-| **web search / dorking** | **NOT working keyless** | Bing ignores the query (served porn for a username), DDG 202, Mojeek 403. Needs self-hosted SearXNG |
+| **web search / dorking** | **working keyless via ddgs** | DuckDuckGo HTML, one retry on timeout; quoted dorks land, relevance-gated (a row must carry the seed). `TE_SEARX_URL` optional for JSON SearXNG |
 | **timezone inference** | **NOT working** | inferred UTC-10 for a Berlin handle (truth +1/+2). Gated off |
 | **one-hop profile crawling** | **removed** | reported site furniture (why-github, trust-center) as accounts |
 | crates.io / pypi handle lookup | **removed** | keyword matches only, cannot tie an artefact to a person |
@@ -50,8 +50,9 @@ URLs, not detecting accounts. thousand-eyes refuses to report what its own contr
 carries `source · evidence_url · snippet · sha256`. Missing keys and blocked sources render
 as `skipped` / `failed` with the reason — never as "not found".
 
-**3. An honest coverage line.** If 13 of 17 modules answered, the report says so and lists
-why each one failed.
+**3. An honest coverage line.** The report states how many modules answered and lists why
+each one failed - measured run: 129 modules, 86 ok, 29 failed (each with its reason),
+13 skipped. A failed search arm reports "unavailable", never "no results".
 
 ## What it audits
 
@@ -59,12 +60,12 @@ why each one failed.
 |---|---|---|
 | email | registered? breached? keyed? | gravatar, openpgp, hudsonrock, xposedornot, leakcheck, pwned-passwords |
 | posture | can your domain be spoofed? | SPF / DMARC / MX over DNS-over-HTTPS |
-| handle | where does this name exist? | **WhatsMyName 691-site sweep**, github, keybase, bluesky, mastodon, hackernews, stackexchange, telegram, reddit, npm |
+| handle | where does this name exist? | **3029-host sweep** (WhatsMyName 663 + Sherlock 445 + Maigret 2543, dedup'd), github, keybase, bluesky, mastodon, hackernews, stackexchange, telegram, reddit, npm |
 | domain | what does your infra expose? | crt.sh, RDAP, urlscan, internetdb |
 | records | are you in a registry? | wikidata, opensanctions, GLEIF, ORCID, GDELT, CourtListener |
 | ambient | what is said about you? | wayback, ahmia (dark-web index), SearXNG, dorks |
 
-The cascade: `email → derived handle → 691-site sweep → names/employers → records`.
+The cascade: `email → derived handle → 3029-host sweep → names/employers → records`. Sub-0.6 hits render under CANDIDATE ACCOUNTS, never folded into confirmed; every run diffs against the last comparable snapshot (same module set) so HISTORY says what appeared/vanished, or honestly resets when the sets differ.
 
 The report ends with an identifiability score and fixes ranked by points recovered.
 
@@ -87,7 +88,7 @@ thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 | `--only gravatar,github` | subset |
 | `--tor socks5://127.0.0.1:9050` | route through Tor |
 | `--no-ghost` | disable the control (not recommended) |
-| `TE_WMN_LIMIT=691` | full sweep instead of the default 150 |
+| `TE_WMN_LIMIT` | cap the WhatsMyName sweep; default 0 = whole usable dataset (663 hosts) |
 | `TE_SEARX_URL=...` | enables web search + dorking |
 
 ## Rules, enforced in code
