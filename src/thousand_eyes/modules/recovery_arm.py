@@ -54,7 +54,28 @@ RECOVERY_DORKS = [
     '"{s}" recovery email',
     '"{s}" alternate email',
     '"{s}" second email',
+    '"{s}" card',
+    '"{s}" credit card',
 ]
+
+CARD_RE = re.compile(r"\b(?:\d[ -]?){12,19}\b")
+
+
+def _luhn(num: str) -> bool:
+    """Luhn mod-10 check - a 16-digit number on a page is noise unless it
+    validates, so this gate keeps the section honest."""
+    d = re.sub(r"\D", "", num)
+    if len(d) < 13 or len(d) > 19:
+        return False
+    tot = 0
+    for i, ch in enumerate(reversed(d)):
+        n = int(ch)
+        if i % 2 == 1:
+            n *= 2
+            if n > 9:
+                n -= 9
+        tot += n
+    return tot % 10 == 0
 
 
 async def recovery_probe(client: Client, seed: str) -> ModuleResult:
@@ -95,6 +116,7 @@ async def recovery_probe(client: Client, seed: str) -> ModuleResult:
             if len(out) >= 12:
                 break
 
+    seen_cards: set = set()
     for dork in RECOVERY_DORKS:
         q = dork.format(s=seed)
         rows = await _serp(client, q)
@@ -112,6 +134,20 @@ async def recovery_probe(client: Client, seed: str) -> ModuleResult:
                     url=u, snippet="dork " + q,
                     tier=3, evidence="handle_only", confidence=0.5,
                     data={"class": "recovery_email", "value": m[:60], "dork": q}))
+            for m in CARD_RE.findall(blob):
+                if not _luhn(m):
+                    continue  # 16-digit noise; only a valid card number counts
+                masked = _digits(m)
+                if masked in seen_cards:
+                    continue
+                seen_cards.add(masked)
+                out.append(Finding(
+                    kind="exposure", source="recovery_dork",
+                    title="card mention: " + masked[:4] + "••••" + masked[-4:],
+                    url=u, snippet="dork " + q + " - Luhn-valid card number on a page about the subject",
+                    tier=3, evidence="handle_only", confidence=0.5,
+                    data={"class": "card", "value": masked[:4] + "••••" + masked[-4:],
+                          "dork": q, "attribution": "search mention, verify before trusting"}))
             if len(out) >= 20:
                 break
 
