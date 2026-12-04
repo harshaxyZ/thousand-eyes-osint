@@ -20,9 +20,11 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse
 
+import asyncio
+
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
-from .search_arm import BRAVE, GATE, ANCHOR, _clean, _unwrap, SKIP_HOSTS, serp_get
+from .search_arm import BRAVE, GATE, ANCHOR, _clean, _unwrap, SKIP_HOSTS, serp_get, serp_rows
 
 # E.164-ish international form, or a national form with 7+ digits.
 PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?)?\d[\d\s.-]{6,14}\d")
@@ -31,14 +33,6 @@ EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
 def _digits(s: str) -> str:
     return re.sub(r"\D", "", s)
-
-
-async def _serp(client: Client, q: str) -> list:
-    """One query -> [(url, title, page_text_fragment)] gated on the seed.
-    Brave HTML first, ddgs fallback (both keyless); unavailable = no rows."""
-    from .search_arm import serp_rows
-    rows, _avail = await serp_rows(client, q)
-    return rows
 
 
 PHONE_DORKS = [
@@ -91,10 +85,20 @@ async def recovery_probe(client: Client, seed: str) -> ModuleResult:
     checked = 0
     seen_phones: set = set()
 
-    for dork in PHONE_DORKS:
-        q = dork.format(s=seed, local=local)
-        rows = await _serp(client, q)
-        checked += 1
+    # 5 quoted phone dorks fired sequentially used to blow the 75s module
+    # budget (each ddgs call can take 15s x 2 attempts). Fire them at once;
+    # serp_rows returns (rows, available), so an unavailable backend stays a
+    # gap - never a silent "no results". checked counts queries the backend
+    # actually answered, which is what "every dork failed" means.
+    phone_qs = [d.format(s=seed, local=local) for d in PHONE_DORKS]
+    phone_res = await asyncio.gather(
+        *(serp_rows(client, q) for q in phone_qs), return_exceptions=True)
+    for q, res in zip(phone_qs, phone_res):
+        if isinstance(res, Exception):
+            continue
+        rows, avail = res
+        if avail:
+            checked += 1
         for u, title, blob in rows:
             low = blob.lower()
             if local not in low:
@@ -117,10 +121,15 @@ async def recovery_probe(client: Client, seed: str) -> ModuleResult:
                 break
 
     seen_cards: set = set()
-    for dork in RECOVERY_DORKS:
-        q = dork.format(s=seed)
-        rows = await _serp(client, q)
-        checked += 1
+    rec_qs = [d.format(s=seed) for d in RECOVERY_DORKS]
+    rec_res = await asyncio.gather(
+        *(serp_rows(client, q) for q in rec_qs), return_exceptions=True)
+    for q, res in zip(rec_qs, rec_res):
+        if isinstance(res, Exception):
+            continue
+        rows, avail = res
+        if avail:
+            checked += 1
         for u, title, blob in rows:
             low = blob.lower()
             if local not in low:
