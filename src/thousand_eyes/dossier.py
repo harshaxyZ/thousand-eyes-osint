@@ -1,0 +1,136 @@
+"""Dossier - the 12-section structured person autopsy.
+
+One email in, one structured output out. The dossier is a CLASSIFIER over the
+finding stream: it never invents a claim, it routes existing verified findings
+into the sections a reader expects. Rules encoded here:
+
+  1. A section with no confirmed claims renders NOTHING (no "not found", no
+     placeholder). The dossier is a list of proven facts, not a form.
+  2. Every line carries its proof URL when the finding has one.
+  3. Confidence gates: identity-class claims need >= 0.8; accounts >= 0.6
+     (handle_only 0.35 is a candidate, never a line).
+  4. The seed email always appears (it is the input, the anchor).
+"""
+
+from __future__ import annotations
+
+from .models import Finding
+
+# platforms that read as "social" vs "network" vs "other" - the reader's mental
+# model of the output. Unknown platforms fall to OTHERS.
+SOCIAL = {"instagram", "facebook", "x", "twitter", "reddit", "snapchat", "tiktok",
+          "threads", "bluesky", "mastodon", "pinterest", "tumblr", "flickr", "vk",
+          "ok.ru", "telegram", "whatsapp", "discord", "twitch", "kick", "kick.com",
+          "youtube", "snapchat"}
+NETWORK = {"linkedin", "github", "gitlab", "codeberg", "stackoverflow", "stackexchange",
+           "npm", "pypi", "huggingface", "devto", "keybase", "orcid", "hackernews",
+           "medium", "substack", "behance", "dribbble", "artstation", "soundcloud",
+           "bandcamp", "itch.io", "steam", "chess.com", "lichess"}
+
+
+def _cls(f: Finding) -> str:
+    return str((f.data or {}).get("class") or "")
+
+
+def _val(f: Finding) -> str:
+    return str((f.data or {}).get("value") or "").strip()
+
+
+def _conf(f: Finding, floor: float) -> bool:
+    return f.confidence >= floor
+
+
+def build(result) -> dict:
+    """Return the 12-section dossier. Every value is a list of
+    (line_text, url_or_empty) tuples; empty list = section hidden."""
+    fs = result.findings
+    seed = result.seed.strip()
+
+    # 1. full name + role
+    names, seen = [], set()
+    for f in fs:
+        if _cls(f) == "name" and _conf(f, 0.8):
+            v = _val(f)
+            if v and v.lower() not in seen:
+                seen.add(v.lower())
+                names.append((v, f.url))
+    role = []
+    for f in fs:
+        c = _cls(f)
+        if c in ("academic", "directorship", "company") and _conf(f, 0.8):
+            v = _val(f)
+            if v:
+                role.append((v, f.url))
+
+    # 2. emails: the seed + any mail-class / discovered alias claims
+    emails = [(seed, "")]
+    for f in fs:
+        if _cls(f) == "mail" and f.url:
+            emails.append((_val(f) or "mail record", f.url))
+
+    # 3. phone: any phone-class claim (breach fields, dorks, profile JSON)
+    phones = [( _val(f), f.url) for f in fs
+              if _cls(f) in ("phone",) and _val(f) and _conf(f, 0.6)]
+
+    # 4. gender / 5. dob: only if a module ever emits them - silent today
+    gender = [(_val(f), f.url) for f in fs
+              if _cls(f) == "gender" and _val(f) and _conf(f, 0.6)]
+    dob = [(_val(f), f.url) for f in fs
+           if _cls(f) in ("dob", "birthday") and _val(f) and _conf(f, 0.6)]
+
+    # 6. what they are: employer / role claims
+    employer = [(_val(f), f.url) for f in fs
+                if _cls(f) == "employer" and _val(f) and _conf(f, 0.6)]
+
+    # 7/8/9. accounts, split into social / networks / others
+    social, network, others = [], [], []
+    for f in fs:
+        if f.kind != "account" or not _conf(f, 0.6):
+            continue
+        p = str((f.data or {}).get("platform") or (f.title or "").split(":")[0]).strip().lower()
+        handle = str((f.data or {}).get("handle") or "").strip()
+        label = p + (" : " + handle if handle else "")
+        row = (label, f.url)
+        if p in SOCIAL:
+            social.append(row)
+        elif p in NETWORK:
+            network.append(row)
+        else:
+            others.append(row)
+
+    # 10. location
+    geo = [(_val(f), f.url) for f in fs
+           if _cls(f) == "geo" and _val(f) and _conf(f, 0.6)]
+
+    # 11. history: timeline-ish facts (joined/created dates carried in snippets)
+    history = []
+    for f in fs:
+        snip = (f.snippet or "").lower()
+        if ("joined=" in snip or "created=" in snip) and f.url:
+            history.append(((f.title or f.source)[:80], f.url))
+
+    # 12. leaks: every breach-class finding with its data classes
+    leaks = []
+    for f in fs:
+        if f.kind != "breach":
+            continue
+        name = str((f.data or {}).get("breach") or f.title or "").replace("Breach:", "").strip()
+        cls = str((f.data or {}).get("data_classes") or "").strip()
+        line = name + ((" · " + cls[:80]) if cls else "")
+        leaks.append((line, f.url))
+
+    return {
+        "name": names,
+        "role": role,
+        "emails": emails,
+        "phone": phones,
+        "gender": gender,
+        "dob": dob,
+        "employer": employer,
+        "social": social,
+        "network": network,
+        "others": others,
+        "geo": geo,
+        "history": history,
+        "leaks": leaks,
+    }
