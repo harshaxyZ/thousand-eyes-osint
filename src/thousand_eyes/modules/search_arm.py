@@ -99,7 +99,12 @@ async def serp_rows(client: Client, q: str, timeout: float = 25.0):
         if rows:
             return rows, True
     import asyncio
-    res = await asyncio.to_thread(_ddgs_sync, q)
+    try:
+        # bounded: a hung DDG call must not stall a whole run (or the contract
+        # test that calls every module with one seed)
+        res = await asyncio.wait_for(asyncio.to_thread(_ddgs_sync, q), timeout=15.0)
+    except asyncio.TimeoutError:
+        return [], False
     if res is None:
         return [], False
     rows = []
