@@ -500,6 +500,7 @@ SECTION_LABEL = [
     ("social", "SOCIALS"),
     ("network", "NETWORKS"),
     ("others", "OTHER ACCOUNTS"),
+    ("candidates", "CANDIDATE ACCOUNTS (unconfirmed - may be a different person)"),
     ("geo", "LOCATION"),
     ("history", "HISTORY"),
     ("leaks", "LEAKS / BREACHES"),

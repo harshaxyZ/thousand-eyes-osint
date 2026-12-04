@@ -106,6 +106,20 @@ def build(result) -> dict:
         else:
             others.append(row)
 
+    # CANDIDATES: sub-0.6 account hits (speculative lattice handles, single-source
+    # platform hits). Never folded into the confirmed sections - the reader must
+    # see the spread WITHOUT it masquerading as confirmed fact.
+    candidates = []
+    for f in fs:
+        if f.kind != "account" or _conf(f, 0.6):
+            continue
+        p = str((f.data or {}).get("platform") or (f.title or "").split(":")[0]).strip()
+        if not p:
+            continue
+        handle = str((f.data or {}).get("handle") or "").strip()
+        label = p + (" : " + handle if handle else "") + "  [candidate]"
+        candidates.append((label, f.url))
+
     # 10. location
     geo = [(_val(f), f.url) for f in fs
            if _cls(f) == "geo" and _val(f) and _conf(f, 0.6)]
@@ -138,6 +152,7 @@ def build(result) -> dict:
         "social": social,
         "network": network,
         "others": others,
+        "candidates": candidates,
         "geo": geo,
         "history": history,
         "leaks": leaks,
