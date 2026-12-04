@@ -62,8 +62,9 @@ def build(result) -> dict:
             if v:
                 role.append((v, f.url))
 
-    # 2. emails: the seed + any mail-class / discovered alias claims
-    emails = [(seed, "")]
+    # 2. emails: the seed + any mail-class / discovered alias claims.
+    # A handle seed is NOT an email - only an @-bearing seed goes in.
+    emails = [(seed, "")] if "@" in seed else []
     for f in fs:
         if _cls(f) == "mail" and f.url:
             emails.append((_val(f) or "mail record", f.url))

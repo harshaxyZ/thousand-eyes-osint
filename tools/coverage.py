@@ -20,7 +20,9 @@ def _host(u):
     return urlparse(u).netloc.lower().replace("www.", "")
 
 
-def main():
+def compute():
+    """Return the coverage counts as a dict. Importable so the run summary can
+    cite the proof; the CLI main() prints it."""
     wmn = set()
     p = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
     if os.path.exists(p):
@@ -38,13 +40,21 @@ def main():
     mh = {_host(r["url"]) for r in maigret_sweep._load_rules() if r.get("url")}
 
     union = wmn | sh | mh
-    print("wmn hosts:            ", len(wmn))
-    print("sherlock hosts:       ", len(sh))
-    print("maigret-checkable:    ", len(mh))
-    print("dedup union:          ", len(union))
-    print("maigret net-new:      ", len(mh - (wmn | sh)))
-    target = int(os.environ.get("TE_TARGET", "3000"))
-    print("target:", target, "->", "MET" if len(union) >= target else "SHORT")
+    return {
+        "wmn": len(wmn), "sherlock": len(sh), "maigret": len(mh),
+        "union": len(union), "net_new": len(mh - (wmn | sh)),
+        "target": int(os.environ.get("TE_TARGET", "3000")),
+    }
+
+
+def main():
+    c = compute()
+    print("wmn hosts:            ", c["wmn"])
+    print("sherlock hosts:       ", c["sherlock"])
+    print("maigret-checkable:    ", c["maigret"])
+    print("dedup union:          ", c["union"])
+    print("maigret net-new:      ", c["net_new"])
+    print("target:", c["target"], "->", "MET" if c["union"] >= c["target"] else "SHORT")
 
 
 if __name__ == "__main__":
