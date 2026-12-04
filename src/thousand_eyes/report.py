@@ -552,4 +552,17 @@ def print_dossier(result, console=None) -> None:
     out()
     if links:
         out("  (proof links are clickable - ctrl/cmd-click opens the source)", "dim")
+    # platform-probe proof rides every render: the dedup'd verified-rule union,
+    # computed by the sweep's own normaliser (tools/coverage.compute)
+    try:
+        import sys
+        if "tools" not in sys.path:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "tools"))
+        from coverage import compute as _coverage
+        c = _coverage()
+        out("  platform coverage: %d verified platform hosts (wmn %d + sherlock %d + maigret %d, dedup'd) - target %d %s" % (
+            c["union"], c["wmn"], c["sherlock"], c["maigret"], c["target"],
+            "MET" if c["union"] >= c["target"] else "SHORT"), "dim")
+    except Exception:
+        pass
     out()
