@@ -135,17 +135,27 @@ def build(result) -> dict:
     #   (b) scrub-map temporal signals (NEW / VANISHED since last run) - what
     #       changed and when, the most useful history a footprint audit has,
     #   (c) wayback captures with dates.
-    history = []
+    history, hist_seen = [], set()
+    def _hrow(line, url):
+        k = line.strip().lower()
+        if k and k not in hist_seen:
+            hist_seen.add(k)
+            history.append((line, url))
     for f in fs:
         snip = (f.snippet or "").lower()
         if ("joined=" in snip or "created=" in snip) and f.url:
-            history.append(((f.title or f.source)[:80], f.url))
+            _hrow((f.title or f.source)[:80], f.url)
         if f.source == "scrub-map" and f.url:
             change = str((f.data or {}).get("change") or "")
             verb = "vanished" if change == "removed" else ("appeared" if change == "added" else "changed")
-            history.append((verb + ": " + (f.title or "")[:70], f.url))
+            # strip the redundant "NEW/VANISHED since last run:" prefix the title carries
+            t = (f.title or "")
+            for pref in ("NEW since last run: ", "VANISHED since last run: ", "CHANGED since last run: "):
+                if t.startswith(pref):
+                    t = t[len(pref):]
+            _hrow(verb + ": " + t[:70], f.url)
         if f.source == "wayback" and f.url and f.snippet:
-            history.append(((f.title or "")[:60] + " (" + f.snippet[:40] + ")", f.url))
+            _hrow((f.title or "")[:60] + " (" + f.snippet[:40] + ")", f.url)
 
     # 12. leaks: every breach-class finding with its data classes
     leaks = []
