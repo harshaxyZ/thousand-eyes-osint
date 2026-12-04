@@ -130,12 +130,22 @@ def build(result) -> dict:
     geo = [(_val(f), f.url) for f in fs
            if _cls(f) == "geo" and _val(f) and _conf(f, 0.6)]
 
-    # 11. history: timeline-ish facts (joined/created dates carried in snippets)
+    # 11. history: timeline facts from three honest sources -
+    #   (a) joined/created dates carried in module snippets,
+    #   (b) scrub-map temporal signals (NEW / VANISHED since last run) - what
+    #       changed and when, the most useful history a footprint audit has,
+    #   (c) wayback captures with dates.
     history = []
     for f in fs:
         snip = (f.snippet or "").lower()
         if ("joined=" in snip or "created=" in snip) and f.url:
             history.append(((f.title or f.source)[:80], f.url))
+        if f.source == "scrub-map" and f.url:
+            change = str((f.data or {}).get("change") or "")
+            verb = "vanished" if change == "removed" else ("appeared" if change == "added" else "changed")
+            history.append((verb + ": " + (f.title or "")[:70], f.url))
+        if f.source == "wayback" and f.url and f.snippet:
+            history.append(((f.title or "")[:60] + " (" + f.snippet[:40] + ")", f.url))
 
     # 12. leaks: every breach-class finding with its data classes
     leaks = []
