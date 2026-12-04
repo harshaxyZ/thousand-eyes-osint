@@ -34,21 +34,10 @@ def _digits(s: str) -> str:
 
 
 async def _serp(client: Client, q: str) -> list:
-    """One Brave query -> [(url, title, page_text_fragment)] gated on the seed."""
-    resp = await serp_get(client, q)
-    if resp is None:
-        return []
-    body = resp.text
-    titles = [_clean(t)[:140] for t in
-              re.findall(r'<div class="title[^"]*">(.*?)</div>', body, re.S)]
-    rows = []
-    for i, raw in enumerate(ANCHOR.findall(body)[:20]):
-        u = _unwrap(raw)
-        host = urlparse(u).netloc.lower()
-        if not host or any(s in host for s in SKIP_HOSTS):
-            continue
-        title = titles[i] if i < len(titles) else ""
-        rows.append((u, title, title + " " + u))
+    """One query -> [(url, title, page_text_fragment)] gated on the seed.
+    Brave HTML first, ddgs fallback (both keyless); unavailable = no rows."""
+    from .search_arm import serp_rows
+    rows, _avail = await serp_rows(client, q)
     return rows
 
 

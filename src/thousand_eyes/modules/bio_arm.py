@@ -74,25 +74,21 @@ async def bio_dorks(client: Client, name: str) -> ModuleResult:
         return ModuleResult(skipped="bio: name too short")
     out: list[Finding] = []
     checked = 0
+    from .search_arm import serp_rows
     for dork in _BIRTHDAY_DORKS:
         q = dork.format(s=name)
-        resp = await serp_get(client, q)
-        if resp is None:
+        rows, avail = await serp_rows(client, q)
+        if not avail:
             continue
         checked += 1
-        body = resp.text
-        titles = [_clean(t)[:140] for t in
-                  re.findall(r'<div class="title[^"]*">(.*?)</div>', body, re.S)]
-        for i, raw in enumerate(ANCHOR.findall(body)[:20]):
-            u = _unwrap(raw)
+        for u, title, blob in rows[:20]:
             host = urlparse_netloc(u)
-            if not host or any(s in host for s in SKIP_HOSTS):
+            if not host:
                 continue
-            title = titles[i] if i < len(titles) else ""
-            blob = (title + " " + u).lower()
-            if name.lower() not in blob:
+            blob_l = blob.lower()
+            if name.lower() not in blob_l:
                 continue
-            if not _DATE_TOKEN.search(title + " " + u):
+            if not _DATE_TOKEN.search(blob_l):
                 continue
             out.append(Finding(
                 kind="exposure", source="bio_dork",

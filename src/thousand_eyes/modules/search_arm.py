@@ -65,6 +65,53 @@ DIVTITLE = re.compile(r'<div class="title[^"]*">(.*?)</div>', re.S)
 SKIP_HOSTS = ("search.brave.com", "brave.com")
 
 
+def _ddgs_sync(q: str, max_results: int = 8):
+    """ddgs (DuckDuckGo HTML, keyless) - the measured-working fallback from this
+    box. Returns None on transport failure (engine unavailable), [] on a clean
+    empty answer (a real negative). The distinction the dossier needs."""
+    try:
+        from ddgs import DDGS
+        return DDGS().text(q, max_results=max_results) or []
+    except Exception:
+        return None
+
+
+async def serp_rows(client: Client, q: str, timeout: float = 25.0):
+    """One query -> normalized rows [(url, title, blob)] across engines.
+
+    Tries Brave's HTML SERP first; when it refuses (429/5xx/short body) or
+    parses to nothing, falls back to ddgs. Returns (rows, available):
+    available=False means NO engine answered - the caller must report
+    'search unavailable', never 'no results'."""
+    resp = await serp_get(client, q, timeout)
+    if resp is not None and resp.status_code == 200 and len(resp.text or "") >= 3000:
+        body = resp.text
+        titles = [_clean(t)[:140] for t in
+                  re.findall(r'<div class="title[^"]*">(.*?)</div>', body, re.S)]
+        rows = []
+        for i, raw in enumerate(ANCHOR.findall(body)[:20]):
+            u = _unwrap(raw)
+            host = urlparse(u).netloc.lower()
+            if not host or any(s in host for s in SKIP_HOSTS):
+                continue
+            title = titles[i] if i < len(titles) else ""
+            rows.append((u, title, title + " " + u))
+        if rows:
+            return rows, True
+    import asyncio
+    res = await asyncio.to_thread(_ddgs_sync, q)
+    if res is None:
+        return [], False
+    rows = []
+    for x in res:
+        u = str(x.get("href") or "")
+        title = str(x.get("title") or "").strip()
+        if not u:
+            continue
+        rows.append((u, title, title + " " + u))
+    return rows, True
+
+
 def _clean(t: str) -> str:
     return re.sub(r"<[^>]+>", "", t).replace("&amp;", "&").replace("&#x27;", "'").strip()
 
