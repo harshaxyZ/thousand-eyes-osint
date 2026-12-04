@@ -11,7 +11,7 @@ import sys
 
 from . import __version__
 from .engine import Engine
-from .report import print_report, print_summary, write_html, write_json
+from .report import print_dossier, print_report, print_summary, write_html, write_json
 
 try:
     from rich.console import Console
@@ -80,6 +80,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--html", dest="html_path", default="")
     p.add_argument("--url-log", default="")
     p.add_argument("--full", action="store_true", help="verbose grouped report instead of the clean summary")
+    p.add_argument("--dossier", action="store_true",
+                   help="the 12-section structured person autopsy (confirmed facts only, silent where unproven)")
     p.add_argument("--no-banner", action="store_true")
     p.add_argument("--no-ghost", action="store_true")
     p.add_argument("--quiet", action="store_true")
@@ -95,7 +97,9 @@ async def _run(args, seed: str, seed_type: str) -> int:
                  only=[m.strip() for m in args.only.split(",") if m.strip()] or None,
                  ghost=not args.no_ghost)
     result = await eng.run(seed, seed_type)
-    if args.full:
+    if args.dossier:
+        print_dossier(result, console)
+    elif args.full:
         print_report(result, console)
     else:
         print_summary(result, console)
