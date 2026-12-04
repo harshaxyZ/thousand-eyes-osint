@@ -1,0 +1,1334 @@
+{
+ "run": "20261204-192956",
+ "seed": "torvalds",
+ "seed_type": "handle",
+ "generated": "2026-12-04T19:31:45Z",
+ "stats": {
+  "elapsed": 108.5,
+  "modules": 2,
+  "ok": 1,
+  "failed": 0,
+  "skipped": 0,
+  "ghost": 0,
+  "findings": 37,
+  "requests": 2507,
+  "cached": 0,
+  "sites_checked": 1977,
+  "sites_found": 36,
+  "leads": 1,
+  "max_leads": 6
+ },
+ "ghost": {
+  "decoy": "gh-vd8sesk64y3gcj",
+  "findings": 0,
+  "modules": 2
+ },
+ "identifiability": {
+  "score": 42.3,
+  "parts": {
+   "breach_spread": 0.0,
+   "anchor_count": 1.0,
+   "handle_uniqueness": 0.87,
+   "contact_exposure": 0.0,
+   "record_exposure": 0.0
+  },
+  "anchors": 36,
+  "breaches": 0,
+  "fixes": [
+   [
+    18,
+    "Delete or decouple accounts you no longer use - each one is a doorway."
+   ],
+   [
+    12,
+    "Use a unique handle per platform so one name cannot be swept everywhere."
+   ]
+  ],
+  "verdict": "moderately exposed - an attacker needs 2 independent anchors to identify you; this run found 36."
+ },
+ "constellations": [
+  {
+   "cluster": "maigret",
+   "size": 36,
+   "score": 0.965,
+   "evidence": [
+    "body_named",
+    "status_verified"
+   ]
+  }
+ ],
+ "identity_graph": {
+  "nodes": [
+   {
+    "id": "acct:githubgist:torvalds",
+    "kind": "account",
+    "label": "GitHubGist / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "handle:torvalds",
+    "kind": "handle",
+    "label": "torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:bit.ly:torvalds",
+    "kind": "account",
+    "label": "Bit.ly / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:livejournal:torvalds",
+    "kind": "account",
+    "label": "LiveJournal / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:my.mail.ru@bk.ru:torvalds",
+    "kind": "account",
+    "label": "My.Mail.ru@bk.ru / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:douban:torvalds",
+    "kind": "account",
+    "label": "Douban / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:yuque:torvalds",
+    "kind": "account",
+    "label": "Yuque / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:leetcode cn:torvalds",
+    "kind": "account",
+    "label": "LeetCode CN / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:amp.flipboard.com:torvalds",
+    "kind": "account",
+    "label": "amp.flipboard.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:codecanyon:torvalds",
+    "kind": "account",
+    "label": "Codecanyon / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:opensea:torvalds",
+    "kind": "account",
+    "label": "OpenSea / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:steemit:torvalds",
+    "kind": "account",
+    "label": "Steemit / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:jalbum.net:torvalds",
+    "kind": "account",
+    "label": "jAlbum.net / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:paltalk:torvalds",
+    "kind": "account",
+    "label": "Paltalk / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:ccm:torvalds",
+    "kind": "account",
+    "label": "Ccm / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:videohive:torvalds",
+    "kind": "account",
+    "label": "VideoHive / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:sociallibremone:torvalds",
+    "kind": "account",
+    "label": "SocialLibremOne / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:ngl.link:torvalds",
+    "kind": "account",
+    "label": "ngl.link / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:forums.drom.ru:torvalds",
+    "kind": "account",
+    "label": "forums.drom.ru / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:meendo:torvalds",
+    "kind": "account",
+    "label": "Meendo / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:mydarling:torvalds",
+    "kind": "account",
+    "label": "Mydarling / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:cnblogs.com:torvalds",
+    "kind": "account",
+    "label": "cnblogs.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:mql5.com:torvalds",
+    "kind": "account",
+    "label": "mql5.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:pttweb.cc:torvalds",
+    "kind": "account",
+    "label": "pttweb.cc / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:renderosity.com:torvalds",
+    "kind": "account",
+    "label": "renderosity.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:zoig.com:torvalds",
+    "kind": "account",
+    "label": "zoig.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:rawg.io:torvalds",
+    "kind": "account",
+    "label": "rawg.io / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:bahamut:torvalds",
+    "kind": "account",
+    "label": "Bahamut / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:foro.hardlimit.com:torvalds",
+    "kind": "account",
+    "label": "foro.hardlimit.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:filmix.gg:torvalds",
+    "kind": "account",
+    "label": "filmix.gg / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:community.telltale.com:torvalds",
+    "kind": "account",
+    "label": "community.telltale.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:dev.bukkit.org:torvalds",
+    "kind": "account",
+    "label": "dev.bukkit.org / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:q.cnblogs.com:torvalds",
+    "kind": "account",
+    "label": "q.cnblogs.com / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:social.kernel.org:torvalds",
+    "kind": "account",
+    "label": "social.kernel.org / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:developpez.net/forums:torvalds",
+    "kind": "account",
+    "label": "developpez.net/forums / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:torrent-games.games:torvalds",
+    "kind": "account",
+    "label": "torrent-games.games / torvalds",
+    "confidence": 1.0
+   },
+   {
+    "id": "acct:xiaomi.eu:torvalds",
+    "kind": "account",
+    "label": "xiaomi.eu / torvalds",
+    "confidence": 1.0
+   }
+  ],
+  "edges": [
+   {
+    "src": "acct:githubgist:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:bit.ly:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:livejournal:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:my.mail.ru@bk.ru:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:douban:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:yuque:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:leetcode cn:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:amp.flipboard.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:codecanyon:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:opensea:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:steemit:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:jalbum.net:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:paltalk:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:ccm:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:videohive:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:sociallibremone:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:ngl.link:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:forums.drom.ru:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:meendo:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:mydarling:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:cnblogs.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:mql5.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:pttweb.cc:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:renderosity.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:zoig.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:rawg.io:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:bahamut:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:foro.hardlimit.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:filmix.gg:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:community.telltale.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:dev.bukkit.org:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:q.cnblogs.com:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:social.kernel.org:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:developpez.net/forums:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:torrent-games.games:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "status_verified",
+    "confidence": 1.0,
+    "candidate": false
+   },
+   {
+    "src": "acct:xiaomi.eu:torvalds",
+    "dst": "handle:torvalds",
+    "rel": "carries_handle",
+    "evidence": "body_named",
+    "confidence": 1.0,
+    "candidate": false
+   }
+  ],
+  "hubs": [
+   {
+    "id": "handle:torvalds",
+    "degree": 36
+   },
+   {
+    "id": "acct:githubgist:torvalds",
+    "degree": 1
+   },
+   {
+    "id": "acct:bit.ly:torvalds",
+    "degree": 1
+   }
+  ],
+  "node_count": 37,
+  "edge_count": 36
+ },
+ "findings": [
+  {
+   "kind": "signal",
+   "source": "scrub-map",
+   "title": "VANISHED since last run: Sina Blog: torvalds",
+   "url": "https://blog.sina.com.cn/torvalds",
+   "snippet": "present in snapshot of 2026-12-04 19:29, absent now — account deleted, hidden, or renamed",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "",
+   "data": {
+    "class": "scrub",
+    "change": "removed"
+   },
+   "tier": 1,
+   "ts": 1796412705.208181,
+   "status": null,
+   "sha256": "641c1fcc308f2b12f1571075ad8aea4e7d85d6523a92cb71cc1c17a325aaeecd"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "GitHubGist: torvalds",
+   "url": "https://gist.github.com/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "GitHubGist",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036521,
+   "status": null,
+   "sha256": "3349646696d79695404b85eab71edfff130c457749c5b1f756e71c9b7a31a5ed"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Bit.ly: torvalds",
+   "url": "https://bit.ly/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Bit.ly",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203659,
+   "status": null,
+   "sha256": "06e86f49b677157d7bce93aa8ba99ef6ad57e36911923beba455bec09462aeec"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "LiveJournal: torvalds",
+   "url": "https://torvalds.livejournal.com",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "LiveJournal",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036624,
+   "status": null,
+   "sha256": "54707a50ec92ca63a344c080e198d87776dde1eae48bf55524786a5e04cfa72a"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "My.Mail.ru@bk.ru: torvalds",
+   "url": "https://my.mail.ru/bk/torvalds/",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "My.Mail.ru@bk.ru",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036643,
+   "status": null,
+   "sha256": "851082fde377b7a635e5ef3ea8169c8eb4835cf8706499d91395080eedae809d"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Douban: torvalds",
+   "url": "https://www.douban.com/people/torvalds/",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Douban",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036664,
+   "status": null,
+   "sha256": "a08b5e5ec555e4ef50784d26733a9184e6faeb48652707bd138d20811b30aeae"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Yuque: torvalds",
+   "url": "https://www.yuque.com/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Yuque",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036688,
+   "status": null,
+   "sha256": "896da1c7b81f0524249d5a55c69a44d495a2d9a0082fda54252be1ea2e159a45"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "LeetCode CN: torvalds",
+   "url": "https://leetcode.cn/u/torvalds/",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "LeetCode CN",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036707,
+   "status": null,
+   "sha256": "a750bcaf7a2c505bd5697a01094753d6553d3f496110dd707323e8b0654c62d9"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "amp.flipboard.com: torvalds",
+   "url": "https://amp.flipboard.com/@torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "amp.flipboard.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203673,
+   "status": null,
+   "sha256": "fef16ea943af10840e0d20754b2a441c4b7a23777789b3236c4223942c62ef88"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Codecanyon: torvalds",
+   "url": "https://codecanyon.net/user/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Codecanyon",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036748,
+   "status": null,
+   "sha256": "fdebe71b2c449435602a2ce3570e121ae921bfd13636eee375ddf34610296635"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "OpenSea: torvalds",
+   "url": "https://opensea.io/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "OpenSea",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036767,
+   "status": null,
+   "sha256": "42dc300ca9b12219d80aadb41c922240dfd52628843b35164e35d948e4502d29"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Steemit: torvalds",
+   "url": "https://steemit.com/@torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Steemit",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203679,
+   "status": null,
+   "sha256": "17cbe7815568422f21d1d0b2f2b5de2ffbe12be4b03e60e3eec617b5db0fbd64"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "jAlbum.net: torvalds",
+   "url": "https://torvalds.jalbum.net/",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "jAlbum.net",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036815,
+   "status": null,
+   "sha256": "8526652ae15519113252855771b9784bbb46f23920fdccebaa1b6fef177e7925"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Paltalk: torvalds",
+   "url": "https://www.paltalk.com/people/users/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Paltalk",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036839,
+   "status": null,
+   "sha256": "788a0c46440ee96beb6ad2d8f64d0341b44eb422a27ef77a367e2424a943aac1"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Ccm: torvalds",
+   "url": "https://ccm.net/profile/user/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Ccm",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203686,
+   "status": null,
+   "sha256": "1d5a68d7485544a66ed540ec528f25fdb2bb13fe6d879d0c1765edd94281a01d"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "VideoHive: torvalds",
+   "url": "https://videohive.net/user/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "VideoHive",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036881,
+   "status": null,
+   "sha256": "02923227675f3086416c2da9056d8b4a1a6f973ebdc5596cc2d9f563eecc4061"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "SocialLibremOne: torvalds",
+   "url": "https://social.librem.one/@torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "SocialLibremOne",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203691,
+   "status": null,
+   "sha256": "b3079a975431250b1ecf259779dbb476bdfc3cc2e75ad3ebad9b85cf9678e6c9"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "ngl.link: torvalds",
+   "url": "https://ngl.link/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "ngl.link",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036932,
+   "status": null,
+   "sha256": "8a7774b3afad07da40727e7ea090b42c22e808531822e16521e99c89c67117f3"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "forums.drom.ru: torvalds",
+   "url": "https://www.forumsdrom.ru/member.php?username=torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "forums.drom.ru",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036958,
+   "status": null,
+   "sha256": "a302e047b094483c8589f30b8a82556b544ef41f0e4240910af29a77fbabac02"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Meendo: torvalds",
+   "url": "https://www.meendo.net/profile/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Meendo",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203698,
+   "status": null,
+   "sha256": "59d9f4847ad2f1f00801faeac2a84a455b752e0d8a35b46768a004cc7a17e77e"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Mydarling: torvalds",
+   "url": "http://mydarling.ru/page/torvalds/frl-4",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Mydarling",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2036998,
+   "status": null,
+   "sha256": "2c05f54df3ed412aa96cdc14fd88b42b9dd11eab19e6b477e3c52b77833c827c"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "cnblogs.com: torvalds",
+   "url": "https://cnblogs.com/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "cnblogs.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037017,
+   "status": null,
+   "sha256": "10a7f472da4b07ac56974957bcbb8613be143526cb6b4a143af113ff7b1a6af5"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "mql5.com: torvalds",
+   "url": "https://mql5.com/es/users/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "mql5.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037036,
+   "status": null,
+   "sha256": "ff36d326fcbff760913f9c6af50ca8da900d2d5a3651fee19101664ad2b83b40"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "pttweb.cc: torvalds",
+   "url": "https://pttweb.cc/user/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "pttweb.cc",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037053,
+   "status": null,
+   "sha256": "1ffe7b366b200b1516ff3fddcfedb3b689369618509694222b1a225f661d2a92"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "renderosity.com: torvalds",
+   "url": "https://renderosity.com/users/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "renderosity.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037075,
+   "status": null,
+   "sha256": "cde14c2a7cc3aff1568d12150c68b8fa4e8a6e7d28d640ac005505b42d54f643"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "zoig.com: torvalds",
+   "url": "https://zoig.com/profile/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "zoig.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037096,
+   "status": null,
+   "sha256": "736f86ab8d9bf84719c61bbc0d3dcd7a2dac83ab84e38bf029eee9546e9a6a92"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "rawg.io: torvalds",
+   "url": "https://rawg.io/@torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "rawg.io",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037115,
+   "status": null,
+   "sha256": "2e4e32c73f59bfcd7ac5ab7a1c81311d118cd6edd4826e1497c83ad2b92921f7"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "Bahamut: torvalds",
+   "url": "https://home.gamer.com.tw/profile/index.php?owner=torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "Bahamut",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037156,
+   "status": null,
+   "sha256": "fb991885d18f32ce99cee0c5bc905dc68cd677c8548003a9c29db22a974e1458"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "foro.hardlimit.com: torvalds",
+   "url": "https://foro.hardlimit.com/es/user/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "foro.hardlimit.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037177,
+   "status": null,
+   "sha256": "759bcd7f8ca1db227327d46bab36a65cb646ea42f81da91aa7ea4a68bfa4a064"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "filmix.gg: torvalds",
+   "url": "https://filmix.gg/profile/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "filmix.gg",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037227,
+   "status": null,
+   "sha256": "033c64f2ec542042c38adde0f668ec0e6b88897dc7cc8eed491ad248d38248d5"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "community.telltale.com: torvalds",
+   "url": "https://community.telltale.com/profile/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "community.telltale.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203725,
+   "status": null,
+   "sha256": "34fa79d555279929460feea83e4da5297a649d744babd4983465524f20c2e505"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "dev.bukkit.org: torvalds",
+   "url": "https://dev.bukkit.org/members/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "dev.bukkit.org",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037272,
+   "status": null,
+   "sha256": "d995f7a9587a46cdce743ddee31d1d1640a3cf622117b3d842a3d29b62590802"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "q.cnblogs.com: torvalds",
+   "url": "https://q.cnblogs.com/u/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "q.cnblogs.com",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037294,
+   "status": null,
+   "sha256": "a9708d15e1910db241111f762451cf0ab678938f1b4c3d2b72bc6773b904f6d4"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "social.kernel.org: torvalds",
+   "url": "https://social.kernel.org/users/torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "social.kernel.org",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037323,
+   "status": null,
+   "sha256": "e78561dc96f17ecd60f41a26fc42222a98df2e4552d34d46bd3beda641c98e8a"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "developpez.net/forums: torvalds",
+   "url": "https://developpez.net/forums/member.php?username=torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "developpez.net/forums",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037363,
+   "status": null,
+   "sha256": "2eb6a70ea52148593cb317415d663568aab9a7c0e47e9eb2cdb93da21f384cf8"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "torrent-games.games: torvalds",
+   "url": "https://torrent-games.games/user/torvalds/",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "status_verified",
+   "seed": "torvalds",
+   "data": {
+    "platform": "torrent-games.games",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.2037394,
+   "status": null,
+   "sha256": "1f67707dba0db489b1ca9cb908c3d484a8acca3aac0e907f26036854ca7f6c49"
+  },
+  {
+   "kind": "account",
+   "source": "maigret",
+   "title": "xiaomi.eu: torvalds",
+   "url": "https://xiaomi.eu/community/members/?username=torvalds",
+   "snippet": "maigret rule hit + decoy-verified",
+   "confidence": 1.0,
+   "evidence": "body_named",
+   "seed": "torvalds",
+   "data": {
+    "platform": "xiaomi.eu",
+    "constellation": [
+     "maigret"
+    ]
+   },
+   "tier": 2,
+   "ts": 1796412705.203741,
+   "status": null,
+   "sha256": "c7202bcc0872ed74ae5c1f6f83baec3ef28406b8e06aaf25f779cca02d9f237a"
+  }
+ ],
+ "failed": [],
+ "skipped": []
+}
