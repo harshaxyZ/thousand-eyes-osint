@@ -109,7 +109,7 @@ def build(result) -> dict:
     # CANDIDATES: sub-0.6 account hits (speculative lattice handles, single-source
     # platform hits). Never folded into the confirmed sections - the reader must
     # see the spread WITHOUT it masquerading as confirmed fact.
-    candidates = []
+    candidates, cand_seen = [], set()
     for f in fs:
         if f.kind != "account" or _conf(f, 0.6):
             continue
@@ -117,6 +117,12 @@ def build(result) -> dict:
         if not p:
             continue
         handle = str((f.data or {}).get("handle") or "").strip()
+        if not handle and ":" in (f.title or ""):
+            handle = f.title.split(":", 1)[1].strip()
+        key = (p.lower(), handle.lower())
+        if key in cand_seen:
+            continue
+        cand_seen.add(key)
         label = p + (" : " + handle if handle else "") + "  [candidate]"
         candidates.append((label, f.url))
 
