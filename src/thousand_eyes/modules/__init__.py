@@ -3,6 +3,7 @@
 from . import (
     academic,
     ambient,
+    bio_arm as _bio_arm,
     bluesky_name as _bluesky_name,
     circadian as _circadian,
     commit_arm,
@@ -97,3 +98,6 @@ circadian = _circadian.circadian
 wmn_sweep = wmn.sweep
 phone_meta = phone_arm.phone_meta
 recovery_probe = _recovery_arm.recovery_probe
+bio_dorks = _bio_arm.bio_dorks
+mine_breach_fields = _bio_arm.mine_breach_fields
+mine_pronouns = _bio_arm.mine_pronouns
