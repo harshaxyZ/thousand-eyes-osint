@@ -255,6 +255,17 @@ a{color:inherit;text-decoration:none;border-bottom:1px dotted #3a3648}
 """
 
 
+def _render_rows(parts: list, rows) -> None:
+    """One finding -> one HTML row (confidence, linked title, snippet, source,
+    digest). Extracted so the candidate/confirmed split can reuse it verbatim."""
+    for f in rows:
+        parts.append(
+            "<div class='row'><div class='conf'>" + format(f.confidence, ".2f") + "</div>"
+            "<div><a href='" + _safe_href(f.url) + "'>" + html.escape(f.title[:140]) + "</a>"
+            "<div class='snip'>" + html.escape(f.snippet[:220]) + "</div></div>"
+            "<div class='src'>" + html.escape(f.source) + "<br>" + f.digest()[:12] + "</div></div>")
+
+
 def write_html(result, path: str) -> str:
     data = to_json(result)
     expose = data["identifiability"]
@@ -286,13 +297,23 @@ def write_html(result, path: str) -> str:
         rows = groups.get(kind)
         if not rows:
             continue
-        parts.append("<h2>" + TIER_LABEL.get(kind, kind) + " (" + str(len(rows)) + ")</h2>")
-        for f in rows:
-            parts.append(
-                "<div class='row'><div class='conf'>" + format(f.confidence, ".2f") + "</div>"
-                "<div><a href='" + _safe_href(f.url) + "'>" + html.escape(f.title[:140]) + "</a>"
-                "<div class='snip'>" + html.escape(f.snippet[:220]) + "</div></div>"
-                "<div class='src'>" + html.escape(f.source) + "<br>" + f.digest()[:12] + "</div></div>")
+        # The terminal dossier never folds sub-0.6 account hits into confirmed;
+        # the shared artifact must obey the same rule or a reader of the HTML
+        # sees candidates as accounts.
+        if kind == "account":
+            confirmed = [f for f in rows if f.confidence >= 0.6]
+            candidates = [f for f in rows if f.confidence < 0.6]
+            if confirmed:
+                parts.append("<h2>" + TIER_LABEL.get(kind, kind) + " (" + str(len(confirmed)) + ")</h2>")
+                _render_rows(parts, confirmed)
+            if candidates:
+                parts.append("<h2>CANDIDATE ACCOUNTS (unconfirmed - may be a different person) (" +
+                             str(len(candidates)) + ")</h2>")
+                _render_rows(parts, candidates)
+            continue
+        label = "HISTORY" if kind == "signal" else TIER_LABEL.get(kind, kind)
+        parts.append("<h2>" + label + " (" + str(len(rows)) + ")</h2>")
+        _render_rows(parts, rows)
     if result.failures:
         parts.append("<h2>CHECKS THAT FAILED</h2>")
         for n, w in result.failures:
