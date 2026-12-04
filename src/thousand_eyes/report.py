@@ -201,6 +201,20 @@ def print_report(result, console=None) -> None:
     out()
     out("  source coverage: %d/%d modules answered (%.0f%%) - a gap is reported, never hidden" % (
         answered, attempted, 100.0 * answered / attempted), "dim")
+    # platform-probe coverage: the dedup'd verified-rule union, cited from the
+    # same normaliser the sweeps use (tools/coverage.compute), so the 3000+
+    # claim rides the artifact instead of living in a footnote
+    try:
+        import sys
+        if "tools" not in sys.path:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "tools"))
+        from coverage import compute as _coverage
+        c = _coverage()
+        out("  platform coverage: %d verified platform hosts (wmn %d + sherlock %d + maigret %d, dedup'd) - target %d %s" % (
+            c["union"], c["wmn"], c["sherlock"], c["maigret"], c["target"],
+            "MET" if c["union"] >= c["target"] else "SHORT"), "dim")
+    except Exception:
+        pass
     out()
 
 
