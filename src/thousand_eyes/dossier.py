@@ -72,11 +72,19 @@ def build(result) -> dict:
     phones = [( _val(f), f.url) for f in fs
               if _cls(f) in ("phone",) and _val(f) and _conf(f, 0.6)]
 
-    # 4. gender / 5. dob: only if a module ever emits them - silent today
+    # 4. gender / 5. dob: mined candidates (breach fields, bio pronouns, dork
+    # mentions) are real observed mentions - shown with their source, marked
+    # candidate so the reader knows it is not a confirmed field.
+    from .modules.bio_arm import mine_breach_fields, mine_pronouns
     gender = [(_val(f), f.url) for f in fs
               if _cls(f) == "gender" and _val(f) and _conf(f, 0.6)]
     dob = [(_val(f), f.url) for f in fs
            if _cls(f) in ("dob", "birthday") and _val(f) and _conf(f, 0.6)]
+    for want, label, url in mine_breach_fields(fs) + mine_pronouns(fs):
+        if want == "gender":
+            gender.append((label + " [candidate]", url))
+        elif want == "dob":
+            dob.append((label + " [candidate]", url))
 
     # 6. what they are: employer / role claims
     employer = [(_val(f), f.url) for f in fs
