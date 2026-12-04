@@ -32,28 +32,10 @@ def main():
 
     sh = {_host(r["url"]) for r in sherlock_sweep._load_rules() if r.get("url")}
 
-    spec = importlib.util.find_spec("maigret")
-    mh = set()
-    if spec and spec.origin:
-        p = os.path.join(os.path.dirname(spec.origin), "resources", "data.json")
-        if os.path.exists(p):
-            d = json.load(open(p))
-            for name, rule in (d.get("sites") or d).items():
-                if not isinstance(rule, dict) or rule.get("disabled"):
-                    continue
-                url = str(rule.get("url") or "")
-                if "{username}" not in url and "%s" not in url:
-                    continue
-                ct = rule.get("checkType")
-                if ct == "message":
-                    ps = rule.get("presenseStrs") or []
-                    if isinstance(ps, str):
-                        ps = [ps]
-                    if not [x for x in ps if x]:
-                        continue
-                elif ct != "status_code":
-                    continue
-                mh.add(_host(url))
+    # use the sweep's own normaliser so this proof can never drift from what
+    # the sweep actually probes
+    from thousand_eyes.modules import maigret_sweep
+    mh = {_host(r["url"]) for r in maigret_sweep._load_rules() if r.get("url")}
 
     union = wmn | sh | mh
     print("wmn hosts:            ", len(wmn))
