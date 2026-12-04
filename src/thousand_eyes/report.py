@@ -487,3 +487,50 @@ def print_summary(result, console=None) -> None:
     if links:
         out("  (handles are clickable - ctrl/cmd-click opens the profile)", "dim")
     out()
+
+
+SECTION_LABEL = [
+    ("name", "FULL NAME / ROLE"),
+    ("role", "PUBLIC RECORDS (directorships, filings)"),
+    ("emails", "EMAILS"),
+    ("phone", "PHONE"),
+    ("gender", "GENDER"),
+    ("dob", "DATE OF BIRTH"),
+    ("employer", "EMPLOYER / FIELD"),
+    ("social", "SOCIALS"),
+    ("network", "NETWORKS"),
+    ("others", "OTHER ACCOUNTS"),
+    ("geo", "LOCATION"),
+    ("history", "HISTORY"),
+    ("leaks", "LEAKS / BREACHES"),
+]
+
+
+def print_dossier(result, console=None) -> None:
+    """The 12-section person autopsy. Sections with nothing proven are hidden -
+    the reader sees only confirmed, linked facts."""
+    from .dossier import build
+    import textwrap
+    links = _want_links()
+    d = build(result)
+
+    def out(line: str = "", style: str = "") -> None:
+        line = _safe(line)
+        if console:
+            console.print(line, style=style, highlight=False)
+        else:
+            print(line)
+
+    out()
+    out("  THOUSAND EYES · SELF-AUDIT DOSSIER", "bold magenta")
+    out("  " + "-" * 68, "dim")
+    for key, label in SECTION_LABEL:
+        rows = d.get(key) or []
+        if not rows:
+            continue
+        out()
+        out("  " + label + " (" + str(len(rows)) + ")", "bold magenta")
+        for line, url in rows[:60]:
+            shown = _link(str(line)[:90], url, links) if url else _safe(str(line)[:90])
+            out("   " + shown)
+    out()
