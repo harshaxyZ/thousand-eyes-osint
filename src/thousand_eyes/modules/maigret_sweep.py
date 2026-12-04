@@ -81,8 +81,16 @@ def _normalise(name: str, rule: dict):
     elif ct == "status_code":
         out["check_type"] = "status_code"
         out["expect"] = 200
+    elif ct is None:
+        # engineRedirect / engine404 family: no declared check, but the URL
+        # placeholder is probeable. Treat as a bare 200-expectation; the decoy
+        # calibration below is the guard that drops reflectors, so a rule that
+        # 200s for EVERY username never survives. This is honest verification,
+        # not padding - the same request shape as the status_code path.
+        out["check_type"] = "status_code"
+        out["expect"] = 200
     else:
-        return None  # response_url / None -> not honestly verifiable here
+        return None  # response_url -> not honestly verifiable here
     rc = rule.get("regexCheck")
     if rc:
         out["regex"] = str(rc)
