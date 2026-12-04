@@ -23,7 +23,7 @@ import re
 
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
-from .search_arm import BRAVE, GATE, ANCHOR, _clean, _unwrap, SKIP_HOSTS
+from .search_arm import BRAVE, GATE, ANCHOR, _clean, _unwrap, SKIP_HOSTS, serp_get
 
 _PRONOUN = re.compile(r"\b(he/?him|she/?her|they/?them|his|her|himself|herself)\b", re.I)
 _BIRTHDAY_DORKS = [
@@ -76,11 +76,8 @@ async def bio_dorks(client: Client, name: str) -> ModuleResult:
     checked = 0
     for dork in _BIRTHDAY_DORKS:
         q = dork.format(s=name)
-        try:
-            resp = await client.get(BRAVE, params={"q": q}, cache=False, timeout=25.0)
-        except Exception:
-            continue
-        if resp.status_code != 200:
+        resp = await serp_get(client, q)
+        if resp is None:
             continue
         checked += 1
         body = resp.text

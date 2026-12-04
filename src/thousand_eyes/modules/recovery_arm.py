@@ -22,7 +22,7 @@ from urllib.parse import urlparse
 
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
-from .search_arm import BRAVE, GATE, ANCHOR, _clean, _unwrap, SKIP_HOSTS
+from .search_arm import BRAVE, GATE, ANCHOR, _clean, _unwrap, SKIP_HOSTS, serp_get
 
 # E.164-ish international form, or a national form with 7+ digits.
 PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?)?\d[\d\s.-]{6,14}\d")
@@ -35,11 +35,8 @@ def _digits(s: str) -> str:
 
 async def _serp(client: Client, q: str) -> list:
     """One Brave query -> [(url, title, page_text_fragment)] gated on the seed."""
-    try:
-        resp = await client.get(BRAVE, params={"q": q}, cache=False, timeout=25.0)
-    except Exception:
-        return []
-    if resp.status_code != 200:
+    resp = await serp_get(client, q)
+    if resp is None:
         return []
     body = resp.text
     titles = [_clean(t)[:140] for t in

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from urllib.parse import urlparse, parse_qs, unquote
 
 from ..http import Client, describe
@@ -23,6 +24,40 @@ from ..models import Finding, ModuleResult
 
 BRAVE = "https://search.brave.com/search"
 GATE = os.environ.get("TE_NO_SEARCH") != "1"
+
+# Shared 429 cooldown: once Brave refuses, stop hammering for a while so one
+# rate-limit cannot burn every search arm in the run. The token is process-local;
+# arms call `serp_backoff()` before spending a query.
+_COOLDOWN_UNTIL = 0.0
+RETRY_SLEEP = float(os.environ.get("TE_RETRY_SLEEP", "2.0"))
+COOLDOWN_SECONDS = float(os.environ.get("TE_SEARCH_COOLDOWN", "30.0"))
+
+
+async def serp_get(client: Client, q: str, timeout: float = 25.0):
+    """One Brave query with bounded retries + a shared cooldown.
+
+    Returns the httpx Response on success, or None when the SERP refused (429,
+    5xx, short body) and retries were exhausted. Callers treat None as "search
+    unavailable", NOT as "no results" - the distinction the dossier needs.
+    """
+    import asyncio
+    global _COOLDOWN_UNTIL
+    if _COOLDOWN_UNTIL > time.monotonic():
+        return None
+    last = None
+    for attempt in range(2):
+        try:
+            resp = await client.get(BRAVE, params={"q": q}, cache=False, timeout=timeout)
+        except Exception:
+            return None
+        if resp.status_code == 200 and len(resp.text or "") >= 3000:
+            return resp
+        if resp.status_code == 429:
+            _COOLDOWN_UNTIL = time.monotonic() + COOLDOWN_SECONDS
+            return None
+        last = resp
+        await asyncio.sleep(RETRY_SLEEP * (attempt + 1))
+    return last
 # attribute order varies between Brave's components, so match the href alone and
 # filter hosts separately (a strict combined pattern silently dropped real rows).
 ANCHOR = re.compile(r'<a[^>]*href="(https?://[^"]+)"[^>]*>', re.I)
