@@ -446,7 +446,7 @@ async def test_naver_does_not_report_namesakes_on_a_common_name():
 
 
 @pytest.mark.asyncio
-async def test_speculative_handle_accounts_are_downgraded():
+async def test_speculative_handle_accounts_are_downgraded(monkeypatch, tmp_path):
     """LEAD-35 regression: a handle guessed from the name lattice ("harshan" from
     "Harsha N") is a DIFFERENT person until corroborated. Its accounts must read
     handle_only, never 1.0 as the subject's - while the email local-part (the
@@ -454,6 +454,13 @@ async def test_speculative_handle_accounts_are_downgraded():
     import os as _os
     _os.environ["TE_MAX_LEADS"] = "6"
     import thousand_eyes.engine as E
+    # The real Engine.run() writes a scrub-map snapshot keyed on the seed. With
+    # FAKE modules in E.MODULES, specs_for(email) returns just [github], so the
+    # test would clobber the subject's real 22-module baseline with a fake
+    # 1-module snapshot - and every later real run reports "covered 1 modules".
+    # Redirect the snapshot store to tmp, like the scrub-map test does.
+    from thousand_eyes import snapshots as _snaps
+    monkeypatch.setattr(_snaps, "_path", lambda seed: str(tmp_path / "snap.json"))
     from thousand_eyes.models import Finding, ModuleResult
     from thousand_eyes.registry import ModuleSpec
 
@@ -1250,7 +1257,7 @@ async def test_ghost_title_key_only_when_decoy_specific():
     assert spf, "a real constant-template posture finding must survive the ghost filter"
 
 
-async def test_ghost_key_splits_existence_from_absence():
+async def test_ghost_key_splits_existence_from_absence(monkeypatch, tmp_path):
     """Defect #24 + its own regression, one guard. The ghost filter must treat the two kinds of
     decoy finding OPPOSITELY:
       - an EXISTENCE claim (account/identity/record/breach/key) for the decoy IS fabrication - a
@@ -1261,6 +1268,11 @@ async def test_ghost_key_splits_existence_from_absence():
         domain's true 'SPF missing' warning is silently deleted (false negative).
     A decoy-specific URL remains a key either way (#10)."""
     import thousand_eyes.engine as E
+    # Same clobber vector as LEAD-35: the real Engine.run() writes a scrub-map
+    # snapshot keyed on the seed; fake specs would leave a 1-module snapshot
+    # behind for subject12345@gmail.com. Isolate the store.
+    from thousand_eyes import snapshots as _snaps
+    monkeypatch.setattr(_snaps, "_path", lambda seed: str(tmp_path / "snap.json"))
     from thousand_eyes.registry import ModuleSpec
     from thousand_eyes.models import Finding, ModuleResult
 
