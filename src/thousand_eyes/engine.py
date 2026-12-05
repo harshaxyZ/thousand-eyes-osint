@@ -439,6 +439,7 @@ class Engine:
             "findings": len(result.findings),
             "requests": client.n_requests, "cached": client.n_cached,
             "sites_checked": sum(result.checked.values()) or sites_found,
+            "checked_by_module": {k: v for k, v in sorted(result.checked.items()) if v},
             "sites_found": sites_found,
             "leads": len(seen),
             "max_leads": max_leads,
