@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 from .http import Client, describe
 from .ledger import Ledger
-from .models import Finding, ModuleResult, Node
+from .models import Finding, ModuleResult, publish_grant, _GRANT, Node
 from .progress import Stats, Tracker
 from .registry import MODULES, ModuleSpec
 
@@ -179,6 +179,7 @@ class Engine:
 
     async def _run_one(self, client: Client, spec: ModuleSpec, seed: str, timeout: float):
         t0 = time.time()
+        token = publish_grant(t0 + max(1.0, timeout - 3.0))
         try:
             res = await asyncio.wait_for(spec.fn(client, seed), timeout=timeout)
             if not isinstance(res, ModuleResult):
@@ -187,6 +188,8 @@ class Engine:
             res = ModuleResult(error=spec.name + ": timed out after " + format(timeout, ".0f") + "s")
         except Exception as exc:
             res = ModuleResult(error=spec.name + ": " + describe(exc))
+        finally:
+            _GRANT.reset(token)
         return res, time.time() - t0
 
     async def run(self, seed: str, seed_type: str = "email") -> ScanResult:

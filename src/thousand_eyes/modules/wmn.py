@@ -16,7 +16,7 @@ import random
 from typing import Any
 
 from ..http import Client, describe
-from ..models import Finding, ModuleResult
+from ..models import Finding, ModuleResult, sweep_deadline
 
 DATA_URL = "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-data.json"
 CACHE = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
@@ -24,7 +24,7 @@ CACHE = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
 DEFAULT_LIMIT = int(os.environ.get("TE_WMN_LIMIT", "0"))
 MAX_SITES = int(os.environ.get("TE_WMN_MAX", "2000"))
 # self-imposed wall clock so a full sweep cannot overrun the engine per-module budget
-SWEEP_SECONDS = float(os.environ.get("TE_WMN_SECONDS", "200"))
+SWEEP_SECONDS = float(os.environ.get("TE_WMN_SECONDS", "280"))
 CONCURRENCY = int(os.environ.get("TE_WMN_CONC", "32"))
 
 
@@ -97,7 +97,7 @@ async def sweep(client: Client, seed: str) -> ModuleResult:
     import time as _time
     out: list[Finding] = []
     checked = 0
-    deadline = _time.time() + SWEEP_SECONDS
+    deadline = sweep_deadline(SWEEP_SECONDS)
     sem = asyncio.Semaphore(CONCURRENCY)
 
     async def probe(site):

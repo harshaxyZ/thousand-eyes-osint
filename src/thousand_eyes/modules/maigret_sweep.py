@@ -27,9 +27,9 @@ import re
 import time
 
 from ..http import Client
-from ..models import Finding, ModuleResult
+from ..models import Finding, ModuleResult, sweep_deadline
 
-SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "150"))
+SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "280"))
 CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "48"))
 # Full coverage: the honestly-checkable maigret subset is ~2750 rules; wmn+sherlock
 # add ~1100 more distinct hosts. 3200 is the ceiling that reaches the 3000-4000
@@ -185,7 +185,7 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
         return ModuleResult(skipped="maigret: every rule's host is already covered by wmn/sherlock, or none match the handle shape")
 
     out, checked = [], 0
-    deadline = time.time() + SWEEP_SECONDS
+    deadline = sweep_deadline(SWEEP_SECONDS)
     sem = asyncio.Semaphore(CONCURRENCY)
 
     async def _fetch(rule, h):

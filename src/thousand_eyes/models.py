@@ -8,11 +8,33 @@ Two hard rules, encoded in types:
 
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import json
 import time
 from dataclasses import dataclass, field, asdict
 from typing import Any
+
+# The engine publishes each module's wall-clock grant here before invoking it;
+# a self-deadline sweep takes min(its own budget, grant - margin) so a clamped
+# module RETURNS its partial counts instead of being killed at the boundary.
+_GRANT = contextvars.ContextVar("te_sweep_grant", default=0.0)
+
+
+def publish_grant(deadline: float):
+    """Engine-side: publish the moment this module must stop. Returns the token."""
+    return _GRANT.set(deadline)
+
+
+def sweep_deadline(seconds: float) -> float:
+    """Sweep-side: the moment to self-stop. Outside an engine run (no grant)
+    this is simply now + seconds; inside, the grant caps it with a 3s margin
+    so the module finishes its decoy calibration and reports honestly."""
+    now = time.time()
+    g = _GRANT.get()
+    if g - now > 3.0:
+        return min(now + seconds, g - 3.0)
+    return now + seconds
 
 EVIDENCE_WEIGHT = {
     "body_named": 0.95,

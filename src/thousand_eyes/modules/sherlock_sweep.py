@@ -29,9 +29,9 @@ import re
 import time
 
 from ..http import Client
-from ..models import Finding, ModuleResult
+from ..models import Finding, ModuleResult, sweep_deadline
 
-SWEEP_SECONDS = float(os.environ.get("TE_SHERLOCK_SECONDS", "150"))
+SWEEP_SECONDS = float(os.environ.get("TE_SHERLOCK_SECONDS", "280"))
 CONCURRENCY = int(os.environ.get("TE_SHERLOCK_CONC", "32"))
 MAX_SITES = int(os.environ.get("TE_SHERLOCK_MAX", "600"))
 
@@ -170,7 +170,7 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
     import string as _string
 
     out, checked = [], 0
-    deadline = time.time() + SWEEP_SECONDS
+    deadline = sweep_deadline(SWEEP_SECONDS)
     sem = asyncio.Semaphore(CONCURRENCY)
 
     # A decoy handle shaped like the real one, provably not a real user on any site.
