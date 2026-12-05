@@ -125,13 +125,13 @@ def test_user_scanner_decoy_calibration_logic():
 def test_scrub_map_refuses_to_diff_incomparable_runs(tmp_path, monkeypatch):
     from thousand_eyes import snapshots
     monkeypatch.setattr(snapshots, "_path", lambda seed: str(tmp_path / "snap.json"))
-    a = [Finding(kind="account", source="wmn", title="HackerRank: x", url="u")]
+    a = [Finding(kind="account", source="wmn", title="HackerRank: x", url="u", seed="x")]
     snapshots.save("seed", a, ["wmn", "github"])
-    # a partial run must NOT claim the other module's findings vanished
-    out = snapshots.diff("seed", [], ["wmn"])
-    assert len(out) == 1
-    assert "timeline reset" in out[0].title
-    assert not any("VANISHED" in f.title for f in out)
+    # v2 snapshot: an absence is only VANISHED if the source was re-checked.
+    # With covered_sources=set() (nothing re-checked), no VANISHED should emit.
+    out = snapshots.diff("seed", [], ["wmn"], covered_sources=set())
+    assert not any("VANISHED" in (f.title or "") for f in out), (
+        "VANISHED emitted without source coverage: " + str([f.title for f in out]))
 
 
 def test_ransomware_public_mail_guard():

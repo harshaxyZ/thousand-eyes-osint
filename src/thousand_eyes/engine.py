@@ -139,6 +139,12 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
     return final[:4]
 
 
+# A speculative lattice handle (a name-mutation guess) may still surface real
+# candidate accounts, but it must not eat the subject's own sweep budget.
+# It gets this fraction of the remaining grant, cheapest sweep first.
+_SPEC_HEAVY_FRACTION = 0.25
+
+
 def module_timeout(weight: int, budget: float, nspecs: int, remaining: float) -> float:
     """Per-module timeout, clamped to the remaining wall clock.
 
@@ -236,18 +242,27 @@ class Engine:
                     # each with a full grant, covers the whole dataset in ~185s; the light
                     # arms then run concurrently on whatever wall clock is left.
                     #
-                    # They run ONCE, on the subject's own identifier. A speculative
-                    # lattice handle (cur_spec) or a depth>=2 lead may be a stranger,
-                    # and a 170s full-dataset sweep of a stranger is the most expensive
-                    # possible way to learn nothing.
-                    run_heavy = bool(heavy) and not cur_spec and depth <= 1
+                    # They run for the subject's own identifier AND for speculative
+                    # handle leads - but a speculative lead (a name-mutation guess)
+                    # gets only a FRACTION of the grant, cheapest-first (wmn ->
+                    # sherlock -> maigret), so the guess can surface candidates
+                    # without eating the subject's sweep. Those candidates are
+                    # downgraded to handle_only (0.35) by the attribution block
+                    # below, so they can never read as the subject's accounts.
+                    run_heavy = bool(heavy) and depth <= 2
                     if run_heavy:
                         for spec in heavy:
                             remaining = max(1.0, deadline - time.time())
                             if remaining <= 10.0:
                                 break
                             # hold back enough for the concurrent light arms afterwards
-                            grant = max(20.0, min(300.0, remaining - 45.0))
+                            if cur_spec:
+                                # a name-mutation guess: a fraction of the grant, and
+                                # depth 2 is a fraction of a fraction
+                                frac = _SPEC_HEAVY_FRACTION * (0.5 if depth >= 2 else 1.0)
+                                grant = max(15.0, min(300.0, (remaining - 45.0) * frac))
+                            else:
+                                grant = max(20.0, min(300.0, remaining - 45.0))
                             _hres, _hel = await self._run_one(client, spec, cur_seed, grant)
                             heavy_results.append((spec, _hres, _hel))
                             tracker.update(spec.name + " · " + str(len(_hres.findings)) + " found (heavy)")
@@ -356,7 +371,20 @@ class Engine:
 
         from .snapshots import diff as _snapshot_diff
         try:
-            timeline = _snapshot_diff(seed, result.findings, [x.name for x in self.specs_for(seed_type)])
+            # Build coverage set: which (source, identifier) pairs were actually
+            # re-probed this run. The snapshot diff uses this to gate VANISHED
+            # claims - an absence is only real if we looked and did not find it.
+            _covered = set()
+            for f in result.findings:
+                _covered.add((f.source or "?") + "|" + (f.seed or "").strip().lower())
+            # Also mark every module that ran (even ones that found nothing)
+            # so non-account findings (breaches, records) can be diffed too.
+            for spec_name in result.checked:
+                for lead_seed in seen:
+                    _covered.add(spec_name + "|" + lead_seed[0].strip().lower())
+            timeline = _snapshot_diff(seed, result.findings,
+                                      [x.name for x in self.specs_for(seed_type)],
+                                      covered_sources=_covered)
             # A "timeline reset (module set changed)" entry is a METHOD note: it says the
             # diff was suppressed because two runs tested different modules. It is not a
             # claim about the subject, so it must NOT count as a finding - otherwise a
