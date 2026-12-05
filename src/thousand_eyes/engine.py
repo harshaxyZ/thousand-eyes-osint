@@ -225,7 +225,35 @@ class Engine:
                         return spec, is_ghost, res, elapsed
 
                     remaining = max(1.0, deadline - time.time())
-                    for spec in specs:
+                    heavy = [s for s in specs if s.weight >= 5]
+                    light = [s for s in specs if s.weight < 5]
+                    heavy_results = []
+
+                    # HEAVY full-dataset sweeps run SEQUENTIALLY. Measured, three
+                    # concurrent sweeps aggregate to ~10.7 probes/s vs 19/s standalone
+                    # (one process's HTTP pool + GIL), and the tail ones are then starved
+                    # by min(share, remaining) - v16 lost maigret to that at 600s. Serial,
+                    # each with a full grant, covers the whole dataset in ~185s; the light
+                    # arms then run concurrently on whatever wall clock is left.
+                    #
+                    # They run ONCE, on the subject's own identifier. A speculative
+                    # lattice handle (cur_spec) or a depth>=2 lead may be a stranger,
+                    # and a 170s full-dataset sweep of a stranger is the most expensive
+                    # possible way to learn nothing.
+                    run_heavy = bool(heavy) and not cur_spec and depth <= 1
+                    if run_heavy:
+                        for spec in heavy:
+                            remaining = max(1.0, deadline - time.time())
+                            if remaining <= 10.0:
+                                break
+                            # hold back enough for the concurrent light arms afterwards
+                            grant = max(20.0, min(300.0, remaining - 45.0))
+                            _hres, _hel = await self._run_one(client, spec, cur_seed, grant)
+                            heavy_results.append((spec, _hres, _hel))
+                            tracker.update(spec.name + " · " + str(len(_hres.findings)) + " found (heavy)")
+
+                    remaining = max(1.0, deadline - time.time())
+                    for spec in light:
                         per = module_timeout(spec.weight, self.budget, len(specs), remaining)
                         tasks.append(asyncio.create_task(_tagged(spec, cur_seed, False, per)))
                     if self.ghost and not ghost_done and cur_type == seed_type:
@@ -239,8 +267,12 @@ class Engine:
                         ghost_done = True
 
                     arm_findings = []
-                    for fut in asyncio.as_completed(tasks):
-                        spec, is_ghost, res, elapsed = await fut
+
+                    def _ingest(spec, res, elapsed, is_ghost):
+                        """One module's result into the arm: ghost calibration, skip/error,
+                        or verified findings. Shared by the sequential heavy sweeps and the
+                        concurrent light arms so both paths count identically."""
+                        nonlocal ghost_count
                         if is_ghost:
                             ghost_count += len(res.findings)
                             for f in res.findings:
@@ -260,7 +292,7 @@ class Engine:
                                 if _gu and decoy.lower() in _gu:
                                     ghost_keys.add(_gu)
                             stats.module_done(spec.name + "~ghost", elapsed, 0, "ghost")
-                            continue
+                            return
                         if res.skipped:
                             result.skipped.append((spec.name, res.skipped))
                             stats.module_done(spec.name, elapsed, 0, "skipped")
@@ -274,6 +306,14 @@ class Engine:
                             stats.module_done(spec.name, elapsed, len(res.findings), "ok")
                         result.checked[spec.name] = res.checked
                         tracker.update(spec.name + " · " + str(len(res.findings)) + " found")
+
+                    # heavy sweeps were produced sequentially above - ingest them first so
+                    # their findings are present before the cascade derives new leads
+                    for _hs, _hr, _hel in heavy_results:
+                        _ingest(_hs, _hr, _hel, False)
+                    for fut in asyncio.as_completed(tasks):
+                        spec, is_ghost, res, elapsed = await fut
+                        _ingest(spec, res, elapsed, is_ghost)
 
                     # A fact learned from a DERIVED lead is not a fact about the seed.
                     # The cascade derives handles from a name ("torvalds" -> "linus"),
