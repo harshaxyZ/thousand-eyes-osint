@@ -97,9 +97,10 @@ async def test_every_module_returns_the_contract_shape(monkeypatch):
             if spec.weight >= 5:
                 continue
             # gdelt queries the GDELT DOC API, a documented slow service
-            # (10-30s per query) - it gets a longer bound, not an exclusion,
-            # so its contract is still checked.
-            bound = 30.0 if spec.name == "gdelt" else 8.0
+            # (10-30s per query, and it rate-limits this IP to 429s in real
+            # runs) - it gets a longer bound, not an exclusion, so its
+            # contract is still checked.
+            bound = 60.0 if spec.name == "gdelt" else 8.0
             try:
                 res = await asyncio.wait_for(spec.fn(c, "nobody"), timeout=bound)
             except asyncio.TimeoutError:
