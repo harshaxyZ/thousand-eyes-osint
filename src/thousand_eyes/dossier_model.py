@@ -26,7 +26,15 @@ _DISPLAY = {
     "steam": "Steam", "figma": "Figma", "canva": "Canva", "coursera": "Coursera",
     "atlassian": "Atlassian", "freelancer": "Freelancer", "gravatar": "Gravatar",
     "user_scanner": "registration check", "pgp": "OpenPGP", "keyserver": "Keyserver",
+    "youtube": "YouTube", "youtube_user": "YouTube", "youtube_user2": "YouTube",
+    "xhamster": "xHamster", "roblox": "Roblox", "pinterest": "Pinterest",
+    "snapchat": "Snapchat", "substack": "Substack", "telegram": "Telegram",
 }
+
+
+# The caveat an account line carries when the page proves the account exists at a handle
+# this run proved, and nothing on the page says the account is theirs.
+AT_HANDLE = " (at this handle; not confirmed his)"
 
 
 def display_name(platform: str) -> str:
@@ -94,7 +102,9 @@ class Dossier:
             if not prints("account", c):
                 continue
             platform, _, handle = c.value.partition(":")
-            key = platform.strip().lower()
+            # Two arms name the same site differently ("youtube_user", "youtube_user2"),
+            # and one platform described twice reads as two findings.
+            key = display_name(platform.strip()).lower()
             row = acct.setdefault(key, {"platform": platform.strip(), "handle": "",
                                         "proofs": [], "tied": False})
             if handle.strip():
@@ -112,7 +122,7 @@ class Dossier:
                 # The account is there; nothing on its page says it is his. On a real run
                 # the display names of profiles sharing one handle disagreed, so the line
                 # says what is known instead of implying the rest.
-                text += " (at this handle; not confirmed his)"
+                text += AT_HANDLE
             by_section.setdefault(9, []).append(
                 Line(text=text, proofs=row["proofs"], note=""))
 
@@ -146,9 +156,15 @@ class Dossier:
         return not any(s.lines for s in self.sections)
 
     def counts(self) -> dict:
+        lines = [ln for s in self.sections for ln in s.lines]
+        at_handle = [ln for ln in lines if AT_HANDLE in ln.text]
         return {"sections": len(self.sections),
-                "lines": sum(len(s.lines) for s in self.sections),
-                "proof_links": sum(len(ln.proofs) for s in self.sections for ln in s.lines),
+                "lines": len(lines),
+                "proof_links": sum(len(ln.proofs) for ln in lines),
+                # The two tiers, counted apart so a reader sees the split without reading
+                # every caveat: facts about him, and accounts that exist at his handle.
+                "proved_about_them": len(lines) - len(at_handle),
+                "at_their_handle": len(at_handle),
                 "leads_held": self.leads_held,
                 "conflicts": len(self.conflicts)}
 

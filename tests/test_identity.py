@@ -309,3 +309,28 @@ def test_an_account_at_a_proved_handle_says_so_instead_of_claiming_ownership():
     line = [s for s in d.sections if s.number == 9][0].lines[0]
     assert line.text == "Snapchat: harshaxyZ (at this handle; not confirmed his)"
     assert line.note == ""
+
+
+def test_two_names_for_one_site_become_one_line():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("account", "youtube_user: asha",
+            _p("wmn", "https://www.youtube.com/user/asha/about", "n", "profile_page"))
+    led.add("account", "youtube_user2: asha",
+            _p("wmn", "https://www.youtube.com/@asha", "n", "profile_page"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    lines = [ln for s in d.sections if s.number == 9 for ln in s.lines]
+    assert [ln.text for ln in lines] == ["YouTube: asha (at this handle; not confirmed his)"]
+    assert len(lines[0].proofs) == 2
+
+
+def test_the_two_tiers_are_counted_apart():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("account", "snapchat: asha",
+            _p("wmn", "https://www.snapchat.com/@asha", "n", "profile_page"))
+    led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "n", "email_keyed"))
+    c = Dossier.from_ledger(led, seed_email="asha@example.com").counts()
+    assert c["at_their_handle"] == 1 and c["proved_about_them"] == 1

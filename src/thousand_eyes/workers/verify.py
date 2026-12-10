@@ -100,6 +100,13 @@ async def verify(ctx, url: str, handle: str) -> dict:
     html = r.text or ""
     title, og = page_titles(html)
     out.update(title=title, og=og, html=html)
+    # A handle that is the site's own subdomain is named by the page's address: substack
+    # serves "Harsha Ramamurthy | Substack" at harshaxyz.substack.com, with the handle in
+    # the hostname and nowhere in the title. Measured, and it was being thrown away.
+    if handle and handle.lower() in url.lower().split("//")[-1].split("/")[0]:
+        out["ok"] = True
+        out["reason"] = "the handle is the page's own address"
+        return out
     if not names_handle(title, og, handle):
         out["reason"] = ("page does not name the handle (title: " +
                          (title or "none")[:60] + ")")

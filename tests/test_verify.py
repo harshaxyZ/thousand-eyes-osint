@@ -49,3 +49,28 @@ def test_only_a_page_that_points_back_at_him_counts_as_tied_to_him():
     assert "prints this address" in ties_back(
         "<html>mail: subject12345@gmail.com</html>", "harshaxyZ", [],
         "subject12345@gmail.com")
+
+
+def test_a_handle_in_the_sites_own_subdomain_counts():
+    # measured: harshaxyz.substack.com serves "Harsha Ramamurthy | Substack"
+    import asyncio
+
+    from thousand_eyes.workers import verify as V
+
+    class R:
+        status_code = 200
+        text = "<title>Harsha Ramamurthy | Substack</title>"
+
+    class C:
+        async def get(self, url, headers=None):
+            return R()
+
+    class Ctx:
+        client = C()
+        deadline = 1e18
+
+        def remaining(self):
+            return 100.0
+
+    res = asyncio.run(V.verify(Ctx(), "https://harshaxyZ.substack.com/", "harshaxyZ"))
+    assert res["ok"], res["reason"]
