@@ -2173,3 +2173,26 @@ def test_account_labels_never_render_a_junk_handle():
     ]:
         got = handle_of(Finding(kind="account", source="x", title=title, url=url))
         assert got == want, (title, got, want)
+
+
+def test_summary_shows_the_handle_for_a_handle_seed(capsys):
+    """Live run: a handle seed rendered every account as 'github : profile', because the
+    email-registration guard (handle == seed means "the address echoed back") also fired
+    for a handle seed - hiding the identifier the whole run is about."""
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.report import print_summary
+    from thousand_eyes.models import Finding
+
+    r = ScanResult(seed="torvalds", seed_type="handle")
+    r.findings = [Finding(kind="account", source="github", title="github.com/torvalds",
+                          url="https://github.com/torvalds", confidence=1.0, data={})]
+    print_summary(r, None)
+    out = capsys.readouterr().out
+    assert "torvalds" in out and " : profile" not in out, out
+
+    r2 = ScanResult(seed="subject42@example.com", seed_type="email")
+    r2.findings = [Finding(kind="account", source="user-scanner", title="Instagram: subject42@example.com",
+                           url="https://instagram.com", confidence=1.0, data={})]
+    print_summary(r2, None)
+    out2 = capsys.readouterr().out
+    assert "profile" in out2, out2

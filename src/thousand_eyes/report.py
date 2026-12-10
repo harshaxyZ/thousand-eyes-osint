@@ -472,7 +472,13 @@ def print_summary(result, console=None) -> None:
                 # An email-registration hit (user-scanner) has no handle: the "handle" is just the
                 # seed email echoed back. Show the honest fact, never a fake handle, and never a
                 # clickable link that goes nowhere.
-                if not handle or handle.lower() == str(result.seed).lower():
+                # An email-registration hit echoes the seed address back as its
+                # "handle" - that is not a handle. For a HANDLE seed the handle IS the
+                # seed, and showing "profile" instead of it was hiding the one identifier
+                # the run is about.
+                echo_of_seed = (handle.lower() == str(result.seed or "").strip().lower()
+                                and result.seed_type == "email")
+                if not handle or echo_of_seed:
                     if url:
                         out("   " + _safe(platform) + " : " + _link("profile", url, links))
                     else:
