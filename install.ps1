@@ -26,9 +26,10 @@ $HomeDir = if ($env:THOUSAND_EYES_HOME) { $env:THOUSAND_EYES_HOME } else { Join-
 $Venv = Join-Path $HomeDir 'venv'
 $PyExe = Join-Path $Venv 'Scripts\python.exe'
 
-function Test-Python($exe, $args) {
+function Test-Python($exe, $pyArgs) {
+    # $pyArgs, not $args: $args is an automatic variable inside a PowerShell function
     try {
-        $out = & $exe $args -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' 2>$null
+        & $exe $pyArgs -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' 2>$null | Out-Null
         return ($LASTEXITCODE -eq 0)
     } catch { return $false }
 }
@@ -94,6 +95,7 @@ $Arms = @(
     @{ name = 'search';       spec = 'ddgs>=9' },
     @{ name = 'sherlock';     spec = 'sherlock-project>=0.16' },
     @{ name = 'maigret';      spec = 'maigret>=0.6' },
+    @{ name = 'tor';          spec = 'socksio>=1.0,<2' },
     @{ name = 'user-scanner'; spec = 'user-scanner>=1.5' }
 )
 $State = @{}

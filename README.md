@@ -10,46 +10,49 @@ An OSINT self-audit that behaves like an investigator: every confirmed fact beco
 lead, every lead is chased, and every line carries the source, the URL and the snippet that
 justifies it. No API keys. No accounts. No Docker.
 
-## Install (one command, any device)
+## Install
 
-Linux / macOS:
+Linux / macOS - **tested from a clean directory with no venv and no prior state on
+2026-12-10**:
 
 ```bash
 git clone -b instinct https://github.com/harshaxyZ/thousand-eyes-osint && cd thousand-eyes-osint && ./install.sh
 ```
 
-Windows (PowerShell, no admin rights, no manual Python setup - the installer fetches a
-private Python if the machine has none):
+Windows PowerShell - **reviewed and syntax-checked, not yet executed on Windows**. It needs
+no admin rights: if the machine has no Python 3.10+, it downloads a per-user python.org
+build into your profile rather than touching system Python.
 
 ```powershell
 git clone -b instinct https://github.com/harshaxyZ/thousand-eyes-osint; cd thousand-eyes-osint; powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-WSL: same as Linux (`wsl bash ./install.sh` from inside the clone). Running the bash
-installer from cmd or PowerShell prints one sentence telling you to use `install.ps1`
+WSL: the same bash path (`wsl bash ./install.sh` from inside the clone). Running the bash
+installer from cmd or PowerShell prints one sentence pointing at `install.ps1` or WSL
 instead of a wall of shell errors.
 
 Android/Termux: **not tested.** It may work (`pkg install python git`, then `./install.sh`);
 nothing here claims it does.
 
-Once this branch is merged to `main` and the repo is public, the same install is a single
+Once this branch is merged to `main` and the repository is public, the install is a single
 pipe with no clone:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/harshaxyZ/thousand-eyes-osint/main/install.sh | bash
 ```
 
-Whichever platform you use, the installer installs every arm this file advertises -
+On the tested POSIX path the installer installs every arm this file advertises -
 `phonenumbers` (phone), `ddgs` (web search / dorking), `sherlock-project` + `maigret` (the
-other two username datasets), `numpy` (banner) and `user-scanner` (email registration
-vectors) - prints which arms are live and how many verified username rules the sweep has,
-and ends with the exact next command to run. Nothing is left as a dead arm on a fresh
-install, and no step needs a second manual pip command.
+other two username datasets), `socksio` (Tor), `numpy` (banner) and `user-scanner` (email
+registration vectors) - prints each arm's state and how many verified username rules the
+sweep has, and ends with the exact next command to run. No dead arms, no second manual pip
+step.
 
 ## What is verified working, and what is not
 
-Measured on 2026-11-14 against the operator's own identity and a provably-fake control.
-This table is the product's honesty claim; nothing below is aspirational.
+Measured against a real identity and a provably-fake control (2026-11-14, re-measured
+where marked on 2026-12-10). This table is the product's honesty claim; nothing below is
+aspirational, and anything not re-measured says so.
 
 | arm | status | evidence |
 |---|---|---|
@@ -59,12 +62,12 @@ This table is the product's honesty claim; nothing below is aspirational.
 | email → breach **data classes** | **working** | `test@example.com` → 16 breaches with fields (emails, phones, addresses) |
 | email → OpenPGP key | **working** | keys.openpgp.org, 404 for no key |
 | mail posture (SPF/DMARC/MX) | **working** | DoH; found SPF single-IP + DMARC `quarantine` on the operator's domain |
-| handle → 3029-host sweep (wmn 663 + sherlock 445 + maigret 2543, dedup'd) | **working** | `yourhandle` → HackerEarth + HackerRank; `torvalds` → 36 verified hits (decoy-calibrated) |
+| handle → 3029-host sweep (WhatsMyName 663 + Sherlock 445 + Maigret 2543 hosts, dedup'd from 3052 rules) | **working, re-measured 2026-12-10** | `torvalds` → 11 verified accounts in 56s at a 45s budget, decoy-calibrated; the count needs the two datasets, which the installer now installs |
 | handle → GitHub/HN/SO/Keybase/Bluesky/Mastodon/Telegram/Reddit/npm/chess/lichess/codeberg/dev.to/Steam | **working** | each keyless, each returns only body-confirmed facts |
 | domain → RDAP/CT/urlscan/internetdb | **working** | `your-domain` → dates, 2 IPs, open ports |
-| name → public records | **working** | ORCID, OpenAlex, GLEIF, OpenSanctions, CourtListener, GDELT |
+| name → public records | **working** | ORCID, OpenAlex, GLEIF, OpenSanctions, CourtListener. GDELT is queried but rate-limits this network to 429 - it reports a gap, never "no records" |
 | **dark web (Ahmia)** | **NOT working** | clearnet 302/0B, Tor 200 but 4.7KB homepage, 0 result rows. Reported as a gap |
-| **web search / dorking** | **working keyless via ddgs** | DuckDuckGo HTML, one retry on timeout; quoted dorks land, relevance-gated (a row must carry the seed). `TE_SEARX_URL` optional for JSON SearXNG |
+| **web search / dorking** | **working keyless via ddgs** (measured 2026-11-14, not re-verified 2026-12-10) | Brave HTML first, ddgs (DuckDuckGo HTML) as the fallback, one retry on timeout; every row is relevance-gated (it must carry the seed). `TE_SEARX_URL` optionally points at a self-hosted SearXNG |
 | **timezone inference** | **NOT working** | inferred UTC-10 for a Berlin handle (truth +1/+2). Gated off |
 | **one-hop profile crawling** | **removed** | reported site furniture (why-github, trust-center) as accounts |
 | crates.io / pypi handle lookup | **removed** | keyword matches only, cannot tie an artefact to a person |
@@ -82,8 +85,9 @@ carries `source · evidence_url · snippet · sha256`. Missing keys and blocked 
 as `skipped` / `failed` with the reason — never as "not found".
 
 **3. An honest coverage line.** The report states how many modules answered and lists why
-each one failed - measured run: 129 modules, 86 ok, 29 failed (each with its reason),
-13 skipped. A failed search arm reports "unavailable", never "no results".
+each one failed - a measured November run: 129 module instances, 86 ok, 29 failed (each
+with its reason), 13 skipped. A failed search arm reports "unavailable", never "no
+results".
 
 ## What it audits
 
@@ -93,10 +97,10 @@ each one failed - measured run: 129 modules, 86 ok, 29 failed (each with its rea
 | posture | can your domain be spoofed? | SPF / DMARC / MX over DNS-over-HTTPS |
 | handle | where does this name exist? | **3029-host sweep** (WhatsMyName 663 + Sherlock 445 + Maigret 2543, dedup'd), github, keybase, bluesky, mastodon, hackernews, stackexchange, telegram, reddit, npm |
 | domain | what does your infra expose? | crt.sh, RDAP, urlscan, internetdb |
-| records | are you in a registry? | wikidata, opensanctions, GLEIF, ORCID, GDELT, CourtListener |
+| records | are you in a registry? | wikidata, opensanctions, GLEIF, ORCID, CourtListener (GDELT queried; 429s on some networks and reports a gap) |
 | ambient | what is said about you? | wayback, ahmia (dark-web index), SearXNG, dorks |
 
-The cascade: `email → derived handle → 3029-host sweep → names/employers → records`. Sub-0.6 hits render under CANDIDATE ACCOUNTS, never folded into confirmed; every run diffs against the last comparable snapshot (same module set) so HISTORY says what appeared/vanished, or honestly resets when the sets differ.
+The cascade: `email → derived handle → 3029-host sweep → names/employers → records`. Sub-0.6 hits render under CANDIDATE ACCOUNTS, never folded into confirmed; every run diffs against the last COMPARABLE snapshot (same module set, no smaller a budget) so HISTORY says what appeared or vanished, and re-baselines silently when the two runs are not comparable - a shorter run that missed a host is not an account that vanished.
 
 The report ends with an identifiability score and fixes ranked by points recovered.
 
@@ -117,10 +121,10 @@ thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 |---|---|
 | `--quick` / `--deep` / `--budget N` | 45s / 900s / custom |
 | `--only gravatar,github` | subset |
-| `--tor socks5://127.0.0.1:9050` | route through Tor |
+| `--tor socks5://127.0.0.1:9050` | route through Tor (needs a local Tor SOCKS proxy; the installer now installs `socksio`) |
 | `--no-ghost` | disable the control (not recommended) |
 | `TE_WMN_LIMIT` | cap the WhatsMyName sweep; default 0 = whole usable dataset (663 hosts) |
-| `TE_SEARX_URL=...` | enables web search + dorking |
+| `TE_SEARX_URL=...` | use a self-hosted SearXNG for JSON search instead of the keyless HTML engines |
 
 ## Rules, enforced in code
 
@@ -136,7 +140,7 @@ thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev,full]"   # full = the arms install.sh installs
-.venv/bin/python -m pytest -q    # 94 passed
+.venv/bin/python -m pytest -q    # 97 passed
 ```
 
 MIT.

@@ -94,6 +94,7 @@ install_arm "phone"        "phonenumbers>=8"
 install_arm "search"       "ddgs>=9"
 install_arm "sherlock"     "sherlock-project>=0.16"
 install_arm "maigret"      "maigret>=0.6"
+install_arm "tor"          "socksio>=1.0,<2"
 install_arm "user-scanner" "user-scanner>=1.5" THOUSAND_EYES_NO_USERSCAN
 
 # What the datasets actually give us. Counted from the installed packages by the
