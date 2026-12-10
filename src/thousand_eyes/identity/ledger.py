@@ -53,7 +53,7 @@ class ProofLedger:
 
         Returns the tied values (empty when there is a clean winner or no proof).
         """
-        proved = [c for c in self._by_field.get(field, []) if c.n_sources >= self.min_sources]
+        proved = [c for c in self._by_field.get(field, []) if c.proved]
         if len(proved) < 2:
             return []
         best = max(c.n_sources for c in proved)
@@ -64,7 +64,7 @@ class ProofLedger:
         """The one proved claim for a field, or None (unproved, or tied conflict)."""
         if self.conflict(field):
             return None
-        proved = [c for c in self._by_field.get(field, []) if c.n_sources >= self.min_sources]
+        proved = [c for c in self._by_field.get(field, []) if c.proved]
         if not proved:
             return None
         return max(proved, key=lambda c: (c.n_sources, c.confidence))
@@ -83,7 +83,7 @@ class ProofLedger:
         out = []
         for f in self.fields():
             for c in self._by_field[f]:
-                if 0 < c.n_sources < self.min_sources:
+                if not c.proved:
                     out.append(c)
         return sorted(out, key=lambda c: -c.confidence)
 

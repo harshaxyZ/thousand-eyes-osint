@@ -14,6 +14,12 @@ from urllib.parse import urlsplit
 # handle-reuse match stays weak however many sites repeat it, because they are
 # all the same class of evidence (models.truth_score makes the same point).
 CLASS_CEILING = {
+    # A source keyed to the email itself is authoritative for that field: a gravatar
+    # looked up by the address hash, a commit whose author email is that address, a
+    # breach record naming the address, an account page whose owner is that address.
+    # One of those is stronger than two handle matches, so it prints on its own -
+    # and the line says which basis it has, so nobody has to trust a label.
+    "email_keyed": 0.90,
     "body_named": 0.95,   # the body named this value in this person's own profile
     "pgp_uid": 0.90,      # a key UID
     "record": 0.88,       # a registry record
@@ -92,23 +98,39 @@ class Claim:
         return len(self.independent)
 
     @property
+    def email_keyed(self) -> bool:
+        return any(p.evidence in ("email_keyed", "breach") for p in self.independent)
+
+    @property
     def confidence(self) -> float:
-        """Two independent sources are the bar; more raise it, one caps it at a lead."""
+        """Two independent sources, or one source keyed to the email itself."""
         if not self.independent:
             return 0.0
         ceiling = max(CLASS_CEILING.get(p.evidence, 0.3) for p in self.independent)
         if self.n_sources < 2:
-            return round(min(0.5, ceiling), 3)      # a lead, never a printed fact
+            if self.email_keyed:
+                return round(min(ceiling, 0.75), 3)   # authoritative on its own
+            return round(min(0.5, ceiling), 3)        # a lead, never a printed fact
         return round(min(ceiling, 0.6 + 0.2 * (self.n_sources - 2)), 3)
 
     @property
     def proved(self) -> bool:
-        return self.n_sources >= 2
+        return self.n_sources >= 2 or self.email_keyed
+
+    @property
+    def basis(self) -> str:
+        """How this claim stands up, in words the reader can check."""
+        if self.n_sources >= 2:
+            return "confirmed by %d independent sources" % self.n_sources
+        if self.email_keyed:
+            return "from a source tied to this email"
+        return ""
 
     def urls(self) -> list:
         return [p.url for p in self.independent if p.url]
 
     def to_dict(self) -> dict:
         return {"field": self.field, "value": self.value, "proved": self.proved,
+                "basis": self.basis,
                 "confidence": self.confidence, "n_sources": self.n_sources,
                 "proofs": [p.to_dict() for p in self.independent]}

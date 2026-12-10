@@ -55,7 +55,7 @@ class Dossier:
             by_section.setdefault(SECTION_OF[fld], []).append(
                 Line(text=LABEL_OF[fld] + ": " + claim.value,
                      proofs=claim.urls(),
-                     note="%d independent sources" % claim.n_sources))
+                     note=claim.basis + ("" if claim.urls() else " (no public link: local check)")))
         secs = []
         for num, title in SECTIONS:
             lines = by_section.get(num) or []

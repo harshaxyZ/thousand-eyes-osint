@@ -66,6 +66,10 @@ def _attribution(f, seed_type: str) -> str:
         return "handle_only"
     if f.kind == "breach":
         return "breach"
+    if seed_type == "email":
+        # the account, record or key was looked up BY this address, so it is tied to
+        # the address rather than inferred from a shared string
+        return "email_keyed"
     return f.evidence if f.evidence in (
         "body_named", "pgp_uid", "record", "bio_link", "co_activity", "handle_only") else "body_named"
 

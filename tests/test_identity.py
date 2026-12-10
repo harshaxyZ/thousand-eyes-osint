@@ -139,3 +139,32 @@ def test_dossier_is_empty_not_apologetic_when_nothing_is_proved():
     led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "name=Asha N"))
     d = Dossier.from_ledger(led, seed_email="asha@example.com")
     assert d.is_empty() and d.sections == [] and d.flat() == []
+
+
+def test_a_source_keyed_to_the_email_prints_on_its_own_and_says_so():
+    """The rule the lead tightened: two independent sources OR one authoritative source
+    keyed to the email itself (gravatar by hash, a commit authored by the address, a
+    breach naming it). The line must say which, so nobody has to trust a label."""
+    led = ProofLedger()
+    led.add("full_name", "Harsha N", _p("github_commits", "https://github.com/c/1", "author",
+                                        "email_keyed"))
+    w = led.winner("full_name")
+    assert w is not None and w.proved and w.n_sources == 1
+    assert w.confidence >= 0.6 and prints("full_name", w)
+    assert w.basis == "from a source tied to this email"
+
+    led2 = ProofLedger()
+    led2.add("full_name", "Harsha N", _p("github", "https://github.com/x", "n", "body_named"))
+    assert not prints("full_name", led2.winner("full_name"))
+    assert led2.winner("full_name") is None
+
+
+def test_email_keyed_never_lets_a_handle_display_name_through():
+    """The exception is for sources keyed to the address, not a back door for handles."""
+    led = ProofLedger()
+    for host in ("a.example", "b.example", "c.example"):
+        led.add("full_name", "Test", _p("wmn", "https://" + host + "/t", "display", "handle_only"))
+    w = led.winner("full_name")
+    assert w is not None and w.proved and not w.email_keyed
+    assert not prints("full_name", w), "handle reuse still cannot fill an identity field"
+    assert w.basis == "confirmed by 3 independent sources"
