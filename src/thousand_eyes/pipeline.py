@@ -93,7 +93,7 @@ def _hook(emit, on_progress):
 
 
 async def run_email(email: str, budget: float = 90.0, deep: bool = False,
-                    emit=None, on_progress=None):
+                    emit=None, on_progress=None, include_adult: bool = False):
     """Run the whole pipeline for one address. Returns the Dossier.
 
     The run's own numbers (elapsed, arms, rounds, gaps) ride in `dossier.meta`, so a
@@ -122,7 +122,7 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
     rounds = 0
     async with Client(timeout=12.0) as client:
         ctx = WorkerContext(client=client, ledger=ledger, graph=graph, deadline=deadline,
-                            emit=emit)
+                            emit=emit, include_adult=bool(include_adult))
         ctx.say("seed", "email " + email)
 
         specs = specs_for(EMAIL_ARMS, "email")

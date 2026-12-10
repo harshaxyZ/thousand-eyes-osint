@@ -79,6 +79,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", dest="json_path", default="")
     p.add_argument("--save", dest="save_dir", default="",
                    help="write the whole dossier to DIR as .txt and .json")
+    p.add_argument("--include-adult", dest="include_adult", action="store_true",
+                   help="also report adult platforms, which are left out by default")
     p.add_argument("--html", dest="html_path", default="")
     p.add_argument("--url-log", default="")
     p.add_argument("--full", action="store_true", help="verbose grouped report instead of the clean summary")
@@ -106,9 +108,15 @@ async def _run(args, seed: str, seed_type: str) -> int:
     else:
         print_summary(result, console)
     if getattr(args, "save_dir", None):
-        from .dossier_model import save as save_dossier
-        paths = save_dossier(result, args.save_dir)
-        _say("  saved  -> " + paths["text"] + "  and  " + paths["json"], "dim")
+        from .dossier_model import Dossier, save as save_dossier
+        if not isinstance(result, Dossier):
+            # The scan-report path and the dossier pipeline are different runs; writing a
+            # report as if it were a dossier would invent sections. Say so instead.
+            _say("  --save needs a dossier run: this run produced a scan report, so nothing"
+                 " was written", "red")
+        else:
+            paths = save_dossier(result, args.save_dir)
+            _say("  saved  -> " + paths["text"] + "  and  " + paths["json"], "dim")
     if args.json_path:
         write_json(result, args.json_path)
         _say("  json  -> " + os.path.abspath(args.json_path), "dim")

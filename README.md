@@ -144,3 +144,40 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev,full]"   # full = the ar
 ```
 
 MIT.
+
+## Two tiers of line, and why
+
+A line prints when it is proved. For a fact about a person that means two independent
+sources, or one source keyed to the email itself, and the line says which. That rule is
+what stops the tool telling someone a stranger is them.
+
+Accounts reached through a handle work differently, because the handle is a proved fact.
+When a commit authored by the address names the handle, an account at that handle is worth
+looking at. So a profile whose own page names the handle prints as:
+
+    Snapchat: harshaxyZ (at this handle; not confirmed his)   proof: https://www.snapchat.com/@harshaxyZ
+
+The caveat is in the line's own words, never a footnote, and such a line is never counted
+as a proved fact about the person. A display name read off a profile like that never fills
+a name field, however many profiles agree: on a real run the display names of profiles
+sharing one handle disagreed with each other.
+
+What promotes a line from the second tier to the first: the profile printing the address,
+the profile carrying the proved name, or the profile linking back to the account the
+address proved. Any one of those turns "an account at his handle" into "his account", and
+`ties_back()` in `workers/verify.py` is where that check lives.
+
+## What a local registration check is
+
+Some platforms answer "does this address have an account here" without publishing anything
+about the account. Those lines carry no URL because there is nothing public to link to, and
+the section says once how many came from that kind of check. They are facts about the
+address, not about the person's identity.
+
+## Adult platforms
+
+Adult platforms are excluded by default. An unconfirmed line about an adult site is the
+cheapest thing on the page to leave out and the most expensive to get wrong, and this tool
+is meant to be run on other people's addresses too. `--include-adult` reports them. The
+verifier is untouched by this: the account may well be real, the tool simply does not
+report that category unless asked.
