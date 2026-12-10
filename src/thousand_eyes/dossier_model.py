@@ -148,12 +148,20 @@ class Dossier:
                                 % (len(lines) - linked))
                 note = " · ".join(bits)
             secs.append(Section(number=num, title=title, lines=lines, note=note))
+        # Last, because it reads the sections above it: an impact line may only exist for
+        # evidence that already printed.
+        from .impact import impact_lines
+
+        built = cls(seed_email=seed_email, sections=secs, meta=dict(meta or {}),
+                    leads_held=ledger.stats().get("leads", 0))
+        hits = impact_lines(built)
+        if hits:
+            built.sections = secs + [Section(number=13, title="What this exposure enables",
+                                             lines=hits)]
         st = ledger.stats()
-        return cls(seed_email=seed_email, sections=secs,
-                   meta=dict(meta or {}),
-                   leads_held=st.get("leads", 0),
-                   conflicts=[c for c in st.get("conflicts", [])
-                              if c not in MULTI_FIELDS])
+        built.leads_held = st.get("leads", 0)
+        built.conflicts = [c for c in st.get("conflicts", []) if c not in MULTI_FIELDS]
+        return built
 
     def flat(self) -> list:
         """(number, title, lines) in order - what a renderer iterates."""
