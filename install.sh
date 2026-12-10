@@ -14,6 +14,21 @@
 # arms are live, so nobody runs a sweep wondering why it is 663 hosts wide.
 set -euo pipefail
 BOLD=$'\033[1m'; PINK=$'\033[38;5;176m'; DIM=$'\033[2m'; OFF=$'\033[0m'
+
+# ---- platform guard: one plain sentence instead of a wall of shell errors ----
+if [ "${OS:-}" = "Windows_NT" ] && [ -z "${MSYSTEM:-}" ] && [ -z "${WSL_DISTRO_NAME:-}" ]; then
+  echo "  this is the bash installer, but you are in a Windows shell (cmd or PowerShell)."
+  echo "  run the PowerShell installer instead:"
+  echo "    powershell -ExecutionPolicy Bypass -File .\\install.ps1"
+  echo "  or use WSL:  wsl bash ./install.sh"
+  exit 1
+fi
+case "${PREFIX:-}" in
+  *com.termux*)
+    echo "  Termux detected. Install python first:  pkg install python git"
+    echo "  (the two big username datasets may not build here; the installer reports each arm)"
+    ;;
+esac
 echo "${PINK}${BOLD}  ████ THOUSAND EYES ████${OFF}"
 echo "${DIM}  one seed in · your whole public footprint out${OFF}"
 

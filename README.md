@@ -10,16 +10,41 @@ An OSINT self-audit that behaves like an investigator: every confirmed fact beco
 lead, every lead is chased, and every line carries the source, the URL and the snippet that
 justifies it. No API keys. No accounts. No Docker.
 
+## Install (one command, any device)
+
+Linux / macOS:
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/harshaxyZ/thousand-eyes-osint/main/install.sh | bash
-thousand-eyes
+git clone -b instinct https://github.com/harshaxyZ/thousand-eyes-osint && cd thousand-eyes-osint && ./install.sh
 ```
 
-The installer installs every arm this file advertises - `phonenumbers` (phone), `ddgs`
-(web search / dorking), `sherlock-project` + `maigret` (the other two username datasets),
-`numpy` (banner) and `user-scanner` (email registration vectors) - prints which arms are
-live, and ends with the exact next command to run. Nothing is left as a dead arm on a
-fresh install.
+Windows (PowerShell, no admin rights, no manual Python setup - the installer fetches a
+private Python if the machine has none):
+
+```powershell
+git clone -b instinct https://github.com/harshaxyZ/thousand-eyes-osint; cd thousand-eyes-osint; powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+WSL: same as Linux (`wsl bash ./install.sh` from inside the clone). Running the bash
+installer from cmd or PowerShell prints one sentence telling you to use `install.ps1`
+instead of a wall of shell errors.
+
+Android/Termux: **not tested.** It may work (`pkg install python git`, then `./install.sh`);
+nothing here claims it does.
+
+Once this branch is merged to `main` and the repo is public, the same install is a single
+pipe with no clone:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/harshaxyZ/thousand-eyes-osint/main/install.sh | bash
+```
+
+Whichever platform you use, the installer installs every arm this file advertises -
+`phonenumbers` (phone), `ddgs` (web search / dorking), `sherlock-project` + `maigret` (the
+other two username datasets), `numpy` (banner) and `user-scanner` (email registration
+vectors) - prints which arms are live and how many verified username rules the sweep has,
+and ends with the exact next command to run. Nothing is left as a dead arm on a fresh
+install, and no step needs a second manual pip command.
 
 ## What is verified working, and what is not
 

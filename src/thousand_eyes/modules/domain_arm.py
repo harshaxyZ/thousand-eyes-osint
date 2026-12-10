@@ -18,7 +18,9 @@ async def crtsh(client: Client, seed: str) -> ModuleResult:
     domain = _d(seed)
     url = "https://crt.sh/"
     try:
-        resp = await client.get(url, params={"q": "%." + domain, "output": "json"}, timeout=45.0)
+        # crt.sh is a slow CT log; 20s is enough for a real answer and small enough
+        # that a direct call cannot eat a whole --quick (45s) budget by itself.
+        resp = await client.get(url, params={"q": "%." + domain, "output": "json"}, timeout=20.0)
     except Exception as exc:
         return ModuleResult(error="crtsh: " + describe(exc))
     if resp.status_code != 200:

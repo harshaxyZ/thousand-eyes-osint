@@ -116,3 +116,90 @@ def truth_score(classes) -> float:
 
 def dumps(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=1, default=str)
+
+
+# ---------------------------------------------------------------------------
+# Account labels. A module titles an account in whatever shape its own API made
+# convenient: "github.com/torvalds", "bluesky: torvalds.bsky.social",
+# "npm packages by torvalds", "reddit user: torvalds". Splitting the title on
+# ':' produced the literal word "profile" as a handle on a live run
+# ("github : profile"), which reads as a fact and is not one. The handle is
+# derived from the profile URL first (the one field every module sets), then
+# from the title, and junk words are never accepted as a handle.
+# ---------------------------------------------------------------------------
+
+_NOT_A_HANDLE = {
+    "", "profile", "profiles", "user", "users", "u", "me", "account", "accounts",
+    "home", "index", "search", "people", "person", "member", "members", "id",
+    "about", "settings", "login", "signup", "www", "html", "public",
+}
+
+
+def _handle_candidate(value: str) -> str:
+    v = str(value or "").strip().strip("/").lstrip("@").strip()
+    if not v or " " in v or v.lower() in _NOT_A_HANDLE:
+        return ""
+    if v.isdigit():
+        return ""
+    if v.lower().endswith((".html", ".htm", ".php", ".json")):
+        return ""
+    return v
+
+
+def handle_of(f) -> str:
+    """The handle an account finding actually points at ('' when there is none)."""
+    d = f.data or {}
+    for key in ("handle", "username", "login", "acct"):
+        h = _handle_candidate(d.get(key))
+        if h:
+            return h
+
+    # The title is the module's own claim about the identifier ("Platform: handle",
+    # "packages by handle", "user: handle"), so it wins over the URL - but only when
+    # it yields a real handle. "github: profile" yields the junk word and falls through.
+    title = str(f.title or "").strip()
+    for sep in (":", " by ", " user: "):
+        if sep in title:
+            h = _handle_candidate(title.split(sep)[-1])
+            if h:
+                return h
+
+    u = str(f.url or "")
+    if u.lower().startswith(("http://", "https://")):
+        from urllib.parse import urlsplit, parse_qs
+        p = urlsplit(u)
+        q = parse_qs(p.query or "")
+        for key in ("actor", "username", "user", "handle", "id", "text", "q"):
+            for raw in q.get(key, []):
+                # "maintainer:torvalds" / "user:torvalds" -> torvalds
+                h = _handle_candidate(str(raw).split(":")[-1])
+                if h:
+                    return h
+        for seg in reversed([s for s in p.path.split("/") if s]):
+            h = _handle_candidate(seg)
+            if h:
+                return h
+    return ""
+
+
+def platform_of(f) -> str:
+    """The platform label for an account line - a name, never a URL fragment."""
+    p = str((f.data or {}).get("platform") or "").strip()
+    if p:
+        return p
+    title = str(f.title or "").strip()
+    if ":" in title:
+        head = title.split(":", 1)[0].strip()
+        if head and not head.lower().startswith(("http://", "https://")):
+            return head
+    u = str(f.url or "")
+    if u.lower().startswith(("http://", "https://")):
+        from urllib.parse import urlsplit
+        host = urlsplit(u).netloc.lower()
+        host = host[4:] if host.startswith("www.") else host
+        parts = [x for x in host.split(".") if x]
+        if len(parts) >= 2:
+            return parts[-2]
+        if parts:
+            return parts[0]
+    return title.split(" ")[0] if title else str(f.source or "?")

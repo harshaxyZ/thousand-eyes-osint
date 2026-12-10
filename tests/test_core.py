@@ -100,7 +100,10 @@ async def test_every_module_returns_the_contract_shape(monkeypatch):
             # (10-30s per query, and it rate-limits this IP to 429s in real
             # runs) - it gets a longer bound, not an exclusion, so its
             # contract is still checked.
-            bound = 60.0 if spec.name == "gdelt" else 8.0
+            # gdelt and crtsh are documented slow external services that carry their
+            # own request timeout (10-30s per query); they get a longer bound, not an
+            # exclusion, so their contract is still checked.
+            bound = 60.0 if spec.name in ("gdelt", "crtsh") else 8.0
             try:
                 res = await asyncio.wait_for(spec.fn(c, "nobody"), timeout=bound)
             except asyncio.TimeoutError:
@@ -108,7 +111,7 @@ async def test_every_module_returns_the_contract_shape(monkeypatch):
                 continue
             assert isinstance(res, ModuleResult), spec.name
             assert res.error is None or isinstance(res.error, str), spec.name
-    assert not hung, "modules that never answered in 8s: " + str(hung)
+    assert not hung, "modules that never answered inside their bound: " + str(hung)
 
 
 def test_user_scanner_decoy_calibration_logic():
@@ -2110,3 +2113,63 @@ def test_dossier_shows_a_handle_as_a_handle_not_a_name():
     assert any("Asha N" in l for l in name_labels), "a real name must survive: " + str(name_labels)
     assert any("subject42" in l for l in handle_labels), \
         "the handle must render in the HANDLE section: " + str(handle_labels)
+
+
+def test_naver_strips_window_marker_and_query_echo():
+    """Live run (torvalds, 2026-12-10): anchors came back titled
+    'torvalds (Linus Torvalds) · GitHub<naver's opens-in-new-window marker>' and one
+    anchor whose whole text was the seed itself - both engine furniture, both rendered
+    as third-party MENTIONS. The marker is stripped and a bare-seed title is dropped."""
+    import asyncio
+    import importlib
+    naver_mod = importlib.import_module("thousand_eyes.modules.naver")
+
+    marker = "새 창 열림"
+    body = (
+        '<a href="https://github.com/torvalds">torvalds (Linus Torvalds) · GitHub' + marker + '</a>'
+        '<a href="https://example.org/echo">torvalds</a>'
+        '<a href="https://news.example/x">Linus Torvalds Snaps Over AI-Generated Linux Patch' + marker + '</a>'
+    )
+
+    class FakeResp:
+        status_code = 200
+        text = body
+
+    class FakeClient:
+        async def get(self, url, params=None, cache=True, timeout=None):
+            return FakeResp()
+
+    r = asyncio.run(naver_mod.naver(FakeClient(), "torvalds"))
+    titles = [f.title for f in r.findings]
+    assert not any(marker in t for t in titles), "the window marker is not a title: " + str(titles)
+    assert not any(t.strip() == "mention: torvalds" for t in titles), \
+        "a title that is only the seed is the query echoed back: " + str(titles)
+    assert any("Linus Torvalds Snaps" in t for t in titles), "real titled result must survive: " + str(titles)
+
+
+def test_account_labels_never_render_a_junk_handle():
+    """Live run: account lines rendered as 'github : profile' because the title fallback
+    split on ':' and kept the literal word 'profile'. A handle comes from the module's
+    handle field, then the title, then the profile URL - and junk words are never handles."""
+    from thousand_eyes.models import Finding, handle_of, platform_of
+
+    f = Finding(kind="account", source="x", title="github: profile", url="https://github.com/subject42")
+    assert handle_of(f) == "subject42", handle_of(f)
+    assert platform_of(f).lower() == "github"
+
+    # an email-registration hit carries the address as its identifier, not a handle
+    g = Finding(kind="account", source="user-scanner", title="Instagram: subject42@example.com",
+                url="https://instagram.com")
+    assert handle_of(g) == "subject42@example.com", handle_of(g)
+
+    # URL shapes the sweep and the per-platform arms actually produce
+    for title, url, want in [
+        ("github.com/torvalds", "https://github.com/torvalds", "torvalds"),
+        ("mastodon.social/@Torvalds", "https://mastodon.social/@Torvalds", "Torvalds"),
+        ("Hacker News: torvalds", "https://news.ycombinator.com/user?id=torvalds", "torvalds"),
+        ("npm packages by torvalds", "https://registry.npmjs.org/-/v1/search?text=maintainer:torvalds", "torvalds"),
+        ("Stack Overflow: TorvaldsDB", "https://stackoverflow.com/users/7262646/torvaldsdb", "TorvaldsDB"),
+        ("lichess.org/@Torvalds", "https://lichess.org/@/Torvalds", "Torvalds"),
+    ]:
+        got = handle_of(Finding(kind="account", source="x", title=title, url=url))
+        assert got == want, (title, got, want)

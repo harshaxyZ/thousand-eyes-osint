@@ -464,15 +464,11 @@ def print_summary(result, console=None) -> None:
         for f in rows[:50]:
             url = _profile_url(f)
             if kind == "account":
-                platform = str((f.data or {}).get("platform") or (f.title or "").split(":")[0]).strip()
-                handle = str((f.data or {}).get("handle") or "").strip()
-                if not handle:
-                    # most modules title an account "Platform: handle"
-                    if ":" in (f.title or ""):
-                        handle = f.title.split(":", 1)[1].strip()
-                    else:
-                        tail = (f.url or "").rstrip("/").split("/")[-1]
-                        handle = tail if tail and tail.lower() not in ("", "profile") else ""
+                # One label helper for the whole tool: a live run rendered "github : profile"
+                # because the title fallback split on ':' and kept the word "profile".
+                from .models import handle_of as _handle_of, platform_of as _platform_of
+                platform = _platform_of(f)
+                handle = _handle_of(f)
                 # An email-registration hit (user-scanner) has no handle: the "handle" is just the
                 # seed email echoed back. Show the honest fact, never a fake handle, and never a
                 # clickable link that goes nowhere.

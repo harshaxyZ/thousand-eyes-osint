@@ -23,8 +23,16 @@ ANCHOR = re.compile(r'<a[^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>', re.S)
 SKIP = ("naver.com", "pstatic.net", "naver.net")
 
 
+# Naver decorates result anchors with its own "opens in a new window" marker and the
+# engine sometimes echoes the query back as the anchor text. Neither is a title.
+_NOISE_TAIL = re.compile(
+    r"\s*(?:새\s*창\s*열림|새창열림|opens in a new (?:window|tab)|new window|"
+    r"\u203a\s*$)", re.I)
+
+
 def _clean(t: str) -> str:
-    return re.sub(r"<[^>]+>", "", t).replace("&amp;", "&").strip()
+    t = re.sub(r"<[^>]+>", "", t).replace("&amp;", "&").strip()
+    return _NOISE_TAIL.sub("", t).strip()
 
 
 def _skeleton(s: str) -> str:
@@ -77,6 +85,11 @@ async def naver(client: Client, seed: str) -> ModuleResult:
     if "@" not in _sd and "." in _sd and "/" not in _sd and " " not in _sd:
         seed_domain = _sd[4:] if _sd.startswith("www.") else _sd
 
+    # A single-token seed (a handle) coming back as the whole anchor text is the query
+    # echoed, not a third party. A multi-token name ("Linus Torvalds") is different: a
+    # profile page's own title IS the person's name, so that stays a real result.
+    seed_is_handle = " " not in seed.strip()
+
     ext, out = 0, []
     seen = set()
     for raw, label in ANCHOR.findall(body):
@@ -97,6 +110,7 @@ async def naver(client: Client, seed: str) -> ModuleResult:
         # as 'github.com\u203ahandle', which is neither the URL nor equal to it, so a string
         # comparison let the chip through as a "mention" (#31).
         if (not _t or _skeleton(_t) == _skeleton(_r) or _skeleton(_t) == _skeleton(_host)
+                or (seed_is_handle and _skeleton(_t) == _skeleton(seed))
                 or (seed_domain and _host == seed_domain)):
             continue
         # ANCHOR-TEXT RULE (#31): the seed has to appear in the anchor TEXT the engine showed,

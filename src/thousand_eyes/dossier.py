@@ -181,10 +181,9 @@ def build(result) -> dict:
     for f in fs:
         if f.kind != "account" or not _conf(f, 0.6):
             continue
-        p = str((f.data or {}).get("platform") or (f.title or "").split(":")[0]).strip().lower()
-        handle = str((f.data or {}).get("handle") or "").strip()
-        if not handle and ":" in (f.title or ""):
-            handle = f.title.split(":", 1)[1].strip()
+        from .models import handle_of, platform_of
+        p = platform_of(f).strip().lower()
+        handle = handle_of(f)
         label = p + (" : " + handle if handle else "")
         row = (label, f.url)
         if p in SOCIAL:
@@ -208,10 +207,9 @@ def build(result) -> dict:
     for f in fs:
         if f.kind != "account" or _conf(f, 0.6):
             continue
-        p = str((f.data or {}).get("platform") or (f.title or "").split(":")[0]).strip()
-        handle = str((f.data or {}).get("handle") or "").strip()
-        if not handle and ":" in (f.title or ""):
-            handle = f.title.split(":", 1)[1].strip()
+        from .models import handle_of, platform_of
+        p = platform_of(f).strip()
+        handle = handle_of(f)
         key = (p.lower(), handle.lower())
         if key in cand_seen or not p:
             continue
