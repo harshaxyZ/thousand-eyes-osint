@@ -348,8 +348,11 @@ def test_socials_and_networks_get_their_own_sections():
             _p("wikidata", "https://www.wikidata.org/wiki/Q1", "n", "record"))
     led.add("account", "canva: asha",
             _p("user_scanner", "", "n", "email_keyed"))
+    led.add("social", "Instagram", _p("user_scanner", "", "n", "email_keyed"))
     d = Dossier.from_ledger(led, seed_email="asha@example.com")
     got = {s.number: [ln.text for ln in s.lines] for s in d.sections}
     assert got[7] == ["Snapchat: asha (at this handle; not confirmed his)"]
     assert got[8] == ["LinkedIn: asha"]
-    assert got[9] == ["Canva: asha"]
+    # a registration with no URL is not a social account you can open: it goes with the
+    # other registrations, where the section note explains them
+    assert sorted(got[9]) == ["Canva: asha", "Instagram"]

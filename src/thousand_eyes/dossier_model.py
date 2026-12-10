@@ -134,7 +134,13 @@ class Dossier:
                     # run the display names of profiles sharing one handle disagreed, so
                     # the line says what is known instead of implying the rest.
                     text += AT_HANDLE
-                by_section.setdefault(SECTION_OF[fld], []).append(
+                # Section 7 is socials you can open. A registration with no URL is a
+                # different kind of fact, so it goes to the account list with the other
+                # registrations rather than sitting next to four lines that have links.
+                target = SECTION_OF[fld]
+                if fld in ("social", "network") and not row["proofs"]:
+                    target = 9
+                by_section.setdefault(target, []).append(
                     Line(text=text, proofs=row["proofs"], note=""))
 
         secs = []
