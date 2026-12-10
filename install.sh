@@ -63,7 +63,7 @@ declare -a ARM_NAME=() ARM_STATE=() ARM_NOTE=()
 
 install_arm() {                       # name, pip spec, [skip env flag]
   local name="$1" spec="$2" skipflag="${3:-}" skipval="0"
-  if [ -n "$skipflag" ]; then skipval="${!skipflag}"; fi
+  if [ -n "$skipflag" ]; then skipval="${!skipflag:-0}"; fi
   if [ -n "$skipflag" ] && [ "$skipval" = "1" ]; then
     ARM_NAME+=("$name"); ARM_STATE+=("off"); ARM_NOTE+=("skipped by $skipflag=1"); return 0
   fi
