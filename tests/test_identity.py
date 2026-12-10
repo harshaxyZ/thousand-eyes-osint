@@ -111,3 +111,31 @@ def test_graph_dedupes_and_keeps_the_strongest_confidence():
     b = g.add(Lead("handle", "asha ", confidence=0.9))
     assert a is b and b.confidence == 0.9
     assert g.stats()["nodes"] == 1
+
+
+def test_dossier_prints_only_proved_lines_and_omits_empty_sections():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "name=Asha N"))
+    led.add("full_name", "Asha N", _p("gravatar", "https://gravatar.com/asha", "Asha N"))
+    led.add("city", "Bengaluru", _p("one", "https://one.example/x"))
+
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    assert [s.number for s in d.sections] == [1], "only the section with a proved line"
+    line = d.sections[0].lines[0]
+    assert line.text == "Full name: Asha N"
+    assert line.proofs == ["https://github.com/asha", "https://gravatar.com/asha"]
+    assert d.leads_held == 1
+    assert d.counts()["proof_links"] == 2
+    assert "not found" not in str(d.to_dict()).lower()
+    assert "Bengaluru" not in str(d.to_dict())
+
+
+def test_dossier_is_empty_not_apologetic_when_nothing_is_proved():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "name=Asha N"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    assert d.is_empty() and d.sections() == []

@@ -1,0 +1,89 @@
+"""The dossier as data: 12 sections, proved lines only, each line with its proof.
+
+This is the contract between the engine and the interface. The TUI renders
+`sections()` and nothing else; it never reads the ledger, so a presentation bug
+cannot invent a fact and a proof bug cannot be papered over by the renderer.
+
+A line is (text, proof_urls). A section with no proved line is omitted entirely -
+the brief is explicit that "not found" is never printed, and an empty heading
+still tells the reader something false: that we looked and it was not there.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .identity.fields import LABEL_OF, SECTION_OF, SECTIONS, prints
+
+
+@dataclass
+class Line:
+    text: str
+    proofs: list = field(default_factory=list)   # urls, strongest first
+    note: str = ""
+
+    def to_dict(self) -> dict:
+        return {"text": self.text, "proofs": list(self.proofs), "note": self.note}
+
+
+@dataclass
+class Section:
+    number: int
+    title: str
+    lines: list = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return {"number": self.number, "title": self.title,
+                "lines": [ln.to_dict() for ln in self.lines]}
+
+
+@dataclass
+class Dossier:
+    seed_email: str = ""
+    sections: list = field(default_factory=list)
+    meta: dict = field(default_factory=dict)
+    leads_held: int = 0        # unproved claims kept back (count only, never the values)
+    conflicts: list = field(default_factory=list)
+
+    @classmethod
+    def from_ledger(cls, ledger, seed_email: str = "", meta: dict | None = None) -> "Dossier":
+        by_section: dict = {}
+        for fld in LABEL_OF:
+            claim = ledger.winner(fld)
+            if not prints(fld, claim):
+                continue
+            by_section.setdefault(SECTION_OF[fld], []).append(
+                Line(text=LABEL_OF[fld] + ": " + claim.value,
+                     proofs=claim.urls(),
+                     note="%d independent sources" % claim.n_sources))
+        secs = []
+        for num, title in SECTIONS:
+            lines = by_section.get(num) or []
+            if lines:
+                secs.append(Section(number=num, title=title, lines=lines))
+        st = ledger.stats()
+        return cls(seed_email=seed_email, sections=secs,
+                   meta=dict(meta or {}),
+                   leads_held=st.get("leads", 0),
+                   conflicts=list(st.get("conflicts", [])))
+
+    def sections(self) -> list:
+        return list(self.sections)
+
+    def flat(self) -> list:
+        return [(s.number, s.title, s.lines) for s in self.sections]
+
+    def is_empty(self) -> bool:
+        return not any(s.lines for s in self.sections)
+
+    def counts(self) -> dict:
+        return {"sections": len(self.sections),
+                "lines": sum(len(s.lines) for s in self.sections),
+                "proof_links": sum(len(ln.proofs) for s in self.sections for ln in s.lines),
+                "leads_held": self.leads_held,
+                "conflicts": len(self.conflicts)}
+
+    def to_dict(self) -> dict:
+        return {"seed_email": self.seed_email, "meta": self.meta,
+                "counts": self.counts(),
+                "sections": [s.to_dict() for s in self.sections]}
