@@ -77,6 +77,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--only", default="", help="comma-separated module names")
     p.add_argument("--tor", default="", metavar="SOCKS")
     p.add_argument("--json", dest="json_path", default="")
+    p.add_argument("--save", dest="save_dir", default="",
+                   help="write the whole dossier to DIR as .txt and .json")
     p.add_argument("--html", dest="html_path", default="")
     p.add_argument("--url-log", default="")
     p.add_argument("--full", action="store_true", help="verbose grouped report instead of the clean summary")
@@ -103,6 +105,10 @@ async def _run(args, seed: str, seed_type: str) -> int:
         print_report(result, console)
     else:
         print_summary(result, console)
+    if getattr(args, "save_dir", None):
+        from .dossier_model import save as save_dossier
+        paths = save_dossier(result, args.save_dir)
+        _say("  saved  -> " + paths["text"] + "  and  " + paths["json"], "dim")
     if args.json_path:
         write_json(result, args.json_path)
         _say("  json  -> " + os.path.abspath(args.json_path), "dim")

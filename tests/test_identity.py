@@ -251,3 +251,20 @@ def test_one_platform_is_one_line_with_the_handle_and_both_proofs():
     accounts = [s for s in d.sections if s.number == 9][0]
     assert [ln.text for ln in accounts.lines] == ["GitHub: harshaxyZ"], accounts.lines
     assert accounts.note == "1 account · 1 with a public profile link", accounts.note
+
+
+def test_a_dossier_can_be_written_out_as_text_and_json(tmp_path):
+    """A 3000-platform run is thousands of lines; the run must be able to write it out."""
+    import json
+
+    from thousand_eyes.dossier_model import Dossier, save
+
+    led = ProofLedger()
+    led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "n", "email_keyed"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    paths = save(d, str(tmp_path))
+    text = open(paths["text"]).read()
+    blob = json.load(open(paths["json"]))
+    assert "Full name: Asha N" in text and "proof: https://github.com/asha" in text
+    assert blob["counts"]["lines"] == 1 and blob["seed_email"] == "asha@example.com"
+    assert paths["text"].endswith("thousand-eyes-asha_example.com.txt")

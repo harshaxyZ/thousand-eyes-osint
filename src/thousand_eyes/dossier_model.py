@@ -176,3 +176,24 @@ def render_text(d: "Dossier") -> str:
         for g in gaps:
             out.append("   " + g)
     return "\n".join(out)
+
+
+def save(d: "Dossier", directory: str = ".") -> dict:
+    """Write the whole dossier to disk: plain text and json, named after the seed.
+
+    A 3000-platform sweep is thousands of lines, and no terminal makes that readable. Every
+    run can therefore be written out and opened instead of scrolled, whatever the interface
+    does with it on screen.
+    """
+    import json
+    import os
+    import re
+    os.makedirs(directory, exist_ok=True)
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", (d.seed_email or "dossier")).strip("_") or "dossier"
+    txt = os.path.join(directory, "thousand-eyes-" + stem + ".txt")
+    js = os.path.join(directory, "thousand-eyes-" + stem + ".json")
+    with open(txt, "w") as fh:
+        fh.write(render_text(d) + "\n")
+    with open(js, "w") as fh:
+        json.dump(d.to_dict(), fh, indent=1)
+    return {"text": txt, "json": js}
