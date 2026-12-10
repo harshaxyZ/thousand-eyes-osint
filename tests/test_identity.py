@@ -220,3 +220,34 @@ def test_accounts_are_many_lines_not_one_winner():
     accounts = [s for s in d.sections if s.number == 9]
     assert accounts and len(accounts[0].lines) == 3
     assert d.conflicts == [], "many-valued fields are not conflicts"
+
+
+def test_conflicts_count_agrees_between_the_ledger_and_the_dossier():
+    """counts.conflicts said 0 while meta.ledger.conflicts said ['account'] - two sources of
+    truth for one fact. A many-valued field is not a conflict, in both places."""
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("account", "Canva", _p("user_scanner", "", "", "email_keyed"))
+    led.add("account", "Figma", _p("user_scanner", "", "", "email_keyed"))
+    for host in ("a.example", "b.example"):
+        led.add("city", "Bengaluru", _p("x", "https://" + host + "/1"))
+    for host in ("c.example", "d.example"):
+        led.add("city", "Mumbai", _p("y", "https://" + host + "/2"))
+
+    d = Dossier.from_ledger(led, seed_email="a@b.co")
+    assert d.conflicts == ["city"], d.conflicts
+    assert led.stats()["conflicts"] == d.conflicts
+
+
+def test_one_platform_is_one_line_with_the_handle_and_both_proofs():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("account", "github", _p("user_scanner", "", "", "email_keyed"))
+    led.add("account", "github: harshaxyZ", _p("github_commits", "https://github.com/harshaxyZ",
+                                               "", "email_keyed"))
+    d = Dossier.from_ledger(led, seed_email="a@b.co")
+    accounts = [s for s in d.sections if s.number == 9][0]
+    assert [ln.text for ln in accounts.lines] == ["GitHub: harshaxyZ"], accounts.lines
+    assert accounts.note == "1 account · 1 with a public profile link", accounts.note

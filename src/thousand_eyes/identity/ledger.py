@@ -10,6 +10,7 @@ Two jobs, both about honesty:
 from __future__ import annotations
 
 from .claim import Claim, Proof
+from .fields import MULTI_FIELDS
 
 
 class ProofLedger:
@@ -94,5 +95,8 @@ class ProofLedger:
             "fields": len(self.fields()),
             "proved": len(proved),
             "leads": len(self.leads()),
-            "conflicts": sorted(f for f in self.fields() if self.conflict(f)),
+            # a many-valued field (accounts, breaches) is not a conflict; excluding them
+            # here keeps the ledger's count and the dossier's count the same number
+            "conflicts": sorted(f for f in self.fields()
+                                if f not in MULTI_FIELDS and self.conflict(f)),
         }

@@ -15,6 +15,24 @@ from dataclasses import dataclass, field
 
 from .identity.fields import LABEL_OF, MULTI_FIELDS, SECTION_OF, SECTIONS, prints
 
+# Platform names are a brand, not a slug: "Github" reads as scraped, "GitHub" as made.
+_DISPLAY = {
+    "github": "GitHub", "gitlab": "GitLab", "hackerearth": "HackerEarth",
+    "huggingface": "Hugging Face", "hackthebox": "Hack The Box", "office365": "Office 365",
+    "chess_com": "Chess.com", "chesscom": "Chess.com", "devto": "dev.to", "namemc": "NameMC",
+    "dockerhub": "Docker Hub", "npm": "npm", "lichess": "Lichess", "codeberg": "Codeberg",
+    "stackexchange": "Stack Exchange", "hackernews": "Hacker News", "keybase": "Keybase",
+    "mastodon": "Mastodon", "bluesky": "Bluesky", "telegram": "Telegram", "reddit": "Reddit",
+    "steam": "Steam", "figma": "Figma", "canva": "Canva", "coursera": "Coursera",
+    "atlassian": "Atlassian", "freelancer": "Freelancer", "gravatar": "Gravatar",
+    "user_scanner": "registration check", "pgp": "OpenPGP", "keyserver": "Keyserver",
+}
+
+
+def display_name(platform: str) -> str:
+    p = " ".join(str(platform or "").split()).strip()
+    return _DISPLAY.get(p.lower(), p[:1].upper() + p[1:] if p else p)
+
 
 @dataclass
 class Line:
@@ -31,9 +49,10 @@ class Section:
     number: int
     title: str
     lines: list = field(default_factory=list)
+    note: str = ""      # said once for the section instead of on every line
 
     def to_dict(self) -> dict:
-        return {"number": self.number, "title": self.title,
+        return {"number": self.number, "title": self.title, "note": self.note,
                 "lines": [ln.to_dict() for ln in self.lines]}
 
 
@@ -48,7 +67,10 @@ class Dossier:
     @classmethod
     def from_ledger(cls, ledger, seed_email: str = "", meta: dict | None = None) -> "Dossier":
         by_section: dict = {}
+        acct: dict = {}
         for fld in LABEL_OF:
+            if fld == "account":
+                continue
             if fld in MULTI_FIELDS:
                 # a person has many accounts; every proved one is its own line
                 rows = [c for c in ledger.claims(fld) if prints(fld, c)]
@@ -62,11 +84,41 @@ class Dossier:
                          proofs=claim.urls(),
                          note=claim.basis + ("" if claim.urls()
                                              else " (no public link: local check)")))
+        # One platform, one line. A registration check says "Canva"; a profile says
+        # "canva: asha". They are the same account, so they merge, the handle wins the
+        # text and both proofs are kept - a platform described twice reads as two findings.
+        for c in ledger.claims("account"):
+            if not prints("account", c):
+                continue
+            platform, _, handle = c.value.partition(":")
+            key = platform.strip().lower()
+            row = acct.setdefault(key, {"platform": platform.strip(), "handle": "", "proofs": []})
+            if handle.strip():
+                row["handle"] = handle.strip()
+            for u in c.urls():
+                if u not in row["proofs"]:
+                    row["proofs"].append(u)
+        for key, row in sorted(acct.items(), key=lambda kv: display_name(kv[1]["platform"]).lower()):
+            text = display_name(row["platform"]) + (": " + row["handle"] if row["handle"] else "")
+            by_section.setdefault(9, []).append(
+                Line(text=text, proofs=row["proofs"],
+                     note="" if row["proofs"] else "email-keyed"))
+
         secs = []
         for num, title in SECTIONS:
             lines = by_section.get(num) or []
-            if lines:
-                secs.append(Section(number=num, title=title, lines=lines))
+            if not lines:
+                continue
+            note = ""
+            if num == 9:
+                linked = sum(1 for ln in lines if ln.proofs)
+                bits = ["%d account%s" % (len(lines), "" if len(lines) == 1 else "s"),
+                        "%d with a public profile link" % linked]
+                if linked < len(lines):
+                    bits.append("%d from a registration check keyed on this address"
+                                % (len(lines) - linked))
+                note = " · ".join(bits)
+            secs.append(Section(number=num, title=title, lines=lines, note=note))
         st = ledger.stats()
         return cls(seed_email=seed_email, sections=secs,
                    meta=dict(meta or {}),

@@ -125,10 +125,13 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
             handle = handle_of(f) or value
             if handle and seed_type == "email" and handle.strip().lower() == str(seed).strip().lower():
                 # a registration check keyed on the address: the account is real, the
-                # "handle" is just the email we asked about, so do not print it as one
-                text = platform + " (registered with this email)"
+                # "handle" is just the email we asked about, so the line is the platform
+                # alone. The section says once that these came from a registration check.
+                text = platform
+            elif handle:
+                text = platform + ": " + handle
             else:
-                text = " ".join((platform + " " + (handle or "")).split())
+                text = platform
             if ctx.ledger.add("account", text, proof):
                 added += 1
             if handle:
