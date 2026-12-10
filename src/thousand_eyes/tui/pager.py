@@ -17,6 +17,10 @@ import os
 import sys
 
 FOOT = "page {page} of {pages}   space: more   b: back   q: quit"
+# Past this many screens a pager stops being reading and becomes a space bar.
+# Three is two presses past the first screen: still a report you read, not a file
+# you keep. Four is where the file wins.
+MAX_PAGES = 3
 END = "end of report   b: back   q: quit"
 
 
@@ -38,6 +42,11 @@ def needed(total: int, caps) -> bool:
             and not bool(getattr(caps, "plain", False))
             and int(getattr(caps, "height", 0) or 0) > 0
             and total > rows(caps))
+
+
+def long(total: int, caps) -> bool:
+    """True when the document is too long to read on screen at all."""
+    return needed(total, caps) and pages(total, rows(caps)) > MAX_PAGES
 
 
 def _read_key() -> str:

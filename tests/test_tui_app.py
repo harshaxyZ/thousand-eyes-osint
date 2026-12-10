@@ -301,3 +301,40 @@ def test_a_saved_dossier_renders_through_the_same_path(capsys):
     assert "1 of 2 with a public link" in out
     assert "https://github.com/harshaxyZ" in out
     assert "no public link: local check" in out
+
+
+def test_a_report_too_long_to_page_becomes_a_file(tmp_path):
+    import io
+
+    from rich.console import Console
+
+    from thousand_eyes.tui import render, report
+
+    lines = [Line("Account: A%d (registered with this email)" % i) for i in range(1200)]
+    d = Dossier(seed_email="subject12345@gmail.com")
+    d.sections = [Section(9, "Accounts", lines)]
+    doc = render.build(d, width=100, plain=False)
+    console = Console(file=io.StringIO(), width=100, color_system=None,
+                      force_terminal=False, highlight=False)
+
+    caps = theme.Caps(width=100, height=30, color=True, interactive=True, tty=True)
+    assert app._long_dossier(d, doc, caps, console, folder=str(tmp_path)) is True
+
+    out = console.file.getvalue()
+    assert "subject12345-at-gmail.com.txt" in out
+    assert "the other " in out and "findings are in" in out
+    assert "1200 findings, all from the one address on the cover." in out
+    # the whole report is on disk, every finding of it
+    text = open(tmp_path / "subject12345-at-gmail.com.txt").read()
+    assert text.count("Account: A") == 1200
+    assert "what this adds up to" in text
+    assert report.paths("subject12345@gmail.com", str(tmp_path))[0].endswith("-2.txt")
+
+
+def test_a_long_report_is_never_paged_and_a_short_one_never_written(tmp_path):
+    from thousand_eyes.tui import pager
+
+    caps = theme.Caps(width=100, height=30, color=True, interactive=True, tty=True)
+    assert pager.long(pager.rows(caps) * 6, caps) is True
+    assert pager.long(30, caps) is False
+    assert list(tmp_path.iterdir()) == []

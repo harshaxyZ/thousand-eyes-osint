@@ -101,8 +101,7 @@ class Dossier:
         for key, row in sorted(acct.items(), key=lambda kv: display_name(kv[1]["platform"]).lower()):
             text = display_name(row["platform"]) + (": " + row["handle"] if row["handle"] else "")
             by_section.setdefault(9, []).append(
-                Line(text=text, proofs=row["proofs"],
-                     note="" if row["proofs"] else "email-keyed"))
+                Line(text=text, proofs=row["proofs"], note=""))
 
         secs = []
         for num, title in SECTIONS:

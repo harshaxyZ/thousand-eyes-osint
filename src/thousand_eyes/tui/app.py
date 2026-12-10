@@ -13,10 +13,11 @@ interface never enters one.
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 import time
 
-from . import pager, render, theme
+from . import pager, render, report, theme
 from .model import Progress, fmt_duration
 from .theme import QUIET
 from .runner import NotWired, resolve
@@ -267,8 +268,11 @@ def _render_dossier(dossier, caps, console) -> None:
         sys.stdout.flush()
         return
     items = render.to_rich_lines(doc)
-    # A report taller than the window ends with its first lines already gone.
-    # Page it, so the reader starts at the cover instead of at the middle.
+    # A report far too long for the window is not read on it: write it out and
+    # show the top. A report a screen or two long is paged, so the reader starts
+    # at the cover instead of at the middle.
+    if pager.long(len(items), caps) and _long_dossier(dossier, doc, caps, console):
+        return
     if pager.needed(len(items), caps) and pager.show(console, items, caps):
         try:
             console.show_cursor(True)
@@ -282,6 +286,40 @@ def _render_dossier(dossier, caps, console) -> None:
         console.show_cursor(True)
     except Exception:
         pass
+
+
+def _long_dossier(dossier, doc, caps, console, folder: str = "") -> bool:
+    """Too long to read on screen: keep it, show the top, say where the rest is.
+
+    Returns False when the file could not be written, so the caller falls back to
+    paging rather than dropping findings off the end of the screen.
+    """
+    from rich.console import Group
+
+    written = report.write(dossier, doc, folder or os.getcwd())
+    if not written.get("txt"):
+        return False
+
+    lines = doc.lines
+    cut = next((i for i, ln in enumerate(lines)
+                if ln.kind in ("closing_title", "closing")), len(lines))
+    body, closing = lines[:cut], lines[cut:]
+
+    per = pager.rows(caps)
+    head = body[:max(8, per - 8)]     # leave room for the closing block below it
+    shown = sum(1 for ln in head if ln.kind == "item")
+    total = sum(1 for ln in lines if ln.kind == "item")
+
+    console.print(Group(*render.to_rich_lines(render.sub(doc, head))))
+    note = render.add_file_note(
+        render.sub(doc, closing),
+        max(0, total - shown),
+        os.path.basename(written["txt"]),
+        os.path.basename(written["json"]) if written.get("json") else "",
+        os.path.basename(written["earlier"]) if written.get("earlier") else "",
+    )
+    console.print(Group(*render.to_rich_lines(note)))
+    return True
 
 
 def _restore(console) -> None:

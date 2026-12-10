@@ -468,6 +468,31 @@ def to_rich_lines(doc: Doc) -> list:
     return out
 
 
+def sub(doc: Doc, lines: list) -> Doc:
+    """The same page settings around a slice of the document."""
+    return Doc(width=doc.width, plain=doc.plain, lines=list(lines))
+
+
+def add_file_note(doc: Doc, more: int, txt: str, js: str = "", earlier: str = "") -> Doc:
+    """Where the rest of a long report is, in the closing block's own voice.
+
+    Only ever says what was actually written: the count of findings that are not
+    on this screen, the file the app made, and an earlier run if one was there.
+    """
+    avail = max(16, doc.width - len(INDENT))
+    doc.add("blank")
+    line = ("the other " + str(more) + (" finding is in " if more == 1 else " findings are in ")
+            + txt)
+    if js:
+        line += " (and .json)"
+    for part in _wrap_text(line, avail):
+        doc.add("closing", part)
+    if earlier:
+        for part in _wrap_text("an earlier run of this address is in " + earlier, avail):
+            doc.add("closing", part)
+    return doc
+
+
 def item_proofs(doc: Doc) -> list:
     """Every proof url in the document, in order. Used by tests and by `--links`."""
     return [ln.text for ln in doc.lines if ln.kind == "proof"]

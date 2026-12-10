@@ -268,3 +268,17 @@ def test_a_dossier_can_be_written_out_as_text_and_json(tmp_path):
     assert "Full name: Asha N" in text and "proof: https://github.com/asha" in text
     assert blob["counts"]["lines"] == 1 and blob["seed_email"] == "asha@example.com"
     assert paths["text"].endswith("thousand-eyes-asha_example.com.txt")
+
+
+def test_every_section_9_line_carries_the_same_note():
+    """A renderer groups footnote text by exact string: a mixed list splits its explanation."""
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("account", "github: asha", _p("github", "https://github.com/asha", "n", "email_keyed"))
+    led.add("account", "Canva", _p("user_scanner", "", "n", "email_keyed"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    sec = [s for s in d.sections if s.number == 9][0]
+    assert len(sec.lines) == 2
+    assert len({ln.note for ln in sec.lines}) == 1
+    assert "registration check" in sec.note

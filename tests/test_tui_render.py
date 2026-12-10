@@ -8,6 +8,7 @@ someone about a person, which is the only bug this tool cannot ship.
 """
 
 import sys
+import json
 import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -15,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import pytest
 
 from thousand_eyes.dossier_model import Dossier, Line, Section
-from thousand_eyes.tui import pager, render, theme
+from thousand_eyes.tui import pager, render, report, theme
 
 
 def L(text, *proofs):
@@ -423,3 +424,64 @@ def test_paging_covers_every_line_and_drops_none():
 def test_the_pager_foot_says_where_you_are():
     assert pager.FOOT.format(page=1, pages=2).startswith("page 1 of 2")
     assert "q: quit" in pager.END
+
+
+# -- a report too long to read on screen -------------------------------------
+
+def test_three_screens_is_still_a_report_and_four_is_a_file():
+    caps = theme.Caps(width=100, height=30, color=True, interactive=True, tty=True)
+    per = pager.rows(caps)                     # 29
+    assert pager.long(per * 3, caps) is False  # three screens: page it
+    assert pager.long(per * 3 + 1, caps) is True
+
+
+def test_the_file_is_named_after_the_address_and_keeps_an_earlier_run(tmp_path):
+    txt, js, earlier = report.paths("subject12345@gmail.com", str(tmp_path))
+    assert os.path.basename(txt) == "subject12345-at-gmail.com.txt"
+    assert os.path.basename(js) == "subject12345-at-gmail.com.json"
+    assert earlier == ""
+
+    open(txt, "w").write("an earlier run\n")
+    txt2, js2, earlier2 = report.paths("subject12345@gmail.com", str(tmp_path))
+    assert os.path.basename(txt2) == "subject12345-at-gmail.com-2.txt"
+    assert os.path.basename(js2) == "subject12345-at-gmail.com-2.json"
+    assert earlier2 == txt
+    # and the earlier run is untouched
+    assert open(txt).read() == "an earlier run\n"
+
+
+def test_the_written_report_keeps_every_finding_and_ends_with_the_closing(tmp_path):
+    d = dossier([Section(9, "Accounts",
+                         [L("Account: A%d" % i, "https://a.example/%d" % i) for i in range(40)])])
+    doc = render.build(d, width=100, plain=True)
+    written = report.write(d, doc, str(tmp_path))
+    assert written["error"] == ""
+    text = open(written["txt"]).read()
+    for i in range(40):
+        assert "Account: A%d" % i in text      # nothing dropped from the file
+    assert "what this adds up to" in text
+    last = text.rstrip().splitlines()[-2:]
+    assert last[0].strip() == "40 findings, all from the one address on the cover."
+    assert last[1].strip() == "Every one of them can be opened and checked."
+
+
+def test_the_written_json_reads_back_into_the_same_dossier(tmp_path):
+    from thousand_eyes.tui.loader import dossier_from_dict
+
+    d = dossier([Section(9, "Accounts", [L("Account: A", "https://a.example/1")])],
+                leads_held=35)
+    doc = render.build(d, width=100, plain=True)
+    written = report.write(d, doc, str(tmp_path))
+    back = dossier_from_dict(json.load(open(written["json"])))
+    assert back.seed_email == d.seed_email
+    assert [s.title for s in back.sections] == [s.title for s in d.sections]
+    assert back.leads_held == 35
+
+
+def test_the_file_line_says_how_many_are_missing_and_where_they_are():
+    d = dossier([Section(9, "Accounts", [L("Account: A")])])
+    doc = render.build(d, width=80, plain=True)
+    note = render.add_file_note(render.sub(doc, []), 1192, "harsha-at-gmail.com.txt", "harsha-at-gmail.com.json")
+    text = render.to_plain(note)
+    assert "the other 1192 findings are in harsha-at-gmail.com.txt (and .json)" in text
+    assert "an earlier run" not in text
