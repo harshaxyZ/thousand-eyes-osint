@@ -12,9 +12,11 @@ choice, not a claim about the account, so the verifier is untouched - the catego
 simply not reported unless the run asks for it.
 """
 
+import re
+
 SOCIAL = {
     "instagram", "facebook", "x", "twitter", "reddit", "snapchat", "telegram",
-    "pinterest", "tiktok", "youtube", "youtube_user", "youtube_user2", "clubhouse",
+    "pinterest", "tiktok", "youtube", "youtubeuser", "clubhouse",
     "bluesky", "mastodon", "threads", "discord", "tumblr", "flickr", "vk", "twitch",
 }
 
@@ -33,8 +35,10 @@ ADULT = {
 
 def section_field(platform: str, include_adult: bool = False) -> str:
     """The claim field this platform's account belongs to, or "" when not reported."""
-    p = " ".join(str(platform or "").lower().replace("-", " ").split())
-    p = p.replace(" ", "")
+    # Arms name the same site differently: "YouTube User", "youtube_user2", "youtube".
+    # Normalise to letters and digits, then drop a trailing counter.
+    p = re.sub(r"[^a-z0-9]", "", str(platform or "").lower())
+    p = re.sub(r"\d+$", "", p)
     if p in ADULT:
         return "account" if include_adult else ""
     if p in SOCIAL:

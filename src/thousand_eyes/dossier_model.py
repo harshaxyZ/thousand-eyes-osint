@@ -27,6 +27,7 @@ _DISPLAY = {
     "atlassian": "Atlassian", "freelancer": "Freelancer", "gravatar": "Gravatar",
     "user_scanner": "registration check", "pgp": "OpenPGP", "keyserver": "Keyserver",
     "youtube": "YouTube", "youtube_user": "YouTube", "youtube_user2": "YouTube",
+    "youtube user": "YouTube", "youtube user2": "YouTube", "youtube  user": "YouTube",
     "xhamster": "xHamster", "roblox": "Roblox", "pinterest": "Pinterest",
     "snapchat": "Snapchat", "substack": "Substack", "telegram": "Telegram",
     "linkedin": "LinkedIn", "instagram": "Instagram", "facebook": "Facebook",
