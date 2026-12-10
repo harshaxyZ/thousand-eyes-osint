@@ -191,7 +191,13 @@ class Engine:
             if not isinstance(res, ModuleResult):
                 res = ModuleResult(error=spec.name + ": module returned " + type(res).__name__)
         except asyncio.TimeoutError:
-            res = ModuleResult(error=spec.name + ": timed out after " + format(timeout, ".0f") + "s")
+            # A timeout caused by the BUDGET is not the module failing: say which it was,
+            # so the reader knows to re-run with a bigger budget instead of assuming the
+            # source is broken.
+            _why = ""
+            if timeout < 45.0:
+                _why = " (budget-limited: this arm wants more wall clock - re-run with --budget 180 or --deep)"
+            res = ModuleResult(error=spec.name + ": timed out after " + format(timeout, ".0f") + "s" + _why)
         except Exception as exc:
             res = ModuleResult(error=spec.name + ": " + describe(exc))
         finally:
@@ -256,13 +262,23 @@ class Engine:
                             if remaining <= 10.0:
                                 break
                             # hold back enough for the concurrent light arms afterwards
+                            # The 45s holdback reserves wall clock for the light arms that
+                            # run afterwards. On a --quick (45s) budget that holdback is the
+                            # whole run, which starved user-scanner - the highest-recall arm -
+                            # to a 20s timeout on a live run. Hold back a proportion instead.
+                            _hold = min(45.0, max(8.0, remaining * 0.25))
                             if cur_spec:
                                 # a name-mutation guess: a fraction of the grant, and
                                 # depth 2 is a fraction of a fraction
                                 frac = _SPEC_HEAVY_FRACTION * (0.5 if depth >= 2 else 1.0)
-                                grant = max(15.0, min(300.0, (remaining - 45.0) * frac))
+                                grant = max(15.0, min(300.0, (remaining - _hold) * frac))
                             else:
-                                grant = max(20.0, min(300.0, remaining - 45.0))
+                                grant = max(20.0, min(300.0, remaining - _hold))
+                            if grant < 60.0:
+                                result.skipped.append((
+                                    spec.name,
+                                    "given " + format(grant, ".0f") + "s by this budget - this arm is a "
+                                    "full-dataset sweep and needs --budget 180+ to finish"))
                             _hres, _hel = await self._run_one(client, spec, cur_seed, grant)
                             heavy_results.append((spec, _hres, _hel))
                             tracker.update(spec.name + " · " + str(len(_hres.findings)) + " found (heavy)")

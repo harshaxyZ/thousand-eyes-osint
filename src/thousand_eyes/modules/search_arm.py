@@ -209,6 +209,9 @@ DORKS = [
 async def brave_dorks(client: Client, seed: str) -> ModuleResult:
     if not GATE:
         return ModuleResult(skipped="search: disabled by TE_NO_SEARCH=1")
+    if _COOLDOWN_UNTIL > time.monotonic():
+        return ModuleResult(error="brave_dorks: search backend is in a 429 cooldown - dorking "
+                                  "unavailable this run, not a negative")
     out: list[Finding] = []
     checked = 0
     needle = seed.lower().lstrip("@")
@@ -216,7 +219,10 @@ async def brave_dorks(client: Client, seed: str) -> ModuleResult:
         q = dork.format(s=seed)
         rows, avail = await serp_rows(client, q)
         if not avail:
-            continue
+            # One dead SERP means the backend is refusing, not that this dork found
+            # nothing: retrying the remaining dorks burned the module's whole timeout
+            # on a live run ("brave_dorks: timed out after 15s").
+            break
         checked += 1
         for u, title, blob in rows[:10]:
             host = urlparse(u).netloc.lower()
@@ -230,5 +236,6 @@ async def brave_dorks(client: Client, seed: str) -> ModuleResult:
                                title="dork hit: " + host[:40], url=u,
                                snippet=q, tier=3, data={"class": "dork", "dork": dork}))
     if not checked:
-        return ModuleResult(error="brave_dorks: every dork request failed")
+        return ModuleResult(error="brave_dorks: the search backend refused the first dork "
+                                  "(429 or blocked) - dorking unavailable this run, not a negative")
     return ModuleResult(findings=out, checked=checked)

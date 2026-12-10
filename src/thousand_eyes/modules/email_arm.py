@@ -164,7 +164,8 @@ async def hudson_rock(client: Client, seed: str) -> ModuleResult:
     except Exception as exc:
         return ModuleResult(error="hudsonrock: " + describe(exc))
     if not data:
-        return ModuleResult(error="hudsonrock: empty response")
+        return ModuleResult(error="hudsonrock: HTTP " + str(resp.status_code) +
+                                  " with an empty body - refused or throttled, not a clean negative")
     stealers = data.get("stealers") or []
     if not stealers:
         return ModuleResult()

@@ -329,10 +329,20 @@ async def gdelt(client: Client, seed: str) -> ModuleResult:
 
 async def courtlistener(client: Client, seed: str) -> ModuleResult:
     url = "https://www.courtlistener.com/api/rest/v4/search/"
+    # CourtListener's v4 API answers 401 to anonymous callers on this network. A free
+    # account token enables the arm; without one the honest answer is a gap that says
+    # so, never "no cases".
+    import os as _os
+    _tok = _os.environ.get("COURTLISTENER_TOKEN", "").strip()
+    _headers = {"Authorization": "Token " + _tok} if _tok else None
     try:
-        resp = await client.get(url, params={"q": seed, "type": "o"}, timeout=25.0)
+        resp = await client.get(url, params={"q": seed, "type": "o"}, headers=_headers, timeout=25.0)
     except Exception as exc:
         return ModuleResult(error="courtlistener: " + describe(exc))
+    if resp.status_code in (401, 403):
+        return ModuleResult(error="courtlistener: HTTP " + str(resp.status_code) +
+                                  " - the API refused an anonymous query; set COURTLISTENER_TOKEN "
+                                  "(free account) to enable this arm. Not a negative.")
     if resp.status_code != 200:
         return ModuleResult(error="courtlistener: status " + str(resp.status_code))
     try:

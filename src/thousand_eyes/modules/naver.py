@@ -84,6 +84,17 @@ async def naver(client: Client, seed: str) -> ModuleResult:
     _sd = seed.strip().lower().replace("https://", "").replace("http://", "").rstrip("/")
     if "@" not in _sd and "." in _sd and "/" not in _sd and " " not in _sd:
         seed_domain = _sd[4:] if _sd.startswith("www.") else _sd
+    # A domain seed is a distinctive identifier in its own right: the token heuristic
+    # exists to stop a bare given name ("asha") being attributed, but it made
+    # "example.com" (a 7-char label) an unattributable gap on a real run.
+    if seed_domain:
+        attrib_ok = True
+
+    def _mentions(text: str) -> bool:
+        blob = text.lower()
+        if seed_domain and seed_domain in blob:
+            return True
+        return _matched(blob)
 
     # A single-token seed (a handle) coming back as the whole anchor text is the query
     # echoed, not a third party. A multi-token name ("Linus Torvalds") is different: a
@@ -117,7 +128,7 @@ async def naver(client: Client, seed: str) -> ModuleResult:
         # not merely inside the URL it points at. Matching title+URL meant an echoed query
         # ('github.com\u203a<handle>') counted as a third party mentioning the seed - a mention
         # finding with no third party in it, at confidence 1.0.
-        if not _matched(title.lower()):
+        if not _mentions(title):
             continue
         if raw in seen:
             continue

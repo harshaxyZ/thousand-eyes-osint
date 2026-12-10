@@ -2196,3 +2196,57 @@ def test_summary_shows_the_handle_for_a_handle_seed(capsys):
     print_summary(r2, None)
     out2 = capsys.readouterr().out
     assert "profile" in out2, out2
+
+
+def test_naver_attributes_a_domain_seed():
+    """Live run (example.com, 2026-12-10): naver reported 'seed is a single common token
+    (example) - cannot be attributed' for a DOMAIN seed, because the given-name guard was
+    applied to a domain label. A domain is its own distinctive needle."""
+    import asyncio
+    import importlib
+    naver_mod = importlib.import_module("thousand_eyes.modules.naver")
+
+    body = ('<a href="https://news.example.org/story">Why example.com is the reserved '
+            'domain everyone cites</a>')
+
+    class FakeResp:
+        status_code = 200
+        text = body
+
+    class FakeClient:
+        async def get(self, url, params=None, cache=True, timeout=None):
+            return FakeResp()
+
+    r = asyncio.run(naver_mod.naver(FakeClient(), "example.com"))
+    assert r.error is None, "a domain seed must not be reported as unattributable: " + str(r.error)
+    assert [f.url for f in r.findings] == ["https://news.example.org/story"], r.findings
+
+
+def test_dorks_stop_when_the_search_backend_is_dead(monkeypatch):
+    """Live run: 'brave_dorks: timed out after 15s'. The module walked all seven dorks
+    against a backend that was already 429ing, retrying each. One dead SERP now ends the
+    arm with a stated gap, and an active cooldown skips it without a request."""
+    from thousand_eyes.modules import search_arm as sa
+    import asyncio
+    import time as _t
+
+    calls = []
+
+    async def dead(client, q, timeout=25.0):
+        calls.append(q)
+        return ([], False)
+
+    class FakeClient:
+        pass
+
+    monkeypatch.setattr(sa, "serp_rows", dead)
+    monkeypatch.setattr(sa, "_COOLDOWN_UNTIL", 0.0, raising=False)
+    r = asyncio.run(sa.brave_dorks(FakeClient(), "subject42"))
+    assert len(calls) == 1, "a dead backend must not be retried for every dork: " + str(calls)
+    assert r.error and ("unavailable" in r.error or "cooldown" in r.error), r.error
+
+    calls.clear()
+    monkeypatch.setattr(sa, "_COOLDOWN_UNTIL", _t.monotonic() + 60, raising=False)
+    r2 = asyncio.run(sa.brave_dorks(FakeClient(), "subject42"))
+    assert calls == [], "an active 429 cooldown must skip the arm without a request"
+    assert r2.error and "cooldown" in r2.error
