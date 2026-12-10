@@ -152,6 +152,11 @@ class Dossier:
         # evidence that already printed.
         from .impact import impact_lines
 
+        # Section 9 is one alphabetical list whatever section a line arrived from: a
+        # registration that moved out of section 7 does not belong at the top of it.
+        for sec in secs:
+            if sec.number == 9:
+                sec.lines.sort(key=lambda ln: ln.text.lower())
         built = cls(seed_email=seed_email, sections=secs, meta=dict(meta or {}),
                     leads_held=ledger.stats().get("leads", 0))
         hits = impact_lines(built)

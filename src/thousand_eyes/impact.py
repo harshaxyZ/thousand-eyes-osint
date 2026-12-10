@@ -74,6 +74,18 @@ def impact_lines(dossier) -> list:
                  "are joinable by anyone reading, which is what turns a username into a person.",
             proofs=[u for ln in social.lines for u in ln.proofs][:1])))
 
+    # Commit metadata: only when a printed line's own proof is a commit or author search,
+    # so a subject with no repositories never sees this. It is the strongest single query
+    # of the lot when it exists, because it returns name, address, handle and stack at once.
+    commit_proofs = [u for s in dossier.sections for ln in s.lines for u in ln.proofs
+                     if "author-email" in u or "type=commits" in u or "/commits" in u]
+    if commit_proofs:
+        out.append((9, Line(
+            text="This address appears in public commit metadata: one search returns a real "
+                 "name, the address, a handle and the stack in use, which is everything a "
+                 "message needs to look like it came from inside the project.",
+            proofs=[commit_proofs[0]])))
+
     history = secs.get(11)
     if history and history.lines:
         out.append((3, Line(
