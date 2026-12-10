@@ -124,6 +124,12 @@ class Dossier:
                                    key=lambda kv: display_name(kv[1]["platform"]).lower()):
                 text = display_name(row["platform"]) + (
                     ": " + row["handle"] if row["handle"] else "")
+                if not row["proofs"]:
+                    # A registration check says an account exists for this address and
+                    # nothing more. The line says that itself: sixteen bare platform names
+                    # read as sixteen flat claims with nothing behind them.
+                    text += " - an account is registered with this address" \
+                            " (registration check, no public page)"
                 # Section 7 is socials you can open. A registration with no URL is a
                 # different kind of fact, so it goes to the account list with the other
                 # registrations rather than sitting next to four lines that have links.
@@ -141,12 +147,8 @@ class Dossier:
             note = ""
             if num == 9:
                 linked = sum(1 for ln in lines if ln.proofs)
-                bits = ["%d account%s" % (len(lines), "" if len(lines) == 1 else "s"),
-                        "%d with a public profile link" % linked]
-                if linked < len(lines):
-                    bits.append("%d from a registration check keyed on this address"
-                                % (len(lines) - linked))
-                note = " · ".join(bits)
+                note = "%d account%s · %d with a public profile link" % (
+                    len(lines), "" if len(lines) == 1 else "s", linked)
             secs.append(Section(number=num, title=title, lines=lines, note=note))
         # Last, because it reads the sections above it: an impact line may only exist for
         # evidence that already printed.

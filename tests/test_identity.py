@@ -281,7 +281,7 @@ def test_every_section_9_line_carries_the_same_note():
     sec = [s for s in d.sections if s.number == 9][0]
     assert len(sec.lines) == 2
     assert len({ln.note for ln in sec.lines}) == 1
-    assert "registration check" in sec.note
+    assert any("registration check" in ln.text for ln in sec.lines)
 
 
 def test_history_does_not_say_history_twice_and_a_school_would_land_in_section_6():
@@ -366,4 +366,8 @@ def test_socials_and_networks_get_their_own_sections():
     assert got[8] == ["LinkedIn: asha"]
     # a registration with no URL is not a social account you can open: it goes with the
     # other registrations, where the section note explains them
-    assert sorted(got[9]) == ["Canva: asha", "Instagram"]
+    assert sorted(got[9]) == [
+        "Canva: asha - an account is registered with this address (registration check,"
+        " no public page)",
+        "Instagram - an account is registered with this address (registration check,"
+        " no public page)"]

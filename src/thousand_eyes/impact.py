@@ -41,10 +41,13 @@ def impact_lines(dossier) -> list:
     accounts = secs.get(9)
     if accounts and len(accounts.lines) >= 3:
         n = len(accounts.lines)
+        # No link: the evidence is the account list above it, and pointing this line at one
+        # profile would claim that profile proves the count. A wrong proof is worse than a
+        # pointer to the section that produced it.
         out.append((9, Line(
             text="%d accounts answer a password reset for this address: one compromised "
                  "inbox becomes all %d, and the list itself is a menu of where to try." % (n, n),
-            proofs=[u for ln in accounts.lines for u in ln.proofs][:1])))
+            note="derived from the %d accounts listed in section 9" % n)))
 
     phone = secs.get(3)
     if phone and phone.lines:
