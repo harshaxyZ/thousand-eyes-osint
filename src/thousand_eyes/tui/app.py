@@ -211,7 +211,7 @@ def read_seed(console, caps) -> str:
 
 
 def run(seed: str | None = None, *, caps=None, runner=None, sample: bool = False,
-        budget: float = 180.0) -> int:
+        budget: float = 180.0, show_progress: bool = True) -> int:
     """Open the interface. Returns a process exit status."""
     caps = caps or theme.detect()
     console = _console(caps)
@@ -227,7 +227,7 @@ def run(seed: str | None = None, *, caps=None, runner=None, sample: bool = False
             return 1
 
         progress = Progress()
-        if not typed:
+        if not typed and show_progress:
             # the prompt line already shows what was typed; only say it when it came
             # from the command line and the user has not seen it on screen yet
             if console is not None:
@@ -237,7 +237,11 @@ def run(seed: str | None = None, *, caps=None, runner=None, sample: bool = False
                 print("")
                 print("auditing " + seed)
 
-        dossier = asyncio.run(_drive(seed, progress, runner, caps, console))
+        if show_progress:
+            dossier = asyncio.run(_drive(seed, progress, runner, caps, console))
+        else:
+            # nothing is running: a progress view here would be theatre
+            dossier = asyncio.run(runner(seed, progress))
         _render_dossier(dossier, caps, console)
         return 0
     except KeyboardInterrupt:
