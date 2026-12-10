@@ -34,6 +34,7 @@ def _load():
         gitlab, dockerhub,
         github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks,
         yandex_reverse, naver, ubuntu_keyserver, bluesky_name, mastodon_search,
+        social_dorks,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -86,6 +87,7 @@ def _load():
         ModuleSpec("brave_dorks", ("email", "handle"), brave_dorks, "exposure", weight=3),
         ModuleSpec("searx", ("email", "handle"), searx, "exposure"),
         ModuleSpec("dorks", ("email", "handle"), dorks, "exposure"),
+        ModuleSpec("social_dorks", ("handle",), social_dorks, "account", weight=2),
         ModuleSpec("wikidata", ("name", "handle"), wikidata, "record"),
         ModuleSpec("wikipedia", ("name", "handle"), wikipedia, "record"),
         ModuleSpec("companies_house", ("name",), companies_house, "record"),

@@ -4,6 +4,7 @@ from . import (
     academic,
     ambient,
     bio_arm as _bio_arm,
+    social_dorks as _social_dorks,
     bluesky_name as _bluesky_name,
     circadian as _circadian,
     commit_arm,
@@ -70,6 +71,7 @@ searx = ambient.searx
 dorks = ambient.dorks
 brave = search_arm.brave
 brave_dorks = search_arm.brave_dorks
+social_dorks = _social_dorks.social_dorks
 naver = _naver.naver
 yandex_reverse = image_arm.yandex_reverse
 

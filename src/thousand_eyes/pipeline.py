@@ -23,7 +23,10 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "mail_posture", "hudsonrock", "xposedornot", "xposedornot_analytics", "leakcheck"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
-               "steam", "codeberg", "namemc", "chess_com"]
+               "steam", "codeberg", "namemc", "chess_com", "social_dorks"]
+# Arms whose results are candidates from a search engine and must be fetched and checked
+# before they can become a line (see workers/verify.py).
+DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 LEAK_ARMS = ["hudsonrock", "xposedornot", "xposedornot_analytics", "leakcheck"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
@@ -152,8 +155,18 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                 ctx.say(node.kind, node.value + " (" + str(len(specs)) + " arms)")
                 await run_specs(ctx, specs, node.value)
                 for spec in specs:
-                    ingest(ctx, node.value, spec.name, ctx.results.get(spec.name),
-                           seed_type=node.kind)
+                    res = ctx.results.get(spec.name)
+                    if spec.name in DORK_ARMS:
+                        names = [c.value for c in ledger.claims("full_name")]
+                        kept, dropped = await verify_findings(
+                            ctx, getattr(res, "findings", []) or [], node.value,
+                            names=names, email=email)
+                        if res is not None:
+                            res.findings = kept
+                        if kept or dropped:
+                            ctx.say("verify", "%s: %d kept, %d dropped" % (
+                                spec.name, len(kept), len(dropped)))
+                    ingest(ctx, node.value, spec.name, res, seed_type=node.kind)
                 ctx.deadline = saved
                 # Profile fields next, and always before any sweep: the structured facts an
                 # account publishes about its owner are the only thing that fills sections

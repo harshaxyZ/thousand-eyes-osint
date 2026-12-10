@@ -103,7 +103,10 @@ async def test_every_module_returns_the_contract_shape(monkeypatch):
             # gdelt and crtsh are documented slow external services that carry their
             # own request timeout (10-30s per query); they get a longer bound, not an
             # exclusion, so their contract is still checked.
-            bound = 60.0 if spec.name in ("gdelt", "crtsh") else 8.0
+            # social_dorks asks a search engine five questions, one per blocked platform,
+            # and is bounded internally at 18s; it needs the longer bound for its contract
+            # to be checked at all.
+            bound = 60.0 if spec.name in ("gdelt", "crtsh", "social_dorks") else 8.0
             try:
                 res = await asyncio.wait_for(spec.fn(c, "nobody"), timeout=bound)
             except asyncio.TimeoutError:

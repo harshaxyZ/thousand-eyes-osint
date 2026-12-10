@@ -74,3 +74,47 @@ def test_a_handle_in_the_sites_own_subdomain_counts():
 
     res = asyncio.run(V.verify(Ctx(), "https://harshaxyZ.substack.com/", "harshaxyZ"))
     assert res["ok"], res["reason"]
+
+
+def test_the_positive_path_from_page_to_printed_line():
+    """A fixture page, never shipped: the positive path is proven here and not yet on a
+    live subject, because nobody's real profile has tied back in a run so far."""
+    import asyncio
+
+    from thousand_eyes.identity.claim import Proof
+    from thousand_eyes.identity.ledger import ProofLedger
+    from thousand_eyes.dossier_model import Dossier
+    from thousand_eyes.workers import verify as V
+
+    page = ("<html><head><title>Harsha N (@harshaxyz) - Instagram</title></head>"
+            "<body>Harsha N · <a href='https://github.com/harshaxyZ'>github</a></body></html>")
+
+    class R:
+        status_code = 200
+        text = page
+
+    class C:
+        async def get(self, url, headers=None):
+            return R()
+
+    class Ctx:
+        client = C()
+        deadline = 1e18
+
+        def remaining(self):
+            return 100.0
+
+    url = "https://www.instagram.com/harshaxyz/"
+    res = asyncio.run(V.verify(Ctx(), url, "harshaxyZ"))
+    assert res["ok"]
+    tied = V.ties_back(res["html"], "harshaxyZ", ["Harsha N"], "subject12345@gmail.com")
+    assert tied == "the profile names Harsha N"
+
+    led = ProofLedger()
+    led.add("social", "instagram: harshaxyZ",
+            Proof(source="instagram", url=url, snippet="tied: " + tied,
+                  evidence="profile_page"))
+    d = Dossier.from_ledger(led, seed_email="subject12345@gmail.com")
+    sec = [s for s in d.sections if s.number == 7][0]
+    assert sec.lines[0].text == "Instagram: harshaxyZ"
+    assert sec.lines[0].proofs == [url]
