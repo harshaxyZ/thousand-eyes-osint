@@ -11,6 +11,25 @@ from __future__ import annotations
 # Tokens that mean "credentials were in this breach", not just an email address.
 _PW_MARKERS = ("password", "hash", "credential", "stealer", "cookie", "combo", "secret", "auth")
 
+# The verdict has to name the seed it actually audited. A handle run used to open
+# with "One email address exposed N account(s)" - copy from the email arm that
+# was simply never told which arm was running (#33).
+_SEED_NOUN = {"email": "email address", "handle": "handle", "domain": "domain",
+              "name": "name", "phone": "phone number", "password": "password"}
+
+_ACCOUNT_COPY = {
+    "email": "One email address exposed {n} account(s) you likely own - including {plat}.",
+    "handle": "One handle matched {n} account(s) that appear to be yours - including {plat}.",
+    "domain": "One domain matched {n} account(s) - including {plat}.",
+    "name": "One name matched {n} account(s) - including {plat}.",
+    "phone": "One phone number matched {n} account(s) - including {plat}.",
+}
+
+
+def _noun(result) -> str:
+    return _SEED_NOUN.get(str(getattr(result, "seed_type", "") or "").strip().lower(),
+                          "identifier")
+
 
 def _blob(f) -> str:
     d = f.data or {}
@@ -82,13 +101,16 @@ def build(result) -> dict:
 
     if n_acc:
         plat = ", ".join(platforms) if platforms else "several platforms"
-        para.append(f"One email address exposed {n_acc} account(s) you likely own - including {plat}.")
+        st = str(getattr(result, "seed_type", "") or "").strip().lower()
+        para.append(_ACCOUNT_COPY.get(
+            st, "One identifier matched {n} account(s) - including {plat}."
+        ).format(n=n_acc, plat=plat))
     if pw:
         # split: breaches that specifically said passwords vs the rest
         pw_sites = [b for b in pw if (b.data or {}).get("has_password") is True or "password" in _blob(b)]
         named = pw_sites or pw
         bn = ", ".join(_breach_names(named))
-        para.append(f"The same email sits in {len(pw)} breach record(s) that exposed passwords or credentials"
+        para.append(f"The same {_noun(result)} sits in {len(pw)} breach record(s) that exposed passwords or credentials"
                     + (f" ({bn})" if bn else "") + ".")
     if stealers:
         para.append(f"{len(stealers)} infostealer log(s) reference this email - that means browser-saved "
@@ -113,8 +135,9 @@ def build(result) -> dict:
     # One stray account is not a target list - claiming otherwise is the exaggeration the
     # fear-from-facts rule forbids.
     if n_acc >= 3 and not pw:
-        attack.append(f"Even without a breached password, all {n_acc} accounts are enumerable from this one email, "
-                      "giving an attacker the exact target list for phishing or password-reset abuse.")
+        attack.append(f"Even without a breached password, all {n_acc} accounts are enumerable from this one "
+                      f"{_noun(result)}, giving an attacker the exact target list for phishing or "
+                      "password-reset abuse.")
     if names and records:
         attack.append("With your name and public records in hand, an attacker can answer the kind of security "
                       "questions many accounts still use as a fallback (address history, relatives, employer).")

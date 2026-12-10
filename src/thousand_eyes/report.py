@@ -525,6 +525,7 @@ def print_summary(result, console=None) -> None:
 
 
 SECTION_LABEL = [
+    ("handle",      "HANDLE  (the seed identifier - not a real name)"),
     ("name",        "FULL NAME  (✓✓ = 2+ sources agree)"),
     ("role",        "PUBLIC RECORDS  (directorships, filings, academic)"),
     ("emails",      "EMAILS"),

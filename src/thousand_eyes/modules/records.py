@@ -270,7 +270,7 @@ async def orcid(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(error="orcid: non-JSON")
     # A record is only ours if the returned name actually carries the seed.
     # ORCID fuzzy-matches hard: without this check it returns strangers' profiles.
-    # Every significant seed token must be present. "Harsha" alone matches a
+    # Every significant seed token must be present. "asha" alone matches a
     # thousand academics; a fuzzy first-name hit is a NAMESAKE, never a record
     # about the subject. A single-token seed is not specific enough to confirm.
     out = []

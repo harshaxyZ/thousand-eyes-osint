@@ -39,10 +39,10 @@ def test_constellation_groups_by_shared_cluster():
 
 def test_correlate_links_shared_handle_across_platforms():
     fs = [
-        Finding(kind="account", source="wmn", title="GitHub: subject12345", data={"platform": "github"}),
-        Finding(kind="account", source="wmn", title="Reddit: subject12345", data={"platform": "reddit"}),
-        Finding(kind="identity", source="github", title="name", data={"class": "name", "value": "Harsha N"}),
-        Finding(kind="identity", source="site2", title="name", data={"class": "name", "value": "Harsha N"}),
+        Finding(kind="account", source="wmn", title="GitHub: subject42", data={"platform": "github"}),
+        Finding(kind="account", source="wmn", title="Reddit: subject42", data={"platform": "reddit"}),
+        Finding(kind="identity", source="github", title="name", data={"class": "name", "value": "Asha N"}),
+        Finding(kind="identity", source="site2", title="name", data={"class": "name", "value": "Asha N"}),
     ]
     out = correlate(fs)
     assert any(l["type"] == "handle_reuse" for l in out["links"])

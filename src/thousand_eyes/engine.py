@@ -57,7 +57,7 @@ class ScanResult:
 def lattice(name: str) -> list:
     """Handle candidates derived from a confirmed display name.
 
-    subject12345 / subject1218 both came from one human called Harsha; this is
+    subject42 / subject43 both came from one human called asha; this is
     how a name becomes the set of handles worth testing. Nothing here is ever
     reported - the candidates must be confirmed by a site's own hit rule.
     """
@@ -70,7 +70,7 @@ def lattice(name: str) -> list:
         return []
     cands = [joined]
     if len(parts) >= 2:
-        cands.append(parts[0] + parts[-1])          # harsha + patel
+        cands.append(parts[0] + parts[-1])          # asha + patel
         cands.append(parts[0][0] + parts[-1])       # hpatel
         cands.append(parts[0] + "_" + parts[-1])
         cands.append(parts[0] + "." + parts[-1])
@@ -343,7 +343,7 @@ class Engine:
                             # name/geo from any non-seed lead, OR any finding at all from a
                             # SPECULATIVE lattice handle (a name mutation, not the subject's own
                             # identifier), is handle-reuse evidence until corroborated. An account
-                            # found on "harshan" may belong to a different person entirely.
+                            # found on "ashan" may belong to a different person entirely.
                             if _cls in ("name", "geo") and f.evidence == "body_named":
                                 _down = True
                             elif cur_spec:
@@ -382,9 +382,13 @@ class Engine:
             for spec_name in result.checked:
                 for lead_seed in seen:
                     _covered.add(spec_name + "|" + lead_seed[0].strip().lower())
+            # The budget rides along with the module set: a run that probed a
+            # fraction of the hosts cannot be diffed against a run that probed
+            # them all, or every host it never reached reads as "VANISHED".
             timeline = _snapshot_diff(seed, result.findings,
                                       [x.name for x in self.specs_for(seed_type)],
-                                      covered_sources=_covered)
+                                      covered_sources=_covered,
+                                      budget=self.budget)
             # A "timeline reset (module set changed)" entry is a METHOD note: it says the
             # diff was suppressed because two runs tested different modules. It is not a
             # claim about the subject, so it must NOT count as a finding - otherwise a
@@ -430,7 +434,7 @@ class Engine:
                         f.tier = 3
                         f.data["attribution"] = "handle-reuse: single source, may be a different person"
         # Records fetched for a DERIVED name are namesakes until proven otherwise.
-        # "Harshana Rajakaruna" is not the operator because a Wikidata search for a
+        # "ashana Rajakaruna" is not the operator because a Wikidata search for a
         # surname-ish token returned him. Only records keyed on the original seed
         # can be about the subject.
         from .models import EVIDENCE_WEIGHT as _WE
@@ -461,7 +465,7 @@ class Engine:
             from .models import EVIDENCE_WEIGHT as _WN
             for f in result.findings:
                 # account and identity are as namesake-prone as record on a bare name:
-                # "Harsha N" matches a stranger's GitHub account exactly as it matches a
+                # "Asha N" matches a stranger's GitHub account exactly as it matches a
                 # stranger's ORCID record. Cap all three at handle_only on a name seed.
                 # Cap by KIND and by CLASS. identifiability() counts class in
                 # ("phone","address") toward contact_exposure, and those can arrive as

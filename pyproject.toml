@@ -9,13 +9,28 @@ description = "Thousand Eyes - evidence-only OSINT self-audit. One seed in, your
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "harshaxyZ" }]
+authors = [{ name = "Asha N" }]
 dependencies = ["httpx[http2]>=0.27,<0.29", "rich>=13,<16"]
 
 [project.optional-dependencies]
 banner = ["numpy>=1.26,<3"]
 tor = ["socksio>=1.0,<2"]
 phone = ["phonenumbers>=8"]
+# The two extra username datasets. Without them the host sweep runs on the
+# WhatsMyName set alone (~663 hosts) instead of the advertised ~3000.
+sweep = ["sherlock-project>=0.16", "maigret>=0.6"]
+# Keyless web search / dorking (DuckDuckGo HTML fallback behind the Brave SERP).
+search = ["ddgs>=9"]
+# Everything the tool advertises as working, in one extra. This is what
+# install.sh installs - a fresh install must not have dead arms.
+full = [
+    "numpy>=1.26,<3",
+    "socksio>=1.0,<2",
+    "phonenumbers>=8",
+    "sherlock-project>=0.16",
+    "maigret>=0.6",
+    "ddgs>=9",
+]
 dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2"]
 
 [project.scripts]

@@ -10,8 +10,12 @@ sweep silently stops asking a platform - the account did not delete itself,
 the METHOD changed. Reporting that as "VANISHED" is the tool describing its
 own instrumentation as a fact about the subject.
 
-Fix: every snapshot stores which (source, identifier_seed) pairs were covered
-by this run. A removal is only reported when both runs covered that source+seed.
+v19 adds the second half of that rule: two runs are only compared when they
+are COMPARABLE. Same module set, and no smaller a budget. A 45s --quick run
+after a 900s --deep run probes a fraction of the hosts, so every account the
+short run did not reach would have read as "VANISHED" - a false claim about
+the subject produced entirely by the budget. When the runs are not comparable
+the snapshot is re-baselined silently: no add/remove claims, no drama.
 """
 
 from __future__ import annotations
@@ -22,7 +26,12 @@ import time
 
 from .models import Finding
 
-SNAPSHOT_VERSION = 2
+SNAPSHOT_VERSION = 3
+
+# How much smaller a run's budget may be and still count as "the same
+# instrument". Below this the sweeps are starved (measured: v16 lost maigret
+# entirely at a 600s budget vs 900s) and absence stops meaning anything.
+BUDGET_FLOOR_RATIO = 0.75
 
 
 def _path(seed: str) -> str:
@@ -48,7 +57,8 @@ def load(seed: str) -> dict:
         return {}
 
 
-def save(seed: str, findings: list, modules=None, covered_sources: set = None) -> None:
+def save(seed: str, findings: list, modules=None, covered_sources: set = None,
+         budget: float = None) -> None:
     p = _path(seed)
     try:
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -60,6 +70,7 @@ def save(seed: str, findings: list, modules=None, covered_sources: set = None) -
                 "version": SNAPSHOT_VERSION,
                 "saved": time.time(),
                 "modules": sorted(modules) if modules else None,
+                "budget": budget,
                 "covered": sorted(covered_sources),
                 "items": {
                     _key(f): {
@@ -76,10 +87,37 @@ def save(seed: str, findings: list, modules=None, covered_sources: set = None) -
         pass
 
 
-def diff(seed: str, findings: list, modules=None, covered_sources: set = None) -> list:
+def comparable(prev: dict, modules=None, budget: float = None) -> bool:
+    """Were the two runs made with the same instrument?
+
+    Same module set AND no smaller a budget. Anything else means a source that
+    answered last time may simply not have been asked this time, so a removal
+    would be a claim about our own configuration, not about the subject.
+    """
+    if not prev:
+        return False
+    if prev.get("version") != SNAPSHOT_VERSION:
+        # An older snapshot has no budget/coverage contract to compare against.
+        return False
+    prev_modules = prev.get("modules")
+    if modules and prev_modules and sorted(modules) != list(prev_modules):
+        return False
+    prev_budget = prev.get("budget")
+    if budget is not None and prev_budget is not None:
+        try:
+            if float(budget) < BUDGET_FLOOR_RATIO * float(prev_budget):
+                return False
+        except (TypeError, ValueError):
+            return False
+    return True
+
+
+def diff(seed: str, findings: list, modules=None, covered_sources: set = None,
+         budget: float = None) -> list:
     """Return TIMELINE findings describing change since the stored snapshot.
 
-    VANISHED is only reported when the source+seed was covered in BOTH runs.
+    VANISHED is only reported when the source+seed was covered in BOTH runs and
+    the two runs are comparable (same module set, no smaller budget).
     NEW is always reported (a new hit needs no prior coverage to be meaningful).
     """
     if covered_sources is None:
@@ -87,25 +125,19 @@ def diff(seed: str, findings: list, modules=None, covered_sources: set = None) -
 
     prev = load(seed)
     if not prev:
-        save(seed, findings, modules, covered_sources)
+        save(seed, findings, modules, covered_sources, budget)
+        return []
+
+    # Incomparable run (different module set, a smaller budget, or an older
+    # snapshot format): re-baseline SILENTLY. A "reset" entry here would be a
+    # note about our instrumentation, and on a run with nothing to compare it is
+    # just noise - the honest thing is to say nothing about the subject at all.
+    if not comparable(prev, modules, budget):
+        save(seed, findings, modules, covered_sources, budget)
         return []
 
     before = prev.get("items") or {}
     prev_covered = set(prev.get("covered") or [])
-
-    # v1 snapshots had no coverage info - fall back to module-list comparison
-    # to avoid flooding with false VANISHEDs on first run after the upgrade
-    if prev.get("version", 1) < SNAPSHOT_VERSION and not prev_covered:
-        prev_modules = prev.get("modules")
-        if modules and prev_modules and sorted(modules) != list(prev_modules):
-            save(seed, findings, modules, covered_sources)
-            return [Finding(
-                kind="signal", source="scrub-map",
-                title="timeline reset (snapshot upgraded to v2)",
-                url="",
-                snippet="snapshot upgraded to per-source coverage tracking; "
-                        "re-baselining now - no add/remove claims this run",
-                tier=3, data={"class": "scrub", "change": "reset"})]
 
     now = {_key(f): f for f in findings}
     out = []
@@ -114,9 +146,10 @@ def diff(seed: str, findings: list, modules=None, covered_sources: set = None) -
     for k, item in before.items():
         if k in now:
             continue
-        # Only claim VANISHED if this source+seed was actually re-checked
+        # Only claim VANISHED if this source+seed was actually re-checked, then
+        # AND now. Coverage last run is what makes the "was present" half real.
         item_cov = (item.get("source") or "?") + "|" + (item.get("seed") or "").strip().lower()
-        if item_cov not in covered_sources:
+        if item_cov not in covered_sources or item_cov not in prev_covered:
             # Source was not re-probed - absence is about method, not the subject
             continue
         out.append(Finding(
@@ -139,5 +172,5 @@ def diff(seed: str, findings: list, modules=None, covered_sources: set = None) -
                 data={"class": "scrub", "change": "added",
                       "source": f.source, "seed": f.seed}))
 
-    save(seed, findings, modules, covered_sources)
+    save(seed, findings, modules, covered_sources, budget)
     return out

@@ -14,6 +14,7 @@ Rules:
 """
 
 from __future__ import annotations
+import re
 from .models import Finding
 
 SOCIAL = {
@@ -45,6 +46,29 @@ CREATIVE = {
 def _cls(f):
     return str((f.data or {}).get("class") or "")
 
+def _norm_handle(v: str) -> str:
+    return str(v or "").strip().lstrip("@").lower()
+
+def _known_handles(fs, seed: str, seed_type: str) -> set:
+    """Every handle this run actually saw, so a display name that is only the
+    handle echoed back can be shown as a handle instead of as a full name (#34).
+    Platforms that have no real display name return the login as the display
+    name (GitHub's p-name fallback, Bluesky's displayName, Mastodon's
+    display_name), which used to render as 'FULL NAME: subject42'."""
+    out = set()
+    if str(seed_type or "").strip().lower() == "handle":
+        out.add(_norm_handle(seed))
+    for f in fs:
+        if f.kind != "account":
+            continue
+        h = str((f.data or {}).get("handle") or "").strip()
+        if not h and ":" in (f.title or ""):
+            h = f.title.split(":", 1)[1].strip()
+        if h:
+            out.add(_norm_handle(h))
+    out.discard("")
+    return out
+
 def _val(f):
     return str((f.data or {}).get("value") or "").strip()
 
@@ -73,15 +97,23 @@ def build(result) -> dict:
     corr = corroborate(fs, seed)
 
     names, seen_n = [], set()
+    handles, seen_h = [], set()
+    known_handles = _known_handles(fs, seed, getattr(result, "seed_type", ""))
     for f in corr["facts"]:
         if f["class"] == "name" and f["count"] >= 1:
             v = f["value"]
             badge = " ✓✓" if f["corroborated"] else ""
+            srcs = ", ".join(f["sources"][:3])
+            url = f["urls"][0] if f["urls"] else ""
+            # A "name" that is byte-for-byte a handle is not a name.
+            if _norm_handle(v) in known_handles:
+                if _norm_handle(v) not in seen_h:
+                    seen_h.add(_norm_handle(v))
+                    handles.append((v + "  [handle]  [" + srcs + "]", url))
+                continue
             if v.lower() not in seen_n:
                 seen_n.add(v.lower())
-                srcs = ", ".join(f["sources"][:3])
-                label = v + badge + "  [" + srcs + "]"
-                names.append((label, f["urls"][0] if f["urls"] else ""))
+                names.append((v + badge + "  [" + srcs + "]", url))
 
     role = []
     for f in fs:
@@ -285,6 +317,7 @@ def build(result) -> dict:
 
     return {
         "name":       names,
+        "handle":     handles,
         "role":       role,
         "emails":     emails,
         "phone":      phones,

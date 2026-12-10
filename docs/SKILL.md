@@ -8,7 +8,7 @@ Run EVERY module against the operator's real identifier **and** a provably-fake 
 `Zzq998877Nonexistent4412`, handle `zzq998877nonexistent4412xq`).
 - Real returns data AND fake returns 0/absent  -> the module discriminates. Wire it.
 - Both return "results"                        -> FABRICATION. Kill it (gosearch 10000 cap,
-  findme templated URLs, proxynova Comb prefix search, ORCID/Harshana namesake).
+  findme templated URLs, proxynova Comb prefix search, ORCID/ashana namesake).
 - Both return the same wall/403/429            -> no discrimination possible. Rule out, say why.
 
 ## Fabrication classes found (all live, all with evidence)
@@ -18,7 +18,7 @@ Run EVERY module against the operator's real identifier **and** a provably-fake 
    asteroid (9793 Torvalds), a hill (Torvaldsnakken). Only confirm when the label == seed AND
    the description names a human; everything else is a candidate at ~0.3.
 3. **Namesake from a derived name** — a record fetched for a name that came from the cascade
-   is a STRANGER until corroborated. "Harshana Rajakaruna" is not the operator.
+   is a STRANGER until corroborated. "ashana Rajakaruna" is not the operator.
 4. **A handle is not a person** — HF/Lichess `torvalds` users include strangers ("Hemant",
    "Bern"). Handle-seeded name/geo needs >=2 independent sources agreeing to confirm.
 5. **Nav furniture as profile links** — GitHub why-github/trust-center/learn.github.com.

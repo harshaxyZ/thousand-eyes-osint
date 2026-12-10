@@ -15,6 +15,12 @@ curl -fsSL https://raw.githubusercontent.com/harshaxyZ/thousand-eyes-osint/main/
 thousand-eyes
 ```
 
+The installer installs every arm this file advertises - `phonenumbers` (phone), `ddgs`
+(web search / dorking), `sherlock-project` + `maigret` (the other two username datasets),
+`numpy` (banner) and `user-scanner` (email registration vectors) - prints which arms are
+live, and ends with the exact next command to run. Nothing is left as a dead arm on a
+fresh install.
+
 ## What is verified working, and what is not
 
 Measured on 2026-11-14 against the operator's own identity and a provably-fake control.
@@ -78,7 +84,7 @@ thousand-eyes you@example.com --deep   # 900s budget
 thousand-eyes yourhandle --handle
 thousand-eyes your-domain --domain
 thousand-eyes "Jane Doe" --name
-thousand-eyes --password 'hunter2'     # k-anonymity, never uploaded
+thousand-eyes --password               # hidden prompt, k-anonymity, never uploaded
 thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 ```
 
@@ -104,8 +110,8 @@ thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 ```bash
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q    # 65 passed
+python -m venv .venv && .venv/bin/pip install -e ".[dev,full]"   # full = the arms install.sh installs
+.venv/bin/python -m pytest -q    # 94 passed
 ```
 
 MIT.

@@ -1,6 +1,6 @@
 """Bluesky actor search by NAME - keyless name -> handle pivot.
 
-Measured 2026-11-14: api.bsky.app/xrpc/app.bsky.actor.searchActors?q=harsha
+Measured 2026-11-14: api.bsky.app/xrpc/app.bsky.actor.searchActors?q=asha
 returns 200 with an actors[] array carrying handle, displayName and did.
 The bsky.social appview host returns 401 for the same call, so api.bsky.app is
 the working host and is the only one cited.
@@ -32,8 +32,8 @@ async def bluesky_name(client: Client, seed: str) -> ModuleResult:
         blob = (handle + " " + display).lower()
         if tokens and not all(t in blob for t in tokens):
             continue
-        # A NAME match is not an identity match: searching "Harsha N" returns a
-        # podcast, a couple's account and unrelated Harshas. This is a candidate
+        # A NAME match is not an identity match: searching "Asha N" returns a
+        # podcast, a couple's account and unrelated ashas. This is a candidate
         # to check by hand, reported at handle_only - never a confirmed account.
         out.append(Finding(
             kind="account", source="bluesky_name",

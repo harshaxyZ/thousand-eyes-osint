@@ -6,7 +6,7 @@ Measured 2026-11-14 with a negative control:
 
 The echo is the trap: Naver repeats the query in its own furniture, so "the page contains
 the word" proves nothing. Only an external result anchor counts, and the result must carry
-the seed itself - the real query produced github.com/harshaxyZ and an article about a
+the seed itself - the real query produced github.com/subject42 and an article about a
 different company called "BuildNow", which the token check rejects.
 """
 
@@ -27,6 +27,14 @@ def _clean(t: str) -> str:
     return re.sub(r"<[^>]+>", "", t).replace("&amp;", "&").strip()
 
 
+def _skeleton(s: str) -> str:
+    """Alphanumeric skeleton with any scheme dropped, so a URL and the breadcrumb Naver
+    renders for it compare equal: 'https://github.com/handle' and 'github.com\u203ahandle'
+    both -> 'githubcomhandle'."""
+    s = re.sub(r"^[a-z]+://", "", str(s or "").strip().lower())
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
 async def naver(client: Client, seed: str) -> ModuleResult:
     try:
         resp = await client.get(NAVER, params={"query": seed}, cache=False, timeout=25.0)
@@ -44,12 +52,12 @@ async def naver(client: Client, seed: str) -> ModuleResult:
     raw_needle = seed.lower().lstrip("@")
     tokens = [t for t in re.split(r"[^a-z0-9]+", raw_needle) if len(t) >= 4 and t not in ("www", "com", "net", "org")]
 
-    # ATTRIBUTION RULE. A shared common word is not the subject: querying "Harsha"
-    # returned Harsha Patel MD, Nimmi Harshan, a Preply tutor - 24 strangers, all
+    # ATTRIBUTION RULE. A shared common word is not the subject: querying "asha"
+    # returned asha Patel MD, Nimmi ashan, a Preply tutor - 24 strangers, all
     # "matching" on the 6-char given name. So a match must be specific:
     #   - >= 2 meaningful tokens (a full name): the blob must contain ALL of them;
     #   - exactly 1 token: it must be DISTINCTIVE (>=8 chars or carries a digit),
-    #     so "webuildnow" / "subject12345" qualify but a bare "harsha" does not.
+    #     so "webuildnow" / "subject42" qualify but a bare "asha" does not.
     def _distinctive(t: str) -> bool:
         return len(t) >= 8 or any(c.isdigit() for c in t)
 
@@ -85,18 +93,24 @@ async def naver(client: Client, seed: str) -> ModuleResult:
         _t = title.strip().rstrip("/")
         _r = raw.strip().rstrip("/")
         _host = host[4:] if host.startswith("www.") else host
-        if (not _t or _t == _r or _t == _r.replace("https://", "").replace("http://", "")
+        # Compare the SKELETON, not the raw strings: Naver renders the shortcut breadcrumbed
+        # as 'github.com\u203ahandle', which is neither the URL nor equal to it, so a string
+        # comparison let the chip through as a "mention" (#31).
+        if (not _t or _skeleton(_t) == _skeleton(_r) or _skeleton(_t) == _skeleton(_host)
                 or (seed_domain and _host == seed_domain)):
             continue
-        blob = (title + " " + raw).lower()
-        if not _matched(blob):
+        # ANCHOR-TEXT RULE (#31): the seed has to appear in the anchor TEXT the engine showed,
+        # not merely inside the URL it points at. Matching title+URL meant an echoed query
+        # ('github.com\u203a<handle>') counted as a third party mentioning the seed - a mention
+        # finding with no third party in it, at confidence 1.0.
+        if not _matched(title.lower()):
             continue
         if raw in seen:
             continue
         seen.add(raw)
         out.append(Finding(kind="exposure", source="naver",
                            title="mention: " + (title or host[:50]), url=raw,
-                           snippet="Naver result for the query", tier=3,
+                           snippet="anchor text: " + title, tier=3,
                            data={"class": "webmention", "engine": "naver"}))
         if len(out) >= 10:
             break

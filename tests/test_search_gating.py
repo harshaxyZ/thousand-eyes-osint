@@ -16,7 +16,7 @@ def test_dork_relevance_gate_drops_furniture():
     render as a dork hit. Control: a result that DOES carry the seed survives."""
     from thousand_eyes.modules import search_arm as sa
 
-    seed = "subject12345"
+    seed = "subject42"
 
     class FakeClient:
         async def get(self, url, params=None, cache=True, timeout=None):
@@ -67,8 +67,8 @@ def test_candidate_dedup_and_handle_extraction():
         return Finding(kind="account", source=source, title=title, url=url,
                        snippet="", tier=3, confidence=conf, evidence="handle_only", data={})
 
-    fs = [mk("wmn", "GitHub : harshaxyz"),
-          mk("maigret", "GitHub : harshaxyz"),          # same platform+handle -> dedup
+    fs = [mk("wmn", "GitHub : subject42"),
+          mk("maigret", "GitHub : subject42"),          # same platform+handle -> dedup
           mk("sherlock", "Reddit : someuser")]         # different handle -> kept
     class R:
         pass

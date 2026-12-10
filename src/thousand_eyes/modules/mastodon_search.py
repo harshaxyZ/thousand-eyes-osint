@@ -1,6 +1,6 @@
 """Mastodon account search by NAME - keyless, federated.
 
-Measured 2026-11-14: mastodon.social/api/v2/search?q=harsha&type=accounts
+Measured 2026-11-14: mastodon.social/api/v2/search?q=asha&type=accounts
 returns 200 with accounts[] carrying username, acct, display_name and avatar.
 That is a name -> handle pivot, the same class as bluesky_name, and it reaches
 the fediverse where most username tools never look.

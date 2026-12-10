@@ -143,16 +143,16 @@ def test_ransomware_public_mail_guard():
 def test_derive_next_is_bounded_and_typed():
     from thousand_eyes.engine import derive_next
     from thousand_eyes.models import Finding
-    fs = [Finding(kind="identity", source="gh", title="n", data={"class": "name", "value": "Harsha N"}),
+    fs = [Finding(kind="identity", source="gh", title="n", data={"class": "name", "value": "Asha N"}),
           Finding(kind="identity", source="gh", title="n2", data={"class": "name", "value": "Someone Else"})]
-    out = derive_next("subject12345@gmail.com", "email", fs)
+    out = derive_next("subject42@example.com", "email", fs)
     assert len(out) <= 4, out
     types = {t for _v, t, _s in out}
     assert types <= {"handle", "name", "domain"}
     assert out[0][1] == "handle"
     # the email local part is NOT speculative; a lattice name-variant IS
     flags = {(v, t): sp for v, t, sp in out}
-    assert flags[("subject12345", "handle")] is False
+    assert flags[("subject42", "handle")] is False
 
 
 @pytest.mark.asyncio
@@ -247,7 +247,7 @@ async def test_handle_seed_identity_needs_two_sources():
 
 @pytest.mark.asyncio
 async def test_records_from_a_derived_name_are_namesakes():
-    """'Harshana Rajakaruna' must never be presented as the subject. A record
+    """'ashana Rajakaruna' must never be presented as the subject. A record
     fetched for a derived name is a namesake until corroborated."""
     import thousand_eyes.engine as E
     from thousand_eyes.registry import ModuleSpec
@@ -410,13 +410,13 @@ def test_ledger_verify_catches_a_single_tampered_snippet(tmp_path):
 
 @pytest.mark.asyncio
 async def test_naver_does_not_report_namesakes_on_a_common_name():
-    """Regression: searching a common given name returned 24 strangers (Harsha Patel
-    MD, Nimmi Harshan, a Preply tutor) as 'mentions' at 1.00. A single common token
+    """Regression: searching a common given name returned 24 strangers (asha Patel
+    MD, Nimmi ashan, a Preply tutor) as 'mentions' at 1.00. A single common token
     must NEVER attribute a result, and a full name must match ALL its tokens."""
     from thousand_eyes.modules import naver
 
     body = "".join(
-        '<a href="https://github.com/harsha-%d">Harsha person %d</a>' % (i, i)
+        '<a href="https://github.com/asha-%d">asha person %d</a>' % (i, i)
         for i in range(5)
     )
 
@@ -428,7 +428,7 @@ async def test_naver_does_not_report_namesakes_on_a_common_name():
         async def get(self, url, params=None, **kw): return FakeResp()
 
     # single common token -> honest gap, zero findings
-    r = await naver(FakeClient(), "Harsha")
+    r = await naver(FakeClient(), "asha")
     assert r.findings == [], "a common name must not produce 'mention' findings"
     assert r.error and "cannot be attributed" in r.error
 
@@ -448,8 +448,8 @@ async def test_naver_does_not_report_namesakes_on_a_common_name():
 
 @pytest.mark.asyncio
 async def test_speculative_handle_accounts_are_downgraded(monkeypatch, tmp_path):
-    """LEAD-35 regression: a handle guessed from the name lattice ("harshan" from
-    "Harsha N") is a DIFFERENT person until corroborated. Its accounts must read
+    """LEAD-35 regression: a handle guessed from the name lattice ("ashan" from
+    "Asha N") is a DIFFERENT person until corroborated. Its accounts must read
     handle_only, never 1.0 as the subject's - while the email local-part (the
     subject's own identifier) stays confirmed."""
     import os as _os
@@ -473,25 +473,25 @@ async def test_speculative_handle_accounts_are_downgraded(monkeypatch, tmp_path)
             data={"platform": "gitlab", "constellation": ["wmn"]})])
 
     async def fake_github(client, seed):
-        if seed.lower().startswith("harsha"):
+        if seed.lower().startswith("asha"):
             return ModuleResult(findings=[Finding(
-                kind="identity", source="github", title="name", snippet="name=Harsha N",
+                kind="identity", source="github", title="name", snippet="name=Asha N",
                 tier=1, confidence=1.0, evidence="body_named",
-                data={"class": "name", "value": "Harsha N"})])
+                data={"class": "name", "value": "Asha N"})])
         return ModuleResult()
 
     original = E.MODULES
     E.MODULES = [ModuleSpec("github", ("email", "handle"), fake_github, "account", weight=1),
                  ModuleSpec("wmn", ("handle",), fake_wmn, "account", weight=5)]
     try:
-        res = await E.Engine(quiet=True, ghost=False, depth=2).run("subject12345@gmail.com", "email")
+        res = await E.Engine(quiet=True, ghost=False, depth=2).run("subject42@example.com", "email")
     finally:
         E.MODULES = original
 
     accts = {str(f.seed): f for f in res.findings if f.kind == "account"}
-    assert "subject12345" in accts, "the email local-part handle must run"
-    assert accts["subject12345"].confidence >= 0.9, "the subject's own handle stays confirmed"
-    for h in ("harshan", "subject_n", "subject.n"):
+    assert "subject42" in accts, "the email local-part handle must run"
+    assert accts["subject42"].confidence >= 0.9, "the subject's own handle stays confirmed"
+    for h in ("ashan", "asha_n", "asha.n"):
         if h in accts:
             assert accts[h].confidence <= 0.35, h + " is a lattice guess, must be downgraded"
             assert "speculative" in (accts[h].data.get("attribution") or "")
@@ -499,27 +499,27 @@ async def test_speculative_handle_accounts_are_downgraded(monkeypatch, tmp_path)
 
 @pytest.mark.asyncio
 async def test_name_search_accounts_are_candidates_not_confirmations():
-    """LEAD-36 regression: searching a NAME returns namesakes ("Harsha N" ->
-    Harshaneeyam Podcast, 'Harsh and Suhana', an ex-Nokia engineer). A name match
+    """LEAD-36 regression: searching a NAME returns namesakes ("Asha N" ->
+    ashaneeyam Podcast, 'Harsh and Suhana', an ex-Nokia engineer). A name match
     is a candidate to check by hand, never a confirmed account at 1.0."""
     from thousand_eyes.modules import bluesky_name, mastodon_search
 
     class BskyClient:
         async def get_json(self, url, params=None, **kw):
             return {"actors": [
-                {"handle": "subjectneeyam.bsky.social", "displayName": "Harshaneeyam Podcast"},
-                {"handle": "harshandsuhana.bsky.social", "displayName": "Harsh and Suhana"},
+                {"handle": "ashaneeyam.bsky.social", "displayName": "ashaneeyam Podcast"},
+                {"handle": "ashandsuhana.bsky.social", "displayName": "Harsh and Suhana"},
             ]}
 
     class MastClient:
         async def get_json(self, url, params=None, **kw):
             return {"accounts": [
-                {"acct": "subject.codes", "display_name": "harsha"},
+                {"acct": "asha.codes", "display_name": "asha"},
             ]}
 
     for mod, client, needle in [(bluesky_name, BskyClient(), "bsky"),
                                 (mastodon_search, MastClient(), "mastodon")]:
-        r = await mod(client, "Harsha N")
+        r = await mod(client, "Asha N")
         assert r.findings, needle + " should surface candidates"
         for f in r.findings:
             assert f.confidence <= 0.35, needle + " name match must not confirm at 1.0"
@@ -530,7 +530,7 @@ async def test_name_search_accounts_are_candidates_not_confirmations():
 
 @pytest.mark.asyncio
 async def test_record_arm_bare_name_is_namesake_not_confirmation():
-    """Regression (2026-11-14): querying the bare name 'Harsha' returned 14 high-confidence
+    """Regression (2026-11-14): querying the bare name 'asha' returned 14 high-confidence
     records - 11 different ORCID academics, a Wikipedia given-name page, unrelated
     companies - all presented as facts about the subject. A record matched only by a
     common name is a NAMESAKE until corroborated: handle_only / 0.35."""
@@ -540,14 +540,14 @@ async def test_record_arm_bare_name_is_namesake_not_confirmation():
         status_code = 200
         def json(self):
             return {"expanded-result": [
-                {"given-names": "Harsha", "family-names": "Hegde", "orcid-id": "0000-1", "institution-name": ["A"]},
-                {"given-names": "Harsha", "family-names": "Ratnani", "orcid-id": "0000-2", "institution-name": ["B"]},
+                {"given-names": "asha", "family-names": "Hegde", "orcid-id": "0000-1", "institution-name": ["A"]},
+                {"given-names": "asha", "family-names": "Ratnani", "orcid-id": "0000-2", "institution-name": ["B"]},
             ]}
 
     class OrcidClient:
         async def get(self, url, params=None, headers=None, **kw): return OrcidResp()
 
-    r = await records.orcid(OrcidClient(), "Harsha")
+    r = await records.orcid(OrcidClient(), "asha")
     assert r.findings, "bare-name ORCID should still surface candidates"
     for f in r.findings:
         assert f.confidence <= 0.35 and f.evidence == "handle_only", "bare-name ORCID must not confirm"
@@ -555,11 +555,11 @@ async def test_record_arm_bare_name_is_namesake_not_confirmation():
 
     class GleifClient:
         async def get_json(self, url, params=None, **kw):
-            return {"data": [{"id": "LEI-X", "attributes": {"entity": {"legalName": {"name": "HARSHA HOTELS AND RESORTS"}}}}]}
+            return {"data": [{"id": "LEI-X", "attributes": {"entity": {"legalName": {"name": "asha HOTELS AND RESORTS"}}}}]}
 
-    rg = await records.gleif(GleifClient(), "Harsha")
+    rg = await records.gleif(GleifClient(), "asha")
     for f in rg.findings:
-        assert f.confidence <= 0.35 and f.evidence == "handle_only", "a company named 'HARSHA...' is not the person"
+        assert f.confidence <= 0.35 and f.evidence == "handle_only", "a company named 'asha...' is not the person"
 
     # control: a full-name match is still SURFACED, but a name is never an identity -
     # even an exact full-name ORCID hit is a candidate to verify (0.35), not a confirmed
@@ -587,10 +587,10 @@ async def test_watchlist_and_courtlistener_never_confirm_a_name_only_hit():
 
     class OSClient:
         async def get_json(self, url, params=None, **kw):
-            return {"results": [{"id": "Q1", "caption": "Harsha Hegde", "schema": "Person",
-                                 "properties": {"name": ["Harsha Hegde"]}}]}
+            return {"results": [{"id": "Q1", "caption": "asha Hegde", "schema": "Person",
+                                 "properties": {"name": ["asha Hegde"]}}]}
 
-    ro = await records.opensanctions(OSClient(), "Harsha")
+    ro = await records.opensanctions(OSClient(), "asha")
     assert ro.findings
     for f in ro.findings:
         assert f.confidence <= 0.35 and f.evidence == "handle_only", "a bare-name watchlist hit must not confirm"
@@ -599,13 +599,13 @@ async def test_watchlist_and_courtlistener_never_confirm_a_name_only_hit():
     class CLResp:
         status_code = 200
         def json(self):
-            return {"results": [{"caseName": "Smith v. Harsha", "court": "ca9",
+            return {"results": [{"caseName": "Smith v. asha", "court": "ca9",
                                  "dateFiled": "2020-01-01", "absolute_url": "/opinion/1/"}]}
 
     class CLClient:
         async def get(self, url, params=None, headers=None, **kw): return CLResp()
 
-    rc = await records.courtlistener(CLClient(), "Harsha")
+    rc = await records.courtlistener(CLClient(), "asha")
     assert rc.findings
     for f in rc.findings:
         assert f.confidence <= 0.35 and f.evidence == "handle_only", "a text-mention case must not confirm a party"
@@ -662,19 +662,19 @@ async def test_gleif_domain_seed_keeps_company_but_name_seed_downgrades():
     """Over-suppression guard: the namesake fix must NOT kill legitimate
     domain->company records. GLEIF is seeded by both name and domain. A company
     matching the operator's OWN domain (webuildnow.in) is a real record; the SAME
-    company name matched from a bare person-name seed ('Harsha') is a namesake."""
+    company name matched from a bare person-name seed ('asha') is a namesake."""
     from thousand_eyes.modules import records
 
     class GleifClient:
         async def get_json(self, url, params=None, **kw):
-            return {"data": [{"id": "LEI-1", "attributes": {"entity": {"legalName": {"name": "HARSHA HOTELS"}}}}]}
+            return {"data": [{"id": "LEI-1", "attributes": {"entity": {"legalName": {"name": "asha HOTELS"}}}}]}
 
     # domain seed: the company is the operator's own entity -> confirmed record (default 1.0)
-    rd = await records.gleif(GleifClient(), "harsha.com")
+    rd = await records.gleif(GleifClient(), "asha.com")
     assert rd.findings and rd.findings[0].confidence >= 0.9, "a domain->company record must stay confirmed"
 
     # name seed: the same company merely shares a word -> candidate, not the subject
-    rn = await records.gleif(GleifClient(), "Harsha")
+    rn = await records.gleif(GleifClient(), "asha")
     assert rn.findings
     for f in rn.findings:
         assert f.confidence <= 0.35 and f.evidence == "handle_only", "a company matching a bare name is a namesake"
@@ -742,11 +742,11 @@ def test_dot_connector_never_uses_mail_domain_as_handle():
     would both read as 'handle gmail.com'. The connector must link on the registration
     EMAIL (so only the SAME email groups) and never on a bare mail domain."""
     from thousand_eyes.score import correlate
-    same = [Finding(kind="account", source="user-scanner", title="Pinterest: subject12345@gmail.com", data={"platform": "Pinterest"}),
-            Finding(kind="account", source="user-scanner", title="Instagram: subject12345@gmail.com", data={"platform": "Instagram"})]
+    same = [Finding(kind="account", source="user-scanner", title="Pinterest: subject42@example.com", data={"platform": "Pinterest"}),
+            Finding(kind="account", source="user-scanner", title="Instagram: subject42@example.com", data={"platform": "Instagram"})]
     r = correlate(same)
     assert all(l["value"] != "gmail.com" for l in r["links"]), "a mail domain is not a handle"
-    assert any("subject12345@gmail.com" in l["value"] for l in r["links"]), "same email should link"
+    assert any("subject42@example.com" in l["value"] for l in r["links"]), "same email should link"
     diff = [Finding(kind="account", source="user-scanner", title="Pinterest: alice@gmail.com", data={"platform": "Pinterest"}),
             Finding(kind="account", source="user-scanner", title="Figma: bob@gmail.com", data={"platform": "Figma"})]
     assert not correlate(diff)["links"], "two different gmail users must not be linked"
@@ -788,17 +788,17 @@ async def test_handle_seed_downgrades_employer_url_bio_too():
 def test_derive_next_marks_low_confidence_names_speculative():
     """Defect seen live: derive_next promoted ANY class=='name' value to a NON-speculative
     seed - including a name at 0.35/handle_only that the tool itself labelled 'may be a
-    different person'. A reused-handle account's display name (e.g. chess.com's 'Harshan
+    different person'. A reused-handle account's display name (e.g. chess.com's 'ashan
     Eppurath') then became a trusted lead the cascade pivoted around. A sub-threshold name
     is a guess and must be promoted speculative (subtree treated as namesake-possible)."""
     from thousand_eyes.engine import derive_next
     lo = Finding(kind="identity", source="chess.com", title="real name", confidence=0.35,
-                 evidence="handle_only", data={"class": "name", "value": "Harshan Eppurath"})
+                 evidence="handle_only", data={"class": "name", "value": "ashan Eppurath"})
     o = derive_next("x@example.com", "email", [lo])
     names = [t for t in o if t[1] == "name"]
     assert names and all(t[2] is True for t in names), "0.35 name must be speculative"
     hi = Finding(kind="identity", source="github", title="commit author", confidence=1.0,
-                 evidence="body_named", data={"class": "name", "value": "Harsha N"})
+                 evidence="body_named", data={"class": "name", "value": "Asha N"})
     oh = [t for t in derive_next("x@example.com", "email", [hi]) if t[1] == "name"]
     assert oh and all(t[2] is False for t in oh), "1.0 name must stay non-speculative"
 
@@ -1146,7 +1146,7 @@ def test_password_seed_never_leaks_into_outputs():
         assert "hunter2SECRET" not in open(p).read(), "password must not appear in HTML dossier"
 
     # control: a non-password seed is still shown (no over-masking)
-    assert _seed_label(ScanResult(seed="subject12345@gmail.com", seed_type="email")) == "subject12345@gmail.com"
+    assert _seed_label(ScanResult(seed="subject42@example.com", seed_type="email")) == "subject42@example.com"
 
 
 def test_correlate_shared_name_strength_is_weakest_contributor():
@@ -1183,7 +1183,7 @@ def test_correlate_shared_name_strength_is_weakest_contributor():
 async def test_name_arm_caps_exposure_too():
     """Defect #22: the name-seed invariant capped record/account/identity but let kind='exposure'
     at 1.0 through. On a bare name, an exposure finding (SEC filing mention, search hit) is a TOKEN
-    match - 'Harsha' appears in a filing that could be any of a million Harshas - never the subject.
+    match - 'asha' appears in a filing that could be any of a million ashas - never the subject.
     The modules self-cap today, but the engine backstop must cover exposure too."""
     import thousand_eyes.engine as E
     from thousand_eyes.registry import ModuleSpec
@@ -1271,7 +1271,7 @@ async def test_ghost_key_splits_existence_from_absence(monkeypatch, tmp_path):
     import thousand_eyes.engine as E
     # Same clobber vector as LEAD-35: the real Engine.run() writes a scrub-map
     # snapshot keyed on the seed; fake specs would leave a 1-module snapshot
-    # behind for subject12345@gmail.com. Isolate the store.
+    # behind for subject42@example.com. Isolate the store.
     from thousand_eyes import snapshots as _snaps
     monkeypatch.setattr(_snaps, "_path", lambda seed: str(tmp_path / "snap.json"))
     from thousand_eyes.registry import ModuleSpec
@@ -1296,7 +1296,7 @@ async def test_ghost_key_splits_existence_from_absence(monkeypatch, tmp_path):
             E.MODULES = orig
 
     # (A) existence fabrication for the decoy -> real fabricated claim dropped
-    r = await run("subject12345@gmail.com", "email", [ModuleSpec("gosearch", ("email",), fabricator, "breach")])
+    r = await run("subject42@example.com", "email", [ModuleSpec("gosearch", ("email",), fabricator, "breach")])
     assert not [f for f in r.findings if f.source == "gosearch"], \
         "existence-kind fabrication must be filtered (safety net)"
     # (B) absence signal for the decoy -> real posture finding survives
@@ -1383,7 +1383,7 @@ def test_dossier_href_scheme_allowlist():
         h = build(bad)
         assert "href='javascript:" not in h and "href='data:" not in h and "href='vbscript:" not in h, \
             f"dangerous scheme {bad} survived into dossier href"
-    assert "github.com/harshaxyZ" in build("https://github.com/harshaxyZ"), "a legit https link must be kept"
+    assert "github.com/subject42" in build("https://github.com/subject42"), "a legit https link must be kept"
 
 
 def test_html_body_strips_control_bytes():
@@ -1556,7 +1556,7 @@ def test_osc8_link_allowlist_rejects_non_http():
     plain = _link("clickme", "javascript:alert(1)")
     assert "8;;" not in plain, "javascript: URL must not become a hyperlink: " + repr(plain)
     assert plain == "clickme"
-    with_ok = _link("subject1218_", "https://" + "a")
+    with_ok = _link("subject43_", "https://" + "a")
     assert "8;;" in with_ok, "an https URL should wrap in OSC-8"
 
 
@@ -1948,7 +1948,7 @@ def test_detect_recognizes_phone_vs_email():
     assert detect("+14155552671") == "phone"
     assert detect("+44 20 7946 0958") == "phone"
     assert detect("me@example.org") == "email"
-    assert detect("subject1218") == "handle"
+    assert detect("subject43") == "handle"
 
 
 def test_identity_graph_nodes_edges_and_candidates():
@@ -1982,3 +1982,131 @@ def test_identity_graph_nodes_edges_and_candidates():
     # every edge has evidence + confidence stated
     for e in g["edges"]:
         assert "evidence" in e and "confidence" in e and "rel" in e
+
+
+# ---------------------------------------------------------------------------
+# v19 honesty pass. Each test below failed against HEAD before its patch.
+# ---------------------------------------------------------------------------
+
+def test_naver_breadcrumb_chip_is_not_a_mention():
+    """#31: Naver's shortcut renders as an <a> whose LABEL is the URL breadcrumbed with a
+    '›' ('github.com›handle'), which is neither equal to the URL nor a title - so the #30
+    string comparison let it through and the tool reported 'mention: github.com›handle'
+    at confidence 1.0 with the snippet 'Naver result for the query'. Two rules now hold:
+    a URL-shaped anchor text is furniture, and the seed must appear in the ANCHOR TEXT,
+    not just in the href."""
+    import asyncio
+    import importlib
+    naver_mod = importlib.import_module("thousand_eyes.modules.naver")
+
+    seed = "subject42"
+    body = (
+        '<a href="https://github.com/' + seed + '">github.com\u203a' + seed + '</a>'
+        # a real third-party page about the seed: titled, not a URL echo
+        '<a href="https://dev.to/someone/' + seed + '-writeup">A writeup about ' + seed + '</a>'
+        # a page whose href carries the seed but whose anchor text does not
+        '<a href="https://example.org/' + seed + '.html">Unrelated headline</a>'
+    )
+
+    class FakeResp:
+        status_code = 200
+        text = body
+
+    class FakeClient:
+        async def get(self, url, params=None, cache=True, timeout=None):
+            return FakeResp()
+
+    r = asyncio.run(naver_mod.naver(FakeClient(), seed))
+    urls = [f.url for f in r.findings]
+    assert "https://github.com/" + seed not in urls, "URL-echo chip leaked as a mention: " + str(urls)
+    assert "https://example.org/" + seed + ".html" not in urls, \
+        "the seed must be in the anchor TEXT, not only in the href: " + str(urls)
+    assert "https://dev.to/someone/" + seed + "-writeup" in urls, \
+        "a titled third-party result about the seed must survive: " + str(urls)
+    # the snippet must be the evidence that was actually read, not a placeholder
+    real = [f for f in r.findings if f.url.endswith("-writeup")][0]
+    assert seed in real.snippet and real.snippet != "Naver result for the query"
+
+
+def test_scrub_map_rebaselines_when_budget_shrinks(tmp_path, monkeypatch):
+    """#32: a --quick run after a --deep run reported 'VANISHED since last run' for accounts
+    that still exist, because the shorter run simply never reached those hosts. A snapshot
+    taken with a smaller budget (or a different module set) is now re-baselined silently."""
+    from thousand_eyes import snapshots
+    monkeypatch.setattr(snapshots, "_path", lambda seed: str(tmp_path / "snap.json"))
+    a = [Finding(kind="account", source="wmn", title="HackerRank: subject42", url="u", seed="subject42")]
+    snapshots.save("subject42", a, ["wmn", "sherlock"], budget=900.0)
+
+    out = snapshots.diff("subject42", [], ["wmn", "sherlock"],
+                         covered_sources={"wmn|subject42"}, budget=45.0)
+    assert not any("VANISHED" in (f.title or "") for f in out), \
+        "a smaller budget must not produce VANISHED: " + str([f.title for f in out])
+    assert out == [], "the reset must be silent, not a 'timeline reset' finding: " + str([f.title for f in out])
+
+    # and the re-baseline sticks: the same short run again has nothing to report
+    out2 = snapshots.diff("subject42", [], ["wmn", "sherlock"],
+                          covered_sources={"wmn|subject42"}, budget=45.0)
+    assert out2 == [], "re-baselined snapshot must not resurrect the claim: " + str([f.title for f in out2])
+
+
+def test_scrub_map_still_reports_vanished_on_comparable_runs(tmp_path, monkeypatch):
+    """Positive control for #32: when both runs used the same modules and a comparable
+    budget AND the source was re-checked both times, a real removal is still reported."""
+    from thousand_eyes import snapshots
+    monkeypatch.setattr(snapshots, "_path", lambda seed: str(tmp_path / "snap.json"))
+    a = [Finding(kind="account", source="wmn", title="HackerRank: subject42", url="u", seed="subject42")]
+    snapshots.save("subject42", a, ["wmn", "sherlock"], budget=180.0)
+    out = snapshots.diff("subject42", [], ["wmn", "sherlock"],
+                         covered_sources={"wmn|subject42"}, budget=180.0)
+    assert any("VANISHED" in (f.title or "") for f in out), \
+        "a comparable run must still report a real removal: " + str([f.title for f in out])
+
+
+def test_verdict_copy_names_the_seed_type():
+    """#33: a handle seed opened with the email arm's copy, 'One email address exposed N
+    account(s)'. The verdict must name the identifier that was actually audited."""
+    from thousand_eyes.engine import ScanResult
+    from thousand_eyes.verdict import build
+
+    r = ScanResult(seed="subject42", seed_type="handle")
+    r.findings = [Finding(kind="account", source="wmn", title="GitHub: subject42", url="u",
+                          confidence=1.0, data={"platform": "GitHub", "handle": "subject42"})]
+    v = build(r)
+    assert "handle" in v["paragraph"].lower(), v["paragraph"]
+    assert "email" not in v["paragraph"].lower(), "handle run must not claim an email: " + v["paragraph"]
+
+    # the email arm keeps its own copy
+    r2 = ScanResult(seed="subject42@example.com", seed_type="email")
+    r2.findings = [Finding(kind="account", source="wmn", title="GitHub: subject42", url="u",
+                           confidence=1.0, data={"platform": "GitHub", "handle": "subject42"})]
+    v2 = build(r2)
+    assert "email address" in v2["paragraph"].lower(), v2["paragraph"]
+
+
+def test_dossier_shows_a_handle_as_a_handle_not_a_name():
+    """#34: platforms with no real display name return the login as the display name, and
+    the dossier printed that under FULL NAME. A handle is shown as a handle."""
+    from thousand_eyes.dossier import build
+
+    class R:
+        pass
+    r = R(); r.seed = "subject42"; r.seed_type = "handle"
+    r.findings = [
+        Finding(kind="account", source="github", title="GitHub: subject42",
+                url="https://github.com/subject42", confidence=1.0,
+                data={"platform": "github", "handle": "subject42"}),
+        Finding(kind="identity", source="bluesky", title="Bluesky display name",
+                url="https://bsky.app/profile/subject42", confidence=1.0,
+                data={"class": "name", "value": "subject42"}),
+        Finding(kind="identity", source="github", title="GitHub real name",
+                url="https://github.com/subject42", confidence=1.0,
+                data={"class": "name", "value": "Asha N"}),
+    ]
+    d = build(r)
+    name_labels = [l for l, _u in d["name"]]
+    handle_labels = [l for l, _u in d["handle"]]
+    assert not any("subject42" in l for l in name_labels), \
+        "a handle must never render as a full name: " + str(name_labels)
+    assert any("Asha N" in l for l in name_labels), "a real name must survive: " + str(name_labels)
+    assert any("subject42" in l for l in handle_labels), \
+        "the handle must render in the HANDLE section: " + str(handle_labels)

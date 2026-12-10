@@ -1,6 +1,6 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `cbf28b1`, live-measured 81 passed, **56 modules**, 47 tracked files
+**Status: hardened. HEAD `a2dc174`, live-measured 94 passed, **60 modules**, 66 tracked files
 (assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
 `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
 
@@ -13,18 +13,18 @@ measured gap saying what could not be checked. Two rules above all others:
 - **Fake identity → 0 person-findings.** `zzq998877nonexistent4412@gmail.com` (and the
   fake name / handle / domain) must yield **no record/account/identity at ≥0.6**. This is
   the honesty gate; it caught every fabrication regression this session.
-- **Real identity → signal intact, no over-suppression.** `subject12345@gmail.com` →
+- **Real identity → signal intact, no over-suppression.** `subject42@example.com` →
   ~18 confirmed accounts, `identifiability.score ≈ 38` (a bare-name seed correctly stays
   all-candidates at 0.30–0.35, zero confirmed persons — a name is not an identity).
 
 
 ## PHASE 2 — breach intelligence + reporting (this build)
-Shipped features (all with regression tests, 81 green):
+Shipped features (all with regression tests, 94 green):
 - **Verdict engine** (`verdict.py`): plain-English verdict + "what an attacker could do" + top-3 fixes,
   built ONLY from findings that exist in the run ("fear from facts", never vibe).
 - **Clean findings-only summary** (`print_summary`): verdict + verified footprint as clickable lines +
   top-3. Excludes gap chatter and scrub-map temporal-diff meta-signals (124->48 real footprint).
-- **OSC-8 clickable handles**: `Instagram : subject1218_` — the handle is a real hyperlink; only
+- **OSC-8 clickable handles**: `Instagram : subject43_` — the handle is a real hyperlink; only
   http/https/mailto are ever linked (javascript: can never become a live link).
 - **Hidden password prompt**: `--password` reads via getpass, never argv (no shell history leak).
 - **Breach depth**: leakcheck/xposedornot carry year + data-classes + an explicit `has_password` flag;
@@ -34,6 +34,50 @@ Shipped features (all with regression tests, 81 green):
   each with a two-signal + decoy guard so a "200-for-everyone" page can NEVER fabricate an account.
 - **Speed**: per-module timeout clamped to remaining budget (fixed --quick 45s->57s overrun);
   adaptive wmn sweep uses the full dataset with a self-deadline.
+
+## v19 — the honesty pass that re-checked the ledger (Dec 2026, branch `instinct`)
+
+Every claim below was re-tested against HEAD `a2dc174`, not against this file.
+Four of them were FALSE at HEAD, which is the point: a defect ledger nobody re-runs
+becomes fiction.
+
+**#30 was not fixed at HEAD.** `naver` still emitted `mention: github.com›<handle>` at
+confidence 1.0 with the snippet `Naver result for the query` — the nav chip compared
+unequal to its URL because Naver breadcrumbs it with `›`. Two rules now hold:
+
+31. `naver` compares the alphanumeric SKELETON of anchor text against the URL (so a
+    breadcrumbed chip is furniture) AND requires the seed to appear in the anchor TEXT,
+    not merely in the href. Snippet is now the anchor text that was read. Test:
+    `test_naver_breadcrumb_chip_is_not_a_mention`.
+32. `scrub_map` only diffs COMPARABLE runs: same module set and no smaller a budget
+    (`BUDGET_FLOOR_RATIO`). A `--quick` run after a `--deep` run used to report
+    `VANISHED since last run` for accounts that still exist, because the short run never
+    reached those hosts. Incomparable or older-format snapshots are re-baselined
+    SILENTLY — a removal claim needs coverage in BOTH runs. Tests:
+    `test_scrub_map_rebaselines_when_budget_shrinks`,
+    `test_scrub_map_still_reports_vanished_on_comparable_runs`.
+33. `verdict` copy named the seed: a handle seed opened with "One email address exposed
+    N account(s)" — the email arm's copy, in a run that never touched an email. The
+    verdict now says handle / domain / name / phone, and the breach + enumeration lines
+    follow it. Test: `test_verdict_copy_names_the_seed_type`.
+34. `dossier` printed a handle as a FULL NAME. Platforms with no display name return the
+    login as the display name (GitHub's `p-name` fallback, Bluesky `displayName`,
+    Mastodon `display_name`), and that rendered as a person's name. A value that is a
+    handle this run actually saw now renders in a HANDLE section, never under FULL NAME.
+    Test: `test_dossier_shows_a_handle_as_a_handle_not_a_name`.
+35. `install.sh` installed only httpx + rich, so on a fresh install the phone arm, the
+    search/dork arms and two of the three username datasets were dead and the host sweep
+    ran at WhatsMyName's ~663 hosts instead of the advertised width. It now installs
+    phonenumbers, ddgs, sherlock-project, maigret, numpy and user-scanner, prints each
+    arm's state, counts the verified rules from the installed packages, and ends by
+    printing the exact next command. Same specs live in `pyproject.toml` extras
+    (`sweep`, `search`, `full`).
+36. Docs said 65 tests / 81 tests and 56 modules at a HEAD that no longer existed. Both
+    files now state what the branch measures: 94 tests, 60 modules, 66 tracked files.
+37. Privacy: the email and handles were still in 15+ tracked files,
+    `docs/sample-dossier.html` (the address 16 times) and nine `evidence/seed_*.json`
+    runs. Scrubbed to `subject42@example.com` / `subject42`; LICENSE keeps the real
+    copyright line.
 
 ## The 33 defects found + fixed this session (each has a regression test)
 Every one below was proven (often with the fake-identity control) before the patch, and
@@ -73,7 +117,7 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 27. HTML dossier href scheme allowlist — a scraped url="javascript:/data:..." no longer becomes a stored-XSS link when the dossier is shared.
 28. HTML dossier BODY text kept C0/C1 control bytes (html.escape strips markup but not ESC/BEL/OSC) — the whole assembled document now runs through report._safe() at write time, so the escape-injection guard (#25/#26) also covers the HTML output boundary.
 29. `mail_posture` fabricated "SPF missing - domain spoofable" / "DMARC missing" (tier 1) for a domain that does NOT exist — NXDOMAIN (DoH Status 3) and a failed lookup both have an empty Answer, which the module misread as "exists but misconfigured". Now checks DoH Status: NXDOMAIN/lookup-failure is an honest GAP, never a spoofable finding (same mislabel family as #11 CDN-edge and #12 registrar).
-30. `naver` reported its OWN "did you mean to visit <url>" navigation chip AND the seed's own domain homepage as a `webmention`/exposure finding — the search engine echoing our query, not a third party mentioning the seed (fabricated exposure for a domain that does not exist). Now rejects label==url nav chips and self-domain links: a real mention is a third party with a title, not the URL as its own text.
+30. `naver` reported its OWN "did you mean to visit <url>" navigation chip AND the seed's own domain homepage as a `webmention`/exposure finding — the search engine echoing our query, not a third party mentioning the seed (fabricated exposure for a domain that does not exist). Now rejects label==url nav chips and self-domain links: a real mention is a third party with a title, not the URL as its own text. **NOTE (v19): this fix was INCOMPLETE at HEAD** — it compared the label to the URL as strings, and Naver breadcrumbs the chip (`github.com›<handle>`), so the chip still got through. See #31.
 
 ## Measured surface facts (2026-11, this IP)
 - Keyless HTTP 200: hudsonrock, xposedornot, crt.sh, urlscan, internetdb, keybase, gravatar, arctic-shift.
@@ -92,6 +136,6 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q          # 81 passed
-.venv/bin/python -m thousand_eyes.cli subject12345@gmail.com --budget 200
+.venv/bin/python -m pytest -q          # 94 passed
+.venv/bin/python -m thousand_eyes.cli subject42@example.com --budget 200
 ```
