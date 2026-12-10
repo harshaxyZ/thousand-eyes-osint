@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import pytest
 
 from thousand_eyes.dossier_model import Dossier, Line, Section
-from thousand_eyes.tui import render, theme
+from thousand_eyes.tui import pager, render, theme
 
 
 def L(text, *proofs):
@@ -203,15 +203,16 @@ def test_long_values_wrap_under_the_finding_not_at_column_zero():
     assert body.startswith("   ")
 
 
-def test_the_header_is_a_cover_and_the_proof_total_lives_in_the_footer():
+def test_the_header_is_a_cover_and_the_page_counts_its_links_once():
     d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
     for width in (80, 120):
         doc = render.build(d, width=width, plain=False)
         header = " ".join(ln.text for ln in doc.kinds("meta"))
         assert "1 section" in header and "1 finding" in header
         assert "proof" not in header
-        # the total is still in the document, with the other limits
-        assert "1 proof link" in " ".join(ln.text for ln in doc.kinds("note"))
+        # counted once, in the closing block, not again in the footer
+        assert "proof link" not in " ".join(ln.text for ln in doc.kinds("note"))
+        assert "can be opened and checked" in " ".join(ln.text for ln in doc.kinds("closing"))
 
 
 def test_rules_never_fill_the_last_column():
@@ -369,7 +370,7 @@ def test_the_closing_block_stays_short_on_a_nearly_empty_dossier():
     doc = render.build(d, width=100, plain=True)
     closing = [ln.text for ln in doc.kinds("closing")]
     assert closing == ["1 finding, all from the one address on the cover.",
-                       "Every one of them can be opened and checked."]
+                       "It can be opened and checked."]
     # the block is shorter than the dossier it closes
     assert len(doc.kinds("closing")) <= 4
 
@@ -384,3 +385,41 @@ def test_the_closing_block_never_advises():
     text = " ".join(ln.text for ln in render.build(d, width=100, plain=True).kinds("closing"))
     for word in ("should", "must", "recommend", "risk", "advise", "consider", "careful"):
         assert word not in text.lower()
+
+
+def test_a_single_finding_is_never_called_them():
+    d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    text = " ".join(ln.text for ln in render.build(d, width=100, plain=True).kinds("closing"))
+    assert "them" not in text and "they" not in text
+    assert "It can be opened and checked." in text
+
+
+# -- paging a report taller than the window ---------------------------------
+
+def test_a_short_dossier_is_never_paged():
+    caps = theme.Caps(width=100, height=30, color=True, interactive=True, tty=True)
+    assert pager.needed(29, caps) is False
+    assert pager.needed(31, caps) is True
+
+
+def test_no_pager_without_a_person_at_the_terminal():
+    tall = 400
+    for caps in (theme.Caps(width=100, height=30, color=False, interactive=True, tty=True),
+                 theme.Caps(width=100, height=30, color=True, interactive=True, tty=False),
+                 theme.Caps(width=100, height=30, color=True, interactive=False, tty=True)):
+        assert pager.needed(tall, caps) is False
+
+
+def test_paging_covers_every_line_and_drops_none():
+    for total in (1, 29, 30, 31, 33, 96):
+        per = 29
+        n = pager.pages(total, per)
+        seen = 0
+        for page in range(n):
+            seen += len(range(total)[page * per:(page + 1) * per])
+        assert seen == total
+
+
+def test_the_pager_foot_says_where_you_are():
+    assert pager.FOOT.format(page=1, pages=2).startswith("page 1 of 2")
+    assert "q: quit" in pager.END
