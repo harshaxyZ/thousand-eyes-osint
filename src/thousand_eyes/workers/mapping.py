@@ -1,0 +1,113 @@
+"""Turn a module's findings into claims (with proofs) and leads (for the graph).
+
+This is the one place that decides what a finding MEANS for the dossier. A module
+says "here is a value, from this url, in this body"; the mapping decides which of
+the twelve sections that belongs to, and whether the value is also a lead that
+should be expanded (a handle to sweep, a name to look up, a domain to inspect).
+"""
+
+from __future__ import annotations
+
+import re
+
+from ..identity.claim import Proof
+from ..models import handle_of, platform_of
+
+_COUNTRY = re.compile(r"^[A-Z]{2}$")
+_TZ = re.compile(r"^[A-Za-z]+/[A-Za-z_]+$")
+
+CLASS_FIELD = {
+    "name": "full_name",
+    "phone": "phone",
+    "account": "account",
+    "webmention": "history",
+    "breach": "breach",
+    "key": "credential",
+}
+
+KIND_FIELD = {
+    "account": "account",
+    "identity": "full_name",
+    "breach": "breach",
+    "key": "credential",
+    "record": "occupation",
+    "exposure": "history",
+}
+
+
+def _geo_field(value: str) -> str:
+    v = (value or "").strip()
+    if _TZ.match(v):
+        return ""
+    if _COUNTRY.match(v):
+        return "country"
+    if v.lower() in ("fixed line or mobile", "mobile", "landline"):
+        return ""
+    return "city"
+
+
+def _lead(kind: str, value: str, confidence: float):
+    from ..identity.graph import Lead
+    return Lead(kind=kind, value=value, confidence=float(confidence or 0.0))
+
+
+def _attribution(f, seed_type: str) -> str:
+    """How much this finding actually attributes to the person.
+
+    The trap this closes: three platforms returning display name "Test" for the handle
+    "test" looked like three independent sources agreeing on a NAME, and the dossier
+    printed "Full name: Test" for test@example.com. A display name on an account found
+    by a HANDLE is the handle's owner, whoever that is - one weak class, never an
+    identity. Only an account tied to the email itself carries real attribution.
+    """
+    cls = str((f.data or {}).get("class") or "")
+    is_name_claim = cls == "name" or f.kind == "identity"
+    if is_name_claim and seed_type != "email":
+        return "handle_only"
+    if f.kind == "breach":
+        return "breach"
+    return f.evidence if f.evidence in (
+        "body_named", "pgp_uid", "record", "bio_link", "co_activity", "handle_only") else "body_named"
+
+
+def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
+    """Write one module's findings into the ledger and the graph. Returns claims added."""
+    added = 0
+    for f in getattr(res, "findings", []) or []:
+        data = f.data or {}
+        cls = str(data.get("class") or "")
+        value = str(data.get("value") or "").strip()
+        evidence = _attribution(f, seed_type)
+        proof = Proof(source=f.source or module, url=f.url or "", snippet=f.snippet or "",
+                      evidence=evidence)
+
+        field = CLASS_FIELD.get(cls, "")
+        if cls == "geo":
+            field = _geo_field(value or str(f.title or ""))
+        if not field:
+            field = KIND_FIELD.get(f.kind, "")
+
+        if field == "account":
+            platform = platform_of(f) or (f.source or module)
+            handle = handle_of(f) or value
+            text = " ".join((platform + " " + (handle or "")).split())
+            if ctx.ledger.add("account", text, proof):
+                added += 1
+            if handle:
+                ctx.graph.add(_lead("handle", handle, f.confidence))
+            continue
+
+        if not value:
+            continue
+        if field == "breach":
+            value = str(f.title or value)[:120]
+        if field and ctx.ledger.add(field, value, proof):
+            added += 1
+
+        if field == "full_name":
+            ctx.graph.add(_lead("name", value, max(0.6, f.confidence)))
+        elif field == "phone":
+            ctx.graph.add(_lead("phone", value, max(0.6, f.confidence)))
+        elif field == "employer":
+            ctx.graph.add(_lead("name", value, max(0.6, f.confidence)))
+    return added

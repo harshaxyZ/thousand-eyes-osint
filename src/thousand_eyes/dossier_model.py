@@ -85,3 +85,33 @@ class Dossier:
         return {"seed_email": self.seed_email, "meta": self.meta,
                 "counts": self.counts(),
                 "sections": [s.to_dict() for s in self.sections]}
+
+
+def render_text(d: "Dossier") -> str:
+    """Plain text for a terminal that is not the interactive interface.
+
+    Proof urls go on their own indented line: every line carries its proof, and the
+    reader can check it without the tool asking to be trusted.
+    """
+    out = []
+    out.append("THOUSAND EYES · dossier for " + (d.seed_email or "?"))
+    c = d.counts()
+    out.append("%d sections · %d proved lines · %d proof links · %d leads held back (unproved)"
+               % (c["sections"], c["lines"], c["proof_links"], c["leads_held"]))
+    for s in d.sections:
+        out.append("")
+        out.append("%d. %s" % (s.number, s.title.upper()))
+        for ln in s.lines:
+            out.append("   " + ln.text)
+            for u in ln.proofs:
+                out.append("     proof: " + u)
+    if d.is_empty():
+        out.append("")
+        out.append("Nothing is proved by two independent sources yet, so nothing is printed.")
+    gaps = (d.meta or {}).get("gaps") or []
+    if gaps:
+        out.append("")
+        out.append("gaps (a source that refused, never a negative): %d" % len(gaps))
+        for g in gaps:
+            out.append("   " + g)
+    return "\n".join(out)

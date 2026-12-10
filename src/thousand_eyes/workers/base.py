@@ -1,0 +1,90 @@
+"""Worker plumbing: the context a worker gets, and a bounded way to run arms.
+
+The workers are the four domains the brief names (personal/biodata, social,
+job-and-education, networks) plus accounts, exposure and web. A worker does not
+fetch by itself; it declares which registered arms answer its question, and this
+module runs them in parallel under one deadline so the laptop survives.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+from ..http import Client
+from ..identity.graph import LeadGraph
+from ..identity.ledger import ProofLedger
+from ..registry import MODULES
+
+
+@dataclass
+class WorkerContext:
+    client: Client
+    ledger: ProofLedger
+    graph: LeadGraph
+    deadline: float
+    emit: Callable = None
+    results: dict = field(default_factory=dict)
+
+    def remaining(self) -> float:
+        return max(0.0, self.deadline - time.time())
+
+    def say(self, stage: str, note: str = "") -> None:
+        if self.emit:
+            try:
+                self.emit(stage, note)
+            except Exception:
+                pass
+
+
+def specs_for(names, seed_type: str):
+    """The registry specs among `names` that accept this seed type."""
+    out = []
+    for spec in MODULES:
+        if spec.name in names and seed_type in spec.seeds:
+            out.append(spec)
+    return out
+
+
+def _timeout_for(spec, remaining: float, n: int) -> float:
+    base = {1: 12.0, 2: 18.0, 3: 25.0}.get(spec.weight, 35.0)
+    share = remaining / max(1, n)
+    return max(6.0, min(base, max(share, 6.0), remaining - 2.0))
+
+
+async def run_specs(ctx: WorkerContext, specs, seed: str) -> dict:
+    """Run arms in parallel under the deadline. Returns name -> ModuleResult.
+
+    One arm failing is a gap, never an exception that takes the run down: a worker
+    that cannot answer says so and the dossier simply lacks that line.
+    """
+    from ..models import ModuleResult, publish_grant, _GRANT
+
+    async def one(spec):
+        left = ctx.remaining()
+        if left <= 3.0:
+            ctx.results[spec.name] = ModuleResult(
+                skipped=spec.name + ": budget spent before this arm ran - re-run with a larger budget")
+            return
+        grant = _timeout_for(spec, left, len(specs))
+        token = publish_grant(time.time() + grant)
+        try:
+            res = await asyncio.wait_for(spec.fn(ctx.client, seed), timeout=grant)
+        except asyncio.TimeoutError:
+            res = ModuleResult(error=spec.name + ": timed out after " + str(int(grant)) +
+                               "s (budget-limited: re-run with a larger budget)")
+        except Exception as exc:
+            res = ModuleResult(error=spec.name + ": " + type(exc).__name__ + " - " + str(exc)[:120])
+        finally:
+            try:
+                _GRANT.reset(token)
+            except Exception:
+                pass
+        ctx.results[spec.name] = res
+        ctx.say(spec.name, ("ok" if res.ok() else (res.error or res.skipped or "?"))[:90])
+        return res
+
+    await asyncio.gather(*[one(s) for s in specs])
+    return dict(ctx.results)
