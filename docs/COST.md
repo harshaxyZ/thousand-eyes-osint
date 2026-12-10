@@ -32,6 +32,17 @@ seconds for it. Measured the hard way: without the reserve a funded sweep left 0
 and all nine candidates were thrown away as "budget spent before this candidate" - the run
 paid for the sweep and discarded the result.
 
+## Search-backed arms
+
+| arm | wall clock | note |
+| --- | --- | --- |
+| social_dorks | 9.6s | five site: queries, one per blocked platform; bounded internally at 18s |
+
+It returns candidates, not accounts: measured on a real handle, one Instagram URL survived
+the URL-shape filter and was then rejected because Instagram serves a login wall to an
+anonymous request. Snapchat's query came back "backend unavailable" and is reported as a
+gap with a cause.
+
 ## What is cheap
 
 - The ten email arms together: about 25 seconds, of which the registration check

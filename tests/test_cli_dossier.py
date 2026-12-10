@@ -51,3 +51,36 @@ def test_a_bare_address_takes_the_dossier_path(monkeypatch, capsys):
     assert rc == 0 and "Full name: Asha N" in out
     # the same budget the interface uses, so both paths produce the same dossier
     assert seen["budget"] == 90.0
+
+
+def test_the_interface_and_the_command_ask_for_the_same_run(monkeypatch):
+    """Both paths must call pipeline.run_email with the same arguments."""
+    from thousand_eyes.tui import runner
+
+    calls = []
+
+    async def fake_run_email(email, budget=90.0, deep=False, emit=None, on_progress=None,
+                             include_adult=False):
+        calls.append(("run_email", email, budget))
+        return _fake_dossier()
+
+    monkeypatch.setattr(pipeline, "run_email", fake_run_email)
+
+    class P:
+        current = ""
+        total = 0
+
+        def observe(self, *a, **k):
+            pass
+
+        def advance(self, *a, **k):
+            pass
+
+    asyncio.run(runner.resolve("asha@example.com", P()))
+
+    args = SimpleNamespace(budget=None, quick=False, deep=False, dossier=False,
+                           save_dir="", json_path="", include_adult=False)
+    asyncio.run(cli._run(args, "asha@example.com", "email"))
+
+    assert calls == [("run_email", "asha@example.com", 90.0),
+                     ("run_email", "asha@example.com", 90.0)]

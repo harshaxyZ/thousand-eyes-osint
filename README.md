@@ -181,3 +181,16 @@ cheapest thing on the page to leave out and the most expensive to get wrong, and
 is meant to be run on other people's addresses too. `--include-adult` reports them. The
 verifier is untouched by this: the account may well be real, the tool simply does not
 report that category unless asked.
+
+## Known limits
+
+- The tie-back check - the rule that a profile only prints when its own page carries the
+  person's name, their address, or a link to the account their address proved - is proved
+  against a test fixture, not yet against a live subject: no address run so far has had a
+  social profile that points back at it. The negative side (login walls, company pages,
+  usernames that merely contain the handle) is proved on live search results.
+- Phone, gender and date of birth are not printed at all unless a source keyed to the person
+  publishes them. No source keyed to an email address publishes any of the three, so on a
+  private address those sections stay absent rather than guessed.
+- HIBP is not wired: it needs a paid API key. The dossier says which leak sources were
+  actually checked, so a clean page is distinguishable from a skipped check.
