@@ -1,0 +1,51 @@
+"""The verifier, tested against the pages a real run actually served."""
+import pytest
+
+from thousand_eyes.workers.verify import is_probe, names_handle, page_titles, ties_back
+
+
+def test_a_real_profile_page_names_the_handle():
+    # measured: https://www.snapchat.com/@harshaxyZ
+    assert names_handle("Härshä (@harshaxyz) | Snapchat Stories, Spotlight & Lenses",
+                        "Härshä on Snapchat", "harshaxyZ")
+    assert names_handle("Telegram: Contact @harshaxyZ", "Harsh", "harshaxyZ")
+    assert names_handle("harshaxyz - Roblox", "harshaxyz's Profile", "harshaxyZ")
+
+
+def test_a_page_that_answers_for_anything_is_not_a_profile():
+    # measured: https://www.twitch.tv/harshaxyZ -> 200, title "Twitch"
+    assert not names_handle("Twitch", "Twitch", "harshaxyZ")
+    assert not names_handle("Just a moment...", "", "harshaxyZ")
+
+
+def test_a_404_that_echoes_the_url_is_not_a_profile():
+    # measured: rockettube served a 404 whose body contains the handle; the status check
+    # rejects it before the title ever matters, and the title is the site's own name.
+    title, og = page_titles("<title>Live Gay Video Chat: Meet Men & Chat Online Now on "
+                            "RocketTube</title>")
+    assert not names_handle(title, og, "harshaxyZ")
+
+
+def test_username_availability_endpoints_are_never_profiles():
+    # measured: both of these came back from a sweep looking like accounts
+    assert is_probe("https://auth.roblox.com/v1/usernames/validate?username=harshaxyZ")
+    assert is_probe("https://api.x.com/i/users/username_available.json?username=harshaxyZ")
+    assert not is_probe("https://www.snapchat.com/@harshaxyZ")
+
+
+def test_titles_are_read_from_title_or_og_title():
+    html = ('<html><head><title>  Harsha  Ramamurthy | Substack </title>'
+            '<meta property="og:title" content="Harsha Ramamurthy | Substack"></head>')
+    title, og = page_titles(html)
+    assert title == "Harsha Ramamurthy | Substack" and og == "Harsha Ramamurthy | Substack"
+
+
+def test_only_a_page_that_points_back_at_him_counts_as_tied_to_him():
+    html = "<html><body>Harsha N · <a href='https://github.com/harshaxyZ'>github</a></body>"
+    assert ties_back(html, "harshaxyZ", ["Harsha N"], "") == "the profile names Harsha N"
+    assert ties_back("<html>nothing here</html>", "harshaxyZ", ["Harsha N"], "") == ""
+    assert "links to github.com/harshaxyZ" in ties_back(
+        "<html><a href='https://github.com/harshaxyZ'>gh</a></html>", "harshaxyZ", [], "")
+    assert "prints this address" in ties_back(
+        "<html>mail: subject12345@gmail.com</html>", "harshaxyZ", [],
+        "subject12345@gmail.com")

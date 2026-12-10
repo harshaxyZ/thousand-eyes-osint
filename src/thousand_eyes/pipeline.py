@@ -16,6 +16,7 @@ from .http import Client
 from .identity.graph import Lead, LeadGraph
 from .identity.ledger import ProofLedger
 from .workers import WorkerContext, ingest, run_specs, specs_for
+from .workers.verify import verify_findings
 from .workers.profiles import enrich as enrich_profiles
 
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
@@ -188,8 +189,20 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                             " heavy arms, " + str(int(grant)) + "s)")
                     await run_specs(ctx, heavy, node.value, grant=grant, sequential=True)
                     for spec in heavy:
-                        ingest(ctx, node.value, spec.name, ctx.results.get(spec.name),
-                               seed_type=node.kind)
+                        res = ctx.results.get(spec.name)
+                        # A sweep returns candidates. Three of 14 on a real handle were a
+                        # 404 that echoed the handle, a site answering 200 for anything,
+                        # and two username-availability endpoints. Only a page that names
+                        # the handle in its own title becomes an account.
+                        kept, dropped = await verify_findings(
+                            ctx, getattr(res, "findings", []) or [], node.value)
+                        if res is not None:
+                            res.findings = kept
+                        if dropped:
+                            ctx.say("verify", "%s: %d profile%s, %d dropped (%s)" % (
+                                spec.name, len(kept), "" if len(kept) == 1 else "s",
+                                len(dropped), dropped[0][1][:60]))
+                        ingest(ctx, node.value, spec.name, res, seed_type=node.kind)
                 # The wildfire: every account this hop resolved is a new handle to ask
                 # about, and a handle is what the social and professional sections are made
                 # of. Without this the graph expanded nothing and the run stopped at the seed.

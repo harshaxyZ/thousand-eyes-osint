@@ -95,14 +95,24 @@ class Dossier:
                 continue
             platform, _, handle = c.value.partition(":")
             key = platform.strip().lower()
-            row = acct.setdefault(key, {"platform": platform.strip(), "handle": "", "proofs": []})
+            row = acct.setdefault(key, {"platform": platform.strip(), "handle": "",
+                                        "proofs": [], "tied": False})
             if handle.strip():
                 row["handle"] = handle.strip()
+            if c.email_keyed or any(getattr(p, "evidence", "") not in ("profile_page",
+                                                                      "handle_only")
+                                    for p in c.independent):
+                row["tied"] = True
             for u in c.urls():
                 if u not in row["proofs"]:
                     row["proofs"].append(u)
         for key, row in sorted(acct.items(), key=lambda kv: display_name(kv[1]["platform"]).lower()):
             text = display_name(row["platform"]) + (": " + row["handle"] if row["handle"] else "")
+            if row["handle"] and not row["tied"]:
+                # The account is there; nothing on its page says it is his. On a real run
+                # the display names of profiles sharing one handle disagreed, so the line
+                # says what is known instead of implying the rest.
+                text += " (at this handle; not confirmed his)"
             by_section.setdefault(9, []).append(
                 Line(text=text, proofs=row["proofs"], note=""))
 

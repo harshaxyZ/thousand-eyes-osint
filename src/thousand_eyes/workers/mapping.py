@@ -118,6 +118,9 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
         cls = str(data.get("class") or "")
         value = str(data.get("value") or "").strip()
         evidence = _attribution(f, seed_type)
+        if cls == "account" and str(data.get("verified_title") or ""):
+            # the candidate survived a fetch of its own page, which named the handle
+            evidence = "profile_page"
         proof = Proof(source=f.source or module, url=f.url or "", snippet=f.snippet or "",
                       evidence=evidence)
 

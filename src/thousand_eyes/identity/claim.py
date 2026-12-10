@@ -27,6 +27,8 @@ CLASS_CEILING = {
     "bio_link": 0.80,     # a link in a bio both ways
     "co_activity": 0.72,  # same time/place pattern
     "handle_only": 0.35,  # the same string appears; identity NOT established
+    "profile_page": 0.60,  # a page at this handle names the handle: the account is real,
+                           # whose it is, is not established by the page alone
 }
 
 
@@ -124,6 +126,11 @@ class Claim:
             return "confirmed by %d independent sources" % self.n_sources
         if self.email_keyed:
             return "from a source tied to this email"
+        if any(p.evidence in ("handle_only", "profile_page") for p in self.independent):
+            # The account exists at a handle this run proved, and nothing on the page says
+            # it is his. Said plainly, on the line, because on a real run the display names
+            # of profiles sharing one handle disagreed with each other.
+            return "at this handle; the page does not confirm it is theirs"
         return ""
 
     def urls(self) -> list:

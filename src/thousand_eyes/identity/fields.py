@@ -70,4 +70,15 @@ def min_confidence(field: str) -> float:
 
 def prints(field: str, claim) -> bool:
     """The single gate the dossier uses: proved AND strong enough for this field."""
-    return bool(claim is not None and claim.proved and claim.confidence >= min_confidence(field))
+    if claim is None:
+        return False
+    if field in ("account", "social", "network") and _profile_page(claim):
+        # An account is either there or it is not, and a page fetched at the handle that
+        # names the handle is enough to say the account exists. It is NOT enough to say
+        # whose it is, so the line carries that caveat and no identity field may use it.
+        return True
+    return bool(claim.proved and claim.confidence >= min_confidence(field))
+
+
+def _profile_page(claim) -> bool:
+    return any(getattr(p, "evidence", "") == "profile_page" for p in claim.independent)

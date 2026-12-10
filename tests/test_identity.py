@@ -297,3 +297,15 @@ def test_history_does_not_say_history_twice_and_a_school_would_land_in_section_6
     assert sec11.lines[0].text == "github account created 2025-09-27"
     sec6 = [s for s in d.sections if s.number == 6][0]
     assert "School / university: RV College of Engineering" in [ln.text for ln in sec6.lines]
+
+
+def test_an_account_at_a_proved_handle_says_so_instead_of_claiming_ownership():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("account", "Snapchat: harshaxyZ",
+            _p("wmn", "https://www.snapchat.com/@harshaxyZ", "n", "profile_page"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    line = [s for s in d.sections if s.number == 9][0].lines[0]
+    assert line.text == "Snapchat: harshaxyZ (at this handle; not confirmed his)"
+    assert line.note == ""
