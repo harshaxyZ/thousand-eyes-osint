@@ -34,6 +34,11 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "waybac
 # The three 3029-host sweeps cost 45-70s together when they all finish. This is the most
 # any single run will spend on them, so a default run stays a run and not a wait.
 SWEEP_GRANT_MAX = 70.0
+# Fetching each candidate profile is what turns a sweep hit into an account, and it is
+# cheap (about a second each). Measured: without this reserve the sweep spent the whole
+# budget and all nine candidates were dropped as "budget spent before this candidate" -
+# a run that paid for the sweep and then threw its results away.
+VERIFY_RESERVE = 14.0
 
 PUBLIC_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com",
                "live.com", "icloud.com", "protonmail.com", "proton.me", "aol.com",
@@ -184,7 +189,8 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                 guessed = node.value.lower() == handle.lower()
                 if node.kind == "handle" and not guessed and (deep or ctx.remaining() > 25.0):
                     heavy = specs_for(HEAVY_ARMS, node.kind)
-                    grant = max(15.0, min(SWEEP_GRANT_MAX, ctx.remaining() - 4.0))
+                    grant = max(15.0, min(SWEEP_GRANT_MAX,
+                                          ctx.remaining() - 4.0 - VERIFY_RESERVE))
                     ctx.say(node.kind, node.value + " sweep (" + str(len(heavy)) +
                             " heavy arms, " + str(int(grant)) + "s)")
                     await run_specs(ctx, heavy, node.value, grant=grant, sequential=True)

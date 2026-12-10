@@ -109,12 +109,21 @@ async def verify(ctx, url: str, handle: str) -> dict:
     return out
 
 
-async def verify_findings(ctx, findings, handle: str, limit: int = 40):
-    """(kept, dropped) - only candidates whose own page proves a profile survive."""
+async def verify_findings(ctx, findings, handle: str, limit: int = 40,
+                          seconds: float = 14.0):
+    """(kept, dropped) - only candidates whose own page proves a profile survive.
+
+    Verification gets its own window rather than whatever the sweep left over. Measured:
+    with the run's own remaining time, a funded sweep left 0s and all nine candidates were
+    thrown away as "budget spent" - the run paid for the sweep and discarded the result.
+    """
+    import time
+
     kept, dropped = [], []
+    deadline = time.time() + seconds
     for f in list(findings or [])[:limit]:
-        if ctx.remaining() <= 4.0:
-            dropped.append((getattr(f, "url", ""), "budget spent before this candidate"))
+        if time.time() >= deadline:
+            dropped.append((getattr(f, "url", ""), "verification window spent"))
             continue
         url = getattr(f, "url", "") or ""
         if not url:
