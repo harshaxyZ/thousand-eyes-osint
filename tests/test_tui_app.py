@@ -69,6 +69,27 @@ def test_estimate_disappears_when_the_run_is_done():
     assert p.eta() is None
 
 
+def test_a_stalled_arm_is_reported_not_hidden():
+    p = Progress()
+    p.total = 20
+    p.done = 3
+    p.current = "wmn_sweep"
+    assert p.stalled() is False
+    p.last_change -= 90.0          # nothing has moved for a minute and a half
+    assert p.stalled() is True
+    line = app._progress_plain(p, None)
+    assert "still on wmn_sweep" in line
+
+
+def test_a_finished_run_is_never_reported_as_stalled():
+    p = Progress()
+    p.total = 4
+    p.done = 4
+    p.finished = True
+    p.last_change -= 600.0
+    assert p.stalled() is False
+
+
 def test_percent_never_leaves_the_bar():
     p = Progress()
     p.total = 3

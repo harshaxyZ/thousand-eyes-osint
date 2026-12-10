@@ -15,6 +15,10 @@ from dataclasses import dataclass, field
 # How many finished arms the view keeps in its recent list.
 KEEP = 7
 
+# After this long with no movement, the view says what it is waiting on instead
+# of letting the bar sit still and look frozen.
+STALL_SECONDS = 45.0
+
 
 def fmt_duration(seconds: float) -> str:
     """3s / 1m 04s / 1h 02m - never a decimal, never a bare float."""
@@ -57,11 +61,20 @@ class Progress:
     error: str = ""
     workers: list = field(default_factory=list)
     started: float = field(default_factory=time.monotonic)
+    last_change: float = field(default_factory=time.monotonic)
     finished: bool = False
 
     # -- clock ---------------------------------------------------------------
     def elapsed(self) -> float:
         return max(0.0, time.monotonic() - self.started)
+
+    def idle(self) -> float:
+        """Seconds since anything last moved."""
+        return max(0.0, time.monotonic() - self.last_change)
+
+    def stalled(self) -> bool:
+        """Nothing has moved for long enough that the reader deserves an answer."""
+        return (not self.finished) and self.idle() >= STALL_SECONDS
 
     def percent(self) -> float:
         if self.total <= 0:
@@ -89,6 +102,7 @@ class Progress:
         """
         if not name:
             return
+        self.last_change = time.monotonic()
         self.current = name
         for i, w in enumerate(self.workers):
             if w.name == name:
@@ -105,6 +119,7 @@ class Progress:
     def advance(self, found: int = 0) -> None:
         """One arm finished and no engine is counting for us."""
         self.done += 1
+        self.last_change = time.monotonic()
         if found:
             self.findings += found
 
@@ -116,10 +131,13 @@ class Progress:
         """
         if stats is None:
             return
+        before = (self.done, self.total, self.findings)
         self.done = int(getattr(stats, "done", self.done) or self.done)
         self.total = int(getattr(stats, "total", self.total) or self.total)
         self.findings = int(getattr(stats, "findings", self.findings) or self.findings)
         self.requests = int(getattr(stats, "requests", self.requests) or self.requests)
+        if (self.done, self.total, self.findings) != before:
+            self.last_change = time.monotonic()
         stage = getattr(stats, "stage", "")
         if stage:
             self.stage = stage

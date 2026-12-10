@@ -17,7 +17,9 @@ from .app import run
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="thousand-eyes.tui", add_help=True)
     p.add_argument("--seed", default=None, help="email to audit (skips the prompt)")
-    p.add_argument("--sample", action="store_true", help="draw a hand-made dossier")
+    p.add_argument("--sample", nargs="?", const="full", default=None,
+                   choices=["full", "thin", "long"],
+                   help="draw a hand-made dossier (full, or thin for the two-line real shape)")
     p.add_argument("--plain", action="store_true", help="plain text, no colour")
     p.add_argument("--width", type=int, default=0, help="override the width in columns")
     p.add_argument("--budget", type=float, default=180.0)

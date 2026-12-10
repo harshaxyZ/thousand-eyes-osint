@@ -137,15 +137,20 @@ def build(dossier, width: int = 80, plain: bool = True) -> Doc:
             label, value = split_label(text)
             _add_item(doc, label, value, text, proofs, avail, width)
 
-    # The footer counts the page, not the dossier object, so it can never claim
-    # more than the reader can see.
+    # Counts of the page itself, not of the dossier object, so the header can
+    # never claim more than the reader can see.
     tail = _counts(doc)
+    foot_extra = tail[2:] if width < 92 else []
+    note = list(foot_extra)
     if getattr(dossier, "leads_held", 0):
         # A count, never the values: these are the claims that did not clear the
         # proof bar, and showing them would be showing unproved facts.
-        tail.append(str(dossier.leads_held) + " leads held")
+        note.append(str(dossier.leads_held) + " leads held back")
     if (getattr(dossier, "meta", None) or {}).get("sample"):
-        tail.append("sample data")
+        note.append("sample data")
+    if note:
+        doc.add("blank")
+        doc.add("note", sep.join(note))
     conflicts = getattr(dossier, "conflicts", None) or []
     if conflicts:
         doc.add("blank")
@@ -158,7 +163,10 @@ def build(dossier, width: int = 80, plain: bool = True) -> Doc:
     head.append(DocLine("title", "THOUSAND EYES" + (" / DOSSIER" if plain else "  \u00b7  DOSSIER")))
     seed = _safe(getattr(dossier, "seed_email", ""))
     meta = [seed] if seed else []
-    meta.extend(tail)
+    # A narrow window gets the short header: what the page is, not every total.
+    # Whatever the header drops moves to the footer, so nothing is lost.
+    short = width < 92
+    meta.extend(tail[:2] if short else tail)
     for line in _pack(meta, sep, avail):
         head.append(DocLine("meta", line))
     head.append(DocLine("rule"))
@@ -205,13 +213,12 @@ def to_plain(doc: Doc) -> str:
             out.append(INDENT + ln.text)
         elif ln.kind == "section":
             head = (ln.label + "  " + ln.text) if ln.label else ln.text
-            out.append("")
             out.append(head)
-            out.append("-" * min(len(head), w))
+            out.append("-" * max(8, min(len(head), w - 1)))
         elif ln.kind == "rule":
             if ln.text == "thin":
                 continue
-            out.append("=" * min(72, w))
+            out.append("=" * max(8, min(72, w - 1)))
         elif ln.kind == "item":
             body = (ln.label + ": " + ln.value) if ln.label else ln.text
             out.append(INDENT + body)
@@ -265,7 +272,9 @@ def to_rich(doc: Doc):
         elif ln.kind == "cont":
             out.append(Text(" " * (len(INDENT) + 2) + ln.text, style=BODY))
         elif ln.kind == "proof":
-            out.append(Text(PROOF_INDENT + ln.text, style=QUIET))
+            # openable where the terminal supports it; plain text where it does not
+            out.append(Text(PROOF_INDENT + ln.text,
+                            style=QUIET + " link " + ln.text))
         elif ln.kind == "note":
             out.append(Text(INDENT + ln.text, style=QUIET))
         elif ln.kind == "conflict":

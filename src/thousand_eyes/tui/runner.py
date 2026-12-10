@@ -30,6 +30,44 @@ class NotWired(RuntimeError):
     """No path to a Dossier exists in this build."""
 
 
+def _thin_dossier(seed: str = "subject12345@gmail.com"):
+    """The shape a real run produces today: two proved sections, two lines.
+
+    Modelled on tonight's live output - a name from the GitHub author-email search
+    and the account that proved it - so the layout can be judged against the real
+    case instead of against a full one.
+    """
+    from ..dossier_model import Dossier, Line, Section
+
+    return Dossier(seed_email=seed, sections=[
+        Section(1, "Who they are", [
+            Line(text="Full name: Harsha N",
+                 proofs=["https://github.com/search?q=subject12345%40gmail.com&type=commits"],
+                 note="author-email match on a public commit"),
+        ]),
+        Section(9, "Accounts", [
+            Line(text="GitHub: harshaxyZ",
+                 proofs=["https://github.com/harshaxyZ", "https://api.github.com/users/harshaxyZ"],
+                 note="profile exists, email keyed"),
+        ]),
+    ], meta={"sample": True})
+
+
+def _long_dossier(seed: str = "subject12345@gmail.com", n: int = 400):
+    """A dossier the size of a real 3000-platform sweep, to see how it scrolls."""
+    from ..dossier_model import Dossier, Line, Section
+
+    accounts = [Line(text="Account %03d: handle%03d" % (i, i),
+                     proofs=["https://platform%02d.example/u/handle%03d" % (i % 40, i),
+                             "https://github.com/harshaxyZ"])
+                for i in range(n)]
+    return Dossier(seed_email=seed, sections=[
+        Section(1, "Who they are", [Line("Full name: Harsha N",
+                                         ["https://github.com/search?q=x&type=commits"])]),
+        Section(9, "Accounts", accounts),
+    ], meta={"sample": True})
+
+
 def _sample_dossier(seed: str = ""):
     """A hand-made dossier. Every line here is invented for the demo, and the
     document says so in its meta line - the interface's own sample, not a run."""
@@ -127,7 +165,21 @@ _SAMPLE_ARMS = [
 ]
 
 
-async def run_sample(seed: str, progress: Progress) -> "object":
+async def run_sample(seed: str, progress: Progress, thin: bool = False) -> "object":
+    if thin == "long":
+        progress.total = 1
+        progress.observe("wmn_sweep", "ok", 400)
+        progress.advance(400)
+        progress.finished = True
+        return _long_dossier(seed or "subject12345@gmail.com")
+    if thin:
+        progress.total = 3
+        for name, found in (("gravatar", 0), ("github_user", 1), ("github_commits", 1)):
+            await asyncio.sleep(0.06)
+            progress.observe(name, "ok", found)
+            progress.advance(found)
+        progress.finished = True
+        return _thin_dossier(seed or "subject12345@gmail.com")
     progress.total = len(_SAMPLE_ARMS) + 9
     for name, found in _SAMPLE_ARMS:
         await asyncio.sleep(0.06)
@@ -250,7 +302,7 @@ def resolve(seed: str, progress: Progress, *, sample: bool = False,
             budget: float = 180.0):
     """The coroutine the interface should await for this run."""
     if sample:
-        return run_sample(seed, progress)
+        return run_sample(seed, progress, thin=("long" if sample == "long" else bool(sample == "thin")))
     try:
         from .. import pipeline  # noqa: F401
     except Exception:

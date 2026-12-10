@@ -201,3 +201,39 @@ def test_long_values_wrap_under_the_finding_not_at_column_zero():
     # the continuation is indented, not flush left
     body = [ln for ln in text.splitlines() if "student at a university" in ln][0]
     assert body.startswith("   ")
+
+
+def test_a_narrow_header_keeps_the_totals_out_of_the_way():
+    d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    narrow = render.build(d, width=80, plain=False)
+    header = " ".join(ln.text for ln in narrow.kinds("meta"))
+    assert "proof links" not in header      # shortened at 80 columns
+    wide = render.build(d, width=120, plain=False)
+    assert "proof link" in " ".join(ln.text for ln in wide.kinds("meta"))
+    # and the total is still in the document, at the bottom
+    assert "1 proof link" in " ".join(ln.text for ln in narrow.kinds("meta") + narrow.kinds("note"))
+
+
+def test_rules_never_fill_the_last_column():
+    d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    for width in (80, 60, 120):
+        doc = render.build(d, width=width, plain=True)
+        text = render.to_plain(doc)
+        for line in text.splitlines():
+            if set(line.strip()) == {"-"}:
+                assert len(line) <= width - 1, (width, len(line))
+            if set(line.strip()) == {"="}:
+                assert len(line) <= width - 1, (width, len(line))
+
+
+def test_a_thousands_of_lines_dossier_renders_quickly_and_completely():
+    import time
+    lines = [L("Account %04d: handle%04d" % (i, i), "https://example.com/u/%04d" % i,
+               "https://other.example/%04d" % i) for i in range(3000)]
+    d = dossier([Section(9, "Accounts", lines)])
+    t0 = time.time()
+    text = render.to_plain(render.build(d, width=100, plain=True))
+    took = time.time() - t0
+    assert took < 3.0
+    assert "3000 findings" in text
+    assert "https://example.com/u/2999" in text      # the last line is there

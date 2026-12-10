@@ -101,12 +101,18 @@ def progress_view(progress: Progress, caps):
         done = Text(str(progress.done) + " arms", style=theme.BODY)
         done.append("   " + str(progress.findings) + " findings", style=QUIET)
         done.append("   " + fmt_duration(progress.elapsed()), style=QUIET)
-        return Padding(Group(Text(""), line, done, Text("")), (0, 0, 0, 2))
+        return Padding(Group(Text(""), line, done, Text("")), (0, 0, 0, 3))
 
     rows = [Text(""), line, Text("")]
     if progress.current and not progress.finished:
         t = Text("running   ", style=theme.QUIET)
         t.append(progress.current[:max(10, caps.width - 14)], style=theme.BODY)
+        rows.append(t)
+    if progress.stalled():
+        # a bar that has not moved is not the same as a bar that is working
+        t = Text("waiting   ", style=theme.QUIET)
+        t.append("still on " + (progress.current or "the current arm")[:max(10, caps.width - 30)]
+                 + " for " + fmt_duration(progress.idle()), style=theme.ALERT)
         rows.append(t)
     found = Text("found     ", style=theme.QUIET)
     found.append(str(progress.findings), style=theme.BODY)
@@ -123,7 +129,7 @@ def progress_view(progress: Progress, caps):
             t.append(str(w.found) if w.found else "", style=theme.QUIET)
             rows.append(t)
     rows.append(Text(""))
-    return Padding(Group(*rows), (0, 0, 0, 2))
+    return Padding(Group(*rows), (0, 0, 0, 3))
 
 
 def _progress_plain(progress: Progress, caps) -> str:
@@ -138,6 +144,9 @@ def _progress_plain(progress: Progress, caps) -> str:
         bits.append(progress.current[:60])
     if progress.findings:
         bits.append(str(progress.findings) + " found")
+    if progress.stalled():
+        bits.append("still on " + (progress.current or "current arm")[:40]
+                    + " for " + fmt_duration(progress.idle()))
     return "  " + "  ".join(bits)
 
 
