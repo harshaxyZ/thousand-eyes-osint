@@ -196,6 +196,11 @@ def build(dossier, width: int = 80, plain: bool = True) -> Doc:
     avail = max(20, width - len(INDENT))
     notes = {}          # note text -> marker number, in the order it is first needed
     seed = _safe(getattr(dossier, "seed_email", ""))
+    section_notes = {}
+    for sec in (getattr(dossier, "sections", None) or []):
+        text = _safe(getattr(sec, "note", "") or "").strip()
+        if text:
+            section_notes[int(getattr(sec, "number", 0) or 0)] = text
 
     for number, title, lines in dossier.flat():
         # A section with nothing proved is absent from the dossier; if one is
@@ -209,10 +214,17 @@ def build(dossier, width: int = 80, plain: bool = True) -> Doc:
         doc.add("section", _safe(title), label="%02d" % int(number), value=count)
         doc.add("rule", "thin")
         # A section that mixes externally checkable findings with email-keyed ones
-        # says so once, here, instead of repeating it under fifteen lines.
-        linked = sum(1 for ln in lines if (getattr(ln, "proofs", ()) or ()))
-        if 0 < linked < len(lines):
-            doc.add("sub", str(linked) + " of " + str(len(lines)) + " with a public link")
+        # says so once, here, instead of repeating it under fifteen lines. When
+        # the section brings its own summary, that wins: it is written from the
+        # data and says more than a count of links can.
+        own = section_notes.get(int(number))
+        if own:
+            for part in _wrap_text(own, avail):
+                doc.add("sub", part)
+        else:
+            linked = sum(1 for ln in lines if (getattr(ln, "proofs", ()) or ()))
+            if 0 < linked < len(lines):
+                doc.add("sub", str(linked) + " of " + str(len(lines)) + " with a public link")
         for line in lines:
             text = _safe(getattr(line, "text", "") or "")
             proofs = tuple(_safe(p) for p in (getattr(line, "proofs", ()) or ()))
@@ -325,6 +337,20 @@ def _add_closing(doc: Doc, dossier, seed: str, sep: str) -> None:
     if held:
         doc.add("closing", str(held) + " more leads were held back, unproved.")
 
+    # Coverage, not reassurance: how many checks ran and how many came back with
+    # nothing. A dossier with no leak section cannot otherwise be told apart from
+    # one that never looked, and this line is the difference. Only counts the
+    # dossier actually shipped: no arms_run, no line.
+    meta = getattr(dossier, "meta", None) or {}
+    ran = meta.get("arms_run")
+    gaps = meta.get("gaps")
+    if isinstance(ran, int) and ran > 0:
+        if isinstance(gaps, list) and gaps:
+            doc.add("closing", str(ran) + " checks were run; " + str(len(gaps))
+                                  + " did not return a result.")
+        else:
+            doc.add("closing", str(ran) + " checks were run; every one returned a result.")
+
 
 def _add_item(doc: Doc, label: str, value: str, text: str, proofs: tuple,
               avail: int, width: int, marker: str = "") -> None:
@@ -380,7 +406,8 @@ def to_plain(doc: Doc) -> str:
                 body += " " * max(2, ln.pad) + ln.marker
             out.append(INDENT + body)
         elif ln.kind == "sub":
-            out.append(INDENT + ln.text)
+            for part in _wrap_text(ln.text, max(16, w - len(INDENT))):
+                out.append(INDENT + part)
         elif ln.kind == "cont":
             out.append(" " * (len(INDENT) + 2) + ln.text)
         elif ln.kind == "proof":
@@ -447,7 +474,8 @@ def to_rich_lines(doc: Doc) -> list:
                 t.append(ln.marker, style=QUIET)
             out.append(t)
         elif ln.kind == "sub":
-            out.append(Text(INDENT + ln.text, style=QUIET))
+            for part in _wrap_text(ln.text, max(16, doc.width - len(INDENT))):
+                out.append(Text(INDENT + part, style=QUIET))
         elif ln.kind == "cont":
             out.append(Text(" " * (len(INDENT) + 2) + ln.text, style=BODY))
         elif ln.kind == "proof":

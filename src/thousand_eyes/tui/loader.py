@@ -27,8 +27,16 @@ def dossier_from_dict(data: dict):
             lines.append(Line(text=str(item.get("text") or ""),
                               proofs=[str(p) for p in (item.get("proofs") or [])],
                               note=str(item.get("note") or "")))
-        sections.append(Section(number=int(raw.get("number") or 0),
-                                title=str(raw.get("title") or ""), lines=lines))
+        section = Section(number=int(raw.get("number") or 0),
+                          title=str(raw.get("title") or ""), lines=lines)
+        note = str(raw.get("note") or "").strip()
+        if note:
+            # A section's own summary of itself. The model has no field for it, so
+            # it rides on the section rather than being silently dropped: on the
+            # real dossier this is the only place that says the account list came
+            # from a registration check keyed on the address.
+            section.note = note
+        sections.append(section)
 
     counts = data.get("counts") or {}
     meta = data.get("meta") or {}

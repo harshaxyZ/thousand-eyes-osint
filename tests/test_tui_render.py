@@ -485,3 +485,57 @@ def test_the_file_line_says_how_many_are_missing_and_where_they_are():
     text = render.to_plain(note)
     assert "the other 1192 findings are in harsha-at-gmail.com.txt (and .json)" in text
     assert "an earlier run" not in text
+
+
+# -- a section that brings its own summary -----------------------------------
+
+def test_a_section_note_is_printed_once_and_replaces_the_derived_line():
+    d = dossier([Section(9, "Accounts",
+                         [L("Canva"), L("Figma"), L("GitHub: h", "https://github.com/h")])])
+    d.sections[0].note = "3 accounts . 1 with a public profile link . 2 from a registration check"
+    doc = render.build(d, width=100, plain=True)
+    subs = [ln.text for ln in doc.kinds("sub")]
+    assert subs == ["3 accounts . 1 with a public profile link . 2 from a registration check"]
+    # the derived line would only repeat half of it
+    assert not any("with a public link" in s for s in subs)
+
+
+def test_a_long_section_note_wraps_instead_of_running_off_the_page():
+    d = dossier([Section(9, "Accounts", [L("Canva")])])
+    d.sections[0].note = ("15 accounts . 1 with a public profile link . 14 from a "
+                          "registration check keyed on this address")
+    text = render.to_plain(render.build(d, width=60, plain=True))
+    assert max(len(ln) for ln in text.splitlines()) <= 60
+
+
+def test_a_dossier_without_a_section_note_still_gets_the_derived_line():
+    d = dossier([Section(9, "Accounts", [L("Canva"), L("GitHub: h", "https://github.com/h")])])
+    assert "1 of 2 with a public link" in " ".join(
+        ln.text for ln in render.build(d, width=100, plain=True).kinds("sub"))
+
+
+# -- coverage ---------------------------------------------------------------
+
+def test_the_closing_block_says_how_many_checks_ran_and_how_many_gaps():
+    d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    d.meta = {"arms_run": 30, "gaps": ["a: 403", "b: timeout"]}
+    closing = [ln.text for ln in render.build(d, width=100, plain=True).kinds("closing")]
+    assert closing[-1] == "30 checks were run; 2 did not return a result."
+
+
+def test_no_coverage_line_when_the_dossier_did_not_ship_the_counts():
+    d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    d.meta = {}
+    text = " ".join(ln.text for ln in render.build(d, width=100, plain=True).kinds("closing"))
+    assert "checks were run" not in text
+    d.meta = {"arms_run": 30}
+    text = " ".join(ln.text for ln in render.build(d, width=100, plain=True).kinds("closing"))
+    assert "30 checks were run; every one returned a result." in text
+
+
+def test_the_coverage_line_never_advises():
+    d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    d.meta = {"arms_run": 30, "gaps": ["a: 403"]}
+    text = " ".join(ln.text for ln in render.build(d, width=100, plain=True).kinds("closing"))
+    for word in ("should", "must", "recommend", "risk", "advise", "consider", "careful", "safe"):
+        assert word not in text.lower()

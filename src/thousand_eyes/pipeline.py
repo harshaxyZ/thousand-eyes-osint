@@ -172,7 +172,11 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                 # The 3029-host sweep fills section 9 and costs 50-70s, so it goes last with
                 # whatever is left rather than first with everything: measured, running it
                 # first on a 100s budget left no time for profiles or the 17 cheap arms.
-                if node.kind == "handle" and (deep or ctx.remaining() > 25.0):
+                # A sweep on the local part of the address sweeps a guess: "subject12345"
+                # is not a handle anyone uses. When the hop has turned up a real one, the
+                # 3029 hosts are worth spending on that instead.
+                guessed = node.value.lower() == handle.lower()
+                if node.kind == "handle" and not guessed and (deep or ctx.remaining() > 25.0):
                     heavy = specs_for(HEAVY_ARMS, node.kind)
                     grant = max(15.0, min(70.0, ctx.remaining() - 4.0))
                     ctx.say(node.kind, node.value + " sweep (" + str(len(heavy)) +
@@ -181,7 +185,20 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                     for spec in heavy:
                         ingest(ctx, node.value, spec.name, ctx.results.get(spec.name),
                                seed_type=node.kind)
-                graph.expand(node, [])
+                # The wildfire: every account this hop resolved is a new handle to ask
+                # about, and a handle is what the social and professional sections are made
+                # of. Without this the graph expanded nothing and the run stopped at the seed.
+                children = []
+                if node.kind == "handle":
+                    for c in ledger.claims("account"):
+                        platform, _, h = c.value.partition(":")
+                        h = h.strip()
+                        if not h or h.lower() == node.value.lower():
+                            continue
+                        children.append(Lead("handle", h, why=platform.strip() +
+                                             " account found for " + node.value,
+                                             confidence=max(0.6, c.confidence)))
+                graph.expand(node, children)
 
     info.elapsed = round(time.time() - started, 1)
     info.arms_run = len(ctx.results) if ctx else 0

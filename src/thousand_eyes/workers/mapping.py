@@ -48,6 +48,13 @@ def _geo_field(value: str) -> str:
 
 def _lead(kind: str, value: str, confidence: float):
     from ..identity.graph import Lead
+    value = str(value or "").strip()
+    # A "handle" that is an address is not a handle. An arm reporting the seed back as a
+    # handle created a handle lead whose value was the email, and the 3029-host sweep then
+    # spent 70 seconds sweeping "subject12345@gmail.com" - an address no site answers for -
+    # while the real handle the run had already proved was never swept at all.
+    if kind == "handle" and "@" in value:
+        value = value.split("@")[0]
     return Lead(kind=kind, value=value, confidence=float(confidence or 0.0))
 
 
