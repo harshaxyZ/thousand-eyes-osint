@@ -117,7 +117,7 @@ async def verify(ctx, url: str, handle: str) -> dict:
 
 
 async def verify_findings(ctx, findings, handle: str, limit: int = 40,
-                          seconds: float = 14.0):
+                          seconds: float = 14.0, names=None, email: str = ""):
     """(kept, dropped) - only candidates whose own page proves a profile survive.
 
     Verification gets its own window rather than whatever the sweep left over. Measured:
@@ -138,9 +138,17 @@ async def verify_findings(ctx, findings, handle: str, limit: int = 40,
             continue
         res = await verify(ctx, url, handle)
         if res["ok"]:
+            # The page proves the account exists. Whether it is HIS is a separate question,
+            # and on a real address the owner had no account on four of the six sites that
+            # answered to his handle. Only a page that points back at him earns the line;
+            # everything else stays a lead.
+            tied = ties_back(res["html"], handle, names or [], email)
             try:
                 f.data = dict(f.data or {})
                 f.data["verified_title"] = res["title"] or res["og"]
+                f.data["tied_back"] = tied
+                if tied:
+                    f.snippet = "tied: " + tied
             except Exception:
                 pass
             kept.append(f)

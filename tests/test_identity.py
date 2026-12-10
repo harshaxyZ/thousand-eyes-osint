@@ -299,16 +299,24 @@ def test_history_does_not_say_history_twice_and_a_school_would_land_in_section_6
     assert "School / university: RV College of Engineering" in [ln.text for ln in sec6.lines]
 
 
-def test_an_account_at_a_proved_handle_says_so_instead_of_claiming_ownership():
+def test_a_profile_at_the_handle_is_a_lead_until_the_page_points_back_at_him():
+    """His own correction: he had no account on four of the six sites that answered."""
     from thousand_eyes.dossier_model import Dossier
 
     led = ProofLedger()
     led.add("account", "Snapchat: harshaxyZ",
             _p("wmn", "https://www.snapchat.com/@harshaxyZ", "n", "profile_page"))
     d = Dossier.from_ledger(led, seed_email="asha@example.com")
-    line = [s for s in d.sections if s.number == 9][0].lines[0]
-    assert line.text == "Snapchat: harshaxyZ (at this handle; not confirmed his)"
-    assert line.note == ""
+    assert [s.number for s in d.sections] == [], "handle match alone prints nothing"
+    assert d.leads_held == 1
+
+    led2 = ProofLedger()
+    led2.add("account", "Snapchat: harshaxyZ",
+             _p("wmn", "https://www.snapchat.com/@harshaxyZ",
+                "tied: the profile names Asha N", "profile_page"))
+    d2 = Dossier.from_ledger(led2, seed_email="asha@example.com")
+    line = [s for s in d2.sections if s.number == 9][0].lines[0]
+    assert line.text == "Snapchat: harshaxyZ"
 
 
 def test_two_names_for_one_site_become_one_line():
@@ -316,16 +324,18 @@ def test_two_names_for_one_site_become_one_line():
 
     led = ProofLedger()
     led.add("account", "youtube_user: asha",
-            _p("wmn", "https://www.youtube.com/user/asha/about", "n", "profile_page"))
+            _p("wmn", "https://www.youtube.com/user/asha/about",
+               "tied: the profile names Asha N", "profile_page"))
     led.add("account", "youtube_user2: asha",
-            _p("wmn", "https://www.youtube.com/@asha", "n", "profile_page"))
+            _p("wmn", "https://www.youtube.com/@asha",
+               "tied: the profile names Asha N", "profile_page"))
     d = Dossier.from_ledger(led, seed_email="asha@example.com")
     lines = [ln for s in d.sections if s.number == 9 for ln in s.lines]
-    assert [ln.text for ln in lines] == ["YouTube: asha (at this handle; not confirmed his)"]
+    assert [ln.text for ln in lines] == ["YouTube: asha"]
     assert len(lines[0].proofs) == 2
 
 
-def test_the_two_tiers_are_counted_apart():
+def test_counts_report_only_what_printed():
     from thousand_eyes.dossier_model import Dossier
 
     led = ProofLedger()
@@ -333,7 +343,7 @@ def test_the_two_tiers_are_counted_apart():
             _p("wmn", "https://www.snapchat.com/@asha", "n", "profile_page"))
     led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "n", "email_keyed"))
     c = Dossier.from_ledger(led, seed_email="asha@example.com").counts()
-    assert c["at_their_handle"] == 1 and c["proved_about_them"] == 1
+    assert c["lines"] == 1 and c["leads_held"] == 1
 
 
 def test_socials_and_networks_get_their_own_sections():
@@ -341,7 +351,8 @@ def test_socials_and_networks_get_their_own_sections():
 
     led = ProofLedger()
     led.add("social", "snapchat: asha",
-            _p("wmn", "https://www.snapchat.com/@asha", "n", "profile_page"))
+            _p("wmn", "https://www.snapchat.com/@asha",
+               "tied: the profile prints this address", "profile_page"))
     led.add("network", "linkedin: asha",
             _p("dorks", "https://www.linkedin.com/in/asha", "n", "body_named"))
     led.add("network", "linkedin: asha",
@@ -351,7 +362,7 @@ def test_socials_and_networks_get_their_own_sections():
     led.add("social", "Instagram", _p("user_scanner", "", "n", "email_keyed"))
     d = Dossier.from_ledger(led, seed_email="asha@example.com")
     got = {s.number: [ln.text for ln in s.lines] for s in d.sections}
-    assert got[7] == ["Snapchat: asha (at this handle; not confirmed his)"]
+    assert got[7] == ["Snapchat: asha"]
     assert got[8] == ["LinkedIn: asha"]
     # a registration with no URL is not a social account you can open: it goes with the
     # other registrations, where the section note explains them

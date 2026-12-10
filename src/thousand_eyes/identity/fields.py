@@ -73,12 +73,23 @@ def prints(field: str, claim) -> bool:
     if claim is None:
         return False
     if field in ("account", "social", "network") and _profile_page(claim):
-        # An account is either there or it is not, and a page fetched at the handle that
-        # names the handle is enough to say the account exists. It is NOT enough to say
-        # whose it is, so the line carries that caveat and no identity field may use it.
-        return True
+        # A page at the right handle proves the account exists. It does NOT prove whose it
+        # is: on a real address the owner said he had no account on four of the six sites
+        # that answered to his handle. So such a claim prints only when its page ties back
+        # to the person - his proved name, his address, or a link to the account the
+        # address proved. A false line costs more than a missing one in a self-audit.
+        return any(getattr(p, "evidence", "") == "profile_page" for p in claim.independent) \
+            and bool(_tied(claim))
     return bool(claim.proved and claim.confidence >= min_confidence(field))
 
 
 def _profile_page(claim) -> bool:
     return any(getattr(p, "evidence", "") == "profile_page" for p in claim.independent)
+
+
+def _tied(claim) -> str:
+    for p in claim.independent:
+        t = getattr(p, "snippet", "") or ""
+        if t.startswith("tied: "):
+            return t
+    return ""

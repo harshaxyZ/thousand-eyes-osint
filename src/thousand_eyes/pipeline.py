@@ -200,8 +200,10 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                         # 404 that echoed the handle, a site answering 200 for anything,
                         # and two username-availability endpoints. Only a page that names
                         # the handle in its own title becomes an account.
+                        names = [c.value for c in ledger.claims("full_name")]
                         kept, dropped = await verify_findings(
-                            ctx, getattr(res, "findings", []) or [], node.value)
+                            ctx, getattr(res, "findings", []) or [], node.value,
+                            names=names, email=email)
                         if res is not None:
                             res.findings = kept
                         if dropped:

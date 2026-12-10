@@ -120,8 +120,9 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
         value = str(data.get("value") or "").strip()
         evidence = _attribution(f, seed_type)
         if (cls == "account" or f.kind == "account") and str(data.get("verified_title") or ""):
-            # the candidate survived a fetch of its own page, which named the handle
-            evidence = "profile_page"
+            # the candidate survived a fetch of its own page, which named the handle. It is
+            # only HIS if the page points back at him; otherwise it is a lead, not a line.
+            evidence = "profile_page" if data.get("tied_back") else "handle_only"
         proof = Proof(source=f.source or module, url=f.url or "", snippet=f.snippet or "",
                       evidence=evidence)
 

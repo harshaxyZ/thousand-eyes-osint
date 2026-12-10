@@ -40,11 +40,6 @@ _DISPLAY = {
 }
 
 
-# The caveat an account line carries when the page proves the account exists at a handle
-# this run proved, and nothing on the page says the account is theirs.
-AT_HANDLE = " (at this handle; not confirmed his)"
-
-
 def display_name(platform: str) -> str:
     p = " ".join(str(platform or "").split()).strip()
     return _DISPLAY.get(p.lower(), p[:1].upper() + p[1:] if p else p)
@@ -129,11 +124,6 @@ class Dossier:
                                    key=lambda kv: display_name(kv[1]["platform"]).lower()):
                 text = display_name(row["platform"]) + (
                     ": " + row["handle"] if row["handle"] else "")
-                if row["handle"] and not row["tied"]:
-                    # The account is there; nothing on its page says it is his. On a real
-                    # run the display names of profiles sharing one handle disagreed, so
-                    # the line says what is known instead of implying the rest.
-                    text += AT_HANDLE
                 # Section 7 is socials you can open. A registration with no URL is a
                 # different kind of fact, so it goes to the account list with the other
                 # registrations rather than sitting next to four lines that have links.
@@ -173,15 +163,9 @@ class Dossier:
         return not any(s.lines for s in self.sections)
 
     def counts(self) -> dict:
-        lines = [ln for s in self.sections for ln in s.lines]
-        at_handle = [ln for ln in lines if AT_HANDLE in ln.text]
         return {"sections": len(self.sections),
-                "lines": len(lines),
-                "proof_links": sum(len(ln.proofs) for ln in lines),
-                # The two tiers, counted apart so a reader sees the split without reading
-                # every caveat: facts about him, and accounts that exist at his handle.
-                "proved_about_them": len(lines) - len(at_handle),
-                "at_their_handle": len(at_handle),
+                "lines": sum(len(s.lines) for s in self.sections),
+                "proof_links": sum(len(ln.proofs) for s in self.sections for ln in s.lines),
                 "leads_held": self.leads_held,
                 "conflicts": len(self.conflicts)}
 

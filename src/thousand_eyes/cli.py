@@ -95,8 +95,36 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+async def _run_dossier(args, seed: str, budget: float) -> int:
+    """The dossier path: the same run and the same object the interface renders.
+
+    The scripted command used to take a different road to a different report, so the tool
+    printed an older scan for `thousand-eyes someone@example.com` while the interface
+    printed the dossier. One input, one dossier.
+    """
+    import json as _json
+
+    from .dossier_model import render_text, save as save_dossier
+    from .pipeline import run_email
+
+    dossier = await run_email(seed, budget=budget,
+                              include_adult=bool(getattr(args, "include_adult", False)))
+    print(render_text(dossier))
+    if getattr(args, "save_dir", None):
+        paths = save_dossier(dossier, args.save_dir)
+        _say("  saved  -> " + paths["text"] + "  and  " + paths["json"], "dim")
+    if getattr(args, "json_path", ""):
+        with open(args.json_path, "w") as fh:
+            _json.dump(dossier.to_dict(), fh, indent=1)
+        _say("  json  -> " + os.path.abspath(args.json_path), "dim")
+    return 0
+
+
 async def _run(args, seed: str, seed_type: str) -> int:
     budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
+    if seed_type == "email" and (args.dossier or getattr(args, "save_dir", None)
+                                 or getattr(args, "json_path", "")):
+        return await _run_dossier(args, seed, budget)
     eng = Engine(budget=budget, quiet=args.quiet, tor=args.tor, url_log=args.url_log,
                  only=[m.strip() for m in args.only.split(",") if m.strip()] or None,
                  ghost=not args.no_ghost)
