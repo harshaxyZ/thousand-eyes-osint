@@ -88,8 +88,9 @@ def print_report(result, console=None) -> None:
     out("  THOUSAND EYES · " + _seed_label(result) + " (" + result.seed_type + ")")
     out("  " + "-" * 68, "dim")
     st = result.stats
-    out("  %d findings · %d modules · %d answered · %d failed · %d skipped · %ss" % (
-        total, st.get("modules", 0), st.get("ok", 0), st.get("failed", 0),
+    out("  %d findings · %d modules (%d runs) · %d answered · %d failed · %d skipped · %ss" % (
+        total, st.get("modules_unique", st.get("modules", 0)), st.get("modules", 0),
+        st.get("ok", 0), st.get("failed", 0),
         st.get("skipped", 0), st.get("elapsed", 0)))
     out("  %d requests · %d cached · ghost control: %d findings on decoy (subtracted)" % (
         st.get("requests", 0), st.get("cached", 0), result.ghost.get("findings", 0)))
@@ -196,8 +197,11 @@ def print_report(result, console=None) -> None:
         for name, why in _skipped_pairs(result.skipped)[:20]:
             out("   %-18s %s" % (name, why[:96]), "dim")
 
-    answered = st.get("ok", 0)
-    attempted = max(1, st.get("modules", 1))
+    # Unique modules, not runs: a cascading run repeats the same module once per derived
+    # seed, and quoting the run count as a module count is exactly the kind of number a
+    # reviewer catches. Both are printed; the percentage uses unique modules.
+    answered = st.get("answered_unique", st.get("ok", 0))
+    attempted = max(1, st.get("modules_unique", st.get("modules", 1)))
     out()
     out("  source coverage: %d/%d modules answered (%.0f%%) - a gap is reported, never hidden" % (
         answered, attempted, 100.0 * answered / attempted), "dim")

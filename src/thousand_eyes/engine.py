@@ -546,6 +546,8 @@ class Engine:
         result.stats = {
             "elapsed": round(stats.elapsed(), 1),
             "modules": max(0, stats.total - stats.ghost),
+            "modules_unique": len(stats.by_name),
+            "answered_unique": sum(1 for v in stats.by_name.values() if v == "ok"),
             "ok": stats.ok, "failed": stats.failed, "skipped": stats.skipped,
             "ghost": stats.ghost,
             "findings": len(result.findings),

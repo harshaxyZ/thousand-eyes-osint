@@ -112,6 +112,30 @@ async def _run(args, seed: str, seed_type: str) -> int:
     return 0
 
 
+def _read_password():
+    """Read a password without ever taking it from argv.
+
+    Hidden prompt on a terminal. When stdin is a pipe (CI, a test, `echo pw | tool --password`)
+    read one line from it instead: getpass raises termios.error and dies with a traceback on a
+    box with no TTY (defect #44, found by running the arm with stdin redirected). Returns None
+    when there is nothing to read, so the caller prints one plain sentence instead of a stack.
+    """
+    if not sys.stdin.isatty():
+        line = sys.stdin.readline()
+        if not line:
+            _say("  --password needs a terminal for the hidden prompt, or the password on stdin:"
+                 "  echo 'pw' | thousand-eyes --password", "red")
+            return None
+        return line.rstrip("\r\n")
+    import getpass
+    try:
+        return getpass.getpass("\n  password (hidden, only a SHA-1 prefix leaves this box) \u25b8 ")
+    except Exception:
+        _say("  could not open the hidden prompt here. Pipe it instead:"
+             "  echo 'pw' | thousand-eyes --password", "red")
+        return None
+
+
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     if args.verify:
@@ -125,10 +149,10 @@ def main(argv=None) -> int:
     if not args.no_banner and sys.stdout.isatty():
         banner_result()
     # A password is NEVER taken from argv (it would land in shell history / process list).
-    # --password always reads it from a hidden prompt.
     if args.password:
-        import getpass
-        seed = getpass.getpass("\n  password (hidden, only a SHA-1 prefix leaves this box) \u25b8 ")
+        seed = _read_password()
+        if seed is None:
+            return 2
         if not seed:
             _say("  no password given. bye.", "dim")
             return 1

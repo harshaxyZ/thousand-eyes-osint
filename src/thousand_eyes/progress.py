@@ -20,6 +20,10 @@ class Stats:
         self.total = max(1, total_modules)
         self.done = self.ok = self.failed = self.skipped = self.ghost = 0
         self.findings = 0
+        # Module name -> best status across every arm that ran it. The tool has 60
+        # modules but a cascading run executes them once per derived seed, so the raw
+        # attempt count is not a module count. Reported separately (defect #43).
+        self.by_name: dict[str, str] = {}
         self.requests = 0
         self.cached = 0
         self.started = time.time()
@@ -27,6 +31,11 @@ class Stats:
 
     def module_done(self, name: str, elapsed: float, n_findings: int, status: str) -> None:
         self.done += 1
+        if status != "ghost":
+            base = name[:-6] if name.endswith("~ghost") else name
+            rank = {"ok": 3, "skipped": 2, "error": 1}
+            if rank.get(status, 0) > rank.get(self.by_name.get(base, ""), 0):
+                self.by_name[base] = status
         self.findings += n_findings
         if status == "ok":
             self.ok += 1

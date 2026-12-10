@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+from urllib.parse import urlsplit
 
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
@@ -105,21 +106,45 @@ async def rdap_domain(client: Client, seed: str) -> ModuleResult:
     return ModuleResult(findings=out)
 
 
+def _host(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
 async def urlscan(client: Client, seed: str) -> ModuleResult:
-    domain = _d(seed)
+    """Recent public scans whose page is ON the seed domain.
+
+    `domain:` in urlscan's search API matches any domain anywhere in a scan's request
+    chain, so a query for example.com returned scans of wheregoes.com, yahoo.com and
+    weather.com - pages that merely redirected through the seed. Reporting those as
+    "scan: https://www.yahoo.com/" is a fabricated association (measured on a live run
+    2026-12-10), so a result only counts when the scanned PAGE is the seed domain or a
+    subdomain of it. Leftovers are reported as a gap, never as findings.
+    """
+    domain = _d(seed).lower()
     url = "https://urlscan.io/api/v1/search/"
     try:
         data = await client.get_json(url, params={"q": "domain:" + domain, "size": 5})
     except Exception as exc:
         return ModuleResult(error="urlscan: " + describe(exc))
     results = (data or {}).get("results") or []
-    out = []
-    for r in results[:5]:
+    out, off = [], 0
+    for r in results[:10]:
         page = r.get("page") or {}
-        out.append(Finding(kind="signal", source="urlscan", title="scan: " + str(page.get("url"))[:90],
+        purl = str(page.get("url") or "")
+        host = _host(purl)
+        if not host or not (host == domain or host.endswith("." + domain)):
+            off += 1
+            continue
+        out.append(Finding(kind="signal", source="urlscan", title="scan: " + purl[:90],
                            url="https://urlscan.io/result/" + str(r.get("_id")) + "/",
                            snippet="server=" + str(page.get("server")) + " ip=" + str(page.get("ip")),
-                           tier=3, data={"class": "http"}))
+                           tier=3, data={"class": "http", "value": purl}))
+    if not out and off:
+        return ModuleResult(error="urlscan: " + str(off) + " scan(s) matched only through a redirect "
+                                  "chain, none was a page on " + domain + " - not a negative")
     return ModuleResult(findings=out, checked=max(1, len(results)))
 
 

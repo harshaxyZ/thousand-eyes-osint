@@ -2264,3 +2264,65 @@ def test_bare_status_codes_are_explained_as_gaps():
     msg = "brave: HTTP 429 rate limited - search unavailable from this IP (not a negative)"
     assert _explain_status(msg) == msg
     assert _explain_status("github: status 404") == "github: status 404"
+
+
+def test_module_counts_are_unique_modules_not_attempts():
+    """A cascading handle run reported '101 modules' for a tool that has 60: it counts one
+    attempt per derived seed. The stats now carry unique modules and answered-modules
+    separately, and a module that answered on any arm counts as answered."""
+    from thousand_eyes.progress import Stats
+
+    st = Stats(4)
+    for status in ("error", "error", "ok", "skipped"):
+        st.module_done("namemc", 0.1, 0, status)      # 403 on some arms, ok on one
+    st.module_done("rdap", 0.1, 3, "ok")
+    st.module_done("chess_com", 0.1, 0, "error")
+    st.module_done("rdap~ghost", 0.1, 0, "ghost")
+
+    assert st.failed == 3, st.failed
+    assert st.done == 7
+    assert st.by_name == {"namemc": "ok", "rdap": "ok", "chess_com": "error"}, st.by_name
+    assert sum(1 for v in st.by_name.values() if v == "ok") == 2
+
+
+def test_password_arm_reads_a_pipe_instead_of_crashing(monkeypatch):
+    """`thousand-eyes --password < /dev/null` died with termios.error and a traceback.
+    A piped password is now read from stdin, and no input gets one plain sentence."""
+    import io
+    from thousand_eyes import cli
+
+    class NoTTY(io.StringIO):
+        def isatty(self):
+            return False
+
+    monkeypatch.setattr(cli.sys, "stdin", NoTTY("hunter2\n"))
+    assert cli._read_password() == "hunter2"
+    monkeypatch.setattr(cli.sys, "stdin", NoTTY(""))
+    assert cli._read_password() is None
+
+
+@pytest.mark.asyncio
+async def test_urlscan_only_reports_pages_on_the_seed_domain():
+    """A live run for example.com listed 'scan: https://www.yahoo.com/' and
+    'scan: https://weather.com/'. urlscan's domain: filter matches a domain anywhere in a
+    scan's redirect chain, so those pages are not the seed's. Only real pages count."""
+    from thousand_eyes.modules import urlscan
+
+    class FakeClient:
+        def __init__(self, payload): self.payload = payload
+        async def get_json(self, url, params=None, **kw): return self.payload
+
+    mixed = {"results": [
+        {"_id": "a", "page": {"url": "https://www.example.com/", "server": "cloudflare"}},
+        {"_id": "b", "page": {"url": "https://weather.com/"}},
+        {"_id": "c", "page": {"url": "https://wheregoes.com/trace/1/"}},
+        {"_id": "d", "page": {"url": "https://cdn.example.com/x"}},
+    ]}
+    r = await urlscan(FakeClient(mixed), "example.com")
+    titles = sorted(f.title for f in r.findings)
+    assert titles == ["scan: https://cdn.example.com/x", "scan: https://www.example.com/"], titles
+
+    only_off = {"results": [{"_id": "b", "page": {"url": "https://weather.com/"}}]}
+    r2 = await urlscan(FakeClient(only_off), "example.com")
+    assert not r2.findings
+    assert "redirect chain" in (r2.error or ""), r2.error
