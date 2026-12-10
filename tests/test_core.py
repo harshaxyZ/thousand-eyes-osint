@@ -2326,3 +2326,42 @@ async def test_urlscan_only_reports_pages_on_the_seed_domain():
     r2 = await urlscan(FakeClient(only_off), "example.com")
     assert not r2.findings
     assert "redirect chain" in (r2.error or ""), r2.error
+
+
+@pytest.mark.asyncio
+async def test_gitlab_and_dockerhub_only_report_an_exact_username():
+    """Both arms are keyless and discriminating: measured live, gitlab returns [] and
+    Docker Hub 404 'User not found' for a fabricated handle, and both return the profile
+    for a real one. A fuzzy or substring match must not count as an account."""
+    from thousand_eyes.modules import dockerhub, gitlab
+
+    class FakeClient:
+        def __init__(self, status=200, payload=None):
+            self.status_code = status
+            self.payload = payload
+
+        async def get(self, url, params=None, **kw):
+            outer = self
+
+            class R:
+                status_code = outer.status_code
+
+                def json(self):
+                    return outer.payload
+            return R()
+
+    gl = await gitlab(FakeClient(200, [{"username": "sytses", "name": "Sid Sijbrandij"}]),
+                      "sytses")
+    assert any(f.title == "gitlab.com/sytses" for f in gl.findings)
+    assert any(f.data.get("value") == "Sid Sijbrandij" for f in gl.findings)
+    # a substring neighbour is not the seed
+    gl2 = await gitlab(FakeClient(200, [{"username": "sytses2", "name": "X"}]), "sytses")
+    assert not gl2.findings
+    gl3 = await gitlab(FakeClient(200, []), "ghq9zz8812x")
+    assert not gl3.findings and not gl3.error
+
+    dh = await dockerhub(FakeClient(200, {"username": "torvalds", "location": "Italy",
+                                         "company": "DoLoop", "full_name": ""}), "torvalds")
+    assert any(f.title == "hub.docker.com/u/torvalds" for f in dh.findings)
+    dh2 = await dockerhub(FakeClient(404, {"message": "User not found"}), "ghq9zz8812x")
+    assert not dh2.findings and not dh2.error

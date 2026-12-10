@@ -146,3 +146,73 @@ async def namemc(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(error="namemc: status " + str(resp.status_code))
     return ModuleResult(findings=[_acct("namemc", "namemc.com/profile/" + h, url,
                                         "profile page returned " + str(resp.status_code))])
+
+
+async def gitlab(client: Client, seed: str) -> ModuleResult:
+    """gitlab.com public user, exact username match.
+
+    Measured 2026-12-10: /api/v4/users?username=sytses -> [{"username":"sytses",
+    "name":"Sid Sijbrandij"}] and a fabricated handle -> []. Keyless, and the exact
+    match means no fuzzy hits to attribute.
+    """
+    h = _h(seed)
+    url = "https://gitlab.com/api/v4/users"
+    try:
+        resp = await client.get(url, params={"username": h})
+    except Exception as exc:
+        return ModuleResult(error="gitlab: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult(error="gitlab: status " + str(resp.status_code))
+    rows = resp.json() or []
+    row = None
+    for r in rows if isinstance(rows, list) else []:
+        if str(r.get("username", "")).lower() == h.lower():
+            row = r
+            break
+    if not row:
+        return ModuleResult()
+    out = [_acct("gitlab", "gitlab.com/" + str(row.get("username")),
+                 "https://gitlab.com/" + str(row.get("username")),
+                 "name=" + str(row.get("name")) + " state=" + str(row.get("state")) +
+                 " created=" + str(row.get("created_at")))]
+    if row.get("name"):
+        out.append(Finding(kind="identity", source="gitlab", title="GitLab name",
+                           url="https://gitlab.com/" + str(row.get("username")),
+                           snippet="name=" + str(row["name"]), tier=1,
+                           data={"value": row["name"], "class": "name"}))
+    return ModuleResult(findings=out)
+
+
+async def dockerhub(client: Client, seed: str) -> ModuleResult:
+    """hub.docker.com public profile. Measured 2026-12-10: /v2/users/torvalds/ -> 200
+    {"username":"torvalds","location":"Italy","company":"DoLoop..."}, a fabricated
+    handle -> 404 {"message":"User not found"}. A 404 is a real negative here.
+    """
+    h = _h(seed)
+    url = "https://hub.docker.com/v2/users/" + h + "/"
+    try:
+        resp = await client.get(url)
+    except Exception as exc:
+        return ModuleResult(error="dockerhub: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="dockerhub: status " + str(resp.status_code))
+    d = resp.json() or {}
+    if str(d.get("username", "")).lower() != h.lower():
+        return ModuleResult()
+    out = [_acct("dockerhub", "hub.docker.com/u/" + str(d.get("username")),
+                 "https://hub.docker.com/u/" + str(d.get("username")),
+                 "name=" + str(d.get("full_name")) + " company=" + str(d.get("company")) +
+                 " location=" + str(d.get("location")))]
+    if d.get("full_name"):
+        out.append(Finding(kind="identity", source="dockerhub", title="Docker Hub full name",
+                           url="https://hub.docker.com/u/" + str(d.get("username")),
+                           snippet="full_name=" + str(d["full_name"]), tier=1,
+                           data={"value": d["full_name"], "class": "name"}))
+    if d.get("location"):
+        out.append(Finding(kind="identity", source="dockerhub", title="Docker Hub location",
+                           url="https://hub.docker.com/u/" + str(d.get("username")),
+                           snippet="location=" + str(d["location"]), tier=1,
+                           data={"value": d["location"], "class": "geo"}))
+    return ModuleResult(findings=out)

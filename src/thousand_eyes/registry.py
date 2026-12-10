@@ -31,6 +31,7 @@ def _load():
         maigret_sweep,
         phone_meta, recovery_probe, bio_dorks,
         chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian,
+        gitlab, dockerhub,
         github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks,
         yandex_reverse, naver, ubuntu_keyserver, bluesky_name, mastodon_search,
     )
@@ -67,6 +68,8 @@ def _load():
         ModuleSpec("lichess", ("handle",), lichess, "account"),
         ModuleSpec("codeberg", ("handle",), codeberg, "account"),
         ModuleSpec("devto", ("handle",), devto, "account"),
+        ModuleSpec("gitlab", ("handle",), gitlab, "account"),
+        ModuleSpec("dockerhub", ("handle",), dockerhub, "account"),
         ModuleSpec("steam", ("handle",), steam, "account"),
         ModuleSpec("namemc", ("handle",), namemc, "account"),
         ModuleSpec("ransomware", ("domain", "name"), ransomware, "breach"),

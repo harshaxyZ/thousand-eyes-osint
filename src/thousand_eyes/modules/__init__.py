@@ -51,6 +51,8 @@ chess_com = social_arm.chess_com
 lichess = social_arm.lichess
 codeberg = social_arm.codeberg
 devto = social_arm.devto
+gitlab = social_arm.gitlab
+dockerhub = social_arm.dockerhub
 steam = social_arm.steam
 namemc = social_arm.namemc
 
