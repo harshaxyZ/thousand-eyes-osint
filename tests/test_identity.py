@@ -1,0 +1,113 @@
+"""The proof engine's own tests. These are the rules the dossier cannot break."""
+
+from thousand_eyes.identity import Lead, LeadGraph, Proof, ProofLedger
+from thousand_eyes.identity.fields import min_confidence, prints
+
+
+def _p(source, url, snippet="", evidence="body_named"):
+    return Proof(source=source, url=url, snippet=snippet, evidence=evidence)
+
+
+def test_one_source_is_a_lead_and_never_proof():
+    led = ProofLedger()
+    c = led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "name=Asha N"))
+    assert c is not None and not c.proved
+    assert led.winner("full_name") is None
+    assert led.stats()["leads"] == 1 and led.stats()["proved"] == 0
+
+
+def test_the_same_site_twice_is_still_one_observation():
+    """Independence is per site, not per call: quoting one API twice proves nothing."""
+    led = ProofLedger()
+    led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "name=Asha N"))
+    led.add("full_name", "Asha N", _p("github2", "https://www.github.com/asha", "Asha N"))
+    assert led.winner("full_name") is None, "same host must not count twice"
+    assert led.stats()["leads"] == 1
+
+
+def test_two_independent_sites_prove_a_claim():
+    led = ProofLedger()
+    led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "name=Asha N"))
+    led.add("full_name", "Asha N", _p("gravatar", "https://gravatar.com/asha", "display=Asha N"))
+    w = led.winner("full_name")
+    assert w is not None and w.proved and w.n_sources == 2
+    assert w.confidence >= 0.6
+    assert set(w.urls()) == {"https://github.com/asha", "https://gravatar.com/asha"}
+
+
+def test_a_handle_reuse_cluster_can_never_fill_an_identity_field():
+    """Five platforms sharing one handle is ONE class of evidence, not an identity."""
+    led = ProofLedger()
+    for host in ("a.example", "b.example", "c.example", "d.example", "e.example"):
+        led.add("full_name", "Asha N", _p("wmn", "https://" + host + "/asha", "handle", "handle_only"))
+    w = led.winner("full_name")
+    assert w is not None and w.proved
+    assert w.confidence <= 0.35
+    assert not prints("full_name", w)
+
+
+def test_an_account_line_only_needs_proof():
+    led = ProofLedger()
+    led.add("account", "github.com/asha", _p("github", "https://github.com/asha", "login=asha",
+                                             "handle_only"))
+    led.add("account", "github.com/asha", _p("keybase", "https://keybase.io/asha", "proof",
+                                             "bio_link"))
+    assert prints("account", led.winner("account"))
+
+
+def test_two_proved_values_with_equal_support_print_neither():
+    """A tie is not a decision. Printing the louder guess is how a dossier lies."""
+    led = ProofLedger()
+    for host in ("a.example", "b.example"):
+        led.add("city", "Bengaluru", _p("x", "https://" + host + "/1"))
+    for host in ("c.example", "d.example"):
+        led.add("city", "Mumbai", _p("y", "https://" + host + "/2"))
+    assert led.winner("city") is None
+    assert "city" in led.stats()["conflicts"]
+
+
+def test_more_support_wins_a_conflict():
+    led = ProofLedger()
+    for host in ("a.example", "b.example", "e.example"):
+        led.add("city", "Bengaluru", _p("x", "https://" + host + "/1"))
+    for host in ("c.example", "d.example"):
+        led.add("city", "Mumbai", _p("y", "https://" + host + "/2"))
+    w = led.winner("city")
+    assert w is not None and w.value == "Bengaluru"
+
+
+def test_confidence_rises_with_independent_support_but_respects_the_class():
+    led = ProofLedger()
+    for host in ("a.example", "b.example", "c.example"):
+        led.add("occupation", "Engineer", _p("x", "https://" + host + "/o"))
+    w = led.winner("occupation")
+    assert w.confidence == 0.8, w.confidence
+    assert min_confidence("occupation") == 0.6
+
+
+def test_graph_spreads_only_from_confirmed_leads_and_stays_bounded():
+    g = LeadGraph(max_nodes=6, max_depth=2, fanout=3)
+    root = g.add(Lead("email", "a@b.co", depth=0, confidence=0.95))
+    kids = g.expand(root, [Lead("handle", "asha"), Lead("name", "Asha N"),
+                           Lead("phone", "+911234567890"), Lead("extra", "x")])
+    assert [k.value for k in kids] == ["asha", "Asha N", "+911234567890"], "fanout cap"
+    assert all(k.depth == 1 and k.parent == "email:a@b.co" for k in kids)
+
+    weak = g.add(Lead("handle", "someoneelse", depth=1, confidence=0.3))
+    assert g.expand(weak, [Lead("name", "Nobody")]) == []
+
+    deep = g.add(Lead("handle", "d1", depth=2, confidence=0.9))
+    assert g.expand(deep, [Lead("name", "too deep")]) == []
+
+    for i in range(10):
+        g.add(Lead("account", "site" + str(i), depth=1, confidence=0.9))
+    assert g.stats()["nodes"] <= 6
+    assert g.stats()["capped"] >= 1
+
+
+def test_graph_dedupes_and_keeps_the_strongest_confidence():
+    g = LeadGraph()
+    a = g.add(Lead("handle", "Asha", confidence=0.4))
+    b = g.add(Lead("handle", "asha ", confidence=0.9))
+    assert a is b and b.confidence == 0.9
+    assert g.stats()["nodes"] == 1

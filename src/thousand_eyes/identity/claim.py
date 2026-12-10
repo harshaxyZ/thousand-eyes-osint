@@ -1,0 +1,114 @@
+"""A claim is a value with its sources. A proof is one source saying it.
+
+The rule the whole dossier hangs on: a claim is PRINTED only when at least two
+independent sources agree. Independence is a property of the proof, not of the
+claim: two quotes of the same API are one observation, so they are counted once.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from urllib.parse import urlsplit
+
+# Evidence classes, strongest first. The class is a CEILING on confidence: a
+# handle-reuse match stays weak however many sites repeat it, because they are
+# all the same class of evidence (models.truth_score makes the same point).
+CLASS_CEILING = {
+    "body_named": 0.95,   # the body named this value in this person's own profile
+    "pgp_uid": 0.90,      # a key UID
+    "record": 0.88,       # a registry record
+    "breach": 0.86,       # a breach row naming the seed
+    "bio_link": 0.80,     # a link in a bio both ways
+    "co_activity": 0.72,  # same time/place pattern
+    "handle_only": 0.35,  # the same string appears; identity NOT established
+}
+
+
+def host_of(url: str) -> str:
+    """The independence key for a proof: the site that said it.
+
+    A proof with no URL is keyed by its source name instead (a local derivation,
+    e.g. "email local-part -> handle").
+    """
+    u = (url or "").strip()
+    if u.lower().startswith(("http://", "https://")):
+        h = (urlsplit(u).hostname or "").lower()
+        return h[4:] if h.startswith("www.") else h
+    return ""
+
+
+@dataclass(frozen=True)
+class Proof:
+    source: str
+    url: str = ""
+    snippet: str = ""
+    evidence: str = "body_named"
+
+    def key(self) -> str:
+        return host_of(self.url) or ("src:" + self.source.strip().lower())
+
+    def to_dict(self) -> dict:
+        return {"source": self.source, "url": self.url, "snippet": self.snippet[:400],
+                "evidence": self.evidence}
+
+
+@dataclass
+class Claim:
+    field: str
+    value: str
+    proofs: list = field(default_factory=list)
+    notes: str = ""
+
+    # -- identity of the claim ------------------------------------------------
+    def norm(self) -> tuple:
+        return (self.field, " ".join(str(self.value).split()).strip().lower())
+
+    def add(self, proof: Proof) -> None:
+        if not proof.key():
+            return
+        for p in self.proofs:
+            if p.key() == proof.key():
+                # same site: keep the richer snippet, still ONE observation
+                if len(proof.snippet) > len(p.snippet):
+                    self.proofs[self.proofs.index(p)] = proof
+                return
+        self.proofs.append(proof)
+
+    # -- what may be printed -------------------------------------------------
+    @property
+    def independent(self) -> list:
+        """One proof per site, strongest first."""
+        best: dict = {}
+        for p in self.proofs:
+            k = p.key()
+            if k not in best or CLASS_CEILING.get(p.evidence, 0.3) > CLASS_CEILING.get(
+                    best[k].evidence, 0.3):
+                best[k] = p
+        return sorted(best.values(),
+                      key=lambda p: -CLASS_CEILING.get(p.evidence, 0.3))
+
+    @property
+    def n_sources(self) -> int:
+        return len(self.independent)
+
+    @property
+    def confidence(self) -> float:
+        """Two independent sources are the bar; more raise it, one caps it at a lead."""
+        if not self.independent:
+            return 0.0
+        ceiling = max(CLASS_CEILING.get(p.evidence, 0.3) for p in self.independent)
+        if self.n_sources < 2:
+            return round(min(0.5, ceiling), 3)      # a lead, never a printed fact
+        return round(min(ceiling, 0.6 + 0.2 * (self.n_sources - 2)), 3)
+
+    @property
+    def proved(self) -> bool:
+        return self.n_sources >= 2
+
+    def urls(self) -> list:
+        return [p.url for p in self.independent if p.url]
+
+    def to_dict(self) -> dict:
+        return {"field": self.field, "value": self.value, "proved": self.proved,
+                "confidence": self.confidence, "n_sources": self.n_sources,
+                "proofs": [p.to_dict() for p in self.independent]}

@@ -1,0 +1,68 @@
+"""The canonical fields of the dossier, in the order the brief asks for them.
+
+Two things live here: the field ids every worker writes to, and the minimum
+confidence a proved claim needs before it may appear in that field. An account
+line only needs the claim to be proved (an account either exists or does not);
+an identity fact needs real attribution, so a handle-reuse cluster can never
+fill in a name or a date of birth however many sites repeat it.
+"""
+
+from __future__ import annotations
+
+FIELDS = [
+    ("full_name",        1, "Full name"),
+    ("subject_role",     1, "What they are"),
+    ("email",            2, "Email"),
+    ("phone",            3, "Phone"),
+    ("gender",           4, "Gender"),
+    ("dob",              5, "Date of birth"),
+    ("age",              5, "Age"),
+    ("occupation",       6, "Role / occupation"),
+    ("employer",         6, "Employer"),
+    ("education",        6, "School / university"),
+    ("social",           7, "Social"),
+    ("network",          8, "Professional network"),
+    ("account",          9, "Account"),
+    ("country",         10, "Country"),
+    ("state",           10, "State / region"),
+    ("city",            10, "City"),
+    ("location",        10, "Location"),
+    ("ip",              10, "IP"),
+    ("history",         11, "History"),
+    ("breach",          12, "Breach"),
+    ("breach_data",     12, "Exposed data"),
+    ("credential",      12, "Exposed login"),
+]
+
+FIELD_IDS = [f[0] for f in FIELDS]
+SECTION_OF = {f[0]: f[1] for f in FIELDS}
+LABEL_OF = {f[0]: f[2] for f in FIELDS}
+
+IDENTITY_FIELDS = {"full_name", "gender", "dob", "age", "occupation", "employer",
+                   "education", "country", "state", "city", "location", "phone", "ip"}
+MIN_CONFIDENCE = {f: 0.6 for f in IDENTITY_FIELDS}
+DEFAULT_MIN_CONFIDENCE = 0.5
+
+SECTIONS = [
+    (1, "Who they are"),
+    (2, "The email"),
+    (3, "Phone"),
+    (4, "Gender"),
+    (5, "Age and date of birth"),
+    (6, "Work and study"),
+    (7, "Social"),
+    (8, "Professional networks"),
+    (9, "Accounts"),
+    (10, "Where they are"),
+    (11, "History"),
+    (12, "Leaks and exposed logins"),
+]
+
+
+def min_confidence(field: str) -> float:
+    return MIN_CONFIDENCE.get(field, DEFAULT_MIN_CONFIDENCE)
+
+
+def prints(field: str, claim) -> bool:
+    """The single gate the dossier uses: proved AND strong enough for this field."""
+    return bool(claim is not None and claim.proved and claim.confidence >= min_confidence(field))
