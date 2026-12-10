@@ -16,6 +16,7 @@ from .http import Client
 from .identity.graph import Lead, LeadGraph
 from .identity.ledger import ProofLedger
 from .workers import WorkerContext, ingest, run_specs, specs_for
+from .workers.profiles import enrich as enrich_profiles
 
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "mail_posture", "hudsonrock", "xposedornot", "xposedornot_analytics", "leakcheck"]
@@ -158,6 +159,13 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                     ingest(ctx, node.value, spec.name, ctx.results.get(spec.name),
                            seed_type=node.kind)
                 ctx.deadline = saved
+                # Profile fields: the structured facts the account publishes about its
+                # owner. This is what fills sections 3/4/5/6/10 instead of only listing
+                # accounts, and it runs for every handle hop the run can afford.
+                if node.kind == "handle":
+                    n = await enrich_profiles(ctx, node.value,
+                                              email_keyed=node.value.lower() in ctx.email_keyed_handles)
+                    ctx.say("profiles", node.value + " -> " + str(n) + " field claims")
                 graph.expand(node, [])
 
     info.elapsed = round(time.time() - started, 1)

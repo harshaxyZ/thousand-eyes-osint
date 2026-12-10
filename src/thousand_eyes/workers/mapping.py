@@ -133,6 +133,10 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
                 added += 1
             if handle:
                 ctx.graph.add(_lead("handle", handle, f.confidence))
+                if seed_type == "email":
+                    keyset = getattr(ctx, "email_keyed_handles", None)
+                    if keyset is not None:
+                        keyset.add(handle.strip().lstrip("@").lower())
             continue
 
         if not value:

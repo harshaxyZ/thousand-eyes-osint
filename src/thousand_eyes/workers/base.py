@@ -27,6 +27,9 @@ class WorkerContext:
     deadline: float
     emit: Callable = None
     results: dict = field(default_factory=dict)
+    # handles whose account was tied to the email itself: their published profile
+    # fields inherit that attribution (see workers/profiles.py)
+    email_keyed_handles: set = field(default_factory=set)
 
     def remaining(self) -> float:
         return max(0.0, self.deadline - time.time())
