@@ -138,4 +138,4 @@ def test_dossier_is_empty_not_apologetic_when_nothing_is_proved():
     led = ProofLedger()
     led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "name=Asha N"))
     d = Dossier.from_ledger(led, seed_email="asha@example.com")
-    assert d.is_empty() and d.sections() == []
+    assert d.is_empty() and d.sections == [] and d.flat() == []

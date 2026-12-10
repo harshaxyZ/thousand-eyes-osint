@@ -1,7 +1,7 @@
 """The dossier as data: 12 sections, proved lines only, each line with its proof.
 
 This is the contract between the engine and the interface. The TUI renders
-`sections()` and nothing else; it never reads the ledger, so a presentation bug
+`Dossier.sections` (a list of Section, in order) and nothing else; it never reads the ledger, so a presentation bug
 cannot invent a fact and a proof bug cannot be papered over by the renderer.
 
 A line is (text, proof_urls). A section with no proved line is omitted entirely -
@@ -67,10 +67,8 @@ class Dossier:
                    leads_held=st.get("leads", 0),
                    conflicts=list(st.get("conflicts", [])))
 
-    def sections(self) -> list:
-        return list(self.sections)
-
     def flat(self) -> list:
+        """(number, title, lines) in order - what a renderer iterates."""
         return [(s.number, s.title, s.lines) for s in self.sections]
 
     def is_empty(self) -> bool:

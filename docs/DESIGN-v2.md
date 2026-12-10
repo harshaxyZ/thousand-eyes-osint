@@ -70,5 +70,6 @@ URL; a source that refuses becomes a reported gap, never a row.
 ## Interface contract (so two agents can work in parallel)
 
 `tui/` consumes exactly two things: `pipeline.run_email(email)` returning a `Dossier`,
-and `Dossier.sections()` returning the ordered list of `(title, lines)` where each line
-is `(text, proof_urls)`. Nothing in `tui/` may read the ledger or the graph directly.
+and `Dossier.sections` - a list of `Section(number, title, lines)` in the brief's order,
+where each `Line` is `(text, proofs)` and `proofs` is a list of urls; `Dossier.flat()`
+gives `(number, title, lines)`. Nothing in `tui/` may read the ledger or the graph directly.
