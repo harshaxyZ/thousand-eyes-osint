@@ -49,12 +49,27 @@ def specs_for(names, seed_type: str):
 
 
 def _timeout_for(spec, remaining: float, n: int) -> float:
-    base = {1: 12.0, 2: 18.0, 3: 25.0}.get(spec.weight, 35.0)
+    """Per-arm grant.
+
+    A weight-5 arm (user-scanner, the 3029-host sweeps) is the arm that actually finds
+    accounts: measured on a real address, user-scanner needs ~25s and was being killed at
+    7s because the grant divided the budget by the arm count. Heavy arms get a floor of
+    30s whenever the run can afford it; light arms stay short so they cannot squat.
+    """
+    if spec.weight >= 5:
+        floor = 30.0
+    elif spec.weight == 3:
+        floor = 20.0
+    else:
+        floor = 8.0
+    base = {1: 12.0, 2: 18.0, 3: 25.0}.get(spec.weight, 40.0)
     share = remaining / max(1, n)
-    return max(6.0, min(base, max(share, 6.0), remaining - 2.0))
+    want = max(base, share, floor)
+    return max(6.0, min(want, remaining - 2.0))
 
 
-async def run_specs(ctx: WorkerContext, specs, seed: str) -> dict:
+async def run_specs(ctx: WorkerContext, specs, seed: str, grant: float = 0.0,
+                    sequential: bool = False) -> dict:
     """Run arms in parallel under the deadline. Returns name -> ModuleResult.
 
     One arm failing is a gap, never an exception that takes the run down: a worker
@@ -68,12 +83,12 @@ async def run_specs(ctx: WorkerContext, specs, seed: str) -> dict:
             ctx.results[spec.name] = ModuleResult(
                 skipped=spec.name + ": budget spent before this arm ran - re-run with a larger budget")
             return
-        grant = _timeout_for(spec, left, len(specs))
-        token = publish_grant(time.time() + grant)
+        g = min(grant, left - 2.0) if grant else _timeout_for(spec, left, len(specs))
+        token = publish_grant(time.time() + g)
         try:
-            res = await asyncio.wait_for(spec.fn(ctx.client, seed), timeout=grant)
+            res = await asyncio.wait_for(spec.fn(ctx.client, seed), timeout=g)
         except asyncio.TimeoutError:
-            res = ModuleResult(error=spec.name + ": timed out after " + str(int(grant)) +
+            res = ModuleResult(error=spec.name + ": timed out after " + str(int(g)) +
                                "s (budget-limited: re-run with a larger budget)")
         except Exception as exc:
             res = ModuleResult(error=spec.name + ": " + type(exc).__name__ + " - " + str(exc)[:120])
@@ -86,5 +101,11 @@ async def run_specs(ctx: WorkerContext, specs, seed: str) -> dict:
         ctx.say(spec.name, ("ok" if res.ok() else (res.error or res.skipped or "?"))[:90])
         return res
 
-    await asyncio.gather(*[one(s) for s in specs])
+    if sequential:
+        # Heavy sweeps spawn their own processes and are measured wall-clock bound; two
+        # at once on one laptop is how the machine crawls and how the sites start 403ing.
+        for spec in specs:
+            await one(spec)
+    else:
+        await asyncio.gather(*[one(s) for s in specs])
     return dict(ctx.results)

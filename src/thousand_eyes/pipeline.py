@@ -103,12 +103,25 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                 break
             for node in frontier:
                 arms = list(ARMS_FOR.get(node.kind, []))
-                if deep and node.kind == "handle":
-                    arms += HEAVY_ARMS
+                heavy = []
+                # The 3029-host sweep is what fills section 9, so it runs on a handle
+                # whenever the run can afford it, sequentially and FIRST: measured ~50-70s
+                # for the three sweeps, and squeezing them to 12s at the end of a hop is
+                # how a real account list turns into a timeout.
+                if node.kind == "handle" and (deep or ctx.remaining() > 45.0):
+                    heavy = specs_for(HEAVY_ARMS, node.kind)
                 specs = specs_for(arms, node.kind)
-                if not specs:
+                if not specs and not heavy:
                     graph.expand(node, [])
                     continue
+                if heavy:
+                    grant = max(20.0, min(70.0, ctx.remaining() - 12.0))
+                    ctx.say(node.kind, node.value + " sweep (" + str(len(heavy)) +
+                            " heavy arms, " + str(int(grant)) + "s)")
+                    await run_specs(ctx, heavy, node.value, grant=grant, sequential=True)
+                    for spec in heavy:
+                        ingest(ctx, node.value, spec.name, ctx.results.get(spec.name),
+                               seed_type=node.kind)
                 left = ctx.remaining()
                 if left <= 6.0:
                     break
