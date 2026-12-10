@@ -1,6 +1,6 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `a2dc174`, live-measured 94 passed, **60 modules**, 66 tracked files
+**Status: hardened. HEAD `f88d741` (branch `instinct`), live-measured 99 passed, **60 modules**, 66 tracked files
 (assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
 `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
 
@@ -19,7 +19,7 @@ measured gap saying what could not be checked. Two rules above all others:
 
 
 ## PHASE 2 — breach intelligence + reporting (this build)
-Shipped features (all with regression tests, 94 green):
+Shipped features (all with regression tests, 99 green):
 - **Verdict engine** (`verdict.py`): plain-English verdict + "what an attacker could do" + top-3 fixes,
   built ONLY from findings that exist in the run ("fear from facts", never vibe).
 - **Clean findings-only summary** (`print_summary`): verdict + verified footprint as clickable lines +
@@ -74,6 +74,28 @@ unequal to its URL because Naver breadcrumbs it with `›`. Two rules now hold:
     (`sweep`, `search`, `full`).
 36. Docs said 65 tests / 81 tests and 56 modules at a HEAD that no longer existed. Both
     files now state what the branch measures: 94 tests, 60 modules, 66 tracked files.
+38. `naver` applied the given-name attribution guard to a DOMAIN seed, so
+    `example.com` returned "seed is a single common token (example) - cannot be
+    attributed" instead of results. A domain is its own distinctive needle.
+    Test: `test_naver_attributes_a_domain_seed`.
+39. `brave_dorks` walked all seven dorks against a backend already answering 429,
+    retrying each until the module timed out. One dead SERP now ends the arm, an
+    active cooldown skips it with no request, and the gap names the cause.
+    Test: `test_dorks_stop_when_the_search_backend_is_dead`.
+40. `courtlistener` answers 401 to anonymous callers and reported a bare status.
+    It now says the API refused an anonymous query, that a free
+    `COURTLISTENER_TOKEN` enables the arm, and sends the token when set.
+41. `hudsonrock` reported "empty response" for a refusal; the message now says
+    refused or throttled, not a clean negative.
+42. Budget accounting: a timeout caused by the budget now says so and names the
+    flag to raise. The heavy-arm holdback was a flat 45s - the whole of a --quick
+    run - which starved `user_scanner` (weight 5, highest recall) to a 20s
+    timeout; it is now proportional, and an arm given under 60s is recorded as
+    needing `--budget 180+` instead of silently timing out.
+
+Left as reported gaps, never as negatives: brave 429, ahmia's blocked page,
+gdelt timeouts and courtlistener 401 from this network.
+
 37. Privacy: the email and handles were still in 15+ tracked files,
     `docs/sample-dossier.html` (the address 16 times) and nine `evidence/seed_*.json`
     runs. Scrubbed to `subject42@example.com` / `subject42`; LICENSE keeps the real
@@ -136,6 +158,6 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q          # 94 passed
+.venv/bin/python -m pytest -q          # 99 passed
 .venv/bin/python -m thousand_eyes.cli subject42@example.com --budget 200
 ```
