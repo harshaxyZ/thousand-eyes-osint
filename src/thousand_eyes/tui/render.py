@@ -231,7 +231,10 @@ def build(dossier, width: int = 80, plain: bool = True) -> Doc:
     # never claim more than the reader can see.
     tail = _counts(doc)
     head_counts = [c for c in tail if "proof" not in c]
-    foot_extra = [c for c in tail if "proof" in c]
+    # The proof total is not repeated down here. The closing block already says
+    # how many findings carry a public link, and two counts of the same page
+    # side by side read as a repeat, not as information.
+    foot_extra = []
     if notes:
         doc.add("blank")
         for text, n in sorted(notes.items(), key=lambda kv: kv[1]):
@@ -305,15 +308,18 @@ def _add_closing(doc: Doc, dossier, seed: str, sep: str) -> None:
         head += ", all from the one address on the cover"
     doc.add("closing", head + ".")
 
+    one = n == 1
     if linked and unlinked:
         # Scoped to the page: the section above counts its own lines, this counts
         # every finding in the dossier, so the sentence says which it is counting.
         doc.add("closing", str(linked) + " carry a public link; "
                               + str(unlinked) + " do not.")
     elif linked:
-        doc.add("closing", "Every one of them can be opened and checked.")
+        doc.add("closing", "It can be opened and checked." if one
+                else "Every one of them can be opened and checked.")
     else:
-        doc.add("closing", "None of them has a public link of its own.")
+        doc.add("closing", "It has no public link of its own." if one
+                else "None of them has a public link of its own.")
 
     held = int(getattr(dossier, "leads_held", 0) or 0)
     if held:
@@ -397,6 +403,12 @@ def to_plain(doc: Doc) -> str:
 
 def to_rich(doc: Doc):
     from rich.console import Group
+
+    return Group(*to_rich_lines(doc))
+
+
+def to_rich_lines(doc: Doc) -> list:
+    """The same document as one renderable per line, so a pager can cut it up."""
     from rich.rule import Rule
     from rich.text import Text
 
@@ -453,7 +465,7 @@ def to_rich(doc: Doc):
             out.append(Text(INDENT + ln.text, style=QUIET))
         elif ln.kind == "conflict":
             out.append(Text(INDENT + ln.text, style=ALERT))
-    return Group(*out)
+    return out
 
 
 def item_proofs(doc: Doc) -> list:

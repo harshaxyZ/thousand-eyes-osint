@@ -16,7 +16,7 @@ import asyncio
 import sys
 import time
 
-from . import render, theme
+from . import pager, render, theme
 from .model import Progress, fmt_duration
 from .theme import QUIET
 from .runner import NotWired, resolve
@@ -266,7 +266,18 @@ def _render_dossier(dossier, caps, console) -> None:
         sys.stdout.write(render.to_plain(doc))
         sys.stdout.flush()
         return
-    console.print(render.to_rich(doc))
+    items = render.to_rich_lines(doc)
+    # A report taller than the window ends with its first lines already gone.
+    # Page it, so the reader starts at the cover instead of at the middle.
+    if pager.needed(len(items), caps) and pager.show(console, items, caps):
+        try:
+            console.show_cursor(True)
+        except Exception:
+            pass
+        return
+    from rich.console import Group
+
+    console.print(Group(*items))
     try:
         console.show_cursor(True)
     except Exception:

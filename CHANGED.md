@@ -14,11 +14,10 @@ The branch does NOT have delta3 or delta4. Checked three ways:
   no `_shared_proofs`, no dagger, no cover header
 
 So the branch has 8 files under tui/, not 9. The ninth is loader.py, which
-delta3 introduced and which never landed. These full files restore it.
+delta3 introduced and which never landed. These files restore it and add
+pager.py, so the drop is 9 files under tui/ plus 2 tests.
 
 ## What these files add on top of the branch
-delta3 (loader + unlinked markers), delta4 (dagger marker, cover header,
-proof total moved to the footer), delta5 (the closing block).
 
 render.py
 - `DocLine.marker` / `.pad`: one non-numeric marker per line with no public
@@ -28,10 +27,24 @@ render.py
   byte-identical, never ellipsized or decoded
 - `SHARED_PROOF_THRESHOLD` / `_shared_proofs`: a url under more than five
   findings is printed under every one of them and named once in the footer
-- cover header: title / seed / "N sections · M findings"; the section heading
-  carries its own count; proof totals and leads held back moved to the footer
+- cover header: title / seed / "N sections . M findings"; the section heading
+  carries its own count
 - `_add_closing` + kinds `closing_title` / `closing`: the closing block
 - `_wrap_text`: the closing block wraps at spaces so narrow plain output fits
+- the footer no longer repeats a proof total; the closing block carries the
+  link count and says what it counts
+- `to_rich_lines(doc)`: the rich render as one renderable per line, so the
+  pager can cut it up; `to_rich` is now `Group(*to_rich_lines(doc))`
+
+pager.py (new)
+- `needed(total, caps)`: true only for a real terminal that is too short for
+  the document. A pipe, a dumb terminal, NO_COLOR and a narrow window keep the
+  single-print path, because there the reader is a file or a scrollback.
+- `show()`: clears and draws one screen at a time, with a foot saying
+  "page 1 of 2  space: more  b: back  q: quit", and "end of report" on the last
+- keys: space/enter/j/right-arrow more, b/k/left-arrow back, q/Esc quit.
+  cbreak only, so Ctrl-C still raises KeyboardInterrupt and the app's existing
+  handler restores the cursor; q returns status 0, Ctrl-C returns 130
 
 loader.py (new)
 - `dossier_from_dict`: a saved `Dossier.to_dict()` back into a Dossier. It reads
@@ -45,18 +58,20 @@ __main__.py
 app.py
 - `run(..., show_progress=True)`: the progress view is skipped when a dossier
   is loaded rather than computed
+- `_render_dossier` pages a tall report instead of letting the top scroll away
 
 model.py, runner.py, theme.py, __init__.py: unchanged from the branch apart
 from the trailing newline.
 
 tests/test_tui_render.py, tests/test_tui_app.py: supersets of the branch
-versions. 61 tests pass.
+versions. 66 tests pass.
 
 ## The closing block
 Computed only from the page above it: the number of findings printed, how many
 of those carry a public link, and the leads the dossier held back. Three lines
 on the real dossier, two on a nearly-empty one, none at all when nothing is on
-the page. No advice, no risk score, no claim the page does not support.
+the page. Singular is singular: one finding gets "It can be opened and
+checked." No advice, no risk score, no claim the page does not support.
 
     what this adds up to
     ----------------------------------------
