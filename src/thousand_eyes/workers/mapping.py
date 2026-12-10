@@ -74,6 +74,22 @@ def _attribution(f, seed_type: str) -> str:
         "body_named", "pgp_uid", "record", "bio_link", "co_activity", "handle_only") else "body_named"
 
 
+def _is_handle_shaped(value: str, ctx) -> bool:
+    """A git author name of "harshaxyZ" is the handle, not a person's name.
+
+    Without this, github_commits produced TWO name claims for one address - "harshaxyZ"
+    and "Harsha N" - which tied, so the honest tie rule printed neither and a real,
+    email-keyed name was lost. A value with no space that is already a known handle for
+    this run (or that is lower-case/digit-bearing) is the handle talking, not a name.
+    """
+    v = str(value or "").strip()
+    if not v or " " in v:
+        return False
+    if ctx.graph.get("handle", v) is not None:
+        return True
+    return bool(re.search(r"[0-9_]", v)) or v == v.lower()
+
+
 def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
     """Write one module's findings into the ledger and the graph. Returns claims added."""
     added = 0
@@ -105,6 +121,8 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
             continue
         if field == "breach":
             value = str(f.title or value)[:120]
+        if field == "full_name" and _is_handle_shaped(value, ctx):
+            continue
         if field and ctx.ledger.add(field, value, proof):
             added += 1
 

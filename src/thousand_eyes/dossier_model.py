@@ -103,6 +103,8 @@ def render_text(d: "Dossier") -> str:
         out.append("%d. %s" % (s.number, s.title.upper()))
         for ln in s.lines:
             out.append("   " + ln.text)
+            if ln.note:
+                out.append("     basis: " + ln.note)
             for u in ln.proofs:
                 out.append("     proof: " + u)
     if d.is_empty():
