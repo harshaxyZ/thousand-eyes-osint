@@ -2250,3 +2250,17 @@ def test_dorks_stop_when_the_search_backend_is_dead(monkeypatch):
     r2 = asyncio.run(sa.brave_dorks(FakeClient(), "subject42"))
     assert calls == [], "an active 429 cooldown must skip the arm without a request"
     assert r2.error and "cooldown" in r2.error
+
+
+def test_bare_status_codes_are_explained_as_gaps():
+    """A live sweep printed 'namemc: status 403' and 'chess.com: status 403' - a block
+    that reads like a fact about the subject. The engine now says what the code means."""
+    from thousand_eyes.engine import _explain_status
+
+    assert "blocked this network" in _explain_status("chess.com: status 403")
+    assert "rate limited" in _explain_status("x: status 429")
+    assert "credentials" in _explain_status("y: status 401")
+    assert "5xx" in _explain_status("z: status 503")
+    msg = "brave: HTTP 429 rate limited - search unavailable from this IP (not a negative)"
+    assert _explain_status(msg) == msg
+    assert _explain_status("github: status 404") == "github: status 404"

@@ -22,6 +22,28 @@ from .registry import MODULES, ModuleSpec
 RUN_ID = time.strftime("%Y%m%d-%H%M%S")
 
 
+# A bare "status 403" reads like a fact about the subject. It is a fact about the
+# network: the site refused us. One place annotates every module's bare status code so
+# a block can never be skimmed as "no account" (measured on this box: namemc, chess.com
+# and codeberg all answer 403 to curl with the same UA, so it is the edge, not the code).
+_BARE_STATUS = __import__("re").compile(r"status (401|403|429|451|5\d\d)\s*$")
+_STATUS_MEANING = {
+    "401": "the API wants credentials - a gap, not a negative",
+    "403": "the site blocked this network (edge/WAF) - a gap, not a negative",
+    "429": "rate limited from this network - a gap, not a negative",
+    "451": "unavailable for legal reasons - a gap, not a negative",
+}
+
+
+def _explain_status(msg: str) -> str:
+    m = _BARE_STATUS.search(msg or "")
+    if not m:
+        return msg
+    code = m.group(1)
+    return msg + " - " + _STATUS_MEANING.get(
+        code, "the site failed server-side (5xx) - a gap, not a negative")
+
+
 def ghost_email() -> str:
     r = "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
     return "ghost-" + r + "@ghost-" + r + ".invalid"
@@ -202,6 +224,8 @@ class Engine:
             res = ModuleResult(error=spec.name + ": " + describe(exc))
         finally:
             _GRANT.reset(token)
+        if res.error:
+            res.error = _explain_status(res.error)
         return res, time.time() - t0
 
     async def run(self, seed: str, seed_type: str = "email") -> ScanResult:
