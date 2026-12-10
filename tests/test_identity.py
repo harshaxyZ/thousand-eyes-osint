@@ -334,3 +334,22 @@ def test_the_two_tiers_are_counted_apart():
     led.add("full_name", "Asha N", _p("github", "https://github.com/asha", "n", "email_keyed"))
     c = Dossier.from_ledger(led, seed_email="asha@example.com").counts()
     assert c["at_their_handle"] == 1 and c["proved_about_them"] == 1
+
+
+def test_socials_and_networks_get_their_own_sections():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("social", "snapchat: asha",
+            _p("wmn", "https://www.snapchat.com/@asha", "n", "profile_page"))
+    led.add("network", "linkedin: asha",
+            _p("dorks", "https://www.linkedin.com/in/asha", "n", "body_named"))
+    led.add("network", "linkedin: asha",
+            _p("wikidata", "https://www.wikidata.org/wiki/Q1", "n", "record"))
+    led.add("account", "canva: asha",
+            _p("user_scanner", "", "n", "email_keyed"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    got = {s.number: [ln.text for ln in s.lines] for s in d.sections}
+    assert got[7] == ["Snapchat: asha (at this handle; not confirmed his)"]
+    assert got[8] == ["LinkedIn: asha"]
+    assert got[9] == ["Canva: asha"]

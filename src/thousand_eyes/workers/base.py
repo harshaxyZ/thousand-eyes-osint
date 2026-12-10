@@ -32,6 +32,8 @@ class WorkerContext:
     email_keyed_handles: set = field(default_factory=set)
     # handles whose published profile this run has already read, lowercased
     profiles_done: set = field(default_factory=set)
+    # adult platforms are not reported unless the run asks for them (see workers/taxonomy)
+    include_adult: bool = False
 
     def remaining(self) -> float:
         return max(0.0, self.deadline - time.time())

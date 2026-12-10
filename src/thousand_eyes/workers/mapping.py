@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 from ..identity.claim import Proof
+from .taxonomy import section_field
 from ..models import handle_of, platform_of
 
 _COUNTRY = re.compile(r"^[A-Z]{2}$")
@@ -132,6 +133,12 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
 
         if field == "account":
             platform = platform_of(f) or (f.source or module)
+            # Socials and professional networks get the sections the brief asks for; the
+            # rest stay in the general account list.
+            routed = section_field(platform, getattr(ctx, "include_adult", False))
+            if not routed:
+                continue
+            field = routed
             handle = handle_of(f) or value
             if handle and seed_type == "email" and handle.strip().lower() == str(seed).strip().lower():
                 # a registration check keyed on the address: the account is real, the
@@ -142,7 +149,7 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
                 text = platform + ": " + handle
             else:
                 text = platform
-            if ctx.ledger.add("account", text, proof):
+            if ctx.ledger.add(field, text, proof):
                 added += 1
             if handle:
                 ctx.graph.add(_lead("handle", handle, f.confidence))

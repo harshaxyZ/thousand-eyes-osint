@@ -29,6 +29,13 @@ _DISPLAY = {
     "youtube": "YouTube", "youtube_user": "YouTube", "youtube_user2": "YouTube",
     "xhamster": "xHamster", "roblox": "Roblox", "pinterest": "Pinterest",
     "snapchat": "Snapchat", "substack": "Substack", "telegram": "Telegram",
+    "linkedin": "LinkedIn", "instagram": "Instagram", "facebook": "Facebook",
+    "twitter": "X", "x": "X", "reddit": "Reddit", "tiktok": "TikTok",
+    "twitch": "Twitch", "clubhouse": "Clubhouse", "mastodon": "Mastodon",
+    "bluesky": "Bluesky", "threads": "Threads", "discord": "Discord",
+    "wellfound": "Wellfound", "angellist": "AngelList", "stackoverflow": "Stack Overflow",
+    "researchgate": "ResearchGate", "behance": "Behance", "dribbble": "Dribbble",
+    "kaggle": "Kaggle", "medium": "Medium", "producthunt": "Product Hunt",
 }
 
 
@@ -75,9 +82,8 @@ class Dossier:
     @classmethod
     def from_ledger(cls, ledger, seed_email: str = "", meta: dict | None = None) -> "Dossier":
         by_section: dict = {}
-        acct: dict = {}
         for fld in LABEL_OF:
-            if fld == "account":
+            if fld in ("account", "social", "network"):
                 continue
             if fld in MULTI_FIELDS:
                 # a person has many accounts; every proved one is its own line
@@ -98,33 +104,37 @@ class Dossier:
         # One platform, one line. A registration check says "Canva"; a profile says
         # "canva: asha". They are the same account, so they merge, the handle wins the
         # text and both proofs are kept - a platform described twice reads as two findings.
-        for c in ledger.claims("account"):
-            if not prints("account", c):
-                continue
-            platform, _, handle = c.value.partition(":")
-            # Two arms name the same site differently ("youtube_user", "youtube_user2"),
-            # and one platform described twice reads as two findings.
-            key = display_name(platform.strip()).lower()
-            row = acct.setdefault(key, {"platform": platform.strip(), "handle": "",
-                                        "proofs": [], "tied": False})
-            if handle.strip():
-                row["handle"] = handle.strip()
-            if c.email_keyed or any(getattr(p, "evidence", "") not in ("profile_page",
-                                                                      "handle_only")
-                                    for p in c.independent):
-                row["tied"] = True
-            for u in c.urls():
-                if u not in row["proofs"]:
-                    row["proofs"].append(u)
-        for key, row in sorted(acct.items(), key=lambda kv: display_name(kv[1]["platform"]).lower()):
-            text = display_name(row["platform"]) + (": " + row["handle"] if row["handle"] else "")
-            if row["handle"] and not row["tied"]:
-                # The account is there; nothing on its page says it is his. On a real run
-                # the display names of profiles sharing one handle disagreed, so the line
-                # says what is known instead of implying the rest.
-                text += AT_HANDLE
-            by_section.setdefault(9, []).append(
-                Line(text=text, proofs=row["proofs"], note=""))
+        for fld in ("social", "network", "account"):
+            acct: dict = {}
+            for c in ledger.claims(fld):
+                if not prints(fld, c):
+                    continue
+                platform, _, handle = c.value.partition(":")
+                # Two arms name the same site differently ("youtube_user",
+                # "youtube_user2"), and one platform described twice reads as two findings.
+                key = display_name(platform.strip()).lower()
+                row = acct.setdefault(key, {"platform": platform.strip(), "handle": "",
+                                            "proofs": [], "tied": False})
+                if handle.strip():
+                    row["handle"] = handle.strip()
+                if c.email_keyed or any(
+                        getattr(p, "evidence", "") not in ("profile_page", "handle_only")
+                        for p in c.independent):
+                    row["tied"] = True
+                for u in c.urls():
+                    if u not in row["proofs"]:
+                        row["proofs"].append(u)
+            for key, row in sorted(acct.items(),
+                                   key=lambda kv: display_name(kv[1]["platform"]).lower()):
+                text = display_name(row["platform"]) + (
+                    ": " + row["handle"] if row["handle"] else "")
+                if row["handle"] and not row["tied"]:
+                    # The account is there; nothing on its page says it is his. On a real
+                    # run the display names of profiles sharing one handle disagreed, so
+                    # the line says what is known instead of implying the rest.
+                    text += AT_HANDLE
+                by_section.setdefault(SECTION_OF[fld], []).append(
+                    Line(text=text, proofs=row["proofs"], note=""))
 
         secs = []
         for num, title in SECTIONS:
