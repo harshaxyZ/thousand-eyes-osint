@@ -203,15 +203,15 @@ def test_long_values_wrap_under_the_finding_not_at_column_zero():
     assert body.startswith("   ")
 
 
-def test_a_narrow_header_keeps_the_totals_out_of_the_way():
+def test_the_header_is_a_cover_and_the_proof_total_lives_in_the_footer():
     d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
-    narrow = render.build(d, width=80, plain=False)
-    header = " ".join(ln.text for ln in narrow.kinds("meta"))
-    assert "proof links" not in header      # shortened at 80 columns
-    wide = render.build(d, width=120, plain=False)
-    assert "proof link" in " ".join(ln.text for ln in wide.kinds("meta"))
-    # and the total is still in the document, at the bottom
-    assert "1 proof link" in " ".join(ln.text for ln in narrow.kinds("meta") + narrow.kinds("note"))
+    for width in (80, 120):
+        doc = render.build(d, width=width, plain=False)
+        header = " ".join(ln.text for ln in doc.kinds("meta"))
+        assert "1 section" in header and "1 finding" in header
+        assert "proof" not in header
+        # the total is still in the document, with the other limits
+        assert "1 proof link" in " ".join(ln.text for ln in doc.kinds("note"))
 
 
 def test_rules_never_fill_the_last_column():
@@ -237,3 +237,150 @@ def test_a_thousands_of_lines_dossier_renders_quickly_and_completely():
     assert took < 3.0
     assert "3000 findings" in text
     assert "https://example.com/u/2999" in text      # the last line is there
+
+
+def test_a_long_section_says_how_long_it_is():
+    lines = [L("Account %d: h%d" % (i, i), "https://p.example/u/%d" % i) for i in range(9)]
+    d = dossier([Section(9, "Accounts", lines)])
+    doc = render.build(d, width=80, plain=True)
+    assert doc.kinds("section")[0].value == "9"
+    assert "Accounts  (9)" in render.to_plain(doc)
+    # a short section does not get one: a count of one is noise
+    small = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    assert render.build(small, width=80, plain=True).kinds("section")[0].value == ""
+
+
+def test_a_proof_repeated_under_many_findings_is_flagged_once_not_suppressed():
+    shared = "https://github.com/harshaxyZ"
+    lines = [L("Account %d: h%d" % (i, i), shared, "https://p.example/u/%d" % i)
+             for i in range(8)]
+    d = dossier([Section(9, "Accounts", lines)])
+    doc = render.build(d, width=100, plain=True)
+    # every line still carries it
+    assert render.item_proofs(doc).count(shared) == 8
+    notes = " ".join(ln.text for ln in doc.kinds("note"))
+    assert "shared proof under 8 findings: " + shared in notes
+    # and it is said once, not once per finding
+    assert notes.count(shared) == 1
+
+
+def test_a_proof_under_a_few_findings_is_not_flagged():
+    shared = "https://github.com/harshaxyZ"
+    lines = [L("Account %d: h%d" % (i, i), shared) for i in range(3)]
+    d = dossier([Section(9, "Accounts", lines)])
+    doc = render.build(d, width=100, plain=True)
+    assert "shared proof" not in " ".join(ln.text for ln in doc.kinds("note"))
+
+
+def test_urls_are_printed_byte_identical():
+    url = "https://github.com/search?q=subject12345%40gmail.com&type=commits"
+    d = dossier([Section(1, "Who they are", [L("Full name: Harsha N", url)])])
+    assert url in render.to_plain(render.build(d, width=100, plain=True))
+
+
+# -- lines with no public link ----------------------------------------------
+
+def test_a_line_with_no_public_link_is_marked_and_explained_once():
+    note = "from a source tied to this email (no public link: local check)"
+    lines = [L("Account: Atlassian (registered with this email)") for _ in range(6)]
+    for ln in lines:
+        ln.note = note
+    lines.append(L("GitHub: harshaxyZ", "https://github.com/harshaxyZ"))
+    d = dossier([Section(9, "Accounts", lines)])
+    doc = render.build(d, width=100, plain=True)
+    text = render.to_plain(doc)
+
+    markers = [ln.marker for ln in doc.kinds("item")]
+    assert markers.count("*") == 6 and markers[-1] == ""
+    # the explanation appears once, not six times
+    assert text.count(note) == 1
+    # and every unlinked line is still there, in full
+    assert text.count("Account: Atlassian") == 6
+
+
+def test_a_mixed_section_says_how_many_are_checkable():
+    lines = [L("Account: A"), L("Account: B"), L("GitHub: g", "https://github.com/g")]
+    for ln in lines[:2]:
+        ln.note = "local check"
+    doc = render.build(dossier([Section(9, "Accounts", lines)]), width=100, plain=True)
+    subs = [ln.text for ln in doc.kinds("sub")]
+    assert subs == ["1 of 3 with a public link"]
+
+
+def test_a_section_where_every_line_has_a_link_gets_no_subtitle():
+    lines = [L("Instagram: a", "https://instagram.com/a"), L("Reddit: b", "https://reddit.com/u/b")]
+    doc = render.build(dossier([Section(7, "Social", lines)]), width=100, plain=True)
+    assert doc.kinds("sub") == []
+
+
+def test_the_colour_render_marks_a_line_that_has_no_link():
+    lines = [L("Account: A"), L("GitHub: g", "https://github.com/g")]
+    lines[0].note = "local check"
+    doc = render.build(dossier([Section(9, "Accounts", lines)]), width=100, plain=False)
+    assert doc.kinds("item")[0].marker == "\u2020"      # a dagger in colour
+    plain_doc = render.build(dossier([Section(9, "Accounts", lines)]), width=100, plain=True)
+    assert plain_doc.kinds("item")[0].marker == "*"      # ascii when plain
+
+
+def test_a_long_url_wraps_at_a_boundary_and_is_never_altered():
+    url = "https://github.com/search?q=author-email%3Asubject12345@gmail.com&type=commits"
+    d = dossier([Section(1, "Who they are", [L("Full name: Harsha N", url)])])
+    doc = render.build(d, width=80, plain=True)
+    chunks = [ln.text for ln in doc.kinds("proof")]
+    assert len(chunks) > 1
+    assert "".join(chunks) == url          # nothing added, nothing lost
+    # the break lands on a boundary, not inside a parameter
+    assert chunks[0][-1] in "&?#/=" or chunks[1][0] in "&?#/="
+    text = render.to_plain(doc)
+    for line in text.splitlines():
+        assert len(line) <= 80
+
+
+# -- what the page adds up to -----------------------------------------------
+
+def test_the_closing_block_counts_the_page_and_nothing_else():
+    lines = [L("Account: A"), L("Account: B"), L("Account: C"),
+             L("GitHub: g", "https://github.com/g"), L("Reddit: r", "https://reddit.com/u/r")]
+    for ln in lines[:3]:
+        ln.note = "local check"
+    d = dossier([Section(9, "Accounts", lines)], leads_held=35)
+    doc = render.build(d, width=100, plain=True)
+    closing = [ln.text for ln in doc.kinds("closing")]
+    assert closing == [
+        "5 findings, all from the one address on the cover.",
+        "2 carry a public link; 3 do not.",
+        "35 more leads were held back, unproved.",
+    ]
+    # and every number in it is a number on the page
+    assert len(doc.kinds("item")) == 5
+    assert sum(1 for ln in doc.kinds("item") if ln.proofs) == 2
+
+
+def test_the_closing_block_says_nothing_when_everything_is_checkable():
+    d = dossier([Section(7, "Social", [L("Instagram: a", "https://instagram.com/a"),
+                                      L("Reddit: b", "https://reddit.com/u/b")])])
+    closing = [ln.text for ln in render.build(d, width=100, plain=True).kinds("closing")]
+    assert closing == ["2 findings, all from the one address on the cover.",
+                       "Every one of them can be opened and checked."]
+
+
+def test_the_closing_block_stays_short_on_a_nearly_empty_dossier():
+    d = dossier([Section(1, "Who they are", [L("Full name: A", "https://a.example/1")])])
+    doc = render.build(d, width=100, plain=True)
+    closing = [ln.text for ln in doc.kinds("closing")]
+    assert closing == ["1 finding, all from the one address on the cover.",
+                       "Every one of them can be opened and checked."]
+    # the block is shorter than the dossier it closes
+    assert len(doc.kinds("closing")) <= 4
+
+
+def test_no_closing_block_when_there_is_nothing_to_close():
+    doc = render.build(dossier([]), width=100, plain=True)
+    assert doc.kinds("closing") == [] and doc.kinds("closing_title") == []
+
+
+def test_the_closing_block_never_advises():
+    d = dossier([Section(9, "Accounts", [L("Account: A")])])
+    text = " ".join(ln.text for ln in render.build(d, width=100, plain=True).kinds("closing"))
+    for word in ("should", "must", "recommend", "risk", "advise", "consider", "careful"):
+        assert word not in text.lower()

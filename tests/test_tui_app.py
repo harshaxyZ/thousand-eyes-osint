@@ -247,3 +247,57 @@ def test_the_plain_flow_runs_end_to_end_over_a_pipe(tmp_path):
     assert "THOUSAND EYES" in out
     assert "DOSSIER" in out
     assert "\x1b" not in out
+
+
+# -- loading a saved dossier -------------------------------------------------
+
+REAL_SHAPE = {
+    "seed_email": "subject@example.org",
+    "meta": {"elapsed": 49.7, "ledger": {"conflicts": ["account"]}},
+    "counts": {"sections": 2, "lines": 3, "proof_links": 1, "leads_held": 35, "conflicts": 0},
+    "sections": [
+        {"number": 1, "title": "Who they are",
+         "lines": [{"text": "Full name: Harsha N", "proofs": ["https://github.com/x"],
+                    "note": "from a source tied to this email"}]},
+        {"number": 9, "title": "Accounts",
+         "lines": [{"text": "Account: Canva (registered with this email)", "proofs": [],
+                    "note": "from a source tied to this email (no public link: local check)"},
+                   {"text": "GitHub: harshaxyZ", "proofs": ["https://github.com/harshaxyZ"],
+                    "note": ""}]},
+    ],
+}
+
+
+def test_a_saved_dossier_loads_back_into_the_same_document():
+    from thousand_eyes.tui.loader import dossier_from_dict
+
+    d = dossier_from_dict(REAL_SHAPE)
+    assert [s.number for s in d.sections] == [1, 9]
+    assert d.leads_held == 35
+    assert "local check" in d.sections[1].lines[0].note
+    assert d.sections[1].lines[0].proofs == []
+    # a conflict count is not a list of conflicts, so nothing is invented from it
+    assert d.conflicts == []
+
+
+def test_a_saved_dossier_renders_through_the_same_path(capsys):
+    import json
+    import tempfile
+
+    from thousand_eyes.tui.loader import dossier_from_dict
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        json.dump(REAL_SHAPE, fh)
+        path = fh.name
+
+    async def loaded(seed, progress):
+        progress.total = 1
+        progress.finished = True
+        return dossier_from_dict(json.load(open(path)))
+
+    code = app.run("subject@example.org", caps=PLAIN, runner=loaded)
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "1 of 2 with a public link" in out
+    assert "https://github.com/harshaxyZ" in out
+    assert "no public link: local check" in out
