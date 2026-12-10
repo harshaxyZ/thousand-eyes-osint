@@ -24,10 +24,15 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
+LEAK_ARMS = ["hudsonrock", "xposedornot", "xposedornot_analytics", "leakcheck"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "wayback"]
+
+# The three 3029-host sweeps cost 45-70s together when they all finish. This is the most
+# any single run will spend on them, so a default run stays a run and not a wait.
+SWEEP_GRANT_MAX = 70.0
 
 PUBLIC_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com",
                "live.com", "icloud.com", "protonmail.com", "proton.me", "aol.com",
@@ -178,7 +183,7 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                 guessed = node.value.lower() == handle.lower()
                 if node.kind == "handle" and not guessed and (deep or ctx.remaining() > 25.0):
                     heavy = specs_for(HEAVY_ARMS, node.kind)
-                    grant = max(15.0, min(70.0, ctx.remaining() - 4.0))
+                    grant = max(15.0, min(SWEEP_GRANT_MAX, ctx.remaining() - 4.0))
                     ctx.say(node.kind, node.value + " sweep (" + str(len(heavy)) +
                             " heavy arms, " + str(int(grant)) + "s)")
                     await run_specs(ctx, heavy, node.value, grant=grant, sequential=True)
@@ -203,7 +208,19 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
     info.elapsed = round(time.time() - started, 1)
     info.arms_run = len(ctx.results) if ctx else 0
     info.gaps = _gap_list(ctx.results if ctx else {})
+    # A dossier with no leak section cannot tell a reader whether the check ran and came
+    # back clean, or never ran. The count and the names go in the meta so the page can say
+    # which, without inventing a line for a section that has no finding.
+    leak_checked, leak_hits = [], []
+    for name in LEAK_ARMS:
+        res = (ctx.results if ctx else {}).get(name)
+        if res is None or res.error or res.skipped:
+            continue
+        leak_checked.append(name)
+        if getattr(res, "findings", None):
+            leak_hits.append(name)
     meta = {"elapsed": info.elapsed, "arms_run": info.arms_run,
+            "leak_sources_checked": leak_checked, "leak_sources_with_findings": leak_hits,
             "graph": graph.stats(), "ledger": ledger.stats(), "gaps": info.gaps,
             "rounds": rounds, "budget": budget}
     return Dossier.from_ledger(ledger, seed_email=email, meta=meta)

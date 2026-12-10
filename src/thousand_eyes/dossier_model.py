@@ -79,8 +79,11 @@ class Dossier:
                 w = ledger.winner(fld)
                 rows = [w] if prints(fld, w) else []
             for claim in rows:
+                # Section 11 is "History", so a line under it that starts "History:"
+                # says the heading twice. The value carries it.
+                text = claim.value if fld == "history" else LABEL_OF[fld] + ": " + claim.value
                 by_section.setdefault(SECTION_OF[fld], []).append(
-                    Line(text=LABEL_OF[fld] + ": " + claim.value,
+                    Line(text=text,
                          proofs=claim.urls(),
                          note=claim.basis + ("" if claim.urls()
                                              else " (no public link: local check)")))

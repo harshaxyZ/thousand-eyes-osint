@@ -282,3 +282,18 @@ def test_every_section_9_line_carries_the_same_note():
     assert len(sec.lines) == 2
     assert len({ln.note for ln in sec.lines}) == 1
     assert "registration check" in sec.note
+
+
+def test_history_does_not_say_history_twice_and_a_school_would_land_in_section_6():
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    led.add("history", "github account created 2025-09-27",
+            _p("github", "https://github.com/asha", "n", "email_keyed"))
+    led.add("education", "RV College of Engineering",
+            _p("linkedin", "https://linkedin.com/in/asha", "n", "email_keyed"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    sec11 = [s for s in d.sections if s.number == 11][0]
+    assert sec11.lines[0].text == "github account created 2025-09-27"
+    sec6 = [s for s in d.sections if s.number == 6][0]
+    assert "School / university: RV College of Engineering" in [ln.text for ln in sec6.lines]
