@@ -1,6 +1,6 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `f88d741` (branch `instinct`), live-measured 99 passed, **60 modules**, 66 tracked files
+**Status: hardened. HEAD `77921af` (branch `instinct`), live-measured 104 passed, **62 modules**, 67 tracked files
 (assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
 `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
 
@@ -93,8 +93,25 @@ unequal to its URL because Naver breadcrumbs it with `›`. Two rules now hold:
     timeout; it is now proportional, and an arm given under 60s is recorded as
     needing `--budget 180+` instead of silently timing out.
 
+43. `urlscan` reported pages that are not the subject: its `domain:` filter matches a
+    domain anywhere in a scan's REDIRECT CHAIN, so a run for example.com listed
+    "scan: https://www.yahoo.com/" and "scan: https://weather.com/". Only a page whose
+    host is the seed domain or a subdomain is a finding now; the rest is a reported gap.
+44. Module counts were inflated: a cascading handle run printed "101 modules" for a tool
+    that has 60, because every derived seed re-runs the same module. Stats now carry
+    unique modules and answered-modules beside the run count, and the coverage
+    percentage uses unique modules (a panel's first question, answered by the output).
+45. `--password` with stdin redirected died on `termios.error` with a traceback. A piped
+    password is read from stdin (never argv, so it stays out of shell history); no input
+    prints one plain sentence.
+46. A bare "status 403/429/401/5xx" read like a fact about the subject. One engine-level
+    helper now names the cause on every module's error ("blocked this network - a gap,
+    not a negative"), proven network-side: namemc, chess.com and codeberg all answer 403
+    to plain curl with the same UA.
+
 Left as reported gaps, never as negatives: brave 429, ahmia's blocked page,
-gdelt timeouts and courtlistener 401 from this network.
+gdelt timeouts, courtlistener 401, namemc/chess.com/codeberg 403 and hudsonrock's
+empty body from this network.
 
 37. Privacy: the email and handles were still in 15+ tracked files,
     `docs/sample-dossier.html` (the address 16 times) and nine `evidence/seed_*.json`
@@ -158,6 +175,6 @@ each maps to a named test in tests/test_core.py — that file is the living fix 
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest -q          # 99 passed
+.venv/bin/python -m pytest -q          # 104 passed
 .venv/bin/python -m thousand_eyes.cli subject42@example.com --budget 200
 ```

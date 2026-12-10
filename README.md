@@ -95,7 +95,7 @@ results".
 |---|---|---|
 | email | registered? breached? keyed? | gravatar, openpgp, hudsonrock, xposedornot, leakcheck, pwned-passwords |
 | posture | can your domain be spoofed? | SPF / DMARC / MX over DNS-over-HTTPS |
-| handle | where does this name exist? | **3029-host sweep** (WhatsMyName 663 + Sherlock 445 + Maigret 2543, dedup'd), github, keybase, bluesky, mastodon, hackernews, stackexchange, telegram, reddit, npm |
+| handle | where does this name exist? | **3029-host sweep** (WhatsMyName 663 + Sherlock 445 + Maigret 2543, dedup'd), github, keybase, bluesky, mastodon, hackernews, stackexchange, telegram, reddit, npm, gitlab, dockerhub |
 | domain | what does your infra expose? | crt.sh, RDAP, urlscan, internetdb |
 | records | are you in a registry? | wikidata, opensanctions, GLEIF, ORCID, CourtListener (GDELT queried; 429s on some networks and reports a gap) |
 | ambient | what is said about you? | wayback, ahmia (dark-web index), SearXNG, dorks |
@@ -140,7 +140,7 @@ thousand-eyes you@example.com --json r.json --html r.html --url-log urls.log
 git clone https://github.com/harshaxyZ/thousand-eyes-osint
 cd thousand-eyes-osint
 python -m venv .venv && .venv/bin/pip install -e ".[dev,full]"   # full = the arms install.sh installs
-.venv/bin/python -m pytest -q    # 97 passed
+.venv/bin/python -m pytest -q    # 104 passed
 ```
 
 MIT.
