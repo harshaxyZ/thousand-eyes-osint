@@ -74,7 +74,7 @@ def _attribution(f, seed_type: str) -> str:
         "body_named", "pgp_uid", "record", "bio_link", "co_activity", "handle_only") else "body_named"
 
 
-def _is_handle_shaped(value: str, ctx) -> bool:
+def _is_handle_shaped(value: str, ctx, known=frozenset()) -> bool:
     """A git author name of "harshaxyZ" is the handle, not a person's name.
 
     Without this, github_commits produced TWO name claims for one address - "harshaxyZ"
@@ -85,15 +85,28 @@ def _is_handle_shaped(value: str, ctx) -> bool:
     v = str(value or "").strip()
     if not v or " " in v:
         return False
-    if ctx.graph.get("handle", v) is not None:
+    if v.lower() in known or ctx.graph.get("handle", v) is not None:
         return True
     return bool(re.search(r"[0-9_]", v)) or v == v.lower()
 
 
 def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
-    """Write one module's findings into the ledger and the graph. Returns claims added."""
+    """Write one module's findings into the ledger and the graph. Returns claims added.
+
+    Handles are collected from the whole module FIRST: a module can return the name claim
+    before the account claim that proves the same string is a handle, and an order-dependent
+    check let 'harshaxyZ' into the name field, where it tied with the real name and the tie
+    rule (correctly) printed neither. The dossier then lost a proved name for a whole run.
+    """
     added = 0
-    for f in getattr(res, "findings", []) or []:
+    findings = list(getattr(res, "findings", []) or [])
+    known_handles = set()
+    for f in findings:
+        if f.kind == "account" or str((f.data or {}).get("class") or "") == "account":
+            h = handle_of(f) or str((f.data or {}).get("value") or "")
+            if h:
+                known_handles.add(h.strip().lstrip("@").lower())
+    for f in findings:
         data = f.data or {}
         cls = str(data.get("class") or "")
         value = str(data.get("value") or "").strip()
@@ -121,7 +134,7 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
             continue
         if field == "breach":
             value = str(f.title or value)[:120]
-        if field == "full_name" and _is_handle_shaped(value, ctx):
+        if field == "full_name" and _is_handle_shaped(value, ctx, known_handles):
             continue
         if field and ctx.ledger.add(field, value, proof):
             added += 1

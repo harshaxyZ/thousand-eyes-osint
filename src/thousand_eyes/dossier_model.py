@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .identity.fields import LABEL_OF, SECTION_OF, SECTIONS, prints
+from .identity.fields import LABEL_OF, MULTI_FIELDS, SECTION_OF, SECTIONS, prints
 
 
 @dataclass
@@ -49,13 +49,19 @@ class Dossier:
     def from_ledger(cls, ledger, seed_email: str = "", meta: dict | None = None) -> "Dossier":
         by_section: dict = {}
         for fld in LABEL_OF:
-            claim = ledger.winner(fld)
-            if not prints(fld, claim):
-                continue
-            by_section.setdefault(SECTION_OF[fld], []).append(
-                Line(text=LABEL_OF[fld] + ": " + claim.value,
-                     proofs=claim.urls(),
-                     note=claim.basis + ("" if claim.urls() else " (no public link: local check)")))
+            if fld in MULTI_FIELDS:
+                # a person has many accounts; every proved one is its own line
+                rows = [c for c in ledger.claims(fld) if prints(fld, c)]
+                rows.sort(key=lambda c: (-c.confidence, c.value.lower()))
+            else:
+                w = ledger.winner(fld)
+                rows = [w] if prints(fld, w) else []
+            for claim in rows:
+                by_section.setdefault(SECTION_OF[fld], []).append(
+                    Line(text=LABEL_OF[fld] + ": " + claim.value,
+                         proofs=claim.urls(),
+                         note=claim.basis + ("" if claim.urls()
+                                             else " (no public link: local check)")))
         secs = []
         for num, title in SECTIONS:
             lines = by_section.get(num) or []
@@ -65,7 +71,8 @@ class Dossier:
         return cls(seed_email=seed_email, sections=secs,
                    meta=dict(meta or {}),
                    leads_held=st.get("leads", 0),
-                   conflicts=list(st.get("conflicts", [])))
+                   conflicts=[c for c in st.get("conflicts", [])
+                              if c not in MULTI_FIELDS])
 
     def flat(self) -> list:
         """(number, title, lines) in order - what a renderer iterates."""

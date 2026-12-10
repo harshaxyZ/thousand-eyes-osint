@@ -38,6 +38,11 @@ FIELD_IDS = [f[0] for f in FIELDS]
 SECTION_OF = {f[0]: f[1] for f in FIELDS}
 LABEL_OF = {f[0]: f[2] for f in FIELDS}
 
+# Fields that legitimately hold MANY values at once: a person has eighteen accounts, not
+# one. Everything else is single-valued, and a tie there means the dossier says nothing.
+MULTI_FIELDS = {"account", "social", "network", "breach", "breach_data", "credential",
+                "history"}
+
 IDENTITY_FIELDS = {"full_name", "gender", "dob", "age", "occupation", "employer",
                    "education", "country", "state", "city", "location", "phone", "ip"}
 MIN_CONFIDENCE = {f: 0.6 for f in IDENTITY_FIELDS}

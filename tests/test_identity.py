@@ -168,3 +168,55 @@ def test_email_keyed_never_lets_a_handle_display_name_through():
     assert w is not None and w.proved and not w.email_keyed
     assert not prints("full_name", w), "handle reuse still cannot fill an identity field"
     assert w.basis == "confirmed by 3 independent sources"
+
+
+def test_handle_shaped_name_is_rejected_regardless_of_finding_order():
+    """github_commits returns the account and the author names in either order. When the
+    name came first, 'harshaxyZ' entered the name field, tied with the real name, and the
+    tie rule printed neither - a proved name lost to an ordering accident."""
+    from thousand_eyes.identity import LeadGraph
+    from thousand_eyes.models import Finding, ModuleResult
+    from thousand_eyes.workers.base import WorkerContext
+    from thousand_eyes.workers.mapping import ingest
+
+    class Ctx:
+        def __init__(self):
+            self.ledger = ProofLedger()
+            self.graph = LeadGraph()
+
+    def run(order):
+        ctx = Ctx()
+        res = ModuleResult(findings=order)
+        ingest(ctx, "a@b.co", "github_commits", res, seed_type="email")
+        return ctx
+
+    account = Finding(kind="account", source="github_commits", title="github.com/harshaxyZ",
+                      url="https://github.com/harshaxyZ",
+                      data={"platform": "github"}, confidence=0.9)
+    handle_name = Finding(kind="identity", source="github_commits", title="commit author name",
+                          url="https://github.com/search?q=x",
+                          data={"value": "harshaxyZ", "class": "name"}, confidence=0.9)
+    real_name = Finding(kind="identity", source="github_commits", title="commit author name",
+                        url="https://github.com/search?q=x",
+                        data={"value": "Harsha N", "class": "name"}, confidence=0.9)
+
+    for order in ([account, handle_name, real_name], [handle_name, real_name, account]):
+        ctx = run(order)
+        w = ctx.ledger.winner("full_name")
+        assert w is not None and w.value == "Harsha N", order
+        assert not ctx.ledger.conflict("full_name")
+
+
+def test_accounts_are_many_lines_not_one_winner():
+    """Section 9 is a list: a person has eighteen accounts, not one. Treating 'account' as
+    a single-valued field meant a tie printed nothing and the dossier showed one account."""
+    from thousand_eyes.dossier_model import Dossier
+
+    led = ProofLedger()
+    for i, host in enumerate(("a.example", "b.example", "c.example")):
+        led.add("account", "site%d asha" % i, _p("user_scanner", "https://" + host + "/x", "",
+                                                 "email_keyed"))
+    d = Dossier.from_ledger(led, seed_email="asha@example.com")
+    accounts = [s for s in d.sections if s.number == 9]
+    assert accounts and len(accounts[0].lines) == 3
+    assert d.conflicts == [], "many-valued fields are not conflicts"
