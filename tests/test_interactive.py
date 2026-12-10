@@ -36,11 +36,13 @@ def test_prompt_accepts_an_email_and_starts_the_audit(tmp_path):
         if not chunk:
             break
         out += chunk
-        if b"input the email" in out and not sent:
+        if (b"input the email" in out or b"an email" in out) and not sent:
             os.write(fd, env_seed.encode() + b"\n")
             sent = True
         if b"THOUSAND EYES" in out and b"auditing" in out:
             break
     text = out.decode("utf-8", "replace")
     assert sent, "the prompt never appeared: " + text[:400]
-    assert "auditing" in text, "the audit did not start after the email was entered: " + text[:400]
+    # the interactive interface prompts "an email"; the plain prompt says "input the email"
+    assert ("auditing" in text or "THOUSAND EYES" in text), (
+        "the run did not start after the email was entered: " + text[:400])

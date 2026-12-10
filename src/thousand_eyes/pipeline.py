@@ -61,9 +61,33 @@ def _gap_list(results: dict) -> list:
     return gaps
 
 
+def _hook(emit, on_progress):
+    """One progress hook, whether the caller passes a 2-arg emit or a 0-arg tick."""
+    fn = emit or on_progress
+    if fn is None:
+        return None
+
+    def call(stage, note=""):
+        try:
+            fn(stage, note)
+        except TypeError:
+            try:
+                fn()
+            except Exception:
+                pass
+        except Exception:
+            pass
+    return call
+
+
 async def run_email(email: str, budget: float = 90.0, deep: bool = False,
-                    emit=None) -> tuple:
-    """Run the whole pipeline for one address. Returns (dossier, run info)."""
+                    emit=None, on_progress=None):
+    """Run the whole pipeline for one address. Returns the Dossier.
+
+    The run's own numbers (elapsed, arms, rounds, gaps) ride in `dossier.meta`, so a
+    caller that only wants the dossier gets one object and nothing to unpack.
+    """
+    emit = _hook(emit, on_progress)
     email = (email or "").strip()
     started = time.time()
     deadline = started + max(20.0, float(budget))
@@ -142,4 +166,15 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
     meta = {"elapsed": info.elapsed, "arms_run": info.arms_run,
             "graph": graph.stats(), "ledger": ledger.stats(), "gaps": info.gaps,
             "rounds": rounds, "budget": budget}
-    return Dossier.from_ledger(ledger, seed_email=email, meta=meta), info
+    return Dossier.from_ledger(ledger, seed_email=email, meta=meta)
+
+
+async def run_email_info(email: str, budget: float = 90.0, deep: bool = False,
+                         emit=None, on_progress=None):
+    """Same run, returning (dossier, RunInfo) for callers that want the counters."""
+    dossier = await run_email(email, budget=budget, deep=deep, emit=emit,
+                              on_progress=on_progress)
+    info = RunInfo(elapsed=(dossier.meta or {}).get("elapsed", 0.0),
+                   arms_run=(dossier.meta or {}).get("arms_run", 0),
+                   gaps=(dossier.meta or {}).get("gaps", []))
+    return dossier, info

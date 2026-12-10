@@ -160,6 +160,18 @@ def main(argv=None) -> int:
     else:
         seed = args.seed
         if not seed:
+            # No seed, no password, a real terminal: this is the interactive product.
+            # The interface is a separate layer, so a broken or absent TUI must not stop
+            # the tool - it falls back to the plain prompt with one plain sentence.
+            try:
+                from .tui import run as run_tui
+                return run_tui(None)
+            except ImportError:
+                _say("  the interactive interface is not installed; enter a seed instead.", "dim")
+            except Exception as exc:
+                _say("  the interface could not start (" + type(exc).__name__ +
+                     "); enter a seed instead.", "yellow")
+        if not seed:
             if not sys.stdin.isatty():
                 _say("  no seed given. usage: thousand-eyes you@example.com", "red")
                 return 2
