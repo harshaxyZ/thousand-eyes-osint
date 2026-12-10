@@ -32,3 +32,22 @@ def test_the_scripted_command_runs_the_pipeline_not_the_old_scan(monkeypatch, tm
     assert "Full name: Asha N" in out and "proof: https://github.com/asha" in out
     saved = json.load(open(tmp_path / "thousand-eyes-asha_example.com.json"))
     assert saved["counts"]["lines"] == 1
+
+
+def test_a_bare_address_takes_the_dossier_path(monkeypatch, capsys):
+    """The first thing anyone types is the address alone, with no flags at all."""
+    seen = {}
+
+    async def fake_run_email(email, budget=90.0, deep=False, emit=None, on_progress=None,
+                             include_adult=False):
+        seen["budget"] = budget
+        return _fake_dossier()
+
+    monkeypatch.setattr(pipeline, "run_email", fake_run_email)
+    args = SimpleNamespace(budget=None, quick=False, deep=False, dossier=False,
+                           save_dir="", json_path="", include_adult=False)
+    rc = asyncio.run(cli._run(args, "asha@example.com", "email"))
+    out = capsys.readouterr().out
+    assert rc == 0 and "Full name: Asha N" in out
+    # the same budget the interface uses, so both paths produce the same dossier
+    assert seen["budget"] == 90.0

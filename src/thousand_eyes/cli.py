@@ -121,10 +121,14 @@ async def _run_dossier(args, seed: str, budget: float) -> int:
 
 
 async def _run(args, seed: str, seed_type: str) -> int:
-    budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
-    if seed_type == "email" and (args.dossier or getattr(args, "save_dir", None)
-                                 or getattr(args, "json_path", "")):
+    # An address always takes the dossier path. It used to take the v1 scan path unless a
+    # dossier flag was passed, so `thousand-eyes someone@example.com` and the interactive
+    # interface printed different reports for the same input. One input, one dossier; the
+    # old scan route is no longer reachable for an address at all.
+    if seed_type == "email":
+        budget = args.budget or (45.0 if args.quick else 180.0 if args.deep else 90.0)
         return await _run_dossier(args, seed, budget)
+    budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
     eng = Engine(budget=budget, quiet=args.quiet, tor=args.tor, url_log=args.url_log,
                  only=[m.strip() for m in args.only.split(",") if m.strip()] or None,
                  ghost=not args.no_ghost)
