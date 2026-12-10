@@ -30,6 +30,8 @@ class WorkerContext:
     # handles whose account was tied to the email itself: their published profile
     # fields inherit that attribution (see workers/profiles.py)
     email_keyed_handles: set = field(default_factory=set)
+    # handles whose published profile this run has already read, lowercased
+    profiles_done: set = field(default_factory=set)
 
     def remaining(self) -> float:
         return max(0.0, self.deadline - time.time())
