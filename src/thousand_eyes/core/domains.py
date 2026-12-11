@@ -63,6 +63,7 @@ ARM_DOMAIN = {
     "google_maps_reviews": "personal",
     "phone_deep": "personal",
     "paste_intel": "biodata",
+    "activity_clock": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -123,6 +124,7 @@ YIELD_PRIOR = {
     "google_maps_reviews": 0.55, # Google Maps: Local Guide profile, review count, location
     "phone_deep": 0.75,          # Phone OSINT: country, carrier, WhatsApp/Telegram, Indian ops
     "paste_intel": 0.65,         # Paste site search: psbdmp.ws, GitHub code, IntelX free
+    "activity_clock": 0.60,      # Activity clock: timezone + behavior from Reddit/GitHub timestamps
 }
 
 DEFAULT_PRIOR = 0.35
