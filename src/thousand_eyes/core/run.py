@@ -49,7 +49,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "instagram", "twitter_profile", "tiktok_profile", "snapchat_profile",
                "telegram_profile", "youtube_profile", "reddit_profile",
                "medium_profile", "twitch_profile", "pinterest_profile",
-               "social_analyzer", "linkedin_deep", "reddit_deep", "spotify_deep"]
+               "social_analyzer", "maigret",
+               "linkedin_deep", "reddit_deep", "spotify_deep"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave"]
@@ -75,7 +76,7 @@ RENDER_AT = 230.0
 # registration list, one cut costs every one of those lines at once - a loss that looks
 # random rather than explainable. Everything else keeps its protected slice.
 SLICE_OF = {"user_scanner": float("inf"), "holehe": float("inf"),
-            "social_analyzer": float("inf")}
+            "social_analyzer": float("inf"), "maigret": float("inf")}
 DORK_SLICE = 25.0
 HEAVY_SLICE = 45.0
 # The constants above are sized for the 82s clock the engine was measured on. A longer

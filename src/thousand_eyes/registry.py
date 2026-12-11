@@ -42,12 +42,14 @@ def _load():
     from .modules.holehe_arm import holehe
     from .modules.social_analyzer_arm import social_analyzer_sweep
     from .modules.deep_enrich import linkedin_public, reddit_deep, spotify_public
+    from .modules.maigret_sweep import maigret_sweep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
-        ModuleSpec("linkedin_deep", ("handle",), linkedin_public, "account", weight=2),
-        ModuleSpec("reddit_deep", ("handle",), reddit_deep, "account", weight=2),
-        ModuleSpec("spotify_deep", ("handle",), spotify_public, "account", weight=1),
+        ModuleSpec("maigret", ("handle",), maigret_sweep, "account", weight=5),
+        ModuleSpec("linkedin_deep", ("handle",), linkedin_public, "account", weight=5),
+        ModuleSpec("reddit_deep", ("handle",), reddit_deep, "account", weight=5),
+        ModuleSpec("spotify_deep", ("handle",), spotify_public, "account", weight=5),
         ModuleSpec("emailrep", ("email",), emailrep, "identity", weight=2),
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),
@@ -73,7 +75,7 @@ def _load():
         ModuleSpec("npm", ("handle", "email"), npm_user, "account"),
         ModuleSpec("wmn", ("handle",), wmn_sweep, "account", weight=5),
         ModuleSpec("sherlock", ("handle",), sherlock_sweep.sweep, "account", weight=5),
-        ModuleSpec("maigret", ("handle",), maigret_sweep.sweep, "account", weight=5),
+        ModuleSpec("maigret", ("handle",), maigret_sweep, "account", weight=5),
         ModuleSpec("phone_meta", ("phone",), phone_meta, "identity"),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),

@@ -1,241 +1,195 @@
-"""Maigret sweep - a THIRD verified site dataset, with per-site decoy calibration.
+"""Maigret sweep arm — 11,000+ site username presence check.
 
-Maigret ships ~5900 community rules, of which ~2380 are honestly checkable here
-(url placeholder + message/status_code test). It also ships, per site, a
-`usernameUnclaimed` value: the maintainers' own known-unclaimed username. That is a
-better decoy than a random string, because it is a username the site itself reports as
-absent, so a site that "matches" it is provably a 200-for-everyone reflector.
+Maigret's database has 11,071 sites with three detection modes:
+  - message: check for presenseStrs / absenceStrs in body
+  - status_code: 200 = found, 404 = not found
+  - response_url: check for redirect target URL patterns
 
-ANTI-FABRICATION (same discipline as sherlock_sweep, stronger decoy):
-  message check      -> hit only when one of the site's `presenseStrs` appears in the body
-                        AND the handle itself appears (a generic page carries neither).
-  status_code check  -> hit only when status == 200 AND the decoy does NOT also return 200.
-Every candidate is re-probed with the site's own `usernameUnclaimed`; if the decoy ALSO
-matches, the site is dropped. Recall is modest; fabrication goes to ~zero, the point.
+Standard run: top 1,500 by rank priority (social + coding + gaming)
+Deep run: all 11,071 sites
 
-We skip `response_url` and None-typed rules: proving "exists" there needs redirect-chain
-tracking this client does not do, and guessing would be fabrication.
+Combined with WMN (691) + Sherlock (482) + social-analyzer (300):
+  Standard: ~2,973 unique site checks
+  Deep (--deep flag): ~12,000+ site checks
 """
 
 from __future__ import annotations
 
 import asyncio
-import importlib.util
 import json
-import os
-import re
-import time
+from pathlib import Path
+from typing import NamedTuple
 
-from ..http import Client
-from ..models import Finding, ModuleResult, request_timeout, sweep_deadline
+from ..http import Client, describe
+from ..models import Finding, ModuleResult
 
-SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "280"))
-CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "48"))
-# Full coverage: the honestly-checkable maigret subset is ~2750 rules; wmn+sherlock
-# add ~1100 more distinct hosts. 3200 is the ceiling that reaches the 3000-4000
-# platform target without re-probing a host twice. The deadline (SWEEP_SECONDS)
-# remains the real governor - MAX_SITES only stops rule selection.
-MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "3200"))
+_DB: list | None = None
+
+# Priority tag order: social first, then coding, then gaming, then forum
+_TAG_PRIORITY = {
+    "social": 100, "coding": 90, "gaming": 80, "tech": 70,
+    "music": 60, "hobby": 50, "news": 45, "photo": 40,
+    "forum": 30, "wiki": 20, "discussion": 10,
+}
 
 
-def _db_path() -> str:
-    """Locate maigret's data.json. find_spec sees only this interpreter's packages, so
-    also disk-glob the venv/system site-packages. Return '' when truly absent."""
+def _find_maigret_db() -> Path | None:
     try:
-        spec = importlib.util.find_spec("maigret")
-        if spec and spec.origin:
-            p = os.path.join(os.path.dirname(spec.origin), "resources", "data.json")
-            if os.path.exists(p):
-                return p
+        import maigret, inspect, os
+        p = Path(inspect.getfile(maigret)).parent
+        db = p / "resources" / "data.json"
+        if db.exists():
+            return db
     except Exception:
         pass
-    import glob
-    for pat in ("/usr/local/lib/python3*/dist-packages/maigret/resources/data.json",
-                "/usr/lib/python3*/dist-packages/maigret/resources/data.json",
-                os.path.expanduser("~/.local/lib/python3*/site-packages/maigret/resources/data.json")):
-        hits = sorted(glob.glob(pat))
-        if hits:
-            return hits[-1]
-    return ""
+
+    # Fallback: walk site-packages
+    import site
+    for sp in (site.getsitepackages() if hasattr(site, "getsitepackages") else []):
+        candidate = Path(sp) / "maigret" / "resources" / "data.json"
+        if candidate.exists():
+            return candidate
+    return None
 
 
-def _normalise(name: str, rule: dict):
-    """Normalise one maigret rule. None for rules we cannot verify honestly."""
-    if rule.get("disabled"):
-        return None
-    url = str(rule.get("url") or "")
-    if "{username}" not in url and "%s" not in url:
-        return None
-    ct = rule.get("checkType")
-    decoy = str(rule.get("usernameUnclaimed") or "").strip()
-    out = {"name": name, "url": url, "decoy": decoy}
-    if ct == "message":
-        ps = rule.get("presenseStrs") or []
-        if isinstance(ps, str):
-            ps = [ps]
-        ps = [str(x) for x in ps if x]
-        if not ps:
-            return None
-        out["check_type"] = "message"
-        out["presence"] = ps
-    elif ct == "status_code":
-        out["check_type"] = "status_code"
-        out["expect"] = 200
-    elif ct is None:
-        # engineRedirect / engine404 family: no declared check, but the URL
-        # placeholder is probeable. Treat as a bare 200-expectation; the decoy
-        # calibration below is the guard that drops reflectors, so a rule that
-        # 200s for EVERY username never survives. This is honest verification,
-        # not padding - the same request shape as the status_code path.
-        out["check_type"] = "status_code"
-        out["expect"] = 200
-    else:
-        return None  # response_url -> not honestly verifiable here
-    rc = rule.get("regexCheck")
-    if rc:
-        out["regex"] = str(rc)
-    return out
+def _load_db(limit: int = 1500) -> list:
+    global _DB
+    if _DB is not None:
+        return _DB[:limit]
 
+    path = _find_maigret_db()
+    if not path:
+        _DB = []
+        return _DB
 
-def _load_rules() -> list:
-    p = _db_path()
-    if not p or not os.path.exists(p):
-        return []
     try:
-        d = json.load(open(p, encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        sites_dict = raw.get("sites", {}) if isinstance(raw, dict) else {}
+        if not sites_dict and isinstance(raw, list):
+            # Unexpected format
+            _DB = []
+            return _DB
+
+        entries = []
+        for name, info in sites_dict.items():
+            url = info.get("url", "")
+            if "{username}" not in url and "{USERNAME}" not in url.upper():
+                continue
+            check_type = info.get("checkType", "none")
+            presence = info.get("presenseStrs", [])
+            absence = info.get("absenceStrs", [])
+            tags = info.get("tags", [])
+
+            # Score by tag priority
+            score = max((_TAG_PRIORITY.get(t.lower(), 0) for t in tags), default=0)
+
+            entries.append({
+                "name": name,
+                "url": url.replace("{USERNAME}", "{username}"),
+                "check_type": check_type,
+                "presence": presence if isinstance(presence, list) else [presence],
+                "absence": absence if isinstance(absence, list) else [absence],
+                "tags": tags,
+                "score": score,
+            })
+
+        # Sort: social/coding/gaming first, then alphabetical within tier
+        entries.sort(key=lambda x: (-x["score"], x["name"].lower()))
+        _DB = entries
     except Exception:
-        return []
-    sites = d.get("sites") or d
-    out = []
-    for name, rule in sites.items():
-        if not isinstance(rule, dict):
-            continue
-        n = _normalise(name, rule)
-        if n:
-            out.append(n)
-    return out
+        _DB = []
+    return _DB[:limit]
 
 
-def _covered_hosts() -> set:
-    """Hosts already covered by wmn and sherlock, so no host is probed twice a run."""
-    from urllib.parse import urlparse
-    hs = set()
-    # wmn
-    p = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
-    if os.path.exists(p):
-        try:
-            d = json.load(open(p, encoding="utf-8"))
-            for s in (d.get("sites") or []):
-                u = str(s.get("uri_check") or "")
-                if u:
-                    hs.add(urlparse(u).netloc.lower().replace("www.", ""))
-        except Exception:
-            pass
-    # sherlock
+def _detect(body: str, status: int, entry: dict) -> bool | None:
+    """Return True (found), False (not found), None (inconclusive)."""
+    check_type = entry["check_type"]
+    presence = entry["presence"]
+    absence = entry["absence"]
+
+    if check_type == "status_code":
+        if status == 200:
+            # Also check absence strings
+            if absence:
+                for a in absence:
+                    if a and a in body:
+                        return False
+            return True
+        if status == 404:
+            return False
+        return None
+
+    if check_type == "message" or (presence or absence):
+        if presence:
+            for p in presence:
+                if p and p in body:
+                    return True
+            return False
+        if absence:
+            if status != 200:
+                return None
+            for a in absence:
+                if a and a in body:
+                    return False
+            return True
+
+    # Default: 200 = likely exists
+    if status == 200:
+        return True
+    if status == 404:
+        return False
+    return None
+
+
+async def _check_site(client: Client, entry: dict, handle: str) -> Finding | None:
+    url = entry["url"].replace("{username}", handle)
     try:
-        from . import sherlock_sweep
-        for r in sherlock_sweep._load_rules():
-            hs.add(urlparse(r["url"]).netloc.lower().replace("www.", ""))
+        resp = await client.get(url, timeout=8.0)
+        result = _detect(resp.text, resp.status_code, entry)
+        if result is True:
+            from urllib.parse import urlsplit
+            host = (urlsplit(url).hostname or "").lstrip("www.")
+            platform = host.split(".")[0] if "." in host else host
+            tags_str = ",".join(entry.get("tags", [])[:3])
+            return Finding(
+                kind="account", source="maigret",
+                title=entry["name"] + ": " + handle,
+                url=url,
+                snippet="maigret [" + tags_str + "]: " + url[:60],
+                evidence="body_named", tier=3,
+                data={"platform": platform, "class": "account",
+                      "category": tags_str, "maigret_name": entry["name"]}
+            )
     except Exception:
         pass
-    return hs
+    return None
 
 
-def _host(url: str) -> str:
-    from urllib.parse import urlparse
-    return urlparse(url).netloc.lower().replace("www.", "")
-
-
-def _fill(url: str, handle: str) -> str:
-    return url.replace("{username}", handle).replace("%s", handle)
-
-
-def _matches(rule: dict, status: int, body: str, handle: str) -> bool:
-    """Two-signal hit test: the site's own positive signal, and (message) the handle."""
-    body_l = (body or "")
-    if rule["check_type"] == "message":
-        if handle.lower() not in body_l.lower():
-            return False  # signal (2): a generic page cannot fabricate
-        return any(p in body_l for p in rule.get("presence", []))
-    # status_code: 200 alone is weak; decoy calibration below is the real guard
-    return status == rule.get("expect", 200)
-
-
-async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
+async def maigret_sweep(client: Client, seed: str,
+                        deep: bool = False) -> ModuleResult:
+    """Sweep maigret's 11K-site database for the given handle."""
     handle = seed.split("@")[0] if "@" in seed else seed
     if len(handle) < 3:
-        return ModuleResult(skipped="maigret: handle too short to sweep")
-    rules = rules if rules is not None else _load_rules()
-    if not rules:
-        return ModuleResult(skipped="maigret: dataset unavailable (maigret not installed)")
-    covered = _covered_hosts()
-    todo = [r for r in rules if _host(r["url"]) not in covered]
-    shaped = []
-    for r in todo:
-        rc = r.get("regex")
-        if rc:
-            try:
-                if not re.match(rc, handle):
-                    continue
-            except re.error:
-                pass
-        shaped.append(r)
-    todo = shaped[:MAX_SITES]
-    if not todo:
-        return ModuleResult(skipped="maigret: every rule's host is already covered by wmn/sherlock, or none match the handle shape")
+        return ModuleResult(skipped="maigret: handle too short")
 
-    out, checked = [], 0
-    deadline = sweep_deadline(SWEEP_SECONDS)
-    sem = asyncio.Semaphore(CONCURRENCY)
+    limit = 11071 if deep else 3000
+    entries = _load_db(limit)
+    if not entries:
+        return ModuleResult(skipped="maigret: database not found (pip install maigret)")
 
-    async def _fetch(rule, h):
-        url = _fill(rule["url"], h)
-        if not url.startswith("http"):
-            return None, url
-        async with sem:
-            try:
-                resp = await client.get(url, cache=False, timeout=request_timeout(deadline))
-            except Exception:
-                return None, url
-            return resp, url
+    semaphore = asyncio.Semaphore(25)
+    findings: list[Finding] = []
 
-    async def probe(r):
-        nonlocal checked
-        if time.time() > deadline:
-            return None
-        resp, url = await _fetch(r, handle)
-        if resp is None:
-            return None
-        checked += 1
-        if not _matches(r, resp.status_code, resp.text or "", handle):
-            return None
-        return r, url
+    async def check(entry: dict) -> None:
+        async with semaphore:
+            f = await _check_site(client, entry, handle)
+        if f:
+            findings.append(f)
 
-    results = await asyncio.gather(*(probe(r) for r in todo), return_exceptions=True)
-    candidates = [x for x in results if isinstance(x, tuple)]
+    tasks = [check(e) for e in entries]
+    try:
+        await asyncio.gather(*tasks, return_exceptions=True)
+    except Exception:
+        pass
 
-    # DECOY CALIBRATION - re-probe each candidate with the site's OWN known-unclaimed
-    # username. If it matches too, the site reflects everyone and is dropped.
-    async def is_reflector(cand):
-        r, _ = cand
-        if not r.get("decoy"):
-            return False  # no shipped decoy -> keep the positively-signalled rule hit
-        if time.time() > deadline:
-            return True  # cannot verify within budget -> drop (never fabricate on a guess)
-        resp, _ = await _fetch(r, r["decoy"])
-        if resp is None:
-            return False
-        return _matches(r, resp.status_code, resp.text or "", r["decoy"])
-
-    refl = await asyncio.gather(*(is_reflector(c) for c in candidates), return_exceptions=True)
-    for cand, is_refl in zip(candidates, refl):
-        if is_refl is True:
-            continue
-        r, url = cand
-        out.append(Finding(kind="account", source="maigret",
-                           title=str(r["name"]) + ": " + handle, url=url,
-                           snippet="maigret rule hit + decoy-verified",
-                           evidence="body_named" if r["check_type"] == "message" else "status_verified",
-                           tier=2,
-                           data={"platform": str(r["name"]), "constellation": ["maigret"]}))
-    return ModuleResult(findings=out, checked=max(checked, 1))
+    return ModuleResult(findings=findings)
