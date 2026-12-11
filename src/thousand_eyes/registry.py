@@ -140,6 +140,8 @@ def _load():
     from .modules.email_intel_advanced import email_intel_advanced
     from .modules.pinterest_deep import pinterest_deep
     from .modules.roblox_gaming import roblox_gaming
+    from .modules.telegram_username_search import telegram_username_search
+    from .modules.domain_emails import domain_emails
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -270,6 +272,8 @@ def _load():
         ModuleSpec("email_intel_advanced", ("email",), email_intel_advanced, "identity", weight=1),
         ModuleSpec("pinterest_deep", ("handle",), pinterest_deep, "account", weight=2),
         ModuleSpec("roblox_gaming", ("handle",), roblox_gaming, "account", weight=2),
+        ModuleSpec("telegram_username_search", ("handle",), telegram_username_search, "signal", weight=2),
+        ModuleSpec("domain_emails", ("domain", "email"), domain_emails, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

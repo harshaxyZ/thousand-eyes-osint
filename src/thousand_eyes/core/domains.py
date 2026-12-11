@@ -129,6 +129,8 @@ ARM_DOMAIN = {
     "email_intel_advanced": "personal",
     "pinterest_deep": "personal",
     "roblox_gaming": "social",
+    "telegram_username_search": "social",
+    "domain_emails": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -255,6 +257,8 @@ YIELD_PRIOR = {
     "email_intel_advanced": 0.90,  # Email: name extraction, disposable check, Gravatar hash, HIBP domain
     "pinterest_deep": 0.70,        # Pinterest: full_name, bio, verified website (tier=1), location, boards
     "roblox_gaming": 0.65,         # Roblox: profile ID + bio (email mining) + itch.io dev profile
+    "telegram_username_search": 0.75,  # Fragment.com TON wallet, TGStat stats, t.me description links
+    "domain_emails": 0.85,         # Hunter.io email format + team page scrape + crt.sh SANs
 }
 
 DEFAULT_PRIOR = 0.35
