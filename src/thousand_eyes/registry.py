@@ -102,6 +102,8 @@ def _load():
     from .modules.twitch_deep import twitch_deep
     from .modules.webmention_search import webmention_search
     from .modules.github_sponsors import github_sponsors
+    from .modules.keybase_proofs import keybase_proofs
+    from .modules.email_header_analysis import email_header_analysis
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -194,6 +196,8 @@ def _load():
         ModuleSpec("twitch_deep", ("handle",), twitch_deep, "account", weight=2),
         ModuleSpec("webmention_search", ("handle", "email", "name"), webmention_search, "signal", weight=5),
         ModuleSpec("github_sponsors", ("handle",), github_sponsors, "signal", weight=2),
+        ModuleSpec("keybase_proofs", ("handle",), keybase_proofs, "account", weight=2),
+        ModuleSpec("email_header_analysis", ("email",), email_header_analysis, "signal", weight=1),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

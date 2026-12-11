@@ -46,7 +46,8 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "socialscan", "deep_dorks", "data_broker", "github_search", "pypi_npm",
               "news_dorks", "whois_pivot", "gmail_osint", "paste_intel",
               "username_permutation", "breach_timeline", "gravatar_osint",
-              "appstore_lookup", "crt_email", "webmention_search"]
+              "appstore_lookup", "crt_email", "webmention_search",
+              "email_header_analysis"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -66,7 +67,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "telegram_channel", "wayback_email",
                "youtube_deep", "instagram_osint", "tiktok_deep",
                "linkedin_public", "spotify_artist", "pinterest_deep", "twitch_deep",
-               "github_sponsors"]
+               "github_sponsors", "keybase_proofs"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",

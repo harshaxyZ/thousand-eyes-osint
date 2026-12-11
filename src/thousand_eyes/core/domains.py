@@ -91,6 +91,8 @@ ARM_DOMAIN = {
     "twitch_deep": "social",
     "webmention_search": "personal",
     "github_sponsors": "work",
+    "keybase_proofs": "social",
+    "email_header_analysis": "biodata",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -179,6 +181,8 @@ YIELD_PRIOR = {
     "twitch_deep": 0.70,          # Twitch: GQL API → bio, social links, panels, Discord, email
     "webmention_search": 0.55,    # Web mention: DuckDuckGo infobox, Marginalia, Common Crawl
     "github_sponsors": 0.65,      # GitHub Sponsors + Open Collective + Ko-fi profiles
+    "keybase_proofs": 0.85,       # Keybase: cryptographic proofs linking multiple accounts
+    "email_header_analysis": 0.80, # Email: provider, MX, SPF/DMARC, AbstractAPI validation
 }
 
 DEFAULT_PRIOR = 0.35
