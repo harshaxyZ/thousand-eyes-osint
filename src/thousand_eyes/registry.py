@@ -49,6 +49,9 @@ def _load():
     from .modules.wayback_arm import wayback_profile
     from .modules.social_graph import github_social_graph, reddit_activity
     from .modules.phone_osint import truecaller_lookup
+    from .modules.paste_search import paste_search
+    from .modules.nexfil_sweep import nexfil_sweep
+    from .modules.socialscan_arm import socialscan_email
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -89,6 +92,9 @@ def _load():
         ModuleSpec("maigret", ("handle",), maigret_sweep, "account", weight=5),
         ModuleSpec("phone_meta", ("phone",), phone_meta, "identity"),
         ModuleSpec("truecaller", ("phone",), truecaller_lookup, "identity", weight=3),
+        ModuleSpec("paste_search", ("email", "handle"), paste_search, "breach", weight=2),
+        ModuleSpec("nexfil", ("handle",), nexfil_sweep, "account", weight=5),
+        ModuleSpec("socialscan", ("email",), socialscan_email, "account", weight=5),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

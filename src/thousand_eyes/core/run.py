@@ -42,7 +42,8 @@ from .scheduler import Job, Scheduler
 
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "mail_posture", "emailrep", "holehe", "hudsonrock", "xposedornot",
-              "xposedornot_analytics", "leakcheck", "recovery_probe"]
+              "xposedornot_analytics", "leakcheck", "recovery_probe", "paste_search",
+              "socialscan"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -52,7 +53,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "social_analyzer", "maigret",
                "linkedin_deep", "reddit_deep", "spotify_deep",
                "github_orgs", "github_repos_stats",
-               "wayback", "github_social_graph", "reddit_activity"]
+               "wayback", "github_social_graph", "reddit_activity",
+               "paste_search", "nexfil"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave"]
@@ -78,7 +80,8 @@ RENDER_AT = 230.0
 # registration list, one cut costs every one of those lines at once - a loss that looks
 # random rather than explainable. Everything else keeps its protected slice.
 SLICE_OF = {"user_scanner": float("inf"), "holehe": float("inf"),
-            "social_analyzer": float("inf"), "maigret": float("inf")}
+            "social_analyzer": float("inf"), "maigret": float("inf"),
+            "nexfil": float("inf"), "socialscan": float("inf")}
 DORK_SLICE = 25.0
 HEAVY_SLICE = 45.0
 # The constants above are sized for the 82s clock the engine was measured on. A longer

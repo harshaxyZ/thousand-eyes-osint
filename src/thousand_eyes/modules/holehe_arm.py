@@ -94,7 +94,10 @@ async def holehe(client: Client, seed: str) -> ModuleResult:
             continue
         name = str(r.get("name") or r.get("domain") or "unknown")
         domain = str(r.get("domain") or "")
-        url = "https://" + domain if domain else ""
+        # holehe returns a profile URL for some platforms
+        url = str(r.get("profileUrl") or r.get("profile_url") or "")
+        if not url:
+            url = "https://" + domain if domain else ""
         # Email recovery address: strong additional evidence
         recovery = r.get("emailrecovery")
         phone = r.get("phoneNumber")

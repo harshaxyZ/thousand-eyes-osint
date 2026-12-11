@@ -21,6 +21,8 @@ stealth = ["scrapling>=0.5"]
 email_extra = ["holehe>=1.6"]
 # 999-site social-analyzer dataset (adds ~300 extra handle-check sites after dedup)
 social_data = ["social-analyzer>=1.0"]
+# nexfil: 328 sites (music/sports/hobby focus); socialscan: email on 8 major platforms
+username_tools = ["nexfil>=1.0", "socialscan>=2.0"]
 # The three extra username datasets. Without them the host sweep runs on the
 # WhatsMyName set alone (~691 hosts) instead of the advertised ~6000+.
 #   - Sherlock: 482 sites
@@ -43,6 +45,8 @@ full = [
     "holehe>=1.6",
     "social-analyzer>=1.0",
     "maigret>=0.6",
+    "nexfil>=1.0",
+    "socialscan>=2.0",
 ]
 dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2"]
 
