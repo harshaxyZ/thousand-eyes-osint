@@ -90,7 +90,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "document_dorks", "gaming_identity", "music_publishing",
                "dating_platforms", "professional_networks",
                "cloud_storage_intel", "cv_resume_intel", "handle_cross_check",
-               "instagram_deep", "twitter_deep", "github_advanced2"]
+               "instagram_deep", "twitter_deep", "github_advanced2",
+               "telegram_advanced2", "linkedin_intel", "tiktok_intel",
+               "youtube_deep", "reddit_deep", "strava_fitness", "devto_hashnode",
+               "image_search", "npm_pypi_intel", "pinterest_intel",
+               "internet_archive_deep", "discord_intel", "image_dorks"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -99,11 +103,12 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "google_scholar", "quora_profile", "glassdoor_intel",
              "internet_archive_deep", "linkedin_company", "image_dorks",
              "academia_platforms", "podcast_rss", "email_header_intel",
-             "github_deep_search", "people_search"]
+             "github_deep_search", "people_search", "email_provider_intel",
+             "image_search", "corporate_registry", "geo_intel", "email_deep"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",
-               "whois_deep", "ssl_certificate"]
+               "whois_deep", "ssl_certificate", "internet_archive_deep", "corporate_registry"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler"]

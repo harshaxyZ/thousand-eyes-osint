@@ -183,6 +183,21 @@ def _load():
     from .modules.github_advanced2 import github_advanced2
     from .modules.ssl_certificate import ssl_certificate
     from .modules.github_deep_search import github_deep_search
+    from .modules.telegram_advanced2 import telegram_advanced2
+    from .modules.linkedin_intel import linkedin_intel
+    from .modules.tiktok_intel import tiktok_intel
+    from .modules.youtube_deep import youtube_deep
+    from .modules.reddit_deep import reddit_deep
+    from .modules.email_provider_intel import email_provider_intel
+    from .modules.strava_fitness import strava_fitness
+    from .modules.devto_hashnode import devto_hashnode
+    from .modules.image_search import image_search
+    from .modules.npm_pypi_intel import npm_pypi_intel
+    from .modules.pinterest_intel import pinterest_intel
+    from .modules.discord_intel import discord_intel
+    from .modules.corporate_registry import corporate_registry
+    from .modules.geo_intel import geo_intel
+    from .modules.email_deep import email_deep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -356,6 +371,19 @@ def _load():
         ModuleSpec("github_advanced2", ("handle",), github_advanced2, "identity", weight=2),
         ModuleSpec("ssl_certificate", ("domain",), ssl_certificate, "identity", weight=2),
         ModuleSpec("github_deep_search", ("email", "name"), github_deep_search, "exposure", weight=2),
+        ModuleSpec("telegram_advanced2", ("handle",), telegram_advanced2, "account", weight=2),
+        ModuleSpec("linkedin_intel", ("handle",), linkedin_intel, "identity", weight=2),
+        ModuleSpec("tiktok_intel", ("handle",), tiktok_intel, "identity", weight=2),
+        ModuleSpec("email_provider_intel", ("email",), email_provider_intel, "identity", weight=2),
+        ModuleSpec("strava_fitness", ("handle",), strava_fitness, "identity", weight=2),
+        ModuleSpec("devto_hashnode", ("handle",), devto_hashnode, "identity", weight=2),
+        ModuleSpec("image_search", ("handle", "email"), image_search, "signal", weight=2),
+        ModuleSpec("npm_pypi_intel", ("handle",), npm_pypi_intel, "signal", weight=2),
+        ModuleSpec("pinterest_intel", ("handle", "url"), pinterest_intel, "identity", weight=2),
+        ModuleSpec("discord_intel", ("handle",), discord_intel, "account", weight=2),
+        ModuleSpec("corporate_registry", ("name", "domain"), corporate_registry, "identity", weight=2),
+        ModuleSpec("geo_intel", ("name",), geo_intel, "signal", weight=2),
+        ModuleSpec("email_deep", ("email",), email_deep, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

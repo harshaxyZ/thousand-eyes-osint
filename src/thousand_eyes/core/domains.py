@@ -172,6 +172,25 @@ ARM_DOMAIN = {
     "github_advanced2": "work",
     "ssl_certificate": "work",
     "github_deep_search": "work",
+    "telegram_advanced2": "social",
+    "linkedin_intel": "work",
+    "tiktok_intel": "social",
+    "youtube_deep": "social",
+    "dns_history": "work",
+    "reddit_deep": "social",
+    "email_provider_intel": "personal",
+    "strava_fitness": "personal",
+    "devto_hashnode": "work",
+    "image_search": "personal",
+    "npm_pypi_intel": "work",
+    "pinterest_intel": "social",
+    "internet_archive_deep": "social",
+    "discord_intel": "social",
+    "corporate_registry": "work",
+    "geo_intel": "personal",
+    "email_deep": "personal",
+    "phone_deep": "personal",
+    "image_dorks": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -341,6 +360,25 @@ YIELD_PRIOR = {
     "github_advanced2": 0.85,      # Profile README: email, URLs; oldest issue date; npm packages
     "ssl_certificate": 0.75,       # crt.sh: org name from cert, email SANs, EV verification
     "github_deep_search": 0.80,    # Code search: .gitconfig user.name, package.json author, copyright
+    "telegram_advanced2": 0.80,    # t.me/s/ preview: name, member count, links, emails; TGStat stats
+    "linkedin_intel": 0.80,        # LI og:title: real name, job title, company, location, connections
+    "tiktok_intel": 0.80,          # TikTok oEmbed + scrape: display name, followers, bio emails/links
+    "youtube_deep": 0.85,          # oEmbed + RSS: channel name, joined date, country, email from about
+    "dns_history": 0.75,           # ThreatCrowd: historical IPs, DNS emails; Circl.lu PassiveDNS
+    "reddit_deep": 0.80,           # Reddit JSON API: karma, age, subreddit location/work/tech signals
+    "email_provider_intel": 0.85,  # MX provider, Gravatar real name/location/accounts, name hint
+    "strava_fitness": 0.65,        # Strava OG: real name, city; AllTrails, Komoot
+    "devto_hashnode": 0.85,        # dev.to API: name, location, GitHub; Hashnode GraphQL; Medium
+    "image_search": 0.70,          # Keybase proofs (cryptographic!); GitHub avatar ID; Gravatar
+    "npm_pypi_intel": 0.80,        # npm maintainer search; PyPI author email; RubyGems; NuGet
+    "pinterest_intel": 0.75,       # Pinterest full_name, location, website_url, board analysis
+    "internet_archive_deep": 0.80, # Wayback: snapshot count, first seen date, historical emails
+    "discord_intel": 0.60,         # Disboard: servers matching handle; discord.gg vanity; DiscordLookup
+    "corporate_registry": 0.65,    # OpenCorporates: company registration, officers, address
+    "geo_intel": 0.70,             # Nominatim geocode: lat/lon, country, timezone
+    "email_deep": 0.90,            # Disposable check, name hints, Gravatar, domain emit, HIBP count
+    "phone_deep": 0.75,            # Country from prefix, spam reputation, Truecaller name lookup
+    "image_dorks": 0.70,           # Picuki (Instagram public viewer), Flickr, 500px, Imgur
 }
 
 DEFAULT_PRIOR = 0.35
