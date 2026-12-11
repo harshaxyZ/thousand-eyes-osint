@@ -17,18 +17,20 @@ from __future__ import annotations
 from .models import Finding
 
 SOCIAL = {
-    "instagram", "facebook", "x", "twitter", "reddit", "snapchat", "tiktok",
-    "threads", "bluesky", "mastodon", "pinterest", "tumblr", "flickr", "vk",
-    "ok.ru", "telegram", "whatsapp", "discord", "twitch", "kick", "youtube",
-    "snapchat", "clubhouse", "truth social", "parler", "mewe", "minds", "gab",
+    "instagram", "facebook", "x", "twitter", "twitter_direct", "reddit",
+    "reddit_direct", "snapchat", "tiktok", "threads", "bluesky", "mastodon",
+    "pinterest", "tumblr", "tumblr_direct", "flickr", "vk", "ok.ru", "telegram",
+    "whatsapp", "discord", "twitch", "kick", "youtube", "clubhouse",
+    "truth social", "parler", "mewe", "minds", "gab", "linktree", "beacons",
 }
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",
-    "stackexchange", "npm", "pypi", "huggingface", "devto", "keybase", "orcid",
-    "hackernews", "medium", "substack", "behance", "dribbble", "artstation",
-    "soundcloud", "bandcamp", "itch.io", "steam", "chess.com", "lichess",
-    "replit", "leetcode", "codeforces", "hackerrank", "hackerearth", "codechef",
-    "topcoder", "kaggle", "dockerhub", "packagist", "crates.io", "rubygems",
+    "stackoverflow_direct", "stackexchange", "npm", "pypi", "huggingface",
+    "devto", "keybase", "orcid", "hackernews", "medium", "substack",
+    "hashnode", "behance", "dribbble", "artstation", "soundcloud", "bandcamp",
+    "itch.io", "steam", "chess.com", "lichess", "replit", "leetcode",
+    "codeforces", "hackerrank", "hackerearth", "codechef", "topcoder",
+    "kaggle", "dockerhub", "packagist", "crates.io", "rubygems",
 }
 GAMING = {
     "steam", "xbox", "playstation", "nintendo", "battlenet", "epicgames",
