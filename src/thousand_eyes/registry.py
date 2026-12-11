@@ -92,6 +92,8 @@ def _load():
     from .modules.appstore_lookup import appstore_lookup
     from .modules.wayback_email import wayback_email
     from .modules.crt_email import crt_email
+    from .modules.youtube_deep import youtube_deep
+    from .modules.instagram_osint import instagram_osint
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -174,6 +176,8 @@ def _load():
         ModuleSpec("appstore_lookup", ("handle", "email", "name"), appstore_lookup, "account", weight=2),
         ModuleSpec("wayback_email", ("email", "handle"), wayback_email, "signal", weight=5),
         ModuleSpec("crt_email", ("email", "domain"), crt_email, "identity", weight=5),
+        ModuleSpec("youtube_deep", ("handle",), youtube_deep, "account", weight=2),
+        ModuleSpec("instagram_osint", ("handle",), instagram_osint, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

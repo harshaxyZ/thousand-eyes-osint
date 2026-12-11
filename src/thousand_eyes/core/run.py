@@ -63,7 +63,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "medium_deep", "fediverse_search", "paste_intel", "activity_clock",
                "hackernews_deep", "bluesky_deep", "github_commits", "pkg_author",
                "cms_author", "leetcode_profile", "gaming_deep",
-               "telegram_channel", "wayback_email"]
+               "telegram_channel", "wayback_email",
+               "youtube_deep", "instagram_osint"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
