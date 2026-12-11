@@ -559,9 +559,9 @@ def print_dossier(result, console=None) -> None:
     """The 12-section person autopsy. Sections with nothing proven are hidden -
     the reader sees only confirmed, linked facts."""
     from .dossier import build
-    import textwrap
     links = _want_links()
     d = build(result)
+    st = result.stats
 
     def out(line: str = "", style: str = "") -> None:
         line = _safe(line)
@@ -570,33 +570,70 @@ def print_dossier(result, console=None) -> None:
         else:
             print(line)
 
+    # ── header ───────────────────────────────────────────────────────────
+    total_findings = len(result.findings)
+    total_accts = sum(1 for f in result.findings if f.kind == "account" and f.confidence >= 0.6)
+    total_breach = sum(1 for f in result.findings if f.kind == "breach")
+    sites_checked = st.get("sites_checked", 0)
+    elapsed = st.get("elapsed", 0)
+    ghost = result.ghost.get("findings", 0)
+
     out()
-    out("  THOUSAND EYES · SELF-AUDIT DOSSIER", "bold magenta")
-    out("  " + "─" * 68, "dim")
+    out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "bold magenta")
+    out("  THOUSAND EYES  ·  SELF-AUDIT DOSSIER", "bold magenta")
+    out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "bold magenta")
+    out("  target   : " + _seed_label(result) + "  (" + result.seed_type + ")", "bold white")
+    out("  scan     : %ds · %d sites probed · %d modules · ghost decoy: %d subtracted" % (
+        elapsed, sites_checked, st.get("modules", 0), ghost), "dim")
+    out("  findings : %d total · %d accounts confirmed · %d breaches" % (
+        total_findings, total_accts, total_breach), "bold cyan")
+    out("  ─" + "─" * 68, "dim")
+
+    shown_sections = 0
     for key, label in SECTION_LABEL:
         rows = d.get(key) or []
         if not rows:
             continue
+        shown_sections += 1
         out()
-        out("  " + label + "  [" + str(len(rows)) + "]", "bold magenta")
-        out("  " + "─" * 68, "dim")
+        out("  ◼ " + label + "  [" + str(len(rows)) + "]", "bold magenta")
+
+        # For account/key sections: show platform, handle, and URL inline
+        is_account_section = key in ("social", "network", "gaming", "creative",
+                                     "others", "candidates")
         for line, url in rows[:60]:
-            shown = _link(str(line)[:90], url, links) if url else _safe(str(line)[:90])
-            out("   " + shown)
+            line_s = _safe(str(line)[:90])
+            if is_account_section and url and url.startswith("http"):
+                # Show: ✓  platform : handle   url
+                platform_part = line_s[:42].ljust(42)
+                url_short = url[:72]
+                if links:
+                    shown = "[link=" + url + "]" + platform_part + "[/link]  " + url_short
+                    out("   ✓  " + shown)
+                else:
+                    out("   ✓  " + platform_part + "  " + url_short)
+            elif url and url.startswith("http"):
+                shown = _link(line_s[:70], url, links) if links else line_s[:70]
+                url_part = "  → " + url[:55] if not links else ""
+                out("   " + shown + url_part)
+            else:
+                out("   " + line_s)
+
     out()
-    if links:
-        out("  (proof links are clickable - ctrl/cmd-click opens the source)", "dim")
-    # platform-probe proof rides every render: the dedup'd verified-rule union,
-    # computed by the sweep's own normaliser (tools/coverage.compute)
+    if shown_sections == 0:
+        out("  [no confirmed findings — the scan may need more time or the identity has minimal footprint]", "dim yellow")
+    elif links:
+        out("  proof links are clickable · ctrl/cmd-click opens the source", "dim")
+
+    # platform coverage footer
     try:
         import sys
         if "tools" not in sys.path:
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "tools"))
         from coverage import compute as _coverage
         c = _coverage()
-        out("  platform coverage: %d verified platform hosts (wmn %d + sherlock %d + maigret %d, dedup'd) - target %d %s" % (
-            c["union"], c["wmn"], c["sherlock"], c["maigret"], c["target"],
-            "MET" if c["union"] >= c["target"] else "SHORT"), "dim")
+        out("  platform coverage: %d verified hosts · wmn %d + sherlock %d + maigret %d (dedup'd)" % (
+            c["union"], c["wmn"], c["sherlock"], c["maigret"]), "dim")
     except Exception:
         pass
     out()

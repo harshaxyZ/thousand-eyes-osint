@@ -20,6 +20,21 @@ from typing import Any
 # module RETURNS its partial counts instead of being killed at the boundary.
 _GRANT = contextvars.ContextVar("te_sweep_grant", default=0.0)
 
+# Optional sweep progress callback: (sweep_name, checked_delta, found_delta, total) -> None
+# Set by the engine so sweep modules can report live progress without import loops.
+_SWEEP_PROGRESS = contextvars.ContextVar("te_sweep_progress", default=None)
+
+
+def report_sweep_progress(sweep_name: str, checked: int = 1, found: int = 0,
+                          total: int = 0, done: bool = False):
+    """Call from inside a sweep probe to push live progress to the TUI."""
+    cb = _SWEEP_PROGRESS.get()
+    if cb is not None:
+        try:
+            cb(sweep_name, checked, found, total, done)
+        except Exception:
+            pass
+
 
 def publish_grant(deadline: float):
     """Engine-side: publish the moment this module must stop. Returns the token."""

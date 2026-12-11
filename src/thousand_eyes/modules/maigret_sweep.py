@@ -27,15 +27,11 @@ import re
 import time
 
 from ..http import Client
-from ..models import Finding, ModuleResult, sweep_deadline
+from ..models import Finding, ModuleResult, sweep_deadline, report_sweep_progress
 
-SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "280"))
-CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "48"))
-# Full coverage: the honestly-checkable maigret subset is ~2750 rules; wmn+sherlock
-# add ~1100 more distinct hosts. 3200 is the ceiling that reaches the 3000-4000
-# platform target without re-probing a host twice. The deadline (SWEEP_SECONDS)
-# remains the real governor - MAX_SITES only stops rule selection.
-MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "3200"))
+SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "300"))
+CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "64"))
+MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "3500"))
 
 
 def _db_path() -> str:
@@ -185,8 +181,10 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
         return ModuleResult(skipped="maigret: every rule's host is already covered by wmn/sherlock, or none match the handle shape")
 
     out, checked = [], 0
+    total_sites = len(todo)
     deadline = sweep_deadline(SWEEP_SECONDS)
     sem = asyncio.Semaphore(CONCURRENCY)
+    report_sweep_progress("maigret", 0, 0, total_sites)
 
     async def _fetch(rule, h):
         url = _fill(rule["url"], h)
@@ -194,7 +192,7 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
             return None, url
         async with sem:
             try:
-                resp = await client.get(url, cache=False, timeout=10.0)
+                resp = await client.get(url, cache=False, timeout=7.0)
             except Exception:
                 return None, url
             return resp, url
@@ -204,11 +202,14 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
         if time.time() > deadline:
             return None
         resp, url = await _fetch(r, handle)
-        if resp is None:
-            return None
         checked += 1
-        if not _matches(r, resp.status_code, resp.text or "", handle):
+        if resp is None:
+            report_sweep_progress("maigret", 1, 0)
             return None
+        if not _matches(r, resp.status_code, resp.text or "", handle):
+            report_sweep_progress("maigret", 1, 0)
+            return None
+        report_sweep_progress("maigret", 1, 1)
         return r, url
 
     results = await asyncio.gather(*(probe(r) for r in todo), return_exceptions=True)
@@ -232,10 +233,17 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
         if is_refl is True:
             continue
         r, url = cand
+        try:
+            from .platform_urls import resolve as _resolve
+            profile_url = _resolve(str(r["name"]), handle) or url
+        except Exception:
+            profile_url = url
         out.append(Finding(kind="account", source="maigret",
-                           title=str(r["name"]) + ": " + handle, url=url,
+                           title=str(r["name"]) + ": " + handle, url=profile_url,
                            snippet="maigret rule hit + decoy-verified",
                            evidence="body_named" if r["check_type"] == "message" else "status_verified",
                            tier=2,
-                           data={"platform": str(r["name"]), "constellation": ["maigret"]}))
+                           data={"platform": str(r["name"]), "handle": handle,
+                                 "constellation": ["maigret"]}))
+    report_sweep_progress("maigret", 0, 0, total_sites, done=True)
     return ModuleResult(findings=out, checked=max(checked, 1))

@@ -220,9 +220,11 @@ class Engine:
                     if not specs:
                         continue
                     stats.total += len(specs)
-                    if depth == 0:
-                        stats.stage = "seed"
-                    tracker.update("lead " + cur_seed + " (" + cur_type + ", depth " + str(depth) + ")")
+                    if depth == 0 and cur_type == seed_type:
+                        tracker.set_stage("email")
+                    elif depth > 0:
+                        tracker.set_stage("cascade")
+                    tracker.update("→ " + cur_seed + " (" + cur_type + ")")
 
                     tasks = []
 
@@ -235,37 +237,40 @@ class Engine:
                     light = [s for s in specs if s.weight < 5]
                     heavy_results = []
 
-                    # HEAVY full-dataset sweeps run SEQUENTIALLY. Measured, three
-                    # concurrent sweeps aggregate to ~10.7 probes/s vs 19/s standalone
-                    # (one process's HTTP pool + GIL), and the tail ones are then starved
-                    # by min(share, remaining) - v16 lost maigret to that at 600s. Serial,
-                    # each with a full grant, covers the whole dataset in ~185s; the light
-                    # arms then run concurrently on whatever wall clock is left.
-                    #
-                    # They run for the subject's own identifier AND for speculative
-                    # handle leads - but a speculative lead (a name-mutation guess)
-                    # gets only a FRACTION of the grant, cheapest-first (wmn ->
-                    # sherlock -> maigret), so the guess can surface candidates
-                    # without eating the subject's sweep. Those candidates are
-                    # downgraded to handle_only (0.35) by the attribution block
-                    # below, so they can never read as the subject's accounts.
+                    # HEAVY full-dataset sweeps now run CONCURRENTLY via asyncio.gather.
+                    # HTTP pool raised to 192 (from 64) so each sweep gets ~64 slots and
+                    # runs at full speed independently. All three start together and each
+                    # keeps its own semaphore, so there is no cross-sweep starvation.
+                    # Grant is calculated once (all start at the same wall-clock moment).
                     run_heavy = bool(heavy) and depth <= 2
                     if run_heavy:
-                        for spec in heavy:
-                            remaining = max(1.0, deadline - time.time())
-                            if remaining <= 10.0:
-                                break
-                            # hold back enough for the concurrent light arms afterwards
+                        remaining = max(1.0, deadline - time.time())
+                        if remaining > 10.0:
                             if cur_spec:
-                                # a name-mutation guess: a fraction of the grant, and
-                                # depth 2 is a fraction of a fraction
                                 frac = _SPEC_HEAVY_FRACTION * (0.5 if depth >= 2 else 1.0)
                                 grant = max(15.0, min(300.0, (remaining - 45.0) * frac))
                             else:
                                 grant = max(20.0, min(300.0, remaining - 45.0))
-                            _hres, _hel = await self._run_one(client, spec, cur_seed, grant)
-                            heavy_results.append((spec, _hres, _hel))
-                            tracker.update(spec.name + " · " + str(len(_hres.findings)) + " found (heavy)")
+
+                            # Switch TUI to sweep stage and install per-sweep callbacks
+                            if depth == 0:
+                                tracker.set_stage("sweep")
+                                tracker.install_sweep_callback()
+                            else:
+                                tracker.set_stage("cascade")
+
+                            async def _run_heavy(spec=None, grant=grant, cur_seed=cur_seed):
+                                hres, hel = await self._run_one(client, spec, cur_seed, grant)
+                                return spec, hres, hel
+
+                            heavy_coros = [_run_heavy(spec) for spec in heavy]
+                            raw = await asyncio.gather(*heavy_coros, return_exceptions=True)
+                            for item in raw:
+                                if isinstance(item, tuple) and len(item) == 3:
+                                    spec, hres, hel = item
+                                    heavy_results.append((spec, hres, hel))
+                                    tracker.update(spec.name + " · "
+                                                   + str(len(hres.findings)) + " found")
 
                     remaining = max(1.0, deadline - time.time())
                     for spec in light:

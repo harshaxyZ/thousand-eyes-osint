@@ -29,11 +29,11 @@ import re
 import time
 
 from ..http import Client
-from ..models import Finding, ModuleResult, sweep_deadline
+from ..models import Finding, ModuleResult, sweep_deadline, report_sweep_progress
 
-SWEEP_SECONDS = float(os.environ.get("TE_SHERLOCK_SECONDS", "280"))
-CONCURRENCY = int(os.environ.get("TE_SHERLOCK_CONC", "32"))
-MAX_SITES = int(os.environ.get("TE_SHERLOCK_MAX", "600"))
+SWEEP_SECONDS = float(os.environ.get("TE_SHERLOCK_SECONDS", "300"))
+CONCURRENCY = int(os.environ.get("TE_SHERLOCK_CONC", "64"))
+MAX_SITES = int(os.environ.get("TE_SHERLOCK_MAX", "800"))
 
 
 def _db_path() -> str:
@@ -170,8 +170,10 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
     import string as _string
 
     out, checked = [], 0
+    total_sites = len(todo)
     deadline = sweep_deadline(SWEEP_SECONDS)
     sem = asyncio.Semaphore(CONCURRENCY)
+    report_sweep_progress("sherlock", 0, 0, total_sites)
 
     # A decoy handle shaped like the real one, provably not a real user on any site.
     decoy = "zq" + "".join(random.choices(_string.ascii_lowercase + _string.digits,
@@ -193,11 +195,14 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
         if time.time() > deadline:
             return None
         resp, url = await _fetch(r, handle)
-        if resp is None:
-            return None
         checked += 1
-        if not _matches(r, resp.status_code, resp.text or "", handle):
+        if resp is None:
+            report_sweep_progress("sherlock", 1, 0)
             return None
+        if not _matches(r, resp.status_code, resp.text or "", handle):
+            report_sweep_progress("sherlock", 1, 0)
+            return None
+        report_sweep_progress("sherlock", 1, 1)
         return r, url
 
     results = await asyncio.gather(*(probe(r) for r in todo), return_exceptions=True)
@@ -221,9 +226,17 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
         if is_refl is True:
             continue
         r, url = cand
+        # Resolve profile URL
+        try:
+            from .platform_urls import resolve as _resolve
+            profile_url = _resolve(str(r["name"]), handle) or url
+        except Exception:
+            profile_url = url
         out.append(Finding(kind="account", source="sherlock",
-                           title=str(r["name"]) + ": " + handle, url=url,
+                           title=str(r["name"]) + ": " + handle, url=profile_url,
                            snippet="sherlock rule hit + handle in body + decoy-verified",
                            evidence="body_named", tier=2,
-                           data={"platform": str(r["name"]), "constellation": ["sherlock"]}))
+                           data={"platform": str(r["name"]), "handle": handle,
+                                 "constellation": ["sherlock"]}))
+    report_sweep_progress("sherlock", 0, 0, total_sites, done=True)
     return ModuleResult(findings=out, checked=max(checked, 1))
