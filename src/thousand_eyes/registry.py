@@ -279,6 +279,11 @@ def _load():
     from .modules.discord_intel import discord_intel
     from .modules.github_contributions_intel import github_contributions_intel
     from .modules.email_breach_intel import email_breach_intel
+    from .modules.youtube_deep import youtube_deep
+    from .modules.pinterest_deep import pinterest_deep
+    from .modules.domain_deep import domain_deep
+    from .modules.twitch_deep import twitch_deep
+    from .modules.music_intel import music_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -546,6 +551,11 @@ def _load():
         ModuleSpec("discord_intel", ("handle",), discord_intel, "account", weight=2),
         ModuleSpec("github_contributions_intel", ("handle",), github_contributions_intel, "signal", weight=2),
         ModuleSpec("email_breach_intel", ("email",), email_breach_intel, "exposure", weight=2),
+        ModuleSpec("youtube_deep", ("handle",), youtube_deep, "account", weight=2),
+        ModuleSpec("pinterest_deep", ("handle",), pinterest_deep, "account", weight=2),
+        ModuleSpec("domain_deep", ("domain",), domain_deep, "signal", weight=2),
+        ModuleSpec("twitch_deep", ("handle",), twitch_deep, "account", weight=2),
+        ModuleSpec("music_intel", ("handle",), music_intel, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

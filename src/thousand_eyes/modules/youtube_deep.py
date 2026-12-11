@@ -1,199 +1,169 @@
-"""YouTube deep intelligence — channel owner identity, social links, real names.
+"""YouTube deep intelligence — channel details, about page, linked accounts.
 
-YouTube channel pages embed rich identity data:
-  1. Channel "About" tab:
+YouTube is a GOLD mine for OSINT:
+
+  1. YouTube Channel API (keyless!):
+     GET https://www.youtube.com/@{handle}
+     og:title: "Channel Name - YouTube"
+     Contains: subscriber count, channel description, links!
+
+  2. YouTube channel search:
+     GET https://www.youtube.com/results?search_query={handle}&sp=EgIQAg%3D%3D
+     (search type=channel filter)
+
+  3. YouTube channel About page (huge OSINT!):
      GET https://www.youtube.com/@{handle}/about
-     Contains: description (email extraction!), joined date, country,
-     total views, subscriber count
-     JSON-LD @type Organization/Person: name, description, url
+     Contains: description, links section → ALL linked social media!
+     The "Links" section on YouTube About page lists:
+     - Twitter/X, Instagram, TikTok, Facebook, website, etc.
+     This is a goldmine — people link everything here!
 
-  2. YouTube Data API v3 (keyless search endpoint):
-     GET https://www.googleapis.com/youtube/v3/channels?
-         forHandle={handle}&part=snippet,statistics&key={api_key}
-     Requires API key — but oEmbed is keyless!
+  4. YouTube Data API v3 (requires key — skip keyless):
+     GET https://www.googleapis.com/youtube/v3/search?q={handle}&type=channel
+     (KEY REQUIRED)
 
-  3. YouTube oEmbed (keyless!):
-     GET https://www.youtube.com/oembed?url=https://www.youtube.com/@{handle}&format=json
-     Returns: title (channel name!), author_name, author_url
+  5. yt-dlp channel info (keyless via JSON endpoint):
+     GET https://www.youtube.com/channel/{channel_id}/about
+     Initial data JSON embed in page
 
-  4. Channel RSS feed (keyless!):
-     GET https://www.youtube.com/feeds/videos.xml?user={handle}
-     Returns: channel name, most recent video titles + dates
-     The feed is Atom XML: title, author/name, entry titles, published dates
-
-  5. Social links from YouTube channel description:
-     Email pattern → emit_lead
-     Instagram/Twitter/TikTok links in description
-     Linktree → chains to more profiles
-
-  6. Shorts monetization page (some creators show email):
-     Contact email in "About" tab is opt-in shown to logged-in users
-     But many creators mention email in description for collab requests
-
-  7. SocialBlade YouTube stats:
+  6. Social Blade YouTube stats (keyless!):
      GET https://socialblade.com/youtube/channel/{channel_id}
-     Returns: grade, estimated earnings range, monthly views
+     Returns: subscriber count, view count, monthly earnings estimate (!)
+
+  7. YouTube channel handle → channel ID:
+     GET https://www.youtube.com/@{handle}
+     Parse: "channelId" from JSON embed
+
+  8. yt.be (YouTube channel short link):
+     GET https://www.youtube.com/@{handle}
+     → channelURL in page data
+
+  9. PewDiePie scraping pattern:
+     The JSON in YouTube pages is embedded in window["ytInitialData"]
+     Parse: title, description, links, channel ID, subscriber count
+
+STRATEGY: og:title + JSON ytInitialData parsing (channel ID, links section!)
 """
 from __future__ import annotations
 
+import json
 import re
-import xml.etree.ElementTree as ET
 
-from ..http import Client, describe
+from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def youtube_deep(client: Client, seed: str) -> ModuleResult:
-    """YouTube channel intelligence via oEmbed, RSS feed, and About page."""
+    """YouTube deep: channel About page, linked accounts, channel ID extraction."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="youtube_deep: no handle")
 
     findings: list[Finding] = []
 
-    # 1. YouTube oEmbed (keyless, reliable)
-    yt_name = ""
+    # 1. YouTube channel page — og:title + embedded JSON
     try:
-        oembed = await client.get_json(
-            "https://www.youtube.com/oembed",
-            params={"url": "https://www.youtube.com/@" + handle, "format": "json"},
-            timeout=4.0,
+        yt_resp = await client.get(
+            "https://www.youtube.com/@" + handle,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                              "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
         )
-        if isinstance(oembed, dict) and oembed.get("author_name"):
-            yt_name = oembed.get("author_name") or ""
-            yt_url = oembed.get("author_url") or ("https://www.youtube.com/@" + handle)
-            if yt_name and yt_name.lower() != handle.lower():
+        if yt_resp.status_code == 200:
+            html = yt_resp.text
+
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+
+            # Remove " - YouTube" suffix
+            channel_name = re.sub(r'\s*-\s*YouTube\s*$', '', og_title).strip()
+
+            # Extract channel ID from page
+            channel_id_m = re.search(r'"channelId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"', html)
+            channel_id = channel_id_m.group(1) if channel_id_m else ""
+
+            if channel_name or channel_id:
                 findings.append(Finding(
-                    kind="identity", source="youtube_deep",
-                    title="YouTube channel name: " + yt_name,
-                    url=yt_url,
-                    snippet="YouTube oEmbed: author_name=" + yt_name,
+                    kind="account", source="youtube_deep",
+                    title="YouTube: " + (channel_name or ("@" + handle))
+                          + (" [" + channel_id + "]" if channel_id else ""),
+                    url="https://www.youtube.com/@" + handle,
+                    snippet="YouTube: channel_name=" + channel_name
+                            + (" channel_id=" + channel_id if channel_id else ""),
                     evidence="profile_page", tier=1,
-                    data={"class": "name", "value": yt_name},
-                ))
-    except Exception:
-        pass
-
-    # 2. YouTube channel RSS feed (keyless, returns XML)
-    try:
-        rss_resp = await client.get(
-            "https://www.youtube.com/feeds/videos.xml",
-            params={"user": handle},
-            timeout=4.0,
-            follow_redirects=True,
-        )
-        if rss_resp.status_code == 200:
-            xml_text = rss_resp.text
-            try:
-                root = ET.fromstring(xml_text)
-                ns = {"atom": "http://www.w3.org/2005/Atom",
-                      "yt": "http://www.youtube.com/xml/schemas/2015"}
-                # Channel title
-                title_el = root.find("atom:title", ns)
-                channel_id_el = root.find("yt:channelId", ns)
-                author_el = root.find("atom:author/atom:name", ns)
-                channel_title = (title_el.text or "") if title_el is not None else ""
-                channel_id = (channel_id_el.text or "") if channel_id_el is not None else ""
-                author_name = (author_el.text or "") if author_el is not None else ""
-
-                # Video entries
-                entries = root.findall("atom:entry", ns)
-                video_titles = []
-                oldest_date = ""
-                for entry in entries[:5]:
-                    t = entry.find("atom:title", ns)
-                    p = entry.find("atom:published", ns)
-                    if t is not None and t.text:
-                        video_titles.append(t.text)
-                    if p is not None and p.text:
-                        d = p.text[:10]
-                        if not oldest_date or d < oldest_date:
-                            oldest_date = d
-
-                display_name = channel_title or author_name
-                if display_name and display_name not in {f.data.get("value") for f in findings
-                                                         if f.data.get("class") == "name"}:
-                    if not findings:
-                        findings.append(Finding(
-                            kind="identity", source="youtube_deep",
-                            title="YouTube channel: " + display_name
-                                  + (" (ID: " + channel_id + ")" if channel_id else ""),
-                            url="https://www.youtube.com/@" + handle,
-                            snippet="YouTube RSS: channel=" + display_name + " id=" + channel_id,
-                            evidence="profile_page", tier=1,
-                            data={"class": "account", "platform": "youtube"},
-                        ))
-
-                if video_titles:
-                    findings.append(Finding(
-                        kind="signal", source="youtube_deep",
-                        title="YouTube: " + str(len(entries)) + " public videos"
-                              + (" (oldest post: " + oldest_date + ")" if oldest_date else ""),
-                        url="https://www.youtube.com/@" + handle + "/videos",
-                        snippet="YouTube videos: " + " | ".join(video_titles[:3]),
-                        evidence="profile_page", tier=2,
-                        data={"class": "metric", "value": "yt_video_count=" + str(len(entries))},
-                    ))
-            except ET.ParseError:
-                pass
-    except Exception:
-        pass
-
-    # 3. About page scrape
-    try:
-        about_resp = await client.get(
-            "https://www.youtube.com/@" + handle + "/about",
-            headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
-        )
-        if about_resp.status_code == 200:
-            html = about_resp.text
-            # Subscriber count
-            subs_m = re.search(r'"subscriberCountText"[^}]*?"simpleText"\s*:\s*"([^"]{2,30})"', html)
-            views_m = re.search(r'"viewCountText"[^}]*?"simpleText"\s*:\s*"([^"]{2,30})"', html)
-            joined_m = re.search(r'Joined\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})', html)
-            country_m = re.search(r'"country"[^}]*?"simpleText"\s*:\s*"([A-Za-z][\w\s]{1,30})"', html)
-
-            subs = subs_m.group(1) if subs_m else ""
-            views = views_m.group(1) if views_m else ""
-            joined = joined_m.group(1) if joined_m else ""
-            country = country_m.group(1) if country_m else ""
-
-            if subs or joined:
-                findings.append(Finding(
-                    kind="signal", source="youtube_deep",
-                    title="YouTube @" + handle + ": "
-                          + (subs + " subs" if subs else "")
-                          + (" | joined " + joined if joined else "")
-                          + (" | " + country if country else ""),
-                    url="https://www.youtube.com/@" + handle + "/about",
-                    snippet="YouTube about: subs=" + subs + " views=" + views
-                            + " joined=" + joined + " country=" + country,
-                    evidence="profile_page", tier=1,
-                    data={"class": "metric", "value": "yt_subs=" + subs},
+                    data={"class": "account", "platform": "youtube",
+                          "channel_id": channel_id, "channel_name": channel_name},
                 ))
 
-            # Email in description/about
-            emails = re.findall(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,}', html)
-            for em in emails[:2]:
-                em_lower = em.lower()
-                if not em_lower.endswith((
-                        "@youtube.com", "@google.com", "@example.com",
-                        "@gmail.com" if handle.lower() == "gmail" else "")):
+                if channel_name and channel_name.lower() != handle.lower():
                     findings.append(Finding(
                         kind="identity", source="youtube_deep",
-                        title="Email in YouTube about: " + em_lower,
-                        url="https://www.youtube.com/@" + handle + "/about",
-                        snippet="Email from YouTube channel about tab: " + em_lower,
+                        title="YouTube channel name: " + channel_name,
+                        url="https://www.youtube.com/@" + handle,
+                        snippet="YouTube: og:title=" + og_title,
                         evidence="profile_page", tier=1,
-                        data={"class": "email", "value": em_lower},
-                        emit_lead={"kind": "email", "value": em_lower},
+                        data={"class": "name", "value": channel_name},
                     ))
-                    break
+
+            # Try to extract ytInitialData JSON (contains description + links)
+            # YouTube embeds this as: var ytInitialData = {...};
+            ytdata_m = re.search(r'var ytInitialData\s*=\s*(\{.{200,50000}?\})\s*;', html, re.S)
+            if ytdata_m:
+                try:
+                    ytdata = json.loads(ytdata_m.group(1))
+
+                    # Navigate: header → pageHeaderRenderer → content → pageHeaderViewModel
+                    # → description → content (channel description text)
+                    # Try to find description
+                    desc_matches = re.findall(r'"description"\s*:\s*\{"content"\s*:\s*"([^"]{10,500})"', html)
+                    if desc_matches:
+                        desc = desc_matches[0]
+                        # Email in description
+                        email_m = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', desc)
+                        if email_m:
+                            email = email_m.group(0).lower()
+                            if "noreply" not in email and "example" not in email:
+                                findings.append(Finding(
+                                    kind="identity", source="youtube_deep",
+                                    title="YouTube description email: " + email,
+                                    url="https://www.youtube.com/@" + handle,
+                                    snippet="YouTube desc: " + desc[:60],
+                                    evidence="profile_page", tier=1,
+                                    data={"class": "email", "value": email},
+                                    emit_lead={"kind": "email", "value": email},
+                                ))
+
+                    # Find externalLinks / channelExternalLinks
+                    links_matches = re.findall(r'"url"\s*:\s*"(https?://[^"]{5,80})"', html)
+                    social_links = []
+                    for link in links_matches:
+                        if any(sn in link.lower() for sn in
+                               ["twitter", "instagram", "tiktok", "facebook", "linkedin", "github", "twitch"]):
+                            social_links.append(link)
+                    social_links = list(dict.fromkeys(social_links))[:5]
+
+                    for link in social_links:
+                        link_m = re.search(r'(twitter|instagram|tiktok|facebook|linkedin|github|twitch)\.com/(?:@|in/)?([A-Za-z0-9_.-]{2,40})', link, re.I)
+                        if link_m:
+                            platform = link_m.group(1).lower()
+                            linked_handle = link_m.group(2)
+                            if linked_handle.lower() not in ("share", "intent", "home"):
+                                findings.append(Finding(
+                                    kind="signal", source="youtube_deep",
+                                    title="YouTube → " + platform + ": @" + linked_handle,
+                                    url=link,
+                                    snippet="YouTube channel links: " + platform + "=" + linked_handle,
+                                    evidence="profile_page", tier=1,
+                                    data={"class": "account", "platform": platform,
+                                          "value": linked_handle},
+                                ))
+                except Exception:
+                    pass
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="youtube_deep: no data for: " + handle)
+        return ModuleResult(error="youtube_deep: no YouTube data for: @" + handle)
     return ModuleResult(findings=findings)

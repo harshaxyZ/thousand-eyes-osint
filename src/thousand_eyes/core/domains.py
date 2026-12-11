@@ -273,6 +273,11 @@ ARM_DOMAIN = {
     "discord_intel": "social",
     "github_contributions_intel": "work",
     "email_breach_intel": "biodata",
+    "youtube_deep": "social",
+    "pinterest_deep": "social",
+    "domain_deep": "work",
+    "twitch_deep": "social",
+    "music_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -545,6 +550,11 @@ YIELD_PRIOR = {
     "discord_intel": 0.80,         # discord.bio (name, location, birthday!), API endpoint
     "github_contributions_intel": 0.85, # GitHub orgs (employer!), starred languages/interests
     "email_breach_intel": 0.70,    # EmailRep (social profiles!), Leakcheck breach metadata
+    "youtube_deep": 0.80,          # Channel name, channel ID, linked social accounts in About
+    "pinterest_deep": 0.70,        # Real name from og:title, sender_id from invite URL
+    "domain_deep": 0.90,           # HackerTarget DNS+reverseIP (co-hosted!), RDAP dates
+    "twitch_deep": 0.75,           # Twitch og:title, SocialBlade (creation date!), Discord invite
+    "music_intel": 0.65,           # Last.fm real name + country, SoundCloud display name
 }
 
 DEFAULT_PRIOR = 0.35

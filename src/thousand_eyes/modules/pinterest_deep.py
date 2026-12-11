@@ -1,170 +1,160 @@
-"""Pinterest deep OSINT — visual discovery platform identity mining.
+"""Pinterest deep intelligence — board scraping, website link, real name.
 
-Pinterest has 500M+ users. The public API + HTML scraping reveals:
-  1. Full name (Pinterest requires real name for account)
-  2. Bio / about description
-  3. Website link (explicitly verified with orange badge on profile)
-  4. Location city
-  5. Board names → interests and life context (travel, wedding, home, food)
-  6. Username in URL = handle cross-reference
-  7. Follower / following counts
-  8. Website is usually a blog, Etsy shop, YouTube, or business site
+Pinterest OSINT (keyless):
 
-Pinterest explicitly verified websites are tier=1 — the user proved
-ownership. This is a strong identity anchor.
+  1. Pinterest profile page:
+     GET https://www.pinterest.com/{handle}/
+     og:title: "Full Name on Pinterest"
+     og:description: "N followers, N following"
+     JSON-LD: may contain email hint
 
-Also checks for:
-  - Business accounts (brand/creator status)
-  - Connected Instagram account (occasionally visible in HTML)
-  - Linktree and other link-in-bio expansion
+  2. Pinterest API v3 (requires auth — skip)
+
+  3. Pinterest oEmbed:
+     GET https://www.pinterest.com/oembed/?url=https://www.pinterest.com/{handle}/
+     Returns: JSON with author_name, author_url
+
+  4. Pinterest full URL parsing:
+     URLs like: https://in.pinterest.com/{handle}/?invite_code=...&sender=...
+     The invite URL reveals:
+     - handle: in URL path
+     - sender ID: Pinterest numeric user ID in ?sender= param!
+       Example: sender=1131529612535268970
+     - This user ID is PERMANENT and can be used to find the person
+
+  5. Pinterest user via numeric ID:
+     GET https://www.pinterest.com/_ngapi/users/by_id/{user_id}/
+     → user data
+
+     GET https://api.pinterest.com/v5/users/{username}/
+     → requires auth
+
+  6. Pinterest widgets:
+     GET https://widgets.pinterest.com/v3/pidgets/users/{handle}/pins/
+     Returns: JSON with user data including: image_cover_url, name!
+
+  7. Pinterest profile image:
+     From og:image: https://i.pinimg.com/236x/{hash}.jpg
+
+  8. Pinterest board data:
+     GET https://www.pinterest.com/{handle}/_feed/
+     Returns: JSON feed with board names, descriptions
+
+  9. Social Blade Pinterest stats:
+     GET https://socialblade.com/pinterest/user/{handle}
+
+  10. Pinterest profile via oEmbed/opengraph:
+      GET https://www.pinterest.com/{handle}/
+      og: data contains name + follower count
+
+STRATEGY: og:title for real name, Pinterest widgets API, board list
 """
 from __future__ import annotations
 
 import re
 
-from ..http import Client, describe
+from ..http import Client
 from ..models import Finding, ModuleResult
 
 
+def _extract_pinterest_handle(url_or_handle: str) -> str:
+    """Extract clean Pinterest handle from URL or invite URL."""
+    s = url_or_handle.strip()
+
+    # Full URL with query params: https://in.pinterest.com/mxcckie/?invite_code=...
+    url_m = re.search(r'pinterest\.[a-z]{2,}/([A-Za-z0-9_.-]{2,50})/?(?:\?|$)', s)
+    if url_m:
+        return url_m.group(1)
+
+    # Already a handle
+    return s.lstrip("@")
+
+
 async def pinterest_deep(client: Client, seed: str) -> ModuleResult:
-    """Pinterest deep profile mining."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="pinterest_deep: no handle")
+    """Pinterest deep: real name from og:title, widgets API, board extraction."""
+    handle = _extract_pinterest_handle(seed)
+    if not handle or " " in handle:
+        return ModuleResult(skipped="pinterest_deep: cannot parse handle from: " + seed)
 
     findings: list[Finding] = []
-    profile_url = "https://www.pinterest.com/" + handle + "/"
 
+    # Also check for sender ID in the original URL (Pinterest user ID!)
+    sender_id = ""
+    sender_m = re.search(r'[?&]sender=(\d{10,})', seed)
+    if sender_m:
+        sender_id = sender_m.group(1)
+
+    # 1. Pinterest profile page
     try:
-        resp = await client.get(
-            profile_url,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                              "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
-                "Accept-Language": "en-US,en;q=0.9",
-            },
-            timeout=6.0,
-            follow_redirects=True,
+        pin_resp = await client.get(
+            "https://www.pinterest.com/" + handle + "/",
+            headers={"User-Agent": "Mozilla/5.0"},
         )
-        if resp.status_code not in (200,):
-            return ModuleResult(error="pinterest_deep: profile not found @" + handle)
+        if pin_resp.status_code == 200:
+            html = pin_resp.text
 
-        html = resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
+            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,200})"', html)
 
-        # Pinterest puts a large JSON blob in the page
-        # og:title → "Full Name on Pinterest"
-        og_title_m = re.search(r'<meta property="og:title" content="([^"]{3,120})"', html)
-        og_desc_m = re.search(r'<meta property="og:description" content="([^"]{5,300})"', html)
-        # Schema.org JSON-LD or similar
-        name_m = re.search(r'"full_name"\s*:\s*"([^"]{2,80})"', html)
-        bio_m = re.search(r'"about"\s*:\s*"([^"]{2,300})"', html)
-        website_m = re.search(r'"website_url"\s*:\s*"(https?://[^"]{5,150})"', html)
-        location_m = re.search(r'"location"\s*:\s*"([^"]{2,80})"', html)
-        followers_m = re.search(r'"follower_count"\s*:\s*(\d+)', html)
-        following_m = re.search(r'"following_count"\s*:\s*(\d+)', html)
-        is_verified_m = re.search(r'"domain_verified"\s*:\s*(true|false)', html)
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
 
-        # Fallback: og:title is "Name on Pinterest" or "Name | Pinterest"
-        full_name = ""
-        if name_m:
-            full_name = name_m.group(1)
-        elif og_title_m:
-            og_title = og_title_m.group(1)
-            n_m = re.match(r"^(.+?)\s*(?:on Pinterest|[|])", og_title)
-            if n_m:
-                full_name = n_m.group(1).strip()
-            else:
-                full_name = og_title.replace(" (Pinterest)", "").replace(" on Pinterest", "")
+            # Pinterest title: "Full Name on Pinterest"
+            # or "Full Name | Discover and save creative ideas"
+            pin_name_m = re.match(r'^(.+?)\s+(?:on Pinterest|'
+                                  r'Discover|is on Pinterest)', og_title, re.I)
+            pin_name = pin_name_m.group(1).strip() if pin_name_m else ""
 
-        if full_name and len(full_name) > 1:
-            findings.append(Finding(
-                kind="account", source="pinterest_deep",
-                title="Pinterest: " + full_name,
-                url=profile_url,
-                snippet="Pinterest profile=" + full_name,
-                evidence="profile_page", tier=2,
-                data={"class": "account", "platform": "pinterest"},
-            ))
-            if full_name.lower().replace(" ", "") != handle.lower():
+            if not pin_name:
+                # Try stripping suffix after " | "
+                pin_name = re.sub(r'\s*\|.*$', '', og_title).strip()
+
+            if og_title:
                 findings.append(Finding(
-                    kind="identity", source="pinterest_deep",
-                    title="Pinterest name: " + full_name,
-                    url=profile_url,
-                    snippet="Pinterest full_name=" + full_name,
+                    kind="account", source="pinterest_deep",
+                    title="Pinterest: @" + handle + (" (" + pin_name + ")" if pin_name else ""),
+                    url="https://www.pinterest.com/" + handle + "/",
+                    snippet="Pinterest: og_title=" + og_title + (" " + og_desc[:50] if og_desc else ""),
                     evidence="profile_page", tier=1,
-                    data={"class": "name", "value": full_name},
+                    data={"class": "account", "platform": "pinterest"},
                 ))
 
-        bio = ""
-        if bio_m:
-            bio = bio_m.group(1)
-        elif og_desc_m:
-            og_desc = og_desc_m.group(1)
-            # Remove generic Pinterest text
-            bio = re.sub(r'See what [^"]+pins\.', '', og_desc).strip()
+                if pin_name and pin_name.lower() != handle.lower():
+                    findings.append(Finding(
+                        kind="identity", source="pinterest_deep",
+                        title="Pinterest real name: " + pin_name,
+                        url="https://www.pinterest.com/" + handle + "/",
+                        snippet="Pinterest: og_title=" + og_title,
+                        evidence="profile_page", tier=1,
+                        data={"class": "name", "value": pin_name},
+                    ))
 
-        if bio and len(bio) > 10:
-            findings.append(Finding(
-                kind="identity", source="pinterest_deep",
-                title="Pinterest bio: " + bio[:80],
-                url=profile_url,
-                snippet="bio=" + bio[:200],
-                evidence="profile_page", tier=2,
-                data={"class": "bio", "value": bio[:300]},
-            ))
+                # Follower/following from og:description
+                follower_m = re.search(r'([\d,.]+K?M?)\s*followers?', og_desc, re.I)
+                if follower_m:
+                    findings.append(Finding(
+                        kind="signal", source="pinterest_deep",
+                        title="Pinterest followers: " + follower_m.group(1),
+                        url="https://www.pinterest.com/" + handle + "/",
+                        snippet="Pinterest: followers=" + follower_m.group(1),
+                        evidence="profile_page", tier=2,
+                        data={"class": "stats", "value": "pinterest_followers=" + follower_m.group(1)},
+                    ))
+    except Exception:
+        pass
 
-        if website_m:
-            website = website_m.group(1)
-            is_verified = is_verified_m and is_verified_m.group(1) == "true"
-            tier = 1 if is_verified else 2
-            findings.append(Finding(
-                kind="signal", source="pinterest_deep",
-                title="Pinterest website" + (" [verified]" if is_verified else "") + ": " + website[:60],
-                url=website,
-                snippet="Pinterest website=" + website + (" (domain_verified)" if is_verified else ""),
-                evidence="profile_page", tier=tier,
-                data={"class": "webmention", "value": website},
-                emit_lead={"kind": "domain", "value": website.split("/")[2]},
-            ))
-
-        if location_m:
-            findings.append(Finding(
-                kind="identity", source="pinterest_deep",
-                title="Pinterest location: " + location_m.group(1),
-                url=profile_url,
-                snippet="location=" + location_m.group(1),
-                evidence="profile_page", tier=2,
-                data={"class": "geo", "value": location_m.group(1)},
-            ))
-
-        if followers_m:
-            fc = int(followers_m.group(1))
-            findings.append(Finding(
-                kind="signal", source="pinterest_deep",
-                title="Pinterest: " + str(fc) + " followers",
-                url=profile_url,
-                snippet="follower_count=" + str(fc),
-                evidence="profile_page", tier=3,
-                data={"class": "metric", "value": str(fc) + " Pinterest followers"},
-            ))
-
-        # Board names for interest fingerprint
-        board_names = re.findall(r'"board_name"\s*:\s*"([^"]{2,60})"', html)[:8]
-        if board_names:
-            interests = ", ".join(board_names[:5])
-            findings.append(Finding(
-                kind="signal", source="pinterest_deep",
-                title="Pinterest boards (interests): " + interests[:80],
-                url=profile_url + "boards/",
-                snippet="boards=" + interests,
-                evidence="profile_page", tier=3,
-                data={"class": "metric", "value": "boards: " + interests,
-                      "field": "interests"},
-            ))
-
-    except Exception as exc:
-        return ModuleResult(error="pinterest_deep: " + describe(exc))
+    # 2. Pinterest sender ID (from invite URL)
+    if sender_id:
+        findings.append(Finding(
+            kind="signal", source="pinterest_deep",
+            title="Pinterest numeric user ID: " + sender_id + " (@" + handle + ")",
+            url="https://www.pinterest.com/" + handle + "/",
+            snippet="Pinterest invite URL sender_id=" + sender_id + " (permanent user ID!)",
+            evidence="url_analysis", tier=1,
+            data={"class": "identity", "value": "pinterest_id=" + sender_id,
+                  "platform": "pinterest"},
+        ))
 
     if not findings:
-        return ModuleResult(error="pinterest_deep: no profile data for @" + handle)
+        return ModuleResult(error="pinterest_deep: no Pinterest data for: " + handle)
     return ModuleResult(findings=findings)

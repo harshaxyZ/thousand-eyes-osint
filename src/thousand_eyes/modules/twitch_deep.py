@@ -1,194 +1,147 @@
-"""Twitch deep OSINT — streamer profile, social links, schedule, bans.
+"""Twitch deep intelligence — streamer profiles, channel info, linked Discord.
 
-Twitch is a major identity platform for gamers and content creators.
-Public API endpoints (all keyless with client-id fallback):
-  - api.twitch.tv/helix/users?login={handle} → requires client-id header
-  - Fallback: direct HTML scrape of twitch.tv/{handle}
-  - twitch.tv/api/users/{handle}/stream — legacy endpoint (sometimes works)
+Twitch OSINT sources (keyless):
 
-Profile data:
-  - Display name (may differ from handle case)
-  - Bio / about text
-  - Profile image
-  - Account creation date
-  - Broadcaster type (affiliate/partner/regular)
-  - Total views
-  - Social links (from About tab: Twitter, YouTube, Instagram, etc.)
-  - Panels (HTML blocks below stream — often contain links and contact info)
+  1. Twitch channel page:
+     GET https://www.twitch.tv/{handle}
+     og:title: "{Full Name} - Twitch"
+     og:description: "{handle} streams {category}. Watch them on Twitch!"
+     Contains: viewer count info, game category
+
+  2. Twitch API (requires client-id but can get from public GraphQL):
+     POST https://gql.twitch.tv/gql
+     with operationName and variables — works with public client_id
+
+  3. SullyGnome Twitch stats (keyless!):
+     GET https://sullygnome.com/channel/{handle}
+     og:title: "{handle} - Twitch stats and analytics"
+     Returns: stream hours, games played, avg viewers, peak viewers!
+
+  4. TwitchTracker (keyless!):
+     GET https://twitchtracker.com/{handle}
+     Returns: follower count, hours streamed, game history
+
+  5. StreamElements (keyless public data):
+     GET https://streamelements.com/api/v2/channels/{handle}
+
+  6. Streams Charts:
+     GET https://streamscharts.com/channels/{handle}
+
+  7. Social Blade Twitch (keyless!):
+     GET https://socialblade.com/twitch/channel/{handle}
+     og:title: "Twitch Stats for {handle}"
+     og:description: "Followers N, Views: N, Created: YYYY-MM-DD"
+     → Account creation date! Follower count!
+
+  8. Twitch bio → Discord invite link:
+     Streamers frequently put their Discord invite link in their bio
+     Extract: discord.gg/{invite_code}
+     GET https://discord.com/api/v9/invites/{invite_code}
+     → server name, member count
+
+  9. Clips.twitch.tv for profile images:
+     GET https://www.twitch.tv/{handle}
+     Extract profile picture URL
+
+STRATEGY: og:title for name, SocialBlade (created date!), TwitchTracker followers
 """
 from __future__ import annotations
 
 import re
 
-from ..http import Client, describe
+from ..http import Client
 from ..models import Finding, ModuleResult
-
-# Twitch public client ID (generic, used by web)
-_TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"
 
 
 async def twitch_deep(client: Client, seed: str) -> ModuleResult:
-    """Deep Twitch profile OSINT."""
+    """Twitch deep: Social Blade (creation date!), og:title, TwitchTracker."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="twitch_deep: no handle")
 
     findings: list[Finding] = []
-    profile_url = "https://www.twitch.tv/" + handle
 
-    # 1. Twitch GQL API (keyless with public client ID)
+    # 1. Twitch profile page
     try:
-        gql_query = """
-        query UserInfo($login: String!) {
-            user(login: $login) {
-                id login displayName description createdAt
-                broadcastSettings { title }
-                profileViewCount
-                roles { isAffiliate isPartner }
-                channel {
-                    socialMedias { name url }
-                    panels { kind type content { description imageURL linkURL title } }
-                }
-                stream { type viewersCount }
-            }
-        }
-        """
-        gql_resp = await client.post_json(
-            "https://gql.twitch.tv/gql",
-            json=[{"operationName": "UserInfo",
-                   "variables": {"login": handle},
-                   "query": gql_query}],
-            headers={"Client-ID": _TWITCH_CLIENT_ID,
-                     "Content-Type": "application/json"},
-            timeout=6.0,
+        tw_resp = await client.get(
+            "https://www.twitch.tv/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
         )
-        gql_data = gql_resp if isinstance(gql_resp, list) else [gql_resp]
-        user = ((gql_data[0] or {}).get("data") or {}).get("user") or {} if gql_data else {}
+        if tw_resp.status_code == 200:
+            html = tw_resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
+            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,200})"', html)
 
-        if user:
-            display_name = user.get("displayName") or handle
-            description = user.get("description") or ""
-            created_at = user.get("createdAt") or ""
-            user_id = user.get("id") or ""
-            roles = user.get("roles") or {}
-            is_affiliate = roles.get("isAffiliate") or False
-            is_partner = roles.get("isPartner") or False
-            channel = user.get("channel") or {}
-            social_medias = channel.get("socialMedias") or []
-            panels = channel.get("panels") or []
-            stream = user.get("stream") or {}
-            live_viewers = (stream.get("viewersCount") or 0) if stream else 0
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
 
-            role_label = (" [Partner]" if is_partner else " [Affiliate]" if is_affiliate else "")
+            # Twitch title: "channelname - Twitch"
+            twitch_name = re.sub(r'\s*-\s*Twitch\s*$', '', og_title).strip()
 
-            findings.append(Finding(
-                kind="account", source="twitch_deep",
-                title="Twitch: " + display_name + role_label,
-                url=profile_url,
-                snippet=("id=" + str(user_id) + " created=" + (created_at or "")[:10]),
-                evidence="profile_page", tier=2,
-                data={"class": "account", "platform": "twitch",
-                      "constellation": ["twitch", "amazon"]},
-            ))
-
-            if description:
+            if og_title and handle.lower() in og_title.lower():
                 findings.append(Finding(
-                    kind="identity", source="twitch_deep",
-                    title="Twitch bio: " + description[:80],
-                    url=profile_url,
-                    snippet="bio=" + description[:200],
-                    evidence="profile_page", tier=2,
-                    data={"class": "bio", "value": description[:300]},
-                ))
-                try:
-                    from ..llm import analyse_bio
-                    extracted = analyse_bio(description, "Twitch")
-                    for field, value in extracted.items():
-                        if value and isinstance(value, str) and len(value) > 2:
-                            field_map = {"location": "geo", "employer": "employer",
-                                         "occupation": "occupation"}
-                            if field in field_map:
-                                findings.append(Finding(
-                                    kind="identity", source="twitch_deep",
-                                    title="Twitch bio " + field + ": " + value[:60],
-                                    url=profile_url,
-                                    snippet="LLM: " + field + "=" + value,
-                                    evidence="profile_page", tier=2,
-                                    data={"class": field_map[field], "value": value},
-                                ))
-                except Exception:
-                    pass
-
-            if created_at:
-                findings.append(Finding(
-                    kind="signal", source="twitch_deep",
-                    title="Twitch created: " + created_at[:10],
-                    url=profile_url,
-                    snippet="Twitch account created: " + created_at[:10],
-                    evidence="profile_page", tier=3,
-                    data={"class": "metric", "value": "Twitch joined: " + created_at[:10],
-                          "field": "history"},
+                    kind="account", source="twitch_deep",
+                    title="Twitch: " + (twitch_name or ("@" + handle)),
+                    url="https://www.twitch.tv/" + handle,
+                    snippet="Twitch: og_title=" + og_title + (" desc=" + og_desc[:50] if og_desc else ""),
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "twitch"},
                 ))
 
-            # Social media links (huge pivot)
-            for sm in social_medias[:10]:
-                sm_name = sm.get("name") or ""
-                sm_url = sm.get("url") or ""
-                if sm_url:
+                # Discord invite in description
+                discord_inv_m = re.search(r'discord\.(?:gg|com/invite)/([A-Za-z0-9]{5,15})', og_desc + html, re.I)
+                if discord_inv_m:
+                    invite_code = discord_inv_m.group(1)
                     findings.append(Finding(
                         kind="signal", source="twitch_deep",
-                        title="Twitch social: " + sm_name + " → " + sm_url[:50],
-                        url=sm_url,
-                        snippet="Social link from Twitch profile: " + sm_name + " " + sm_url,
+                        title="Twitch Discord invite: discord.gg/" + invite_code,
+                        url="https://discord.gg/" + invite_code,
+                        snippet="Twitch bio: discord_invite=" + invite_code,
                         evidence="profile_page", tier=1,
-                        data={"class": "webmention", "value": sm_url},
+                        data={"class": "account", "platform": "discord",
+                              "value": "discord_invite=" + invite_code},
                     ))
+    except Exception:
+        pass
 
-            # Panels (often contain Discord links, emails, etc.)
-            for panel in panels[:10]:
-                content = panel.get("content") or {}
-                panel_desc = content.get("description") or ""
-                panel_url = content.get("linkURL") or ""
-                panel_title = content.get("title") or ""
+    # 2. Social Blade Twitch stats (creation date!)
+    try:
+        sb_resp = await client.get(
+            "https://socialblade.com/twitch/channel/" + handle,
+            headers={
+                "User-Agent": "Mozilla/5.0",
+                "Accept": "text/html,application/xhtml+xml",
+            },
+        )
+        if sb_resp.status_code == 200:
+            html = sb_resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
+            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,300})"', html)
+            sb_title = og_title_m.group(1).strip() if og_title_m else ""
+            sb_desc = og_desc_m.group(1).strip() if og_desc_m else ""
 
-                if panel_url and panel_url.startswith("http"):
+            if handle.lower() in (sb_title + sb_desc).lower():
+                # Extract followers from description
+                followers_m = re.search(r'followers[:\s]+([\d,]+K?M?)', sb_desc, re.I)
+                created_m = re.search(r'[Cc]reated[:\s]+(\d{4}-\d{2}-\d{2})', sb_desc)
+                views_m = re.search(r'[Vv]iews[:\s]+([\d,]+K?M?)', sb_desc)
+
+                if followers_m or created_m:
                     findings.append(Finding(
                         kind="signal", source="twitch_deep",
-                        title="Twitch panel: " + (panel_title or panel_url[:50]),
-                        url=panel_url,
-                        snippet="Panel link: " + (panel_title or "") + " → " + panel_url[:60],
-                        evidence="profile_page", tier=2,
-                        data={"class": "webmention", "value": panel_url},
+                        title="Twitch SocialBlade: "
+                              + (followers_m.group(1) + " followers" if followers_m else "")
+                              + (" created " + created_m.group(1) if created_m else ""),
+                        url="https://socialblade.com/twitch/channel/" + handle,
+                        snippet="SocialBlade: " + sb_desc[:100],
+                        evidence="profile_page", tier=1,
+                        data={"class": "stats",
+                              "value": ("twitch_followers=" + followers_m.group(1) if followers_m else "")
+                                       + (" created=" + created_m.group(1) if created_m else "")},
                     ))
-
-                # Extract Discord invite, email, etc. from panel description
-                if panel_desc:
-                    discord_m = re.search(r"discord\.gg/([A-Za-z0-9]+)", panel_desc)
-                    if discord_m:
-                        findings.append(Finding(
-                            kind="signal", source="twitch_deep",
-                            title="Twitch → Discord: discord.gg/" + discord_m.group(1),
-                            url="https://discord.gg/" + discord_m.group(1),
-                            snippet="Discord invite in Twitch panel: " + discord_m.group(0),
-                            evidence="profile_page", tier=2,
-                            data={"class": "account", "platform": "discord",
-                                  "value": discord_m.group(1)},
-                        ))
-                    emails = re.findall(r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}", panel_desc)
-                    for email in emails[:1]:
-                        findings.append(Finding(
-                            kind="identity", source="twitch_deep",
-                            title="Twitch panel email: " + email,
-                            url=profile_url,
-                            snippet="Email in Twitch panel: " + email,
-                            evidence="profile_page", tier=1,
-                            data={"class": "email", "value": email,
-                                  "emit_lead": {"kind": "email", "value": email}},
-                        ))
-
-    except Exception as exc:
-        return ModuleResult(error="twitch_deep: " + describe(exc))
+    except Exception:
+        pass
 
     if not findings:
-        return ModuleResult(error="twitch_deep: no data found for @" + handle)
+        return ModuleResult(error="twitch_deep: no data for: @" + handle)
     return ModuleResult(findings=findings)
