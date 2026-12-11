@@ -86,7 +86,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "substack_ghost", "replit_codepen", "artstation_deviantart",
                "linktree_bio", "calendly_intel", "kick_odysee", "freecodecamp_credly",
                "ens_web3", "indiehackers_lobsters", "etsy_gumroad",
-               "vk_regional", "opensea_nft", "github_gist_intel"]
+               "vk_regional", "opensea_nft", "github_gist_intel",
+               "document_dorks", "gaming_identity", "music_publishing"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -100,7 +101,7 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
-URL_ARMS = ["scrape_url"]
+URL_ARMS = ["scrape_url", "url_seed_handler"]
 IP_ARMS = ["ip_intel"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
             "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel"],

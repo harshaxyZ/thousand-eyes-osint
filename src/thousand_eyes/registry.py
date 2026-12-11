@@ -166,6 +166,10 @@ def _load():
     from .modules.opensea_nft import opensea_nft
     from .modules.people_search import people_search
     from .modules.github_gist_intel import github_gist_intel
+    from .modules.url_seed_handler import url_seed_handler
+    from .modules.document_dorks import document_dorks
+    from .modules.gaming_identity import gaming_identity
+    from .modules.music_publishing import music_publishing
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -322,6 +326,10 @@ def _load():
         ModuleSpec("opensea_nft", ("handle",), opensea_nft, "account", weight=2),
         ModuleSpec("people_search", ("name", "email"), people_search, "exposure", weight=2),
         ModuleSpec("github_gist_intel", ("handle",), github_gist_intel, "identity", weight=2),
+        ModuleSpec("url_seed_handler", ("url",), url_seed_handler, "identity", weight=1),
+        ModuleSpec("document_dorks", ("handle",), document_dorks, "account", weight=2),
+        ModuleSpec("gaming_identity", ("handle",), gaming_identity, "account", weight=2),
+        ModuleSpec("music_publishing", ("handle",), music_publishing, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

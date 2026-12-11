@@ -155,6 +155,10 @@ ARM_DOMAIN = {
     "opensea_nft": "personal",
     "people_search": "personal",
     "github_gist_intel": "social",
+    "url_seed_handler": "personal",
+    "document_dorks": "work",
+    "gaming_identity": "social",
+    "music_publishing": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -307,6 +311,10 @@ YIELD_PRIOR = {
     "opensea_nft": 0.70,           # OpenSea ETH address, name, Twitter; Foundation; Zora
     "people_search": 0.75,         # ThatsThem (email→name), TruePeopleSearch, Spokeo (data broker exposure)
     "github_gist_intel": 0.85,     # GitHub Gist content: email in configs, SSH key comments; Sourcehut profile
+    "url_seed_handler": 0.95,      # URL → handle+platform extraction + OG profile scrape (gateway arm)
+    "document_dorks": 0.75,        # SlideShare (name+employer+LinkedIn!), Scribd profile
+    "gaming_identity": 0.65,       # PSN trophies+country, Xbox gamerscore, Rockstar, GOG
+    "music_publishing": 0.70,      # Bandcamp email+name, Last.fm realname+country, MusicBrainz, Mixcloud
 }
 
 DEFAULT_PRIOR = 0.35
