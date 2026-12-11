@@ -212,7 +212,7 @@ def read_seed(console, caps) -> str:
 
 
 def run(seed: str | None = None, *, caps=None, runner=None, sample: bool = False,
-        budget: float = 180.0, show_progress: bool = True) -> int:
+        budget: float = 120.0, show_progress: bool = True) -> int:
     """Open the interface. Returns a process exit status."""
     caps = caps or theme.detect()
     console = _console(caps)

@@ -55,6 +55,10 @@ ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
 
 MAX_JOBS = 90
 PAGE_RESERVE = 8.0
+# The clock he asked for is 120s, and the dossier has to be on screen by 110 so the last ten
+# seconds are the person reading, not the tool thinking. A budget at or under this renders
+# whenever its own queue drains, which is usually well before the clock.
+RENDER_AT = 110.0
 
 # What an arm needs, declared, so a default slice cannot cut it in half. Measured: the
 # registration check answers in about 25s, and the dork arms make several requests plus
@@ -68,6 +72,15 @@ PAGE_RESERVE = 8.0
 SLICE_OF = {"user_scanner": float("inf")}
 DORK_SLICE = 25.0
 HEAVY_SLICE = 45.0
+# The constants above are sized for the 82s clock the engine was measured on. A longer
+# budget must lengthen them or the extra seconds just feed the lanes that already finish
+# first; it must not shorten them either, or a 90s run loses sweeps it used to finish.
+SLICE_SCALE_AT = 82.0
+SLICE_SCALE_MAX = 1.45
+
+
+def _slice_scale(sched_seconds: float) -> float:
+    return max(1.0, min(SLICE_SCALE_MAX, float(sched_seconds) / SLICE_SCALE_AT))
 
 
 def _handle_from_email(email: str) -> str:
@@ -133,9 +146,12 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
     # the last second leaves the page reading with nothing, which is exactly how the old
     # pipeline lost its fields; here the reserves are subtracted before the first job runs.
     from .budget import Budget as _B
-    sched_budget = _B(seconds=max(10.0, b.seconds - PAGE_RESERVE), started_at=b.started_at)
+    render_at = min(b.seconds, RENDER_AT)
+    sched_seconds = max(10.0, render_at - PAGE_RESERVE)
+    scale = _slice_scale(sched_seconds)
+    sched_budget = _B(seconds=sched_seconds, started_at=b.started_at)
     sched = Scheduler(sched_budget, max_workers=6, floor=1.5,
-                      slice_seconds=15.0, min_slice=5.0, max_per_node=3,
+                      slice_seconds=15.0 * scale, min_slice=5.0, max_per_node=3,
                       on_progress=lambda arm, state, node: emit(arm, state, node))
     queued = set()          # (node label, arm) already asked
     expanded = {"handle": 0, "name": 0, "domain": 0}   # nodes of each kind asked about
@@ -161,7 +177,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                               run=_make_job(ctx, inv, node, spec, emit),
                               score=prior(spec.name) * discount,
                               domain=domain_of(spec.name),
-                              slice=DORK_SLICE if spec.name in DORK_ARMS
+                              slice=DORK_SLICE * scale if spec.name in DORK_ARMS
                               else SLICE_OF.get(spec.name, 0.0)))
 
         def _make_job(ctx, inv, node, spec, emit):
@@ -278,7 +294,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                     # everything leaves the page reading and the last hops with nothing,
                     # which is the bug the old pipeline had. Measured: an uncapped grant
                     # here made an 80s run end at 89s with zero fields read.
-                    g = max(6.0, min(45.0, sched_budget.available() - 2.0))
+                    g = max(6.0, min(HEAVY_SLICE * scale, sched_budget.available() - 2.0))
                     async with Client(timeout=12.0) as own:
                         await run_specs(ctx, [s], node.value, grant=g,
                                         deadline=time.time() + g, client=own, grace=3.0)
@@ -296,7 +312,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                     _record(inv, node, s.name, res, "handle")
                     return hits
                 sched.add(Job(node=node.label, arm=s.name, run=job, score=prior(s.name),
-                              domain="social", slice=HEAVY_SLICE))
+                              domain="social", slice=HEAVY_SLICE * scale))
 
         # The seed's own arms start immediately; the local-part handle is a guess, so it
         # waits until something proves a handle rather than sweeping a guess for 60 seconds.

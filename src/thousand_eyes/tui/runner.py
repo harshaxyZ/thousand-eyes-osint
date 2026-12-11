@@ -194,7 +194,7 @@ async def run_sample(seed: str, progress: Progress, thin: bool = False) -> "obje
     return _sample_dossier(seed)
 
 
-def _call_with_progress(fn, seed: str, on_tick):
+def _call_with_progress(fn, seed: str, on_tick, budget=None):
     """Call a pipeline entry point with a progress hook, whichever way it takes one.
 
     The pipeline is being written by someone else tonight; rather than freeze an
@@ -205,10 +205,15 @@ def _call_with_progress(fn, seed: str, on_tick):
         params = inspect.signature(fn).parameters
     except (TypeError, ValueError):
         params = {}
+    extra = {}
+    if budget and "budget" in params:
+        # The interface's budget knob has to reach the run, or the interface silently runs
+        # on whatever the pipeline's own default happens to be.
+        extra["budget"] = float(budget)
     for name in ("on_progress", "progress", "on_event", "callback"):
         if name in params:
-            return fn(seed, **{name: on_tick})
-    return fn(seed)
+            return fn(seed, **{name: on_tick, **extra})
+    return fn(seed, **extra)
 
 
 @contextlib.contextmanager
@@ -253,7 +258,7 @@ def _tap_tracker(progress: Progress, on_tick):
         engine_mod.Tracker = original
 
 
-async def run_engine(seed: str, progress: Progress, budget: float = 180.0) -> "object":
+async def run_engine(seed: str, progress: Progress, budget: float = 120.0) -> "object":
     """Engine path: run the scan, then read the dossier the run produced."""
     from ..dossier_model import Dossier
     from ..engine import Engine
@@ -279,7 +284,7 @@ async def run_engine(seed: str, progress: Progress, budget: float = 180.0) -> "o
     raise NotWired("the scan finished but produced no dossier")
 
 
-async def run_pipeline(seed: str, progress: Progress):
+async def run_pipeline(seed: str, progress: Progress, budget: float = 120.0):
     """Pipeline path: the intended entry point, used the moment it exists."""
     from .. import pipeline  # noqa: F401  (import guarded by the caller)
 
@@ -291,15 +296,15 @@ async def run_pipeline(seed: str, progress: Progress):
         progress.current = progress.current or "working"
 
     if inspect.iscoroutinefunction(fn):
-        dossier = _call_with_progress(fn, seed, on_tick)
+        dossier = _call_with_progress(fn, seed, on_tick, budget)
         return await dossier
     # A synchronous pipeline would block the view, so it runs off the loop.
     loop = asyncio.get_running_loop()
-    return await loop.run_in_executor(None, lambda: _call_with_progress(fn, seed, on_tick))
+    return await loop.run_in_executor(None, lambda: _call_with_progress(fn, seed, on_tick, budget))
 
 
 def resolve(seed: str, progress: Progress, *, sample: bool = False,
-            budget: float = 180.0):
+            budget: float = 120.0):
     """The coroutine the interface should await for this run."""
     if sample:
         return run_sample(seed, progress, thin=("long" if sample == "long" else bool(sample == "thin")))
@@ -308,5 +313,5 @@ def resolve(seed: str, progress: Progress, *, sample: bool = False,
     except Exception:
         pipeline = None
     if pipeline is not None and getattr(pipeline, "run_email", None) is not None:
-        return run_pipeline(seed, progress)
+        return run_pipeline(seed, progress, budget=budget)
     return run_engine(seed, progress, budget=budget)

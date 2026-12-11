@@ -161,7 +161,8 @@ async def _run(args, seed: str, seed_type: str) -> int:
     # interface printed different reports for the same input. One input, one dossier; the
     # old scan route is no longer reachable for an address at all.
     if seed_type == "email":
-        budget = args.budget or (45.0 if args.quick else 180.0 if args.deep else 90.0)
+        # 120s is his number: the whole footprint, dossier on screen by 110.
+        budget = args.budget or (45.0 if args.quick else 240.0 if args.deep else 120.0)
         return await _run_dossier(args, seed, budget)
     budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
     eng = Engine(budget=budget, quiet=args.quiet, tor=args.tor, url_log=args.url_log,

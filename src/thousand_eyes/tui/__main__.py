@@ -24,7 +24,7 @@ def main(argv=None) -> int:
     p.add_argument("--width", type=int, default=0, help="override the width in columns")
     p.add_argument("--from-json", default="", metavar="PATH",
                    help="render a dossier saved with Dossier.to_dict()")
-    p.add_argument("--budget", type=float, default=180.0)
+    p.add_argument("--budget", type=float, default=120.0)
     args = p.parse_args(argv)
 
     caps = theme.detect(columns=args.width or None)

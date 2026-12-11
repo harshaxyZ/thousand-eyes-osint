@@ -50,7 +50,7 @@ def test_a_bare_address_takes_the_dossier_path(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert rc == 0 and "Full name: Asha N" in out
     # the same budget the interface uses, so both paths produce the same dossier
-    assert seen["budget"] == 90.0
+    assert seen["budget"] == 120.0
 
 
 def test_the_interface_and_the_command_ask_for_the_same_run(monkeypatch):
@@ -82,5 +82,5 @@ def test_the_interface_and_the_command_ask_for_the_same_run(monkeypatch):
                            save_dir="", json_path="", include_adult=False)
     asyncio.run(cli._run(args, "asha@example.com", "email"))
 
-    assert calls == [("run_email", "asha@example.com", 90.0),
-                     ("run_email", "asha@example.com", 90.0)]
+    assert calls == [("run_email", "asha@example.com", 120.0),
+                     ("run_email", "asha@example.com", 120.0)]
