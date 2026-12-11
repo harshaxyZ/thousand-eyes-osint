@@ -297,3 +297,46 @@ def test_one_node_cannot_hold_every_worker():
     order = asyncio.run(main())
     assert "b1" in order
     assert order.index("b1") < order.index("a2")
+
+
+# -- the graph prints -------------------------------------------------------
+#
+# The dossier is built from the investigation, so what the nodes proved is what the page
+# says. There is no second bookkeeping object left to drift out of step with it.
+
+def _fill(store):
+    from thousand_eyes.identity.claim import Proof
+    store.add("full_name", "Subject Name", Proof(
+        source="github_commits", url="https://github.com/search?q=x", evidence="email_keyed"))
+    store.add("account", "GitHub: seeduser", Proof(
+        source="github", url="https://github.com/seeduser", evidence="profile_page"))
+    store.add("account", "GitHub: seeduser", Proof(
+        source="github_commits", url="https://github.com/search?q=x", evidence="email_keyed"))
+
+
+def test_the_dossier_from_the_investigation_matches_the_one_from_a_ledger():
+    from thousand_eyes.dossier_model import Dossier
+    from thousand_eyes.identity.ledger import ProofLedger
+
+    ledger = ProofLedger()
+    _fill(ledger)
+    inv = Investigation(seed="a@b.com")
+    _fill(inv.claims)
+
+    old = Dossier.from_ledger(ledger, seed_email="a@b.com")
+    new = Dossier.from_investigation(inv, seed_email="a@b.com")
+    assert [s.to_dict() for s in new.sections] == [s.to_dict() for s in old.sections]
+    assert new.counts()["lines"] > 0
+
+
+def test_an_investigation_carries_its_own_field_claims():
+    from thousand_eyes.dossier_model import Dossier
+    from thousand_eyes.identity.claim import Proof
+    from thousand_eyes.identity.ledger import ProofLedger
+
+    inv = Investigation(seed="a@b.com")
+    assert isinstance(inv.claims, ProofLedger)
+    inv.claims.add("full_name", "Subject Name", Proof(
+        source="github_commits", url="https://github.com/search?q=x", evidence="email_keyed"))
+    d = Dossier.from_investigation(inv, seed_email="a@b.com")
+    assert any("Subject Name" in ln.text for s in d.sections for ln in s.lines)

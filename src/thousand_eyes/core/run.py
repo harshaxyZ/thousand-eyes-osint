@@ -1,11 +1,12 @@
-"""The new run: one email in, the graph drives the search, the ledger still prints.
+"""The new run: one email in, the graph drives the search and the graph prints.
 
 This is the migration shape, and it is deliberately narrow. Everything that decides *what
 to ask next* moves to the new engine - the investigation graph, the scheduler, the budget,
-the measured yield. Everything that decides *what a line says* stays where it is for now:
-the same arms, the same verification, the same ledger, the same dossier model. So the
-output can be compared line for line against the old pipeline, which is the only honest way
-to know a refactor did not quietly change the product.
+the measured yield - and so does the record of what was found: every field claim lives on
+the investigation (`Investigation.claims`), and the dossier is built from it. The arms, the
+verification and the field model are unchanged, so the output can still be compared line
+for line against the old pipeline, which is the only honest way to know a refactor did not
+quietly change the product.
 
 What is different underneath:
 
@@ -27,7 +28,6 @@ import time
 from ..dossier_model import Dossier
 from ..http import Client
 from ..identity.graph import Lead, LeadGraph
-from ..identity.ledger import ProofLedger
 from ..workers import WorkerContext, ingest, run_specs, specs_for
 from ..workers.mapping import handle_of, platform_of
 from ..workers.pagefields import attach as attach_page_fields
@@ -88,7 +88,6 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
     email = (email or "").strip()
     b = Budget(seconds=max(20.0, float(budget)))
     b.reserve("pages", PAGE_RESERVE)
-    ledger = ProofLedger()
     legacy = LeadGraph(max_nodes=120, max_depth=3, fanout=12)
     inv = Investigation(seed=email)
     # The queue's clock is the run's clock minus the reserves. A scheduler that can spend
@@ -104,7 +103,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
     heavy_launched = {"done": False}
 
     async with Client(timeout=12.0) as client:
-        ctx = WorkerContext(client=client, ledger=ledger, graph=legacy,
+        ctx = WorkerContext(client=client, ledger=inv.claims, graph=legacy,
                             deadline=b.started_at + b.seconds, emit=emit)
         seed = inv.add("email", email, why="the seed", confidence=0.95)
         local = _handle_from_email(email)
@@ -119,16 +118,16 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                     continue
                 queued.add(key)
                 sched.add(Job(node=node.label, arm=spec.name,
-                              run=_make_job(ctx, inv, ledger, node, spec, emit),
+                              run=_make_job(ctx, inv, node, spec, emit),
                               score=prior(spec.name), domain=domain_of(spec.name),
                               slice=DORK_SLICE if spec.name in DORK_ARMS
                               else SLICE_OF.get(spec.name, 0.0)))
 
-        def _make_job(ctx, inv, ledger, node, spec, emit):
+        def _make_job(ctx, inv, node, spec, emit):
             async def job():
                 res = await spec.fn(ctx.client, node.value)
                 if spec.name in DORK_ARMS:
-                    names = [c.value for c in ledger.claims("full_name")]
+                    names = [c.value for c in inv.claims.claims("full_name")]
                     kept, dropped = await verify_findings(
                         ctx, getattr(res, "findings", []) or [], node.value,
                         names=names, email=email)
@@ -219,7 +218,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                         await run_specs(ctx, [s], node.value, grant=g,
                                         deadline=time.time() + g, client=own, grace=3.0)
                     res = ctx.results.get(s.name)
-                    names = [c.value for c in ledger.claims("full_name")]
+                    names = [c.value for c in inv.claims.claims("full_name")]
                     kept, dropped = await verify_findings(
                         ctx, getattr(res, "findings", []) or [], node.value,
                         names=names, email=email)
@@ -265,10 +264,10 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
         if st["runs"] and not st["hits"]:
             pass  # a quiet arm is not a gap; only refusals are
     meta = {"elapsed": elapsed, "jobs": out.get("done"), "queued": len(queued),
-            "graph": inv.stats(), "ledger": ledger.stats(), "gaps": gaps,
+            "graph": inv.stats(), "ledger": inv.claims.stats(), "gaps": gaps,
             "eta": out.get("eta"), "fields_read": n_fields,
             "cut": out.get("cut"), "node_seconds": out.get("nodes"),
             "yield": {k: round(v["hits"] / v["seconds"], 3)
                       for k, v in (out.get("arms") or {}).items() if v["seconds"]},
             "budget": b.to_dict()}
-    return Dossier.from_ledger(ledger, seed_email=email, meta=meta)
+    return Dossier.from_investigation(inv, seed_email=email, meta=meta)

@@ -20,6 +20,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
+from ..identity.ledger import ProofLedger
 from .evidence import Evidence, independent, proved
 
 # What a node can be. Keeping this closed is what stops a renderer from inventing a kind
@@ -111,6 +112,10 @@ class Investigation:
     seed_kind: str = "email"
     nodes: dict = field(default_factory=dict)      # label -> Node
     edges: list = field(default_factory=list)      # (parent label, child label, why)
+    # Every field claim the arms made, and the gate's decision about each one. The store
+    # belongs to the investigation, so the dossier is printed from the investigation: there
+    # is no second bookkeeping object to drift out of step with what the nodes say.
+    claims: ProofLedger = field(default_factory=ProofLedger)
     started_at: float = field(default_factory=time.time)
     max_nodes: int = 400
 

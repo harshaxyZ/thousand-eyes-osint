@@ -124,6 +124,21 @@ class Dossier:
 
     @classmethod
     def from_ledger(cls, ledger, seed_email: str = "", meta: dict | None = None) -> "Dossier":
+        """Build from a field-claim store: the classic engine's path."""
+        return cls._build(ledger, seed_email=seed_email, meta=meta)
+
+    @classmethod
+    def from_investigation(cls, inv, seed_email: str = "", meta: dict | None = None) -> "Dossier":
+        """Build from the investigation itself: the graph is the printing path.
+
+        The field claims live on the investigation (`Investigation.claims`), so there is
+        nothing to reconcile between two records of the same finding - what the nodes
+        proved is what the dossier prints.
+        """
+        return cls._build(inv.claims, seed_email=seed_email, meta=meta)
+
+    @classmethod
+    def _build(cls, ledger, seed_email: str = "", meta: dict | None = None) -> "Dossier":
         by_section: dict = {}
         for fld in LABEL_OF:
             if fld in ("account", "social", "network"):
