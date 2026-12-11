@@ -133,6 +133,8 @@ ARM_DOMAIN = {
     "domain_emails": "work",
     "linkedin_company": "work",
     "image_dorks": "personal",
+    "cashapp_venmo": "personal",
+    "academia_platforms": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -263,6 +265,8 @@ YIELD_PRIOR = {
     "domain_emails": 0.85,         # Hunter.io email format + team page scrape + crt.sh SANs
     "linkedin_company": 0.70,      # LinkedIn company page: size, industry, HQ + Crunchbase description
     "image_dorks": 0.75,           # Gravatar avatar existence, GitHub/Reddit avatar URLs, reverse image dork links
+    "cashapp_venmo": 0.80,         # CashApp real name (financial accountability), PayPal.me, Ko-fi
+    "academia_platforms": 0.65,    # Academia.edu + ResearchGate + Semantic Scholar + ORCID
 }
 
 DEFAULT_PRIOR = 0.35
