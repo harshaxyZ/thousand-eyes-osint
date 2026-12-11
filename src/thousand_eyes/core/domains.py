@@ -167,6 +167,11 @@ ARM_DOMAIN = {
     "cv_resume_intel": "work",
     "ip_geolocation": "personal",
     "handle_cross_check": "social",
+    "instagram_deep": "social",
+    "twitter_deep": "social",
+    "github_advanced2": "work",
+    "ssl_certificate": "work",
+    "github_deep_search": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -331,6 +336,11 @@ YIELD_PRIOR = {
     "cv_resume_intel": 0.85,       # JSON Resume registry (email, phone, full work history!), VisualCV
     "ip_geolocation": 0.85,        # ip-api.com: country+city+ISP+type(residential/mobile/datacenter)
     "handle_cross_check": 0.75,    # 20-platform parallel presence check (Behance, Kaggle, Codeforces, etc.)
+    "instagram_deep": 0.85,        # Instagram business email/phone/location, display name, SocialBlade rank
+    "twitter_deep": 0.85,          # Nitter: real name, location, website, bio email; joined date
+    "github_advanced2": 0.85,      # Profile README: email, URLs; oldest issue date; npm packages
+    "ssl_certificate": 0.75,       # crt.sh: org name from cert, email SANs, EV verification
+    "github_deep_search": 0.80,    # Code search: .gitconfig user.name, package.json author, copyright
 }
 
 DEFAULT_PRIOR = 0.35

@@ -178,6 +178,11 @@ def _load():
     from .modules.cv_resume_intel import cv_resume_intel
     from .modules.ip_geolocation import ip_geolocation
     from .modules.handle_cross_check import handle_cross_check
+    from .modules.instagram_deep import instagram_deep
+    from .modules.twitter_deep import twitter_deep
+    from .modules.github_advanced2 import github_advanced2
+    from .modules.ssl_certificate import ssl_certificate
+    from .modules.github_deep_search import github_deep_search
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -346,6 +351,11 @@ def _load():
         ModuleSpec("cv_resume_intel", ("handle",), cv_resume_intel, "identity", weight=2),
         ModuleSpec("ip_geolocation", ("ip",), ip_geolocation, "identity", weight=2),
         ModuleSpec("handle_cross_check", ("handle",), handle_cross_check, "account", weight=2),
+        ModuleSpec("instagram_deep", ("handle",), instagram_deep, "identity", weight=2),
+        ModuleSpec("twitter_deep", ("handle",), twitter_deep, "identity", weight=2),
+        ModuleSpec("github_advanced2", ("handle",), github_advanced2, "identity", weight=2),
+        ModuleSpec("ssl_certificate", ("domain",), ssl_certificate, "identity", weight=2),
+        ModuleSpec("github_deep_search", ("email", "name"), github_deep_search, "exposure", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
