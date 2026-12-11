@@ -95,6 +95,8 @@ def _load():
     from .modules.youtube_deep import youtube_deep
     from .modules.instagram_osint import instagram_osint
     from .modules.tiktok_deep import tiktok_deep
+    from .modules.linkedin_public import linkedin_public
+    from .modules.email_pattern_gen import email_pattern_gen
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -180,6 +182,8 @@ def _load():
         ModuleSpec("youtube_deep", ("handle",), youtube_deep, "account", weight=2),
         ModuleSpec("instagram_osint", ("handle",), instagram_osint, "account", weight=2),
         ModuleSpec("tiktok_deep", ("handle",), tiktok_deep, "account", weight=2),
+        ModuleSpec("linkedin_public", ("handle",), linkedin_public, "account", weight=2),
+        ModuleSpec("email_pattern_gen", ("name",), email_pattern_gen, "identity", weight=1),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

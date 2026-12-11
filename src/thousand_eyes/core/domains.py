@@ -84,6 +84,8 @@ ARM_DOMAIN = {
     "youtube_deep": "social",
     "instagram_osint": "social",
     "tiktok_deep": "social",
+    "linkedin_public": "work",
+    "email_pattern_gen": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -165,6 +167,8 @@ YIELD_PRIOR = {
     "youtube_deep": 0.70,         # YouTube channel deep: bio, links, email, subscriber count
     "instagram_osint": 0.75,      # Instagram: full name, bio, website, business email, user ID
     "tiktok_deep": 0.65,          # TikTok: nickname, bio, region, bio link, user ID
+    "linkedin_public": 0.80,      # LinkedIn public: name, title, company, location, education
+    "email_pattern_gen": 0.70,    # Email pattern generator: name + domain → corporate email candidates
 }
 
 DEFAULT_PRIOR = 0.35
