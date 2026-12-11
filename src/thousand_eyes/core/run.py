@@ -81,7 +81,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "mastodon_deep", "huggingface_deep", "github_pages_intel",
                "peerlist_profile", "pinterest_deep", "roblox_gaming",
                "telegram_username_search", "image_dorks", "cashapp_venmo",
-               "github_contributions"]
+               "github_contributions", "social_follower_intel"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -98,7 +98,7 @@ DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url"]
 IP_ARMS = ["ip_intel"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
-            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep"],
+            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel"],
             "url": URL_ARMS, "ip": IP_ARMS}
 
 MAX_JOBS = 120

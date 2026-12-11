@@ -137,6 +137,8 @@ ARM_DOMAIN = {
     "academia_platforms": "work",
     "github_contributions": "work",
     "dns_history": "personal",
+    "social_follower_intel": "social",
+    "phone_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -271,6 +273,8 @@ YIELD_PRIOR = {
     "academia_platforms": 0.65,    # Academia.edu + ResearchGate + Semantic Scholar + ORCID
     "github_contributions": 0.90,  # GitHub events: commit emails (noreply bypass!), real names, orgs, timezone
     "dns_history": 0.80,           # DNS A/NS records + IP geolocation + hosting provider + subdomains
+    "social_follower_intel": 0.80, # GitHub following list (orgs=employer pivot), Twitter follower count
+    "phone_intel": 0.85,           # Phone carrier lookup, country/region, area code city (passive only)
 }
 
 DEFAULT_PRIOR = 0.35
