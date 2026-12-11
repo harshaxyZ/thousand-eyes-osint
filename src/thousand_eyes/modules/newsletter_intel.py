@@ -1,54 +1,51 @@
-"""Newsletter and mailing list intelligence.
+"""Newsletter intelligence — Substack, Ghost, Revue, Buttondown discovery.
 
-Newsletters are increasingly used for professional identity:
+Newsletter platforms often reveal real name + email + about section.
 
-  1. Substack (handle + custom domain):
+  1. Substack (keyless!):
      GET https://{handle}.substack.com
-     og:title: "{Name} | Substack"
-     og:description: subscriber count sometimes visible
-     GET https://{handle}.substack.com/about
-     Returns: author bio, real name, photo description
-     API: GET https://{handle}.substack.com/api/v1/publication
-     Returns: name, author_name, description, subscriber_count
+     og:title: "{Full Name} | Substack"
+     og:description: author bio!
 
-  2. Ghost blogs (open source blogging platform):
-     GET https://{domain}/ghost/api/content/settings/?key=
-     Ghost has a keyless content API for public blogs
-     Returns: title, description, cover_image, navigation
+     API (keyless!):
+     GET https://{handle}.substack.com/api/v1/homepage_data
+     Returns: JSON with author name, bio, subscriber count!
 
-  3. ConvertKit (popular for creators):
-     GET https://app.convertkit.com/landing_pages/{id}
-     Shows landing page with creator name
+     GET https://substack.com/@{handle}
+     → Profile page with posts and bio
 
-  4. Mailchimp:
-     GET https://us1.list-manage.com/subscribe/post?u={uid}&id={id}
-     Shows form with creator info (from HTML)
-     Campaign archive: GET https://{handle}.list.gg/p/{id}
+     Author API:
+     GET https://{handle}.substack.com/api/v1/publication
+     Returns: author_name, logo_url, description, twitter_handle, etc.
 
-  5. Beehiiv:
-     GET https://{handle}.beehiiv.com
-     og:title: "X Newsletter by {Author Name}"
-     Popular for media/tech newsletters
+  2. Ghost Blog (keyless!):
+     GET https://{handle}.ghost.io
+     og: tags give real name and bio
 
-  6. Revue (Twitter newsletters):
-     GET https://www.getrevue.co/profile/{handle}
-     Shows: bio, subscriber count hint
+     Ghost API (requires key — skip)
 
-  7. Buttondown:
+  3. Revue (by Twitter, defunct 2023) — skip
+
+  4. Buttondown (keyless!):
      GET https://buttondown.email/{handle}
-     og:title: "{Name}'s newsletter"
+     og:title: "{handle}'s Newsletter | Buttondown"
+     og:description: author bio!
 
-  8. Luma (event newsletters):
-     GET https://lu.ma/{handle}
-     Event organizer profile with real name
+  5. Beehiiv (keyless!):
+     GET https://{handle}.beehiiv.com
+     JSON data in page: author name, bio
 
-  9. TinyLetter:
-     GET https://tinyletter.com/{handle}
-     Shows: "Subscribe to {name}'s newsletter"
+  6. ConvertKit Creator Profile (keyless!):
+     GET https://app.convertkit.com/landing_pages/{handle}
+     → Requires ID not handle
 
-  10. Ghost public API:
-      GET https://{domain}/ghost/api/content/authors/?key={pub_key}
-      Author emails sometimes visible in author fields
+     GET https://convertkit.com/{handle}
+     → Profile page
+
+  7. Mailchimp Archive (keyless!):
+     Keyless if archive URL is known, but not by handle
+
+STRATEGY: Substack publication API (author name, twitter!), Buttondown og: tags
 """
 from __future__ import annotations
 
@@ -59,153 +56,127 @@ from ..models import Finding, ModuleResult
 
 
 async def newsletter_intel(client: Client, seed: str) -> ModuleResult:
-    """Newsletter intelligence: Substack, Beehiiv, Buttondown, TinyLetter."""
+    """Newsletter intel: Substack publication API (author + twitter!), Buttondown bio."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="newsletter_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Substack (most popular newsletter platform)
+    # 1. Substack publication API
     try:
-        # Substack publication API
-        ss_api = await client.get_json(
+        sub_data = await client.get_json(
             "https://" + handle + ".substack.com/api/v1/publication",
-            timeout=4.0,
         )
-        if isinstance(ss_api, dict) and ss_api.get("name"):
-            ss_name = ss_api.get("name") or ""
-            ss_author = ss_api.get("author_name") or ""
-            ss_desc = ss_api.get("description") or ""
-            ss_subs = ss_api.get("active_subscriber_count") or 0
-            ss_url = "https://" + handle + ".substack.com"
+        if isinstance(sub_data, dict):
+            name = sub_data.get("author_name") or sub_data.get("name") or ""
+            bio = sub_data.get("description") or ""
+            twitter = sub_data.get("twitter_username") or sub_data.get("twitter_handle") or ""
+            website = sub_data.get("website") or ""
+            email = sub_data.get("email") or sub_data.get("contact_email") or ""
+            custom_domain = sub_data.get("custom_domain") or ""
 
-            findings.append(Finding(
-                kind="account", source="newsletter_intel",
-                title="Substack: " + ss_name
-                      + (" by " + ss_author if ss_author else "")
-                      + (" | " + str(ss_subs) + " subscribers" if ss_subs else ""),
-                url=ss_url,
-                snippet="Substack: name=" + ss_name + " author=" + ss_author
-                        + " subs=" + str(ss_subs),
-                evidence="api_check", tier=1,
-                data={"class": "account", "platform": "substack"},
-            ))
-
-            if ss_author and ss_author.lower() != handle.lower():
+            if name:
                 findings.append(Finding(
                     kind="identity", source="newsletter_intel",
-                    title="Substack author name: " + ss_author,
-                    url=ss_url,
-                    snippet="Substack: author_name=" + ss_author,
+                    title="Substack: " + name + " (@" + handle + ")",
+                    url="https://" + handle + ".substack.com",
+                    snippet="Substack: author=" + name
+                            + (" twitter=@" + twitter if twitter else "")
+                            + (" bio=" + bio[:40] if bio else "")
+                            + (" website=" + website[:30] if website else ""),
                     evidence="api_check", tier=1,
-                    data={"class": "name", "value": ss_author},
+                    data={"class": "identity", "platform": "substack",
+                          "value": handle,
+                          "real_name": name,
+                          "twitter": twitter,
+                          "website": website},
                 ))
 
-            # Email in description
-            if ss_desc:
-                emails = re.findall(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,}', ss_desc)
-                for em in emails[:1]:
-                    em_lower = em.lower()
+                if twitter:
+                    findings.append(Finding(
+                        kind="signal", source="newsletter_intel",
+                        title="Substack author Twitter: @" + twitter,
+                        url="https://twitter.com/" + twitter,
+                        snippet="Substack: twitter_handle=" + twitter + " author=" + name,
+                        evidence="api_check", tier=2,
+                        data={"class": "account", "platform": "twitter",
+                              "value": twitter},
+                        emit_lead={"kind": "handle", "value": twitter},
+                    ))
+
+                if email:
                     findings.append(Finding(
                         kind="identity", source="newsletter_intel",
-                        title="Email in Substack: " + em_lower,
-                        url=ss_url,
-                        snippet="Substack description email: " + em_lower,
+                        title="Substack contact email: " + email,
+                        url="https://" + handle + ".substack.com",
+                        snippet="Substack: contact_email=" + email,
                         evidence="api_check", tier=1,
-                        data={"class": "email", "value": em_lower},
-                        emit_lead={"kind": "email", "value": em_lower},
+                        data={"class": "email", "value": email},
+                        emit_lead={"kind": "email", "value": email},
                     ))
     except Exception:
         pass
 
-    # 2. Beehiiv newsletter
-    try:
-        bh_resp = await client.get(
-            "https://" + handle + ".beehiiv.com",
-            headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
-        )
-        if bh_resp.status_code == 200:
-            html = bh_resp.text
-            og_title_m = re.search(r'<meta property="og:title" content="([^"]{3,100})"', html)
-            og_desc_m = re.search(r'<meta property="og:description" content="([^"]{3,200})"', html)
-            if og_title_m:
-                raw = og_title_m.group(1)
-                # "X Newsletter by Author Name"
-                author_m = re.search(r'\bby\s+(.{3,50})', raw, re.I)
-                bh_author = author_m.group(1).strip() if author_m else ""
-                bh_desc = og_desc_m.group(1).strip() if og_desc_m else ""
+    # 2. Substack profile page (fallback)
+    if not findings:
+        try:
+            resp = await client.get(
+                "https://substack.com/@" + handle,
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            if resp.status_code == 200:
+                html = resp.text
+                name_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+                desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+                og_title = name_m.group(1).strip() if name_m else ""
+                og_desc = desc_m.group(1).strip() if desc_m else ""
 
-                if bh_author:
-                    findings.append(Finding(
-                        kind="identity", source="newsletter_intel",
-                        title="Beehiiv newsletter by: " + bh_author,
-                        url="https://" + handle + ".beehiiv.com",
-                        snippet="Beehiiv: author=" + bh_author,
-                        evidence="profile_page", tier=1,
-                        data={"class": "name", "value": bh_author},
-                    ))
-    except Exception:
-        pass
+                if og_title and "substack" in og_title.lower():
+                    author_name = og_title.replace("Substack", "").replace("|", "").strip()
+                    if author_name and author_name.lower() != handle.lower():
+                        findings.append(Finding(
+                            kind="identity", source="newsletter_intel",
+                            title="Substack: " + author_name,
+                            url="https://substack.com/@" + handle,
+                            snippet="Substack og:title=" + author_name
+                                    + (" desc=" + og_desc[:50] if og_desc else ""),
+                            evidence="page_check", tier=1,
+                            data={"class": "identity", "value": "substack_name=" + author_name},
+                        ))
+        except Exception:
+            pass
 
     # 3. Buttondown newsletter
     try:
-        bd_resp = await client.get(
+        btn_resp = await client.get(
             "https://buttondown.email/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
-        if bd_resp.status_code == 200:
-            html = bd_resp.text
-            og_title_m = re.search(r'<meta property="og:title" content="([^"]{3,80})"', html)
-            if og_title_m:
-                raw = og_title_m.group(1)
-                # "{Name}'s newsletter" or just the newsletter name
-                name_m = re.match(r'^(.+?)(?:\'s newsletter|$)', raw, re.I)
-                bd_name = name_m.group(1).strip() if name_m else ""
-                if bd_name and "buttondown" not in bd_name.lower():
+        if btn_resp.status_code == 200:
+            html3 = btn_resp.text
+            name_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            desc_m3 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = name_m3.group(1).strip() if name_m3 else ""
+            og_desc3 = desc_m3.group(1).strip() if desc_m3 else ""
+
+            if og_title3 and handle.lower() in og_title3.lower():
+                # Format: "handle's Newsletter | Buttondown" or "Real Name | Buttondown"
+                author_part = og_title3.replace("| Buttondown", "").replace("'s Newsletter", "").strip()
+                if author_part and author_part.lower() != handle.lower():
                     findings.append(Finding(
-                        kind="account", source="newsletter_intel",
-                        title="Buttondown newsletter: " + bd_name,
+                        kind="signal", source="newsletter_intel",
+                        title="Buttondown newsletter: " + author_part,
                         url="https://buttondown.email/" + handle,
-                        snippet="Buttondown: " + bd_name,
-                        evidence="profile_page", tier=1,
-                        data={"class": "account", "platform": "buttondown"},
-                    ))
-    except Exception:
-        pass
-
-    # 4. Luma event organizer (popular for tech events)
-    try:
-        luma_resp = await client.get(
-            "https://lu.ma/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
-        )
-        if luma_resp.status_code == 200:
-            html = luma_resp.text
-            og_title_m = re.search(r'<meta property="og:title" content="([^"]{3,80})"', html)
-            og_desc_m = re.search(r'<meta property="og:description" content="([^"]{3,200})"', html)
-            if og_title_m:
-                luma_name = og_title_m.group(1).strip()
-                luma_desc = og_desc_m.group(1).strip() if og_desc_m else ""
-
-                if luma_name and "lu.ma" not in luma_name.lower():
-                    findings.append(Finding(
-                        kind="account", source="newsletter_intel",
-                        title="Luma event organizer: " + luma_name,
-                        url="https://lu.ma/" + handle,
-                        snippet="Luma: " + luma_name + " | " + luma_desc[:60],
-                        evidence="profile_page", tier=1,
-                        data={"class": "account", "platform": "luma"},
+                        snippet="Buttondown: " + og_title3[:60]
+                                + (" desc=" + og_desc3[:50] if og_desc3 else ""),
+                        evidence="page_check", tier=2,
+                        data={"class": "account", "platform": "buttondown",
+                              "value": handle},
                     ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="newsletter_intel: no newsletter for: " + handle)
+        return ModuleResult(error="newsletter_intel: no newsletter for @" + handle)
     return ModuleResult(findings=findings)

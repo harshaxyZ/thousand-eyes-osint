@@ -307,6 +307,12 @@ def _load():
     from .modules.tiktok_deep3 import tiktok_deep3
     from .modules.reddit_deep2 import reddit_deep2
     from .modules.linkedin_deep2 import linkedin_deep2
+    from .modules.phone_deep2 import phone_deep2
+    from .modules.faceit_intel import faceit_intel
+    from .modules.link_aggregator_intel import link_aggregator_intel
+    from .modules.newsletter_intel import newsletter_intel
+    from .modules.jobboard_intel import jobboard_intel
+    from .modules.ip_intel_deep2 import ip_intel_deep2
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -602,6 +608,12 @@ def _load():
         ModuleSpec("tiktok_deep3", ("handle",), tiktok_deep3, "account", weight=2),
         ModuleSpec("reddit_deep2", ("handle",), reddit_deep2, "account", weight=2),
         ModuleSpec("linkedin_deep2", ("handle",), linkedin_deep2, "identity", weight=2),
+        ModuleSpec("phone_deep2", ("phone",), phone_deep2, "identity", weight=2),
+        ModuleSpec("faceit_intel", ("handle",), faceit_intel, "account", weight=2),
+        ModuleSpec("link_aggregator_intel", ("handle",), link_aggregator_intel, "account", weight=2),
+        ModuleSpec("newsletter_intel", ("handle",), newsletter_intel, "identity", weight=2),
+        ModuleSpec("jobboard_intel", ("handle",), jobboard_intel, "identity", weight=2),
+        ModuleSpec("ip_intel_deep2", ("ip",), ip_intel_deep2, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

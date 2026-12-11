@@ -301,6 +301,12 @@ ARM_DOMAIN = {
     "tiktok_deep3": "social",
     "reddit_deep2": "social",
     "linkedin_deep2": "work",
+    "phone_deep2": "personal",
+    "faceit_intel": "social",
+    "link_aggregator_intel": "social",
+    "newsletter_intel": "social",
+    "jobboard_intel": "work",
+    "ip_intel_deep2": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -601,6 +607,12 @@ YIELD_PRIOR = {
     "tiktok_deep3": 0.70,          # TikTok og: tags (nickname, followers, bio email!)
     "reddit_deep2": 0.80,          # Reddit about.json (creation date!), trophies (veteran year!)
     "linkedin_deep2": 0.70,        # LinkedIn og:title (full name + job title!), company info
+    "phone_deep2": 0.80,           # Phone country/region (ITU codes), CallerID basic
+    "faceit_intel": 0.75,          # Chess.com (name, country!), Lichess real name (!), FACEIT
+    "link_aggregator_intel": 0.80, # Beacons.ai JSON (all linked accounts!), Carrd.co social links
+    "newsletter_intel": 0.75,      # Substack publication API (author name + twitter!), Buttondown
+    "jobboard_intel": 0.70,        # Wellfound (name + job title!), Malt freelance, Contra
+    "ip_intel_deep2": 0.90,        # ipapi.co (ISP + org!), ipwho.is, PTR reverse DNS hostname
 }
 
 DEFAULT_PRIOR = 0.35
