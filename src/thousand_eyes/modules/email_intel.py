@@ -756,3 +756,58 @@ async def wikipedia_person(client: Client, seed: str) -> ModuleResult:
                     tier=2, evidence="body_named",
                     data={"class": "name", "value": title})])
     return ModuleResult()
+
+
+async def reddit_user(client: Client, seed: str) -> ModuleResult:
+    """Reddit: check if handle profile exists via JSON API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.reddit.com/user/" + handle + "/about.json"
+    try:
+        resp = await client.get(url, timeout=12.0,
+                                headers={"Accept": "application/json"})
+    except Exception as exc:
+        return ModuleResult(error="reddit: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    data = (d.get("data") or {})
+    name = data.get("name") or ""
+    if not name:
+        return ModuleResult()
+    profile_url = "https://reddit.com/u/" + name
+    out = [_acc("reddit", "reddit.com/u/" + name, profile_url,
+                "reddit about.json confirmed username: " + name, handle)]
+    display = (data.get("subreddit") or {}).get("title") or ""
+    if display and display.lower() != name.lower():
+        out.append(_id("Reddit", "name", display, profile_url, "reddit display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def tumblr_user(client: Client, seed: str) -> ModuleResult:
+    """Tumblr: check if handle blog exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".tumblr.com/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="tumblr: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 301, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or ("tumblr" in title.lower() and len(title) < 10):
+        return ModuleResult()
+    out = [_acc("tumblr", handle + ".tumblr.com", url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Tumblr", "name", title, url, "tumblr blog title: " + title))
+    return ModuleResult(findings=out)
