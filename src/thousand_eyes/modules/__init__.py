@@ -247,3 +247,6 @@ tcs_ion = _email_intel.tcs_ion
 practo_check = _email_intel.practo_check
 github_orgs = _email_intel.github_orgs
 github_repos_check = _email_intel.github_repos_check
+discord_server_check = _email_intel.discord_server_check
+twitter_intent_v3 = _email_intel.twitter_intent_v3
+github_full_profile = _email_intel.github_full_profile

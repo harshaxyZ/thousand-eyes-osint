@@ -69,6 +69,7 @@ def _load():
         bio_link_user, allmylinks_user, bereal_user, angel_broking,
         stackoverflow_teams, gfg_user, interviewbit_user, codingninjas_user,
         iiitd_profile, tcs_ion, practo_check, github_orgs, github_repos_check,
+        discord_server_check, twitter_intent_v3, github_full_profile,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -214,6 +215,9 @@ def _load():
         ModuleSpec("practo", ("email", "handle"), practo_check, "account"),
         ModuleSpec("github_orgs", ("email", "handle"), github_orgs, "exposure"),
         ModuleSpec("github_repos", ("email", "handle"), github_repos_check, "exposure"),
+        ModuleSpec("discord_disboard", ("email", "handle"), discord_server_check, "account"),
+        ModuleSpec("twitter_v3", ("email", "handle"), twitter_intent_v3, "exposure"),
+        ModuleSpec("github_v2", ("email", "handle"), github_full_profile, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

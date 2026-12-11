@@ -4304,3 +4304,134 @@ async def github_repos_check(client: Client, seed: str) -> ModuleResult:
                                data={"class": "website", "platform": "github",
                                      "value": homepage}))
     return ModuleResult(findings=out)
+
+
+async def discord_server_check(client: Client, seed: str) -> ModuleResult:
+    """Discord: check if handle appears in known Discord community servers via disboard."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Check disboard.org profile (shows Discord user's server presence)
+    url = "https://disboard.org/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="discord_server: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Check for server count
+    server_m = re.search(r'(\d+)\s+server', body, re.I)
+    if not server_m:
+        return ModuleResult()
+    count = int(server_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("discord_disboard", "disboard.org/profile/" + handle, url,
+                "disboard: " + title[:60] + " servers=" + str(count), handle)]
+    return ModuleResult(findings=out)
+
+
+async def twitter_intent_v3(client: Client, seed: str) -> ModuleResult:
+    """Twitter/X: v3 check via Twitter's web intent URL to get profile data."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try the mobile Twitter URL for minimal JS and faster load
+    url = "https://mobile.twitter.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="twitter_v3: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "this account doesn't exist" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:description"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    desc = m.group(1).strip()
+    if not desc:
+        return ModuleResult()
+    # Try to extract follower info from description
+    follower_m = re.search(r'([\d,]+)\s+Followers', desc)
+    following_m = re.search(r'([\d,]+)\s+Following', desc)
+    bio_m = re.search(r'[-–]\s*(.*?)(?:\s*[\d,]+\s+Followers)', desc)
+    bio = bio_m.group(1).strip() if bio_m else ""
+    snippet = "twitter mobile: desc=" + desc[:80]
+    out = []
+    if bio and len(bio) > 5:
+        out.append(Finding(kind="exposure", source="twitter_v3", title="Twitter/X bio",
+                           url="https://twitter.com/" + handle, snippet="bio=" + bio,
+                           tier=2, evidence="body_named", confidence=0.75,
+                           data={"class": "bio", "value": bio, "platform": "twitter"}))
+    return ModuleResult(findings=out)
+
+
+async def github_full_profile(client: Client, seed: str) -> ModuleResult:
+    """GitHub: get full user profile including company, blog, location, hireable."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.github.com/users/" + handle
+    try:
+        d = await client.get_json(url, timeout=12.0,
+                                  headers={"Accept": "application/vnd.github.v3+json"})
+    except Exception as exc:
+        return ModuleResult(error="github_full: " + describe(exc))
+    if not d or d.get("message") == "Not Found":
+        return ModuleResult()
+    out = []
+    username = d.get("login") or handle
+    name = d.get("name") or ""
+    bio = str(d.get("bio") or "")[:120]
+    company = str(d.get("company") or "").lstrip("@")
+    location = d.get("location") or ""
+    blog = d.get("blog") or ""
+    email_pub = d.get("email") or ""
+    twitter_un = d.get("twitter_username") or ""
+    profile_url = d.get("html_url") or ("https://github.com/" + username)
+    # Main account finding
+    out.append(_acc("github_v2", "github.com/" + username, profile_url,
+                    "github API: repos=" + str(d.get("public_repos", 0)), username))
+    if name:
+        out.append(_id("GitHub", "name", name, profile_url, "github real name: " + name))
+    if location:
+        out.append(Finding(kind="identity", source="github_full",
+                           title="GitHub location: " + location,
+                           url=profile_url, snippet="location=" + location, tier=1,
+                           evidence="api_named", confidence=0.85,
+                           data={"class": "location", "value": location, "field": "location"}))
+    if company:
+        out.append(Finding(kind="identity", source="github_full",
+                           title="GitHub company: " + company,
+                           url=profile_url, snippet="company=" + company, tier=1,
+                           evidence="api_named", confidence=0.85,
+                           data={"class": "employer", "value": company}))
+    if blog and blog.startswith("http"):
+        out.append(Finding(kind="exposure", source="github_full",
+                           title="GitHub website: " + blog[:50],
+                           url=blog, snippet="github profile website: " + blog,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "website", "value": blog}))
+    if email_pub:
+        out.append(Finding(kind="identity", source="github_full",
+                           title="GitHub public email: " + email_pub,
+                           url=profile_url, snippet="github public email: " + email_pub,
+                           tier=1, evidence="api_named", confidence=0.95,
+                           data={"class": "email", "value": email_pub, "field": "email"}))
+    if twitter_un:
+        out.append(_acc("twitter_github", "twitter.com/" + twitter_un,
+                        "https://twitter.com/" + twitter_un,
+                        "github profile links twitter: @" + twitter_un, twitter_un))
+    if bio and len(bio) > 5:
+        out.append(Finding(kind="exposure", source="github_full", title="GitHub bio",
+                           url=profile_url, snippet="bio=" + bio, tier=2,
+                           evidence="api_named", confidence=0.75,
+                           data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)
