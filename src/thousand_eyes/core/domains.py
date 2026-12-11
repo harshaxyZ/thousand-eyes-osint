@@ -101,6 +101,9 @@ ARM_DOMAIN = {
     "product_hunt": "work",
     "npm_extended": "work",
     "instagram_graph": "social",
+    "tumblr_profile": "personal",
+    "quora_profile": "biodata",
+    "github_advanced": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -199,6 +202,9 @@ YIELD_PRIOR = {
     "product_hunt": 0.75,          # Product Hunt: startup founder headline, employer, products
     "npm_extended": 0.75,          # npm: author emails, GitHub/Twitter links, tech keywords
     "instagram_graph": 0.70,       # Instagram: extended bio, email extraction, linktree expansion
+    "tumblr_profile": 0.60,        # Tumblr: blog title, description links, post tags
+    "quora_profile": 0.75,         # Quora: requires real name, employer, education, credentials
+    "github_advanced": 0.85,       # GitHub: GPG email, SSH keys, gist metadata, stars topics
 }
 
 DEFAULT_PRIOR = 0.35

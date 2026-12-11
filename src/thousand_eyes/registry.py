@@ -112,6 +112,9 @@ def _load():
     from .modules.product_hunt import product_hunt
     from .modules.npm_extended import npm_extended
     from .modules.instagram_graph import instagram_graph
+    from .modules.tumblr_profile import tumblr_profile
+    from .modules.quora_profile import quora_profile
+    from .modules.github_advanced import github_advanced
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -214,6 +217,9 @@ def _load():
         ModuleSpec("product_hunt", ("handle",), product_hunt, "account", weight=2),
         ModuleSpec("npm_extended", ("handle",), npm_extended, "signal", weight=2),
         ModuleSpec("instagram_graph", ("handle",), instagram_graph, "account", weight=2),
+        ModuleSpec("tumblr_profile", ("handle",), tumblr_profile, "account", weight=2),
+        ModuleSpec("quora_profile", ("handle",), quora_profile, "identity", weight=2),
+        ModuleSpec("github_advanced", ("handle",), github_advanced, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

@@ -69,7 +69,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "linkedin_public", "spotify_artist", "pinterest_deep", "twitch_deep",
                "github_sponsors", "keybase_proofs", "gitlab_extended",
                "bitbucket_profile", "devto_profile", "stackoverflow_deep",
-               "medium_profile", "product_hunt", "npm_extended", "instagram_graph"]
+               "medium_profile", "product_hunt", "npm_extended", "instagram_graph",
+               "tumblr_profile", "quora_profile", "github_advanced"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
