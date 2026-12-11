@@ -318,6 +318,22 @@ def render_text(d: "Dossier") -> str:
         out.append("gaps (a source that refused, never a negative): %d" % len(gaps))
         for g in gaps:
             out.append("   " + g)
+    # LLM summary: plain-English interpretation of what a stranger can find
+    if not d.is_empty():
+        try:
+            from .llm import summarise_dossier
+            body = "\n".join(out[3:])  # skip header + counts
+            summary = summarise_dossier(body)
+            if summary and len(summary.strip()) > 10:
+                out.append("")
+                out.append("─" * 70)
+                out.append("AI SUMMARY (LLM-generated interpretation, not evidence)")
+                out.append("")
+                for line in summary.strip().splitlines():
+                    out.append("  " + line)
+                out.append("─" * 70)
+        except Exception:
+            pass
     return "\n".join(out)
 
 
