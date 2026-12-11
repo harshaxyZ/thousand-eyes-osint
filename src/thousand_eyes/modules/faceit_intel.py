@@ -83,7 +83,7 @@ async def faceit_intel(client: Client, seed: str) -> ModuleResult:
             joined_str = ""
             if joined:
                 import datetime
-                dt = datetime.datetime.utcfromtimestamp(float(joined))
+                dt = datetime.datetime.fromtimestamp(float(joined), tz=datetime.timezone.utc)
                 joined_str = dt.strftime("%Y-%m-%d")
 
             title = "Chess.com: @" + username
@@ -132,7 +132,7 @@ async def faceit_intel(client: Client, seed: str) -> ModuleResult:
             created_str = ""
             if created_at:
                 import datetime
-                dt = datetime.datetime.utcfromtimestamp(float(created_at) / 1000)
+                dt = datetime.datetime.fromtimestamp(float(created_at) / 1000, tz=datetime.timezone.utc)
                 created_str = dt.strftime("%Y-%m-%d")
 
             title = "Lichess: @" + username

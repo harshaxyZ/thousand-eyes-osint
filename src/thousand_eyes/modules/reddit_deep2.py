@@ -71,7 +71,7 @@ async def reddit_deep2(client: Client, seed: str) -> ModuleResult:
                 created_str = ""
                 if created_utc:
                     import datetime
-                    dt = datetime.datetime.utcfromtimestamp(float(created_utc))
+                    dt = datetime.datetime.fromtimestamp(float(created_utc), tz=datetime.timezone.utc)
                     created_str = dt.strftime("%Y-%m-%d")
 
                 title = "Reddit: u/" + handle

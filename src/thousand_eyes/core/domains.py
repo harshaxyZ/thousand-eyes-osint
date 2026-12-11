@@ -307,6 +307,10 @@ ARM_DOMAIN = {
     "newsletter_intel": "social",
     "jobboard_intel": "work",
     "ip_intel_deep2": "personal",
+    "rss_intel": "social",
+    "domain_pivot2": "work",
+    "volunteer_intel": "social",
+    "crypto_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -613,6 +617,10 @@ YIELD_PRIOR = {
     "newsletter_intel": 0.75,      # Substack publication API (author name + twitter!), Buttondown
     "jobboard_intel": 0.70,        # Wellfound (name + job title!), Malt freelance, Contra
     "ip_intel_deep2": 0.90,        # ipapi.co (ISP + org!), ipwho.is, PTR reverse DNS hostname
+    "rss_intel": 0.70,             # Feedly feed search, Medium/WP RSS (name + email in managingEditor!)
+    "domain_pivot2": 0.85,         # CIRCL passive DNS (historical IPs!), ARIN RDAP (NOC email!)
+    "volunteer_intel": 0.65,       # Open Collective JSON (name, twitter, github!), Meetup og: tags
+    "crypto_intel": 0.60,          # ENS .eth resolve (twitter + github + email!), Gitcoin profile, BTC lookup
 }
 
 DEFAULT_PRIOR = 0.35
