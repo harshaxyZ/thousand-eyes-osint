@@ -32,7 +32,7 @@ from ..workers import WorkerContext, ingest, run_specs, specs_for
 from ..workers.mapping import handle_of, platform_of
 from ..workers.pagefields import attach as attach_page_fields
 from ..workers.profiles import enrich as enrich_profiles
-from ..workers.verify import verify_findings
+from ..workers.verify import keyed_avatars, verify_findings
 from .budget import Budget
 from .domains import LEAD_DISCOUNT, domain_of, may_expand, prior
 from .evidence import Evidence
@@ -264,6 +264,12 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                 queued.add(key)
 
                 async def job(s=s, node=node):
+                    if not ctx.keyed_avatars:
+                        # The images this run can key an account to: the address's Gravatar
+                        # and the avatar of every handle proved from it. Fetched once, and
+                        # only when a sweep is about to produce candidates to match them to.
+                        ctx.keyed_avatars = await keyed_avatars(ctx, email,
+                                                               ctx.email_keyed_handles)
                     # A sweep has its own connection pool and its own published deadline.
                     # Without the grant it self-deadlines at 280s and one sweep arm can
                     # outlive the whole run - measured, the first migration run overran an

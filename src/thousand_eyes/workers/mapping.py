@@ -119,7 +119,14 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
         cls = str(data.get("class") or "")
         value = str(data.get("value") or "").strip()
         evidence = _attribution(f, seed_type)
-        if (cls == "account" or f.kind == "account") and str(data.get("verified_title") or ""):
+        art = data.get("avatar_match") or {}
+        if (cls == "account" or f.kind == "account") and art:
+            # The page serves an image that is byte-identical to one keyed to him. A
+            # Gravatar is derived from the address itself, so that match is address-keyed
+            # evidence and confirms on its own. A proved handle's avatar is inherited
+            # evidence: it counts as one independent source and cannot confirm alone.
+            evidence = "email_keyed" if art.get("kind") == "gravatar" else "body_named"
+        elif (cls == "account" or f.kind == "account") and str(data.get("verified_title") or ""):
             # the candidate survived a fetch of its own page, which named the handle. It is
             # only HIS if the page points back at him; otherwise it is a lead, not a line.
             evidence = "profile_page" if data.get("tied_back") else "handle_only"

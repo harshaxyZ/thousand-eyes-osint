@@ -488,3 +488,68 @@ def test_an_arm_with_no_slice_of_its_own_gets_what_is_left_of_the_run():
     assert s.slice_for(job, {"a", "b", "c", "d"}) == pytest.approx(100.0, abs=1.0)
     late = Scheduler(Budget(seconds=100.0, started_at=time.time() - 97.0), slice_seconds=15.0)
     assert late.slice_for(job, {"a", "b", "c", "d"}) == pytest.approx(3.0, abs=0.5)
+
+
+# -- an image as identity evidence ------------------------------------------
+#
+# The sweeps already reach the accounts; what they lack is evidence that the account is his.
+# A profile that serves an image byte-identical to one keyed to him is that evidence - and
+# only an exact byte match is. A resized or re-encoded copy is the same picture to a person
+# and a different hash here, which is the point: a near match prints a false line.
+
+def test_the_one_image_a_profile_serves_is_the_og_image_first():
+    from thousand_eyes.workers.verify import pick_image
+
+    html = ('<meta property="og:image" content="//cdn.test/a.png">'
+            '<img src="/b.png">')
+    assert pick_image(html, "https://site.test/x") == "https://cdn.test/a.png"
+    assert pick_image('<img src="/b.png">', "https://site.test/x") == "https://site.test/b.png"
+    assert pick_image("<html></html>") == ""
+
+
+def test_only_an_exact_byte_match_is_an_artifact_match():
+    from thousand_eyes.workers.verify import artifact_match
+
+    keyed = {"abc123": {"kind": "gravatar", "for": "a@b.com"}}
+    assert artifact_match("abc123", keyed)["kind"] == "gravatar"
+    assert artifact_match("abc124", keyed) == {}      # one byte different: not a match
+    assert artifact_match("", keyed) == {}
+
+
+def _ctx_with_ledger():
+    from thousand_eyes.identity.graph import LeadGraph
+    from thousand_eyes.identity.ledger import ProofLedger
+    from thousand_eyes.workers.base import WorkerContext
+    import time
+    led = ProofLedger()
+    ctx = WorkerContext(client=None, ledger=led, graph=LeadGraph(),
+                        deadline=time.time() + 10, emit=lambda *a, **k: None)
+    return ctx, led
+
+
+def _candidate(kind):
+    from thousand_eyes.models import Finding
+    return Finding(kind="account", source="wmn", title="TikTok: seeduser",
+                   url="https://www.tiktok.com/@seeduser", snippet="", tier=2,
+                   data={"platform": "TikTok", "value": "seeduser",
+                         "verified_title": "seeduser",
+                         "avatar_match": {"kind": kind, "for": "seeduser",
+                                          "sha256": "abc123", "image_url": "https://x.test/i.png"}})
+
+
+def test_a_gravatar_match_confirms_on_its_own_and_an_inherited_one_does_not():
+    from thousand_eyes.workers.mapping import ingest
+
+    ctx, led = _ctx_with_ledger()
+    ingest(ctx, "seeduser", "wmn", type("R", (), {"findings": [_candidate("gravatar")]})(),
+           seed_type="handle")
+    grav = [c for c in led.claims("social") + led.claims("account") if "TikTok" in c.value]
+    assert grav and grav[0].proved is True          # address-keyed: one source is enough
+    assert grav[0].confidence >= 0.6
+
+    ctx2, led2 = _ctx_with_ledger()
+    ingest(ctx2, "seeduser", "wmn", type("R", (), {"findings": [_candidate("handle")]})(),
+           seed_type="handle")
+    inh = [c for c in led2.claims("social") + led2.claims("account") if "TikTok" in c.value]
+    assert inh and inh[0].proved is False           # inherited: one source is not enough
+    assert inh[0].n_sources == 1

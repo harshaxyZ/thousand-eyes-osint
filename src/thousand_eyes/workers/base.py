@@ -34,6 +34,8 @@ class WorkerContext:
     profiles_done: set = field(default_factory=set)
     # adult platforms are not reported unless the run asks for them (see workers/taxonomy)
     include_adult: bool = False
+    # sha256 -> {kind, url, for}: the images this run can key an account to (verify.keyed_avatars)
+    keyed_avatars: dict = field(default_factory=dict)
 
     def remaining(self) -> float:
         return max(0.0, self.deadline - time.time())

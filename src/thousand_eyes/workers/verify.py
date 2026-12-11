@@ -82,6 +82,106 @@ def ties_back(html: str, handle: str, names, email: str = "") -> str:
     return ""
 
 
+_OG_IMAGE = re.compile(
+    r'<meta[^>]+(?:property|name)=["\']og:image["\'][^>]*content=["\']([^"\']+)', re.I)
+_IMG = re.compile(r'<img[^>]+src=["\']([^"\']+)', re.I)
+
+
+def pick_image(html: str, base: str = "") -> str:
+    """The one image a profile serves about itself: og:image first, then the first <img>.
+
+    One image per candidate on purpose. A page can carry a dozen, and fetching them all to
+    hunt for a match is how a verification step eats a run's clock for a maybe.
+    """
+    from urllib.parse import urljoin
+    body = html or ""
+    for pattern in (_OG_IMAGE, _IMG):
+        got = pattern.findall(body)
+        if got:
+            u = str(got[0]).strip()
+            if u.startswith("//"):
+                u = "https:" + u
+            elif u and not u.startswith("http"):
+                u = urljoin(base or "", u)
+            return u if u.startswith("http") else ""
+    return ""
+
+
+def artifact_match(digest_hex: str, keyed: dict) -> dict:
+    """An EXACT byte match against a keyed image, or nothing.
+
+    Exact only. A resized or re-encoded copy of the same picture is the same picture to a
+    person and a different hash to this function, and that is deliberate: a near match is
+    how a dossier prints a false line that looks like a triumph. Two images are the same
+    image here only when they are the same bytes.
+    """
+    if not digest_hex:
+        return {}
+    return dict((keyed or {}).get(digest_hex) or {})
+
+
+async def keyed_avatars(ctx, email: str = "", handles=()) -> dict:
+    """The images this run can key an account to: the address's Gravatar, and each proved
+    handle's own avatar. sha256 -> {kind, url, for}.
+
+    kind "gravatar" is derived from the address itself, so a match is address-keyed and
+    confirms on its own. kind "handle" is keyed to an account that was proved from the
+    address, so a match is inherited evidence and counts as one independent source - it
+    cannot confirm a node alone.
+    """
+    import hashlib
+    out = {}
+    if email:
+        addr = hashlib.md5(str(email).strip().lower().encode()).hexdigest()
+        url = "https://gravatar.com/avatar/" + addr + "?d=404&s=200"
+        try:
+            r = await ctx.client.get(url, timeout=8.0)
+        except Exception:
+            r = None
+        if r is not None and r.status_code == 200 and r.content:
+            out[hashlib.sha256(r.content).hexdigest()] = {
+                "kind": "gravatar", "url": url, "for": email}
+    for h in list(handles or ())[:4]:
+        try:
+            d = await ctx.client.get_json("https://api.github.com/users/" + str(h))
+        except Exception:
+            continue
+        av = (d or {}).get("avatar_url") or ""
+        if not av:
+            continue
+        try:
+            r = await ctx.client.get(av, timeout=8.0)
+        except Exception:
+            continue
+        if r is not None and r.status_code == 200 and r.content:
+            out[hashlib.sha256(r.content).hexdigest()] = {
+                "kind": "handle", "url": str(d.get("html_url") or av), "for": str(h)}
+    return out
+
+
+async def avatar_tie(ctx, html: str, base: str = "") -> dict:
+    """Does the candidate page serve an image that is byte-identical to a keyed one?"""
+    import hashlib
+    keyed = getattr(ctx, "keyed_avatars", None) or {}
+    if not keyed:
+        return {}
+    url = pick_image(html, base)
+    if not url:
+        return {}
+    try:
+        r = await ctx.client.get(url, timeout=8.0)
+    except Exception:
+        return {}
+    if r is None or r.status_code != 200 or not r.content:
+        return {}
+    got = artifact_match(hashlib.sha256(r.content).hexdigest(), keyed)
+    if got:
+        got = dict(got)
+        got["image_url"] = url
+        got["sha256"] = hashlib.sha256(r.content).hexdigest()
+    return got
+
+
 async def verify(ctx, url: str, handle: str) -> dict:
     """Fetch a candidate and say whether a profile is really there."""
     out = {"url": url, "ok": False, "reason": "", "title": "", "og": "", "html": ""}
@@ -143,11 +243,16 @@ async def verify_findings(ctx, findings, handle: str, limit: int = 40,
             # answered to his handle. Only a page that points back at him earns the line;
             # everything else stays a lead.
             tied = ties_back(res["html"], handle, names or [], email)
+            art = {} if tied else await avatar_tie(ctx, res["html"], url)
             try:
                 f.data = dict(f.data or {})
                 f.data["verified_title"] = res["title"] or res["og"]
                 f.data["tied_back"] = tied
-                if tied:
+                if art:
+                    f.data["avatar_match"] = art
+                    f.snippet = ("avatar identical to " + art["kind"] + " image for "
+                                 + str(art.get("for") or "") + " (sha256 " + art["sha256"][:16] + ")")
+                elif tied:
                     f.snippet = "tied: " + tied
             except Exception:
                 pass
