@@ -55,7 +55,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "github_orgs", "github_repos_stats",
                "wayback", "github_social_graph", "reddit_activity",
                "paste_search", "nexfil", "osrf", "deep_dorks", "data_broker",
-               "github_search", "telegram_deep", "pypi_npm"]
+               "github_search", "telegram_deep", "pypi_npm", "specialist"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker"]
@@ -84,7 +84,7 @@ SLICE_OF = {"user_scanner": float("inf"), "holehe": float("inf"),
             "social_analyzer": float("inf"), "maigret": float("inf"),
             "nexfil": float("inf"), "socialscan": float("inf"),
             "osrf": float("inf"), "deep_dorks": float("inf"),
-            "data_broker": float("inf")}
+            "data_broker": float("inf"), "specialist": float("inf")}
 DORK_SLICE = 25.0
 HEAVY_SLICE = 45.0
 # The constants above are sized for the 82s clock the engine was measured on. A longer

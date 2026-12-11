@@ -18,12 +18,17 @@ SOCIAL = {
     "instagram", "facebook", "x", "twitter", "reddit", "snapchat", "telegram",
     "pinterest", "tiktok", "youtube", "youtubeuser", "clubhouse",
     "bluesky", "mastodon", "threads", "discord", "tumblr", "flickr", "vk", "twitch",
+    "lastfm", "soundcloud", "bandcamp", "patreon", "strava", "quora", "askfm",
+    "goodreads", "substack",
 }
 
 NETWORK = {
     "linkedin", "wellfound", "angel", "angellist", "xing", "orcid", "researchgate",
     "stackoverflow", "stackexchange", "devto", "medium", "behance", "dribbble", "kaggle",
     "hackernews", "producthunt", "aboutme",
+    "codeforces", "leetcode", "hackerrank", "atcoder", "topcoder", "codepen", "replit",
+    "figma", "crunchbase", "huggingface", "academia", "hackerearth", "kickstarter",
+    "etsy", "gumroad", "vk", "instructables", "pypi", "npmkg",
 }
 
 ADULT = {

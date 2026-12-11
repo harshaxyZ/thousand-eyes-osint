@@ -48,6 +48,7 @@ ARM_DOMAIN = {
     "github_search": "work",
     "telegram_deep": "social",
     "pypi_npm": "work",
+    "specialist": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -93,6 +94,7 @@ YIELD_PRIOR = {
     "github_search": 0.70,  # GitHub code/commit search — email_keyed evidence
     "telegram_deep": 0.55,  # Telegram channel/account deep check + TGStat stats
     "pypi_npm": 0.50,       # PyPI/npm packages reveal real name, email, homepage
+    "specialist": 0.40,     # 29 specialist platforms: Codeforces, LeetCode, Strava, etc.
 }
 
 DEFAULT_PRIOR = 0.35
