@@ -56,6 +56,7 @@ ARM_DOMAIN = {
     "whois_pivot": "personal",
     "gmail_osint": "personal",
     "github_extended": "social",
+    "avatar_search": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -109,6 +110,7 @@ YIELD_PRIOR = {
     "whois_pivot": 0.45,      # reverse WHOIS: find all domains registered to this email
     "gmail_osint": 0.70,      # Gmail: YouTube channel, Google Scholar, Gravatar, Google Play
     "github_extended": 0.80,  # GitHub: SSH/GPG keys, events timeline, timezone, sensitive gists
+    "avatar_search": 0.65,    # avatar reverse image: TinEye, Google, Yandex, extract numeric IDs
 }
 
 DEFAULT_PRIOR = 0.35

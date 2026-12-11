@@ -67,6 +67,7 @@ def _load():
     from .modules.whois_pivot import whois_pivot
     from .modules.gmail_osint import gmail_osint
     from .modules.github_extended import github_extended
+    from .modules.avatar_search import avatar_search
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -125,6 +126,7 @@ def _load():
         ModuleSpec("whois_pivot", ("email", "name"), whois_pivot, "signal", weight=5),
         ModuleSpec("gmail_osint", ("email",), gmail_osint, "account", weight=2),
         ModuleSpec("github_extended", ("handle",), github_extended, "signal", weight=2),
+        ModuleSpec("avatar_search", ("handle",), avatar_search, "signal", weight=5),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
