@@ -32,7 +32,7 @@ ARM_DOMAIN = {
     "snapchat_profile": "social", "telegram_profile": "social", "youtube_profile": "social",
     "reddit_profile": "social", "medium_profile": "social", "twitch_profile": "social",
     "pinterest_profile": "social", "scrape_url": "personal",
-    "emailrep": "biodata", "recovery_probe": "biodata",
+    "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
     "stackexchange": "work", "huggingface": "work", "hackerone": "work",
@@ -62,6 +62,7 @@ YIELD_PRIOR = {
     "social_dorks": 0.30, "bio_dorks": 0.25, "dorks": 0.25, "brave": 0.20,
     "hudsonrock": 0.30, "xposedornot": 0.30, "xposedornot_analytics": 0.20,
     "leakcheck": 0.20, "mail_posture": 0.10, "recovery_probe": 0.25,
+    "holehe": 0.75,  # 121 email-keyed checks; yields multiple proved accounts per run
 }
 
 DEFAULT_PRIOR = 0.35

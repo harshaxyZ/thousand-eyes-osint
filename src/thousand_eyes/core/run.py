@@ -41,8 +41,8 @@ from .graph import Investigation, KINDS
 from .scheduler import Job, Scheduler
 
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
-              "mail_posture", "emailrep", "hudsonrock", "xposedornot", "xposedornot_analytics",
-              "leakcheck", "recovery_probe"]
+              "mail_posture", "emailrep", "holehe", "hudsonrock", "xposedornot",
+              "xposedornot_analytics", "leakcheck", "recovery_probe"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -73,7 +73,7 @@ RENDER_AT = 230.0
 # A 34s slice was cutting it on slow runs, and because its findings are the whole
 # registration list, one cut costs every one of those lines at once - a loss that looks
 # random rather than explainable. Everything else keeps its protected slice.
-SLICE_OF = {"user_scanner": float("inf")}
+SLICE_OF = {"user_scanner": float("inf"), "holehe": float("inf")}
 DORK_SLICE = 25.0
 HEAVY_SLICE = 45.0
 # The constants above are sized for the 82s clock the engine was measured on. A longer

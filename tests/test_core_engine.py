@@ -1,6 +1,7 @@
 """The new engine's own rules: what is proved, how the graph spreads, what the clock owes."""
 
 import asyncio
+import sys
 import time
 
 import pytest
@@ -578,6 +579,7 @@ def _alive(pid):
     return True
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="shell script subprocess test requires Unix")
 def test_a_cancelled_sweep_takes_its_child_process_with_it(tmp_path):
     import os
     from thousand_eyes.modules import tools_arm
@@ -600,6 +602,7 @@ def test_a_cancelled_sweep_takes_its_child_process_with_it(tmp_path):
     assert _alive(pid) is False
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="shell script subprocess test requires Unix")
 def test_a_sweep_that_runs_out_of_time_takes_its_child_with_it(tmp_path):
     from thousand_eyes.modules import tools_arm
 

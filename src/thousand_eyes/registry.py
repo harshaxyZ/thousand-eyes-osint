@@ -39,7 +39,9 @@ def _load():
         telegram_profile, youtube_profile, reddit_profile, medium_profile,
         twitch_profile, pinterest_profile, scrape_url,
     )
+    from .modules.holehe_arm import holehe
     return [
+        ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("emailrep", ("email",), emailrep, "identity", weight=2),
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),
