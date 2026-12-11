@@ -108,6 +108,10 @@ def _load():
     from .modules.bitbucket_profile import bitbucket_profile
     from .modules.devto_profile import devto_profile
     from .modules.stackoverflow_deep import stackoverflow_deep
+    from .modules.medium_profile import medium_profile
+    from .modules.product_hunt import product_hunt
+    from .modules.npm_extended import npm_extended
+    from .modules.instagram_graph import instagram_graph
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -206,6 +210,10 @@ def _load():
         ModuleSpec("bitbucket_profile", ("handle",), bitbucket_profile, "account", weight=2),
         ModuleSpec("devto_profile", ("handle",), devto_profile, "account", weight=2),
         ModuleSpec("stackoverflow_deep", ("handle",), stackoverflow_deep, "account", weight=2),
+        ModuleSpec("medium_profile", ("handle",), medium_profile, "account", weight=2),
+        ModuleSpec("product_hunt", ("handle",), product_hunt, "account", weight=2),
+        ModuleSpec("npm_extended", ("handle",), npm_extended, "signal", weight=2),
+        ModuleSpec("instagram_graph", ("handle",), instagram_graph, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

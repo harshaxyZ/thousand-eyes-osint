@@ -97,6 +97,10 @@ ARM_DOMAIN = {
     "bitbucket_profile": "work",
     "devto_profile": "social",
     "stackoverflow_deep": "work",
+    "medium_profile": "personal",
+    "product_hunt": "work",
+    "npm_extended": "work",
+    "instagram_graph": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -191,6 +195,10 @@ YIELD_PRIOR = {
     "bitbucket_profile": 0.65,     # Bitbucket: display_name, location, repos, language breakdown
     "devto_profile": 0.80,         # DEV.to: name, bio, explicit GH/Twitter links, tech tags
     "stackoverflow_deep": 0.80,    # Stack Overflow: rep, top tags, SE site network, about_me
+    "medium_profile": 0.65,        # Medium: writer name, bio, Twitter link, article topics
+    "product_hunt": 0.75,          # Product Hunt: startup founder headline, employer, products
+    "npm_extended": 0.75,          # npm: author emails, GitHub/Twitter links, tech keywords
+    "instagram_graph": 0.70,       # Instagram: extended bio, email extraction, linktree expansion
 }
 
 DEFAULT_PRIOR = 0.35
