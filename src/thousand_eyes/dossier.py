@@ -26,11 +26,13 @@ SOCIAL = {
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",
     "stackoverflow_direct", "stackexchange", "npm", "pypi", "huggingface",
-    "devto", "keybase", "orcid", "hackernews", "medium", "substack",
-    "hashnode", "behance", "dribbble", "artstation", "soundcloud", "bandcamp",
-    "itch.io", "steam", "chess.com", "lichess", "replit", "leetcode",
-    "codeforces", "hackerrank", "hackerearth", "codechef", "topcoder",
-    "kaggle", "dockerhub", "packagist", "crates.io", "rubygems",
+    "huggingface_direct", "devto", "keybase", "orcid", "hackernews", "medium",
+    "substack", "hashnode", "behance", "dribbble", "artstation", "soundcloud",
+    "bandcamp", "itch.io", "steam", "chess.com", "lichess", "replit",
+    "replit_direct", "leetcode", "codeforces", "hackerrank", "hackerrank_direct",
+    "hackerearth", "codechef", "topcoder", "kaggle", "kaggle_direct",
+    "dockerhub", "packagist", "crates.io", "rubygems", "producthunt",
+    "wakatime", "quora",
 }
 GAMING = {
     "steam", "xbox", "playstation", "nintendo", "battlenet", "epicgames",
@@ -40,7 +42,8 @@ GAMING = {
 CREATIVE = {
     "behance", "dribbble", "artstation", "deviantart", "pixiv", "flickr",
     "vsco", "500px", "unsplash", "soundcloud", "bandcamp", "spotify",
-    "last.fm", "mixcloud", "audiomack", "reverbnation",
+    "last.fm", "mixcloud", "audiomack", "reverbnation", "vimeo", "strava",
+    "goodreads",
 }
 
 

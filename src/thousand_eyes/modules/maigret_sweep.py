@@ -31,7 +31,7 @@ from ..models import Finding, ModuleResult, sweep_deadline, report_sweep_progres
 
 SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "300"))
 CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "64"))
-MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "3500"))
+MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "4000"))
 
 
 def _db_path() -> str:

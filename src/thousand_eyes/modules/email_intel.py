@@ -1021,3 +1021,329 @@ async def tumblr_user(client: Client, seed: str) -> ModuleResult:
     if title.lower() != handle.lower():
         out.append(_id("Tumblr", "name", title, url, "tumblr blog title: " + title))
     return ModuleResult(findings=out)
+
+
+async def quora_user(client: Client, seed: str) -> ModuleResult:
+    """Quora: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.quora.com/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="quora: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "quora" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    # Quora profile title: "Display Name - Quora"
+    display = re.sub(r'\s*[-–]\s*quora\s*$', '', title, flags=re.I).strip()
+    out = [_acc("quora", "quora.com/profile/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Quora", "name", display, url, "quora display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def vimeo_user(client: Client, seed: str) -> ModuleResult:
+    """Vimeo: check if handle channel exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://vimeo.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="vimeo: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "vimeo" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*on vimeo\s*$', '', title, flags=re.I).strip()
+    out = [_acc("vimeo", "vimeo.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Vimeo", "name", display, url, "vimeo display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def replit_user(client: Client, seed: str) -> ModuleResult:
+    """Replit: check if handle profile exists (popular with students)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://replit.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="replit: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "replit" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("replit", "replit.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def hackerrank_user(client: Client, seed: str) -> ModuleResult:
+    """HackerRank: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.hackerrank.com/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="hackerrank: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # HackerRank pages: og:title has username
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        # Try to find profile data in page
+        if '"username":"' + handle.lower() + '"' in body.lower():
+            return ModuleResult(findings=[
+                _acc("hackerrank", "hackerrank.com/profile/" + handle, url,
+                     "hackerrank profile username match", handle)])
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "hackerrank" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    return ModuleResult(findings=[
+        _acc("hackerrank", "hackerrank.com/profile/" + handle, url,
+             "og:title=" + title[:80], handle)])
+
+
+async def codeforces_user(client: Client, seed: str) -> ModuleResult:
+    """Codeforces: check if handle profile exists (popular for competitive coding)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Codeforces has a JSON API
+    url = "https://codeforces.com/api/user.info"
+    try:
+        resp = await client.get(url, params={"handles": handle}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="codeforces: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    if d.get("status") != "OK":
+        return ModuleResult()
+    items = d.get("result") or []
+    if not items:
+        return ModuleResult()
+    user = items[0]
+    cf_handle = user.get("handle") or handle
+    name_parts = []
+    if user.get("firstName"):
+        name_parts.append(user["firstName"])
+    if user.get("lastName"):
+        name_parts.append(user["lastName"])
+    full_name = " ".join(name_parts).strip()
+    rating = user.get("rating") or 0
+    profile_url = "https://codeforces.com/profile/" + cf_handle
+    out = [_acc("codeforces", "codeforces.com/profile/" + cf_handle, profile_url,
+                "codeforces API confirmed: rating=" + str(rating), handle)]
+    if full_name and full_name.lower() not in (handle.lower(), cf_handle.lower()):
+        out.append(_id("Codeforces", "name", full_name, profile_url,
+                       "codeforces real name: " + full_name))
+    country = user.get("country") or ""
+    if country:
+        out.append(_id("Codeforces", "geo", country, profile_url,
+                       "codeforces country: " + country))
+    return ModuleResult(findings=out)
+
+
+async def kaggle_user(client: Client, seed: str) -> ModuleResult:
+    """Kaggle: check if handle profile exists (data science)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.kaggle.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="kaggle: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "kaggle" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*kaggle\s*$', '', title, flags=re.I).strip()
+    out = [_acc("kaggle", "kaggle.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Kaggle", "name", display, url, "kaggle display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def goodreads_user(client: Client, seed: str) -> ModuleResult:
+    """Goodreads: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.goodreads.com/user/show/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="goodreads: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "goodreads" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r"\s*\(Goodreads.*?\)\s*$", "", title, flags=re.I).strip()
+    out = [_acc("goodreads", "goodreads.com/user/show/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Goodreads", "name", display, url, "goodreads profile name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def strava_user(client: Client, seed: str) -> ModuleResult:
+    """Strava: check if handle athlete profile exists (fitness app)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.strava.com/athletes/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="strava: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "strava" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("strava", "strava.com/athletes/" + handle, url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Strava", "name", title, url, "strava athlete name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def producthunt_user(client: Client, seed: str) -> ModuleResult:
+    """ProductHunt: check if handle profile exists (startup community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.producthunt.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="producthunt: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "product hunt" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*product hunt\s*$', '', title, flags=re.I).strip()
+    out = [_acc("producthunt", "producthunt.com/@" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("ProductHunt", "name", display, url, "producthunt name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def deviantart_user(client: Client, seed: str) -> ModuleResult:
+    """DeviantArt: check if handle profile exists (art community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.deviantart.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="deviantart: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "deviantart" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("deviantart", "deviantart.com/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def huggingface_user(client: Client, seed: str) -> ModuleResult:
+    """HuggingFace: check if handle profile exists (ML/AI community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://huggingface.co/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="huggingface: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "hugging face" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("huggingface_direct", "huggingface.co/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def wakatime_user(client: Client, seed: str) -> ModuleResult:
+    """WakaTime: check if handle profile exists (developer time tracking)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://wakatime.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="wakatime: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "wakatime" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r"\s*'s WakaTime Stats\s*$", "", title, flags=re.I).strip()
+    out = [_acc("wakatime", "wakatime.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("WakaTime", "name", display, url, "wakatime display name: " + display))
+    return ModuleResult(findings=out)

@@ -22,7 +22,7 @@ DATA_URL = "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-d
 CACHE = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
 # 0 = use the whole usable dataset (capped at MAX_SITES); an explicit TE_WMN_LIMIT still wins.
 DEFAULT_LIMIT = int(os.environ.get("TE_WMN_LIMIT", "0"))
-MAX_SITES = int(os.environ.get("TE_WMN_MAX", "5000"))
+MAX_SITES = int(os.environ.get("TE_WMN_MAX", "7000"))
 # self-imposed wall clock so a full sweep cannot overrun the engine per-module budget
 SWEEP_SECONDS = float(os.environ.get("TE_WMN_SECONDS", "300"))
 CONCURRENCY = int(os.environ.get("TE_WMN_CONC", "64"))

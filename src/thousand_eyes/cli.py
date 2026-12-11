@@ -159,7 +159,7 @@ def main(argv=None) -> int:
     _say("\n  THOUSAND EYES  ·  v19", "bold magenta")
     _say("  " + "─" * 68, "dim")
     _say("  target   : " + _shown + "  (" + seed_type + ")", "bold")
-    _say("  budget   : " + str(int(_budget)) + "s  ·  cascade: depth 3  ·  5000+ platforms  ·  88 modules", "dim")
+    _say("  budget   : " + str(int(_budget)) + "s  ·  cascade: depth 3  ·  6000+ platforms  ·  100 modules", "dim")
     _say("  " + "─" * 68, "dim")
     _say("")
     try:
