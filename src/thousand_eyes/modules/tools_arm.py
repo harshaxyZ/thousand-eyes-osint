@@ -21,6 +21,35 @@ LINE = re.compile(r"\[[✔√]\]\s+([^\(]+?)\s*\(([^)]+)\)\s*:\s*(Registered|reg
 _DECOY_CACHE: dict = {}
 
 
+async def _kill(proc) -> None:
+    """Kill the child and reap it.
+
+    A cancelled job used to leave the sweep running: the scheduler stops the coroutine at
+    its slice, CancelledError is not an Exception, so nothing killed the process and the
+    tool kept sweeping for up to its own 200s after the dossier had printed. Measured: a
+    user-scanner process still alive after the run had exited. On a laptop that is a stray
+    sweep eating CPU and network for minutes after the person is reading their results.
+    """
+    try:
+        proc.kill()
+    except Exception:
+        pass
+    try:
+        # Reap it, shielded so a cancelled task still closes the pipe cleanly instead of
+        # leaving a transport to be torn down at interpreter shutdown.
+        await asyncio.shield(proc.wait())
+    except Exception:
+        pass
+    # communicate() was cancelled, so its pipe readers went with it; close the transport
+    # ourselves or asyncio complains about it during interpreter shutdown.
+    tr = getattr(proc, "_transport", None)
+    if tr is not None:
+        try:
+            tr.close()
+        except Exception:
+            pass
+
+
 async def _run_tool(exe: str, target: str, timeout: float) -> tuple:
     """Run user-scanner once and return (sites, raw_text). Sequential by design:
     two instances at once corrupt each other's output."""
@@ -33,10 +62,19 @@ async def _run_tool(exe: str, target: str, timeout: float) -> tuple:
         try:
             out, _ = await asyncio.wait_for(proc.communicate(), timeout=timeout)
         except asyncio.TimeoutError:
-            proc.kill()
+            await _kill(proc)
             return (None, "timeout")
+        except asyncio.CancelledError:
+            # The run is over (budget, slice, or shutdown). Take the child with it.
+            await _kill(proc)
+            raise
+        except Exception:
+            await _kill(proc)
+            return (None, "error")
     except FileNotFoundError:
         return (None, "missing")
+    except asyncio.CancelledError:
+        raise
     except Exception:
         return (None, "error")
     text = out.decode("utf-8", "replace")

@@ -553,3 +553,86 @@ def test_a_gravatar_match_confirms_on_its_own_and_an_inherited_one_does_not():
     inh = [c for c in led2.claims("social") + led2.claims("account") if "TikTok" in c.value]
     assert inh and inh[0].proved is False           # inherited: one source is not enough
     assert inh[0].n_sources == 1
+
+
+# -- a cancelled sweep takes its child with it ------------------------------
+#
+# The scheduler stops a job at its slice. CancelledError is not an Exception, so nothing
+# used to kill the subprocess the arm started: measured, a user-scanner sweep was still
+# running after the dossier had printed and the process had exited.
+
+def _stub_sweep(tmp_path, seconds=30):
+    pidfile = tmp_path / "pid"
+    stub = tmp_path / "stub-scanner"
+    stub.write_text("#!/bin/sh\necho $$ > %s\nsleep %d\n" % (pidfile, seconds))
+    stub.chmod(0o755)
+    return stub, pidfile
+
+
+def _alive(pid):
+    import os
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def test_a_cancelled_sweep_takes_its_child_process_with_it(tmp_path):
+    import os
+    from thousand_eyes.modules import tools_arm
+
+    stub, pidfile = _stub_sweep(tmp_path)
+
+    async def main():
+        task = asyncio.create_task(tools_arm._run_tool(str(stub), "a@b.com", 30.0))
+        for _ in range(50):
+            await asyncio.sleep(0.02)
+            if pidfile.exists() and pidfile.read_text().strip():
+                break
+        pid = int(pidfile.read_text().strip())
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        await asyncio.sleep(0.2)
+        return pid
+
+    pid = asyncio.run(main())
+    assert _alive(pid) is False
+
+
+def test_a_sweep_that_runs_out_of_time_takes_its_child_with_it(tmp_path):
+    from thousand_eyes.modules import tools_arm
+
+    stub, pidfile = _stub_sweep(tmp_path, seconds=30)
+
+    async def main():
+        out = await tools_arm._run_tool(str(stub), "a@b.com", 0.4)
+        pid = int(pidfile.read_text().strip())
+        await asyncio.sleep(0.2)
+        return out, pid
+
+    out, pid = asyncio.run(main())
+    assert out == (None, "timeout")
+    assert _alive(pid) is False
+
+
+def test_cancelled_jobs_finish_cleaning_up_before_the_run_returns():
+    """A cancelled sweep used to unwind after the dossier was printed: measured, a run that
+    reported 52s kept the process alive another 28 while a killed sweep closed its pool."""
+    state = {"cleaned": False}
+
+    async def slow():
+        try:
+            await asyncio.sleep(10)
+        except asyncio.CancelledError:
+            await asyncio.sleep(0.2)          # cleanup that takes real time
+            state["cleaned"] = True
+            raise
+
+    async def main():
+        s = Scheduler(Budget(seconds=1.0), max_workers=1, floor=0.2, slice_seconds=30.0)
+        s.add(Job("n", "slow", slow))
+        await s.run()
+        return state["cleaned"]
+
+    assert asyncio.run(main()) is True

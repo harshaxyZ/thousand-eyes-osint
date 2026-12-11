@@ -52,13 +52,14 @@ class Job:
 class Scheduler:
     def __init__(self, budget, max_workers: int = 8, floor: float = 1.0,
                  slice_seconds: float = 15.0, min_slice: float = 5.0,
-                 max_per_node: int = 3, on_progress=None):
+                 max_per_node: int = 3, cancel_grace: float = 5.0, on_progress=None):
         self.budget = budget
         self.max_workers = max_workers
         self.floor = floor            # seconds that must be left before a new job starts
         self.slice_seconds = slice_seconds   # default ceiling for one job
         self.min_slice = min_slice           # the shortest slice worth starting
         self.max_per_node = max(1, int(max_per_node))
+        self.cancel_grace = float(cancel_grace)   # how long a cancelled job gets to clean up
         self.on_progress = on_progress or (lambda *a, **k: None)
         self._heap: list = []
         self._seq = 0
@@ -244,8 +245,17 @@ class Scheduler:
                 self.done += 1
             if self.budget.expired(0.0) and not pending:
                 break
-        for t in list(pending):
-            t.cancel()
+        if pending:
+            for t in list(pending):
+                t.cancel()
+            # Wait for the cancellations here, where the time they take is visible, rather
+            # than letting them run on after the dossier is printed: a cancelled sweep
+            # holding a subprocess and a connection pool took 28 seconds to unwind, and all
+            # of it landed after the person had already been shown their results.
+            try:
+                await asyncio.wait(list(pending), timeout=self.cancel_grace)
+            except Exception:
+                pass
         return {"done": self.done, "queued": self.queued_total,
                 "left": self.pending(), "gaps": list(self.gaps),
                 "cut": self.cut,
