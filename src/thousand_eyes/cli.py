@@ -110,6 +110,14 @@ async def _run(args, seed: str, seed_type: str) -> int:
     if args.html_path:
         write_html(result, args.html_path)
         _say("  html  -> " + os.path.abspath(args.html_path), "dim")
+    # Final summary line
+    st = result.stats
+    _say("  ─" + "─" * 68, "dim")
+    _say("  scan complete: %ds · %d modules · %d sites · %d findings · %d accounts" % (
+        st.get("elapsed", 0), st.get("modules", 0),
+        st.get("sites_checked", 0), st.get("findings", 0),
+        sum(1 for f in result.findings if f.kind == "account" and f.confidence >= 0.6)),
+        "bold green")
     return 0
 
 
@@ -151,7 +159,7 @@ def main(argv=None) -> int:
     _say("\n  THOUSAND EYES  ·  v19", "bold magenta")
     _say("  " + "─" * 68, "dim")
     _say("  target   : " + _shown + "  (" + seed_type + ")", "bold")
-    _say("  budget   : " + str(int(_budget)) + "s  ·  cascade: depth 3  ·  3000+ platforms", "dim")
+    _say("  budget   : " + str(int(_budget)) + "s  ·  cascade: depth 3  ·  5000+ platforms  ·  73 modules", "dim")
     _say("  " + "─" * 68, "dim")
     _say("")
     try:
