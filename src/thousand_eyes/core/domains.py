@@ -131,6 +131,8 @@ ARM_DOMAIN = {
     "roblox_gaming": "social",
     "telegram_username_search": "social",
     "domain_emails": "work",
+    "linkedin_company": "work",
+    "image_dorks": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -259,6 +261,8 @@ YIELD_PRIOR = {
     "roblox_gaming": 0.65,         # Roblox: profile ID + bio (email mining) + itch.io dev profile
     "telegram_username_search": 0.75,  # Fragment.com TON wallet, TGStat stats, t.me description links
     "domain_emails": 0.85,         # Hunter.io email format + team page scrape + crt.sh SANs
+    "linkedin_company": 0.70,      # LinkedIn company page: size, industry, HQ + Crunchbase description
+    "image_dorks": 0.75,           # Gravatar avatar existence, GitHub/Reddit avatar URLs, reverse image dork links
 }
 
 DEFAULT_PRIOR = 0.35
