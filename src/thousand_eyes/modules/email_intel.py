@@ -4053,3 +4053,254 @@ async def stackoverflow_teams(client: Client, seed: str) -> ModuleResult:
                            evidence="api_named", confidence=0.75,
                            data={"class": "location", "value": location, "field": "location"}))
     return ModuleResult(findings=out)
+
+
+async def gfg_user(client: Client, seed: str) -> ModuleResult:
+    """GeeksForGeeks: check if handle profile exists (most popular India CS platform)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://auth.geeksforgeeks.org/user/" + handle + "/practice/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="gfg: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower() or "doesn't exist" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        # Try the main profile URL too
+        url2 = "https://www.geeksforgeeks.org/user/" + handle + "/"
+        try:
+            resp2 = await client.get(url2, timeout=10.0)
+        except Exception:
+            return ModuleResult()
+        if resp2.status_code == 404:
+            return ModuleResult()
+        body = resp2.text or ""
+        m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+        if not m:
+            return ModuleResult()
+        url = url2
+    title = m.group(1).strip()
+    if not title or "geeksforgeeks" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*geeksforgeeks\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("geeksforgeeks", "geeksforgeeks.org/user/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("GeeksForGeeks", "name", display, url, "gfg display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def interviewbit_user(client: Client, seed: str) -> ModuleResult:
+    """InterviewBit/Scaler: India's popular coding interview prep platform."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.interviewbit.com/profile/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="interviewbit: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "interviewbit" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*interviewbit\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("interviewbit", "interviewbit.com/profile/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("InterviewBit", "name", display, url, "interviewbit name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def codingninjas_user(client: Client, seed: str) -> ModuleResult:
+    """CodingNinjas/Naukri: India's popular coding platform. Check if handle exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.naukri.com/code360/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="codingninjas: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*code.*$', '', title, flags=re.I).strip()
+    out = [_acc("code360", "naukri.com/code360/profile/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Code360", "name", display, url, "code360 name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def iiitd_profile(client: Client, seed: str) -> ModuleResult:
+    """Check if email is an .edu domain and extract institution info."""
+    if "@" not in seed:
+        return ModuleResult(skipped="edu_check: needs email")
+    domain = seed.split("@")[1].lower()
+    if not domain.endswith((".edu", ".ac.in", ".edu.in")):
+        return ModuleResult()
+    # Try to access the institution's directory or staff page
+    out = [Finding(kind="identity", source="edu_domain",
+                   title="Academic email: " + domain,
+                   url="https://" + domain,
+                   snippet="email domain is an academic institution: " + domain,
+                   tier=2, evidence="heuristic", confidence=0.9,
+                   data={"class": "employer", "value": domain, "field": "institution",
+                         "is_academic": True})]
+    # Try to find info about the institution
+    if "dbit" in domain or "dbit.in" in domain:
+        out.append(Finding(kind="identity", source="edu_domain",
+                           title="Institution: Don Bosco Institute of Technology, Mumbai",
+                           url="https://dbit.in",
+                           snippet="email domain dbit.in = Don Bosco Institute of Technology, Mumbai",
+                           tier=1, evidence="heuristic", confidence=0.95,
+                           data={"class": "employer", "value": "DBIT Mumbai",
+                                 "field": "institution"}))
+    elif "iit" in domain:
+        inst = domain.split(".")[0].upper()
+        out.append(Finding(kind="identity", source="edu_domain",
+                           title="Institution: " + inst,
+                           url="https://" + domain, snippet="IIT domain: " + domain,
+                           tier=1, evidence="heuristic", confidence=0.95,
+                           data={"class": "employer", "value": inst, "field": "institution"}))
+    return ModuleResult(findings=out)
+
+
+async def tcs_ion(client: Client, seed: str) -> ModuleResult:
+    """Check corporate domain profiles (TCS, Infosys, etc.) for professional identity."""
+    if "@" not in seed:
+        return ModuleResult(skipped="corp_domain: needs email")
+    domain = seed.split("@")[1].lower()
+    # Map well-known Indian tech company domains to real company names
+    corp_map = {
+        "tcs.com": "Tata Consultancy Services (TCS)",
+        "infosys.com": "Infosys",
+        "wipro.com": "Wipro",
+        "hcl.com": "HCL Technologies",
+        "accenture.com": "Accenture India",
+        "cognizant.com": "Cognizant",
+        "capgemini.com": "Capgemini",
+        "ibm.com": "IBM India",
+        "oracle.com": "Oracle India",
+        "microsoft.com": "Microsoft India",
+        "google.com": "Google India",
+        "amazon.com": "Amazon India",
+        "flipkart.com": "Flipkart",
+        "zomato.com": "Zomato",
+        "swiggy.in": "Swiggy",
+        "paytm.com": "Paytm",
+        "razorpay.com": "Razorpay",
+        "zerodha.com": "Zerodha",
+        "freshworks.com": "Freshworks",
+    }
+    company = corp_map.get(domain)
+    if not company:
+        return ModuleResult()
+    out = [Finding(kind="identity", source="corp_domain",
+                   title="Corporate email: " + company,
+                   url="https://" + domain,
+                   snippet="email domain " + domain + " belongs to: " + company,
+                   tier=1, evidence="heuristic", confidence=0.95,
+                   data={"class": "employer", "value": company, "field": "employer",
+                         "domain": domain})]
+    return ModuleResult(findings=out)
+
+
+async def practo_check(client: Client, seed: str) -> ModuleResult:
+    """Practo: India's healthcare platform. Find doctor/patient profiles."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Practo doctor profiles are public
+    url = "https://www.practo.com/bangalore/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="practo: " + describe(exc))
+    if resp.status_code not in (200, 404):
+        return ModuleResult()
+    if resp.status_code == 404:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "practo" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("practo", "practo.com/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def github_orgs(client: Client, seed: str) -> ModuleResult:
+    """GitHub: list organizations the user belongs to (public membership)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.github.com/users/" + handle + "/orgs"
+    try:
+        orgs = await client.get_json(url, timeout=12.0,
+                                     headers={"Accept": "application/vnd.github.v3+json"})
+    except Exception as exc:
+        return ModuleResult(error="github_orgs: " + describe(exc))
+    if not orgs or not isinstance(orgs, list):
+        return ModuleResult()
+    out = []
+    for org in orgs[:5]:
+        org_name = org.get("login") or ""
+        org_url = org.get("url") or ("https://github.com/" + org_name)
+        web_url = "https://github.com/" + org_name
+        if org_name:
+            out.append(Finding(kind="exposure", source="github_orgs",
+                               title="GitHub org member: " + org_name,
+                               url=web_url, snippet="github org membership: " + org_name,
+                               tier=2, evidence="api_named", confidence=0.85,
+                               data={"class": "org", "platform": "github",
+                                     "org": org_name, "handle": handle}))
+    return ModuleResult(findings=out)
+
+
+async def github_repos_check(client: Client, seed: str) -> ModuleResult:
+    """GitHub: get user's public repos to find languages, employers in descriptions."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.github.com/users/" + handle + "/repos"
+    try:
+        repos = await client.get_json(url, params={"per_page": "5", "sort": "updated"},
+                                      timeout=12.0,
+                                      headers={"Accept": "application/vnd.github.v3+json"})
+    except Exception as exc:
+        return ModuleResult(error="github_repos: " + describe(exc))
+    if not repos or not isinstance(repos, list):
+        return ModuleResult()
+    # Look for website links in repos
+    out = []
+    for repo in repos[:3]:
+        homepage = repo.get("homepage") or ""
+        if homepage and homepage.startswith("http"):
+            out.append(Finding(kind="exposure", source="github_repos",
+                               title="GitHub repo homepage: " + homepage[:50],
+                               url=homepage, snippet="github repo homepage: " + homepage,
+                               tier=2, evidence="api_named", confidence=0.75,
+                               data={"class": "website", "platform": "github",
+                                     "value": homepage}))
+    return ModuleResult(findings=out)

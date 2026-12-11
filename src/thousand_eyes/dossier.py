@@ -42,7 +42,8 @@ NETWORK = {
     "tryhackme", "hackthebox", "exercism", "scaler", "unstop",
     "coursera", "udemy", "notion", "gitlab", "gitlab_api",
     "dockerhub", "dockerhub_api", "npm_profile", "gitbook",
-    "hashnode", "hashnode_v2", "hashnode_gql",
+    "hashnode", "hashnode_v2", "hashnode_gql", "geeksforgeeks",
+    "interviewbit", "code360", "atcoder", "stackoverflow_v2",
 }
 GAMING = {
     "steam", "steam_vanity", "xbox", "playstation", "nintendo", "battlenet",
