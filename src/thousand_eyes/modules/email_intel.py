@@ -351,6 +351,62 @@ async def pastebin_user(client: Client, seed: str) -> ModuleResult:
     return ModuleResult()
 
 
+async def github_search_email(client: Client, seed: str) -> ModuleResult:
+    """GitHub: search for public commits/code using the email address."""
+    if "@" not in seed:
+        return ModuleResult(skipped="github_search: needs email seed")
+    # GitHub search API is keyless for anonymous use (60 req/hr)
+    url = "https://api.github.com/search/commits"
+    out = []
+    try:
+        resp = await client.get(url, params={"q": "author-email:" + seed, "per_page": "5"},
+                                headers={"Accept": "application/vnd.github.cloak-preview+json"},
+                                timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="github_search: " + describe(exc))
+    if resp.status_code == 200:
+        try:
+            d = resp.json()
+        except Exception:
+            d = {}
+        items = d.get("items") or []
+        for item in items[:3]:
+            commit = (item.get("commit") or {})
+            author = commit.get("author") or {}
+            name = author.get("name") or ""
+            html_url = item.get("html_url") or ""
+            repo = (item.get("repository") or {}).get("full_name") or ""
+            if html_url:
+                out.append(Finding(kind="exposure", source="github_search",
+                    title="GitHub commit by " + (name or seed) + " in " + repo,
+                    url=html_url, snippet="github commit author email matches seed",
+                    tier=2, evidence="body_named", confidence=0.8,
+                    data={"class": "name", "value": name, "platform": "github",
+                          "repo": repo}))
+    # Also search code (less reliable but covers more)
+    if not out:
+        try:
+            resp2 = await client.get("https://api.github.com/search/code",
+                                     params={"q": '"' + seed + '"', "per_page": "3"},
+                                     headers={"Accept": "application/vnd.github+json"},
+                                     timeout=12.0)
+            if resp2.status_code == 200:
+                d2 = resp2.json()
+                for item in (d2.get("items") or [])[:2]:
+                    html_url = item.get("html_url") or ""
+                    name2 = item.get("name") or ""
+                    repo2 = (item.get("repository") or {}).get("full_name") or ""
+                    if html_url:
+                        out.append(Finding(kind="exposure", source="github_code_search",
+                            title="GitHub code mention: " + name2 + " (" + repo2 + ")",
+                            url=html_url, snippet="email found in public GitHub code",
+                            tier=3, evidence="handle_only", confidence=0.5,
+                            data={"class": "exposure", "platform": "github", "repo": repo2}))
+        except Exception:
+            pass
+    return ModuleResult(findings=out)
+
+
 async def roblox_user(client: Client, seed: str) -> ModuleResult:
     """Roblox: check username via public API."""
     handle = seed.split("@")[0] if "@" in seed else seed

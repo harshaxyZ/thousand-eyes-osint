@@ -39,7 +39,7 @@ def _load():
         cashapp_user, tiktok_user, pinterest_user, handle_metadata,
         linktree_user, beacons_user, instagram_user, youtube_user,
         snapchat_user, discord_lookup, twitter_user,
-        reddit_user, tumblr_user,
+        reddit_user, tumblr_user, github_search_email,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -67,6 +67,7 @@ def _load():
         ModuleSpec("twitter_direct", ("email", "handle"), twitter_user, "account"),
         ModuleSpec("reddit_direct", ("email", "handle"), reddit_user, "account"),
         ModuleSpec("tumblr_direct", ("email", "handle"), tumblr_user, "account"),
+        ModuleSpec("github_commits", ("email",), github_search_email, "exposure"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
