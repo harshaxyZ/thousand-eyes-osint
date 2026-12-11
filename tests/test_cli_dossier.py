@@ -54,17 +54,22 @@ def test_a_bare_address_takes_the_dossier_path(monkeypatch, capsys):
 
 
 def test_the_interface_and_the_command_ask_for_the_same_run(monkeypatch):
-    """Both paths must call pipeline.run_email with the same arguments."""
+    """Both paths must call the SAME engine with the same arguments.
+
+    The interface used to run the old pipeline while the command ran the graph engine, so
+    every improvement in the new engine was invisible at the one door most people use.
+    """
+    from thousand_eyes.core import run as core_run
     from thousand_eyes.tui import runner
 
     calls = []
 
-    async def fake_run_email(email, budget=90.0, deep=False, emit=None, on_progress=None,
-                             include_adult=False):
-        calls.append(("run_email", email, budget))
+    async def fake_investigate(email, budget=120.0, deep=False, emit=None, on_progress=None,
+                               include_adult=False):
+        calls.append(("investigate", email, budget))
         return _fake_dossier()
 
-    monkeypatch.setattr(pipeline, "run_email", fake_run_email)
+    monkeypatch.setattr(core_run, "investigate", fake_investigate)
 
     class P:
         current = ""
@@ -78,9 +83,9 @@ def test_the_interface_and_the_command_ask_for_the_same_run(monkeypatch):
 
     asyncio.run(runner.resolve("asha@example.com", P()))
 
-    args = SimpleNamespace(engine="classic", budget=None, quick=False, deep=False, dossier=False,
+    args = SimpleNamespace(engine="v2", budget=None, quick=False, deep=False, dossier=False,
                            save_dir="", json_path="", include_adult=False)
     asyncio.run(cli._run(args, "asha@example.com", "email"))
 
-    assert calls == [("run_email", "asha@example.com", 120.0),
-                     ("run_email", "asha@example.com", 120.0)]
+    assert calls == [("investigate", "asha@example.com", 120.0),
+                     ("investigate", "asha@example.com", 120.0)]

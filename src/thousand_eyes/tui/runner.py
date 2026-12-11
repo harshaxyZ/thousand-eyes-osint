@@ -6,9 +6,14 @@ built - and renders whatever comes back. That keeps the renderer unable to
 invent a fact, and it means the interface keeps working when the pipeline moves.
 
 Resolution order, first that exists wins:
-  1. `thousand_eyes.pipeline.run_email` - the intended entry point.
-  2. the engine plus its proof ledger - works today, used while (1) lands.
-  3. the sample dossier - only when explicitly asked for, for demos and tests.
+  1. `thousand_eyes.core.run.investigate` - the same engine the command line runs, and the
+     same Dossier object. One engine, one renderer: the interface used to run the old
+     pipeline, so every improvement in the new engine was invisible at the one door most
+     people walk through.
+  2. `thousand_eyes.pipeline.run_email` - the classic engine, kept behind an explicit
+     engine="classic" flag for comparison, never as a silent third path.
+  3. the engine plus its proof ledger - only when neither of the above exists.
+  4. the sample dossier - only when explicitly asked for, for demos and tests.
 If none of them can produce a dossier the interface says so in one calm line
 rather than rendering an empty report, because an empty report reads as
 "we looked and there is nothing", which would be a lie.
@@ -205,6 +210,15 @@ def _call_with_progress(fn, seed: str, on_tick, budget=None):
         params = inspect.signature(fn).parameters
     except (TypeError, ValueError):
         params = {}
+    # The engine calls its progress hook with (arm, state, node); the interface's own hook
+    # takes nothing. Adapting here keeps the engine's signature honest instead of forcing
+    # the interface to know how the engine reports progress.
+    hook = on_tick
+    try:
+        if not inspect.signature(on_tick).parameters:
+            hook = lambda *a, **k: on_tick()
+    except (TypeError, ValueError):
+        pass
     extra = {}
     if budget and "budget" in params:
         # The interface's budget knob has to reach the run, or the interface silently runs
@@ -212,7 +226,7 @@ def _call_with_progress(fn, seed: str, on_tick, budget=None):
         extra["budget"] = float(budget)
     for name in ("on_progress", "progress", "on_event", "callback"):
         if name in params:
-            return fn(seed, **{name: on_tick, **extra})
+            return fn(seed, **{name: hook, **extra})
     return fn(seed, **extra)
 
 
@@ -284,13 +298,21 @@ async def run_engine(seed: str, progress: Progress, budget: float = 120.0) -> "o
     raise NotWired("the scan finished but produced no dossier")
 
 
-async def run_pipeline(seed: str, progress: Progress, budget: float = 120.0):
-    """Pipeline path: the intended entry point, used the moment it exists."""
-    from .. import pipeline  # noqa: F401  (import guarded by the caller)
+async def run_pipeline(seed: str, progress: Progress, budget: float = 120.0,
+                       engine: str = "v2"):
+    """The run the interface makes: the same one the command line makes.
 
-    fn = getattr(pipeline, "run_email", None)
+    engine="v2" (the default) is core.run.investigate, the graph engine the command line
+    uses. engine="classic" is the old pipeline, kept for comparison only.
+    """
+    fn = None
+    if engine != "classic":
+        from ..core.run import investigate as fn  # noqa: F811
     if fn is None:
-        raise NotWired("pipeline.run_email is not defined")
+        from .. import pipeline  # noqa: F401  (import guarded by the caller)
+        fn = getattr(pipeline, "run_email", None)
+    if fn is None:
+        raise NotWired("neither core.run.investigate nor pipeline.run_email is available")
 
     def on_tick():
         progress.current = progress.current or "working"
@@ -304,14 +326,21 @@ async def run_pipeline(seed: str, progress: Progress, budget: float = 120.0):
 
 
 def resolve(seed: str, progress: Progress, *, sample: bool = False,
-            budget: float = 120.0):
+            budget: float = 120.0, engine: str = "v2"):
     """The coroutine the interface should await for this run."""
     if sample:
         return run_sample(seed, progress, thin=("long" if sample == "long" else bool(sample == "thin")))
+    try:
+        from ..core.run import investigate  # noqa: F401
+        have_v2 = True
+    except Exception:
+        have_v2 = False
+    if engine != "classic" and have_v2:
+        return run_pipeline(seed, progress, budget=budget, engine="v2")
     try:
         from .. import pipeline  # noqa: F401
     except Exception:
         pipeline = None
     if pipeline is not None and getattr(pipeline, "run_email", None) is not None:
-        return run_pipeline(seed, progress, budget=budget)
+        return run_pipeline(seed, progress, budget=budget, engine="classic")
     return run_engine(seed, progress, budget=budget)

@@ -212,11 +212,12 @@ def read_seed(console, caps) -> str:
 
 
 def run(seed: str | None = None, *, caps=None, runner=None, sample: bool = False,
-        budget: float = 120.0, show_progress: bool = True) -> int:
+        budget: float = 120.0, engine: str = "v2", show_progress: bool = True) -> int:
     """Open the interface. Returns a process exit status."""
     caps = caps or theme.detect()
     console = _console(caps)
-    runner = runner or (lambda s, p: resolve(s, p, sample=sample, budget=budget))
+    runner = runner or (lambda s, p: resolve(s, p, sample=sample, budget=budget,
+                                             engine=engine))
 
     try:
         typed = seed is None

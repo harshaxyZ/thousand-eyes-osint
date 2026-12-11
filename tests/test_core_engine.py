@@ -660,3 +660,19 @@ def test_the_cli_leaves_without_waiting_for_abandoned_lookups(monkeypatch):
     with pytest.raises(_Stop):
         cli._run_and_exit(work())
     assert seen["code"] == 7
+
+
+def test_the_interface_hook_survives_the_engines_progress_calls():
+    """The engine reports progress as (arm, state, node); the interface's hook takes none.
+    Found by running the interface's own path: it raised TypeError on the first job."""
+    from thousand_eyes.tui.runner import _call_with_progress
+
+    seen = []
+
+    async def fn(email, on_progress=None, budget=None):
+        on_progress("arm", "start", "node")
+        return ("ok", email, budget)
+
+    got = asyncio.run(_call_with_progress(fn, "a@b.com", lambda: seen.append(1), 120.0))
+    assert got == ("ok", "a@b.com", 120.0)
+    assert seen == [1]
