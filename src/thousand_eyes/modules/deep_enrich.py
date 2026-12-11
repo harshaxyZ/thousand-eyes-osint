@@ -220,3 +220,115 @@ async def spotify_public(client: Client, seed: str) -> ModuleResult:
         ))
 
     return ModuleResult(findings=findings)
+
+
+async def github_orgs(client: Client, seed: str) -> ModuleResult:
+    """GitHub organisation memberships — gold for identifying employer/team.
+
+    Hacker use: confirms employer, finds colleagues on the same org, spots
+    private repos the person contributes to through commit email leakage.
+    """
+    handle = seed.strip().lstrip("@")
+    if not handle:
+        return ModuleResult(skipped="github_orgs: no handle")
+
+    url = "https://api.github.com/users/" + handle + "/orgs"
+    try:
+        data = await client.get_json(url, headers={
+            "Accept": "application/vnd.github.v3+json",
+            "User-Agent": "thousand-eyes/1.0 osint-self-audit",
+        }, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="github_orgs: " + describe(exc))
+
+    if not isinstance(data, list):
+        return ModuleResult()
+
+    findings = []
+    for org in data[:20]:  # max 20 orgs shown publicly
+        org_name = org.get("login", "")
+        if not org_name:
+            continue
+        org_url = "https://github.com/" + org_name
+        description = org.get("description") or ""
+        findings.append(Finding(
+            kind="signal", source="github_orgs",
+            title="GitHub org membership: " + org_name,
+            url=org_url,
+            snippet="github orgs: " + org_name + (" — " + description[:80] if description else ""),
+            evidence="profile_page", tier=2,
+            data={"class": "record", "value": org_name, "org_url": org_url}
+        ))
+
+    return ModuleResult(findings=findings)
+
+
+async def github_repos_stats(client: Client, seed: str) -> ModuleResult:
+    """GitHub public repos: languages, stars, topics — reveals tech stack.
+
+    Hacker use: maps the target's skills, employer (via org repos), and
+    sometimes leaks work email via commit signatures.
+    """
+    handle = seed.strip().lstrip("@")
+    if not handle:
+        return ModuleResult(skipped="github_repos_stats: no handle")
+
+    url = ("https://api.github.com/users/" + handle +
+           "/repos?sort=pushed&per_page=30&type=owner")
+    try:
+        repos = await client.get_json(url, headers={
+            "Accept": "application/vnd.github.v3+json",
+            "User-Agent": "thousand-eyes/1.0 osint-self-audit",
+        }, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="github_repos_stats: " + describe(exc))
+
+    if not isinstance(repos, list) or not repos:
+        return ModuleResult()
+
+    from collections import Counter
+    lang_counter: Counter = Counter()
+    total_stars = 0
+    all_topics: list[str] = []
+
+    for r in repos:
+        lang = r.get("language")
+        if lang:
+            lang_counter[lang] += 1
+        total_stars += r.get("stargazers_count", 0)
+        all_topics.extend(r.get("topics", []))
+
+    findings = []
+    base = "https://github.com/" + handle
+
+    if lang_counter:
+        top_langs = ", ".join(l for l, _ in lang_counter.most_common(5))
+        findings.append(Finding(
+            kind="signal", source="github_repos_stats",
+            title="GitHub top languages: " + top_langs,
+            url=base,
+            snippet="language distribution: " + str(dict(lang_counter.most_common(5))),
+            tier=2, data={"class": "metric", "value": top_langs}
+        ))
+
+    if total_stars:
+        findings.append(Finding(
+            kind="signal", source="github_repos_stats",
+            title="GitHub total stars: " + str(total_stars),
+            url=base,
+            snippet="total_stars=" + str(total_stars),
+            tier=3, data={"class": "metric"}
+        ))
+
+    if all_topics:
+        top_topics = ", ".join(Counter(all_topics).most_common(5)[i][0]
+                               for i in range(min(5, len(all_topics))))
+        findings.append(Finding(
+            kind="signal", source="github_repos_stats",
+            title="GitHub repo topics: " + top_topics,
+            url=base,
+            snippet="topics: " + top_topics,
+            tier=3, data={"class": "metric", "value": top_topics}
+        ))
+
+    return ModuleResult(findings=findings)

@@ -41,7 +41,10 @@ def _load():
     )
     from .modules.holehe_arm import holehe
     from .modules.social_analyzer_arm import social_analyzer_sweep
-    from .modules.deep_enrich import linkedin_public, reddit_deep, spotify_public
+    from .modules.deep_enrich import (
+        linkedin_public, reddit_deep, spotify_public,
+        github_orgs, github_repos_stats,
+    )
     from .modules.maigret_sweep import maigret_sweep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -50,6 +53,8 @@ def _load():
         ModuleSpec("linkedin_deep", ("handle",), linkedin_public, "account", weight=5),
         ModuleSpec("reddit_deep", ("handle",), reddit_deep, "account", weight=5),
         ModuleSpec("spotify_deep", ("handle",), spotify_public, "account", weight=5),
+        ModuleSpec("github_orgs", ("handle",), github_orgs, "signal", weight=2),
+        ModuleSpec("github_repos_stats", ("handle",), github_repos_stats, "signal", weight=2),
         ModuleSpec("emailrep", ("email",), emailrep, "identity", weight=2),
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),
