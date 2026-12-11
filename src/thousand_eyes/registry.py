@@ -72,7 +72,8 @@ def _load():
         discord_server_check, twitter_intent_v3, github_full_profile,
         leetcode_graphql, codechef_api, hackerrank_api, slideshare_user,
         academia_edu, researchgate_user, stackoverflow_careers,
-        twitter_analytics, google_scholar,
+        twitter_analytics, google_scholar, pinterest_api, youtube_official,
+        instagram_scrape, xhs_user, twitter_bearer_check,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -230,6 +231,11 @@ def _load():
         ModuleSpec("stackoverflow_story", ("email", "handle"), stackoverflow_careers, "account"),
         ModuleSpec("twitter_socialblade", ("email", "handle"), twitter_analytics, "account"),
         ModuleSpec("google_scholar", ("email",), google_scholar, "exposure"),
+        ModuleSpec("pinterest_v2", ("email", "handle"), pinterest_api, "account"),
+        ModuleSpec("youtube_c", ("email", "handle"), youtube_official, "account"),
+        ModuleSpec("instagram_v2", ("email", "handle"), instagram_scrape, "account"),
+        ModuleSpec("xiaohongshu", ("email", "handle"), xhs_user, "account"),
+        ModuleSpec("twitter_v4", ("email", "handle"), twitter_bearer_check, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

@@ -4787,3 +4787,179 @@ async def google_scholar(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="body_named", confidence=0.65,
                            data={"class": "academic", "result_count": count}))
     return ModuleResult(findings=out)
+
+
+async def pinterest_api(client: Client, seed: str) -> ModuleResult:
+    """Pinterest: check profile via public page parse."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.pinterest.com/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="pinterest_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "pinterest" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*pinterest\s*.*$', '', title, flags=re.I).strip()
+    # Try follower count
+    follower_m = re.search(r'"followerCount"\s*:\s*(\d+)', body)
+    followers = follower_m.group(1) if follower_m else ""
+    out = [_acc("pinterest_v2", "pinterest.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Pinterest", "name", display, url, "pinterest display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def youtube_official(client: Client, seed: str) -> ModuleResult:
+    """YouTube: direct youtube.com/c/<handle> format check."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.youtube.com/c/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="youtube_c: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "youtube" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*youtube\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("youtube_c", "youtube.com/c/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("YouTube", "name", display, url, "youtube/c display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def instagram_scrape(client: Client, seed: str) -> ModuleResult:
+    """Instagram: enhanced scrape via ?__a=1 JSON endpoint."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try the JSON endpoint (sometimes available without auth for public profiles)
+    url = "https://www.instagram.com/" + handle + "/?__a=1&__d=dis"
+    try:
+        resp = await client.get(url, timeout=10.0,
+                                headers={"X-IG-App-ID": "936619743392459"})
+    except Exception as exc:
+        return ModuleResult(error="instagram_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    try:
+        d = resp.json() if resp.status_code == 200 else {}
+    except Exception:
+        d = {}
+    if d:
+        user = d.get("graphql", {}).get("user") or d.get("data", {}).get("user") or {}
+        display = user.get("full_name") or ""
+        bio = str(user.get("biography") or "")[:100]
+        followers = user.get("edge_followed_by", {}).get("count") or 0
+        is_private = user.get("is_private") or False
+        profile_url = "https://www.instagram.com/" + handle + "/"
+        out = [_acc("instagram_v2", "instagram.com/" + handle, profile_url,
+                    "instagram json: followers=" + str(followers), handle)]
+        if display:
+            out.append(_id("Instagram", "name", display, profile_url,
+                           "instagram full name: " + display))
+        if bio and len(bio) > 5 and not is_private:
+            out.append(Finding(kind="exposure", source="instagram_v2", title="Instagram bio",
+                               url=profile_url, snippet="bio=" + bio, tier=2,
+                               evidence="api_named", confidence=0.75,
+                               data={"class": "bio", "value": bio}))
+        return ModuleResult(findings=out)
+    # Fallback to OG scrape
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "instagram" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("instagram_v2", "instagram.com/" + handle,
+                "https://www.instagram.com/" + handle + "/",
+                "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def xhs_user(client: Client, seed: str) -> ModuleResult:
+    """Xiaohongshu (Little Red Book): popular among Chinese diaspora and India students."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.xiaohongshu.com/user/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="xhs: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "user not found" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("xiaohongshu", "xiaohongshu.com/user/profile/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def twitter_bearer_check(client: Client, seed: str) -> ModuleResult:
+    """Twitter/X: fourth check via syndication endpoint (most reliable no-auth)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Twitter syndication API - no auth needed for public profiles
+    url = "https://syndication.twitter.com/srv/timeline-profile/screen-name/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="twitter_v4: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:200].lower():
+        return ModuleResult()
+    # Look for display name in the response
+    name_m = re.search(r'"name"\s*:\s*"([^"]+)"', body)
+    desc_m = re.search(r'"description"\s*:\s*"([^"]+)"', body)
+    if not name_m:
+        return ModuleResult()
+    display = name_m.group(1)
+    bio = desc_m.group(1)[:100] if desc_m else ""
+    # Unescape unicode
+    try:
+        import codecs
+        display = codecs.decode(display, 'unicode_escape')
+    except Exception:
+        pass
+    out = [_acc("twitter_v4", "twitter.com/" + handle,
+                "https://twitter.com/" + handle,
+                "twitter syndication: name=" + display[:40], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Twitter/X", "name", display, "https://twitter.com/" + handle,
+                       "twitter syndication name: " + display))
+    if bio and len(bio) > 5:
+        out.append(Finding(kind="exposure", source="twitter_v4", title="Twitter bio",
+                           url="https://twitter.com/" + handle, snippet="bio=" + bio,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "bio", "value": bio, "platform": "twitter"}))
+    return ModuleResult(findings=out)
