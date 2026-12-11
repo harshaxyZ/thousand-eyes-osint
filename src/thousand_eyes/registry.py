@@ -150,6 +150,9 @@ def _load():
     from .modules.dns_history import dns_history
     from .modules.social_follower_intel import social_follower_intel
     from .modules.phone_intel import phone_intel
+    from .modules.substack_ghost import substack_ghost
+    from .modules.replit_codepen import replit_codepen
+    from .modules.artstation_deviantart import artstation_deviantart
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -290,6 +293,9 @@ def _load():
         ModuleSpec("dns_history", ("domain",), dns_history, "signal", weight=2),
         ModuleSpec("social_follower_intel", ("handle",), social_follower_intel, "signal", weight=2),
         ModuleSpec("phone_intel", ("phone",), phone_intel, "identity", weight=1),
+        ModuleSpec("substack_ghost", ("handle",), substack_ghost, "account", weight=2),
+        ModuleSpec("replit_codepen", ("handle",), replit_codepen, "account", weight=2),
+        ModuleSpec("artstation_deviantart", ("handle",), artstation_deviantart, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

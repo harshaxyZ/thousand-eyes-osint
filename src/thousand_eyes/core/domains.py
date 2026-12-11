@@ -139,6 +139,9 @@ ARM_DOMAIN = {
     "dns_history": "personal",
     "social_follower_intel": "social",
     "phone_intel": "personal",
+    "substack_ghost": "social",
+    "replit_codepen": "work",
+    "artstation_deviantart": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -275,6 +278,9 @@ YIELD_PRIOR = {
     "dns_history": 0.80,           # DNS A/NS records + IP geolocation + hosting provider + subdomains
     "social_follower_intel": 0.80, # GitHub following list (orgs=employer pivot), Twitter follower count
     "phone_intel": 0.85,           # Phone carrier lookup, country/region, area code city (passive only)
+    "substack_ghost": 0.75,        # Substack public profile API + newsletter + Hashnode GraphQL
+    "replit_codepen": 0.70,        # Replit (fullName, org, school, Twitter, GitHub) + CodePen + Glitch
+    "artstation_deviantart": 0.80, # ArtStation quick.json (name, headline, employer!), DeviantArt
 }
 
 DEFAULT_PRIOR = 0.35
