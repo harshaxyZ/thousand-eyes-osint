@@ -58,6 +58,7 @@ ARM_DOMAIN = {
     "github_extended": "social",
     "avatar_search": "social",
     "stackoverflow_deep": "social",
+    "medium_deep": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -113,6 +114,7 @@ YIELD_PRIOR = {
     "github_extended": 0.80,  # GitHub: SSH/GPG keys, events timeline, timezone, sensitive gists
     "avatar_search": 0.65,    # avatar reverse image: TinEye, Google, Yandex, extract numeric IDs
     "stackoverflow_deep": 0.65,  # Stack Overflow: profile, top 20 answer tags, LLM bio analysis
+    "medium_deep": 0.50,         # Medium: articles, bio, Twitter link, LLM bio analysis
 }
 
 DEFAULT_PRIOR = 0.35
