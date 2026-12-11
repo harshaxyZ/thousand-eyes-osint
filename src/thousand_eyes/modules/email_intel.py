@@ -5152,3 +5152,187 @@ async def stackexchange_network(client: Client, seed: str) -> ModuleResult:
             out.append(_id("StackExchange", "location", location, profile_url,
                            "se location: " + location))
     return ModuleResult(findings=out)
+
+
+async def telegram_username(client: Client, seed: str) -> ModuleResult:
+    """Telegram: check @username via t.me page (enhanced scrape)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://t.me/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="telegram_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "tgme_page_title" not in body:
+        return ModuleResult()
+    # Extract display name
+    name_m = re.search(r'<div class="tgme_page_title"[^>]*><span[^>]*>([^<]+)</span>', body)
+    desc_m = re.search(r'<div class="tgme_page_description"[^>]*>([^<]{5,200})</div>', body)
+    if not name_m:
+        return ModuleResult()
+    display = name_m.group(1).strip()
+    desc = desc_m.group(1).strip()[:100] if desc_m else ""
+    profile_url = "https://t.me/" + handle
+    out = [_acc("telegram_v2", "t.me/" + handle, profile_url,
+                "telegram: name=" + display[:40], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Telegram", "name", display, profile_url,
+                       "telegram display: " + display))
+    if desc and len(desc) > 5:
+        out.append(Finding(kind="exposure", source="telegram_v2", title="Telegram bio",
+                           url=profile_url, snippet="bio=" + desc,
+                           tier=2, evidence="page_named", confidence=0.8,
+                           data={"class": "bio", "value": desc, "platform": "telegram"}))
+    return ModuleResult(findings=out)
+
+
+async def github_email_search(client: Client, seed: str) -> ModuleResult:
+    """GitHub: search for email in commit history via GitHub search API (no auth)."""
+    if "@" not in seed:
+        return ModuleResult(skipped="github_email: needs email")
+    email = seed
+    url = "https://api.github.com/search/commits"
+    try:
+        data = await client.get_json(url, timeout=12.0,
+                                     params={"q": "author-email:" + email, "per_page": "5"},
+                                     headers={"Accept": "application/vnd.github.cloak-preview+json"})
+    except Exception as exc:
+        return ModuleResult(error="github_email: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    items = data.get("items") or []
+    total = data.get("total_count") or 0
+    if not items or total == 0:
+        return ModuleResult()
+    out = []
+    seen_handles = set()
+    for item in items[:3]:
+        commit_url = item.get("html_url") or ""
+        author = item.get("author") or {}
+        login = author.get("login") or ""
+        commit_data = item.get("commit") or {}
+        author_data = commit_data.get("author") or {}
+        name_from_commit = author_data.get("name") or ""
+        repo = item.get("repository") or {}
+        repo_name = repo.get("full_name") or ""
+        if login and login not in seen_handles:
+            seen_handles.add(login)
+            profile_url = "https://github.com/" + login
+            out.append(_acc("github_email", "github.com/" + login, profile_url,
+                            "github commit: author-email=" + email[:40], login))
+        if name_from_commit and name_from_commit not in [f.data.get("value") for f in out if f.kind == "identity"]:
+            out.append(_id("GitHub", "name", name_from_commit, commit_url,
+                           "git commit author name: " + name_from_commit))
+    return ModuleResult(findings=out)
+
+
+async def gravatar_check_all(client: Client, seed: str) -> ModuleResult:
+    """Gravatar: comprehensive check using email hash + profile JSON API."""
+    if "@" not in seed:
+        return ModuleResult(skipped="gravatar_v5: needs email")
+    import hashlib
+    email = seed.strip().lower()
+    digest = hashlib.md5(email.encode()).hexdigest()
+    url = "https://www.gravatar.com/" + digest + ".json"
+    try:
+        data = await client.get_json(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="gravatar_v5: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    entries = data.get("entry") or []
+    if not entries:
+        return ModuleResult()
+    entry = entries[0]
+    display = entry.get("displayName") or entry.get("preferredUsername") or ""
+    profile_url = entry.get("profileUrl") or ("https://gravatar.com/" + digest)
+    name_parts = entry.get("name") or {}
+    formatted_name = name_parts.get("formatted") or name_parts.get("givenName", "") + " " + name_parts.get("familyName", "")
+    formatted_name = formatted_name.strip()
+    location = ""
+    for acct in (entry.get("accounts") or []):
+        pass
+    bio_text = entry.get("aboutMe") or ""
+    out = [_acc("gravatar_v5", "gravatar.com/" + digest, profile_url,
+                "gravatar json: display=" + display[:40], display or digest)]
+    if formatted_name and formatted_name.strip():
+        out.append(_id("Gravatar", "name", formatted_name.strip(), profile_url,
+                       "gravatar formatted name: " + formatted_name.strip()))
+    elif display:
+        out.append(_id("Gravatar", "name", display, profile_url, "gravatar display: " + display))
+    if bio_text and len(bio_text) > 5:
+        out.append(Finding(kind="exposure", source="gravatar_v5", title="Gravatar bio",
+                           url=profile_url, snippet="bio=" + bio_text[:100],
+                           tier=1, evidence="api_named", confidence=0.95,
+                           data={"class": "bio", "value": bio_text[:200]}))
+    return ModuleResult(findings=out)
+
+
+async def npm_registry_email(client: Client, seed: str) -> ModuleResult:
+    """npm registry: search for packages published with this email."""
+    if "@" not in seed:
+        return ModuleResult(skipped="npm_registry: needs email")
+    email = seed
+    url = "https://registry.npmjs.org/-/v1/search"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"text": "author:" + email.split("@")[0],
+                                             "size": "5"})
+    except Exception as exc:
+        return ModuleResult(error="npm_registry: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    objects = data.get("objects") or []
+    if not objects:
+        return ModuleResult()
+    out = []
+    for obj in objects[:3]:
+        pkg = obj.get("package") or {}
+        name = pkg.get("name") or ""
+        version = pkg.get("version") or ""
+        pkg_url = "https://www.npmjs.com/package/" + name
+        author = pkg.get("author") or {}
+        author_name = author.get("name") or ""
+        if not name:
+            continue
+        out.append(Finding(kind="exposure", source="npm_registry",
+                           title="npm package: " + name + "@" + version,
+                           url=pkg_url, snippet="npm publisher: " + name + " v" + version,
+                           tier=2, evidence="api_named", confidence=0.75,
+                           data={"class": "package", "name": name, "version": version}))
+        if author_name:
+            out.append(_id("npm", "name", author_name, pkg_url, "npm author: " + author_name))
+    return ModuleResult(findings=out)
+
+
+async def pypi_registry_email(client: Client, seed: str) -> ModuleResult:
+    """PyPI: search for packages by this author's handle."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://pypi.org/pypi"
+    # Try direct author search via PyPI simple API
+    search_url = "https://pypi.org/search/"
+    try:
+        resp = await client.get(search_url, timeout=10.0,
+                                params={"q": handle})
+    except Exception as exc:
+        return ModuleResult(error="pypi_registry: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Look for package results
+    pkg_m = re.findall(r'href="/project/([^/]+)/"', body)
+    if not pkg_m:
+        return ModuleResult()
+    out = []
+    for pkg in pkg_m[:3]:
+        pkg_url = "https://pypi.org/project/" + pkg + "/"
+        out.append(Finding(kind="exposure", source="pypi_registry",
+                           title="PyPI package: " + pkg,
+                           url=pkg_url, snippet="pypi: package=" + pkg,
+                           tier=2, evidence="page_named", confidence=0.65,
+                           data={"class": "package", "name": pkg}))
+    return ModuleResult(findings=out)
