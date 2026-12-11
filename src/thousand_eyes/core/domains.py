@@ -89,6 +89,8 @@ ARM_DOMAIN = {
     "spotify_artist": "social",
     "pinterest_deep": "social",
     "twitch_deep": "social",
+    "webmention_search": "personal",
+    "github_sponsors": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -175,6 +177,8 @@ YIELD_PRIOR = {
     "spotify_artist": 0.60,       # Last.fm/SoundCloud/Bandcamp: real name, country, music presence
     "pinterest_deep": 0.70,       # Pinterest: full name, bio, website, location, verification status
     "twitch_deep": 0.70,          # Twitch: GQL API → bio, social links, panels, Discord, email
+    "webmention_search": 0.55,    # Web mention: DuckDuckGo infobox, Marginalia, Common Crawl
+    "github_sponsors": 0.65,      # GitHub Sponsors + Open Collective + Ko-fi profiles
 }
 
 DEFAULT_PRIOR = 0.35

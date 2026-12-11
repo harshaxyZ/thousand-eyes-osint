@@ -46,7 +46,7 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "socialscan", "deep_dorks", "data_broker", "github_search", "pypi_npm",
               "news_dorks", "whois_pivot", "gmail_osint", "paste_intel",
               "username_permutation", "breach_timeline", "gravatar_osint",
-              "appstore_lookup", "crt_email"]
+              "appstore_lookup", "crt_email", "webmention_search"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -65,12 +65,13 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "cms_author", "leetcode_profile", "gaming_deep",
                "telegram_channel", "wayback_email",
                "youtube_deep", "instagram_osint", "tiktok_deep",
-               "linkedin_public", "spotify_artist", "pinterest_deep", "twitch_deep"]
+               "linkedin_public", "spotify_artist", "pinterest_deep", "twitch_deep",
+               "github_sponsors"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
              "whois_pivot", "username_permutation", "corporate_intel", "academic_search",
-             "appstore_lookup", "email_pattern_gen"]
+             "appstore_lookup", "email_pattern_gen", "webmention_search"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
