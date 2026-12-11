@@ -23,6 +23,7 @@ SOCIAL = {
     "flickr_direct", "vk", "ok.ru", "telegram", "whatsapp", "discord",
     "twitch", "twitch_direct", "kick", "youtube", "clubhouse", "truth social",
     "parler", "mewe", "minds", "gab", "linktree", "beacons", "quora", "skype",
+    "sharechat", "koo", "josh",
 }
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",
@@ -35,6 +36,7 @@ NETWORK = {
     "codepen", "codepen_direct", "codesandbox", "xda_forums", "xda",
     "wellfound", "crunchbase", "foursquare", "peerlist", "contra",
     "daily_dev", "chess.com", "chess_com_api", "wikipedia", "wikipedia_user",
+    "sourcehut", "gitea", "lichess", "lichess_api", "medium_api",
 }
 GAMING = {
     "steam", "xbox", "playstation", "nintendo", "battlenet", "epicgames",

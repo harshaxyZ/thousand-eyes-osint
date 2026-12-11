@@ -2314,3 +2314,258 @@ async def wikipedia_user(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="api_named", confidence=0.8,
                            data={"class": "account", "edit_count": edit_count, "registered": reg}))
     return ModuleResult(findings=out)
+
+
+async def sharechat_user(client: Client, seed: str) -> ModuleResult:
+    """ShareChat: Indian social network. Check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://sharechat.com/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="sharechat: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "sharechat" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("sharechat", "sharechat.com/profile/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def koo_user(client: Client, seed: str) -> ModuleResult:
+    """Koo: Indian micro-blogging platform (Twitter alternative). Check if handle exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.kooapp.com/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="koo: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "koo" == title.lower() or len(title) < 3:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*koo\s*$', '', title, flags=re.I).strip()
+    out = [_acc("koo", "kooapp.com/profile/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Koo", "name", display, url, "koo display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def josh_user(client: Client, seed: str) -> ModuleResult:
+    """Josh: Indian short-video platform. Check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://share.myjosh.in/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="josh: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("josh", "share.myjosh.in/profile/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def medium_api(client: Client, seed: str) -> ModuleResult:
+    """Medium: use Medium's public API to get profile data including name."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://medium.com/@" + handle + "?format=json"
+    try:
+        resp = await client.get(url, timeout=12.0,
+                                headers={"Accept": "application/json"})
+    except Exception as exc:
+        return ModuleResult(error="medium_api: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    text = resp.text or ""
+    # Medium JSON has XSSI prefix: ")]}' \n"
+    idx = text.find("{")
+    if idx < 0:
+        return ModuleResult()
+    try:
+        d = __import__("json").loads(text[idx:])
+    except Exception:
+        return ModuleResult()
+    user_ref = (d.get("payload") or {}).get("user") or {}
+    if not user_ref:
+        return ModuleResult()
+    name = user_ref.get("name") or ""
+    username = user_ref.get("username") or handle
+    bio = str(user_ref.get("bio") or "")[:100]
+    profile_url = "https://medium.com/@" + username
+    out = [_acc("medium", "medium.com/@" + username, profile_url,
+                "medium API: username=" + username, username)]
+    if name and name.lower() != username.lower():
+        out.append(_id("Medium", "name", name, profile_url, "medium real name: " + name))
+    if bio:
+        out.append(Finding(kind="exposure", source="medium_api", title="Medium bio: " + bio[:40],
+                           url=profile_url, snippet="bio=" + bio, tier=2, evidence="api_named",
+                           confidence=0.75, data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)
+
+
+async def github_gist(client: Client, seed: str) -> ModuleResult:
+    """GitHub Gist: search public gists by email (finds code snippets referencing email)."""
+    if "@" not in seed:
+        return ModuleResult(skipped="github_gist: needs email")
+    url = "https://gist.github.com/search"
+    try:
+        resp = await client.get(url, params={"q": seed}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="github_gist: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Look for a username associated with gists
+    m = re.search(r'href="/([^"]+/[^"]+)"[^>]*>\s*<img[^>]*class="[^"]*avatar', body, re.I)
+    if not m:
+        return ModuleResult()
+    snippet = "gist search found results for: " + seed
+    gist_url = "https://gist.github.com/search?q=" + quote(seed)
+    out = [Finding(kind="exposure", source="github_gist", title="GitHub Gist: email found in public code",
+                   url=gist_url, snippet=snippet, tier=2, evidence="body_named", confidence=0.75,
+                   data={"class": "code_exposure", "search_email": seed})]
+    return ModuleResult(findings=out)
+
+
+async def pastebin_search(client: Client, seed: str) -> ModuleResult:
+    """Pastebin: search for email in public pastes via Google site-search."""
+    if "@" not in seed:
+        return ModuleResult(skipped="pastebin_search: needs email")
+    # pastes.io is a Pastebin alternative with better public search
+    search_url = "https://pastes.io/search?q=" + quote(seed)
+    try:
+        resp = await client.get(search_url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="pastebin_search: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Check for results
+    if "no results" in body.lower() or "0 results" in body.lower():
+        return ModuleResult()
+    result_m = re.search(r'(\d+)\s+result', body, re.I)
+    count = result_m.group(1) if result_m else "1+"
+    if count == "0":
+        return ModuleResult()
+    out = [Finding(kind="exposure", source="pastebin_search", title="Email in public paste: " + count + " hits",
+                   url=search_url, snippet="email found in public pastes: " + seed + " count=" + count,
+                   tier=1, evidence="body_named", confidence=0.8,
+                   data={"class": "paste_exposure", "hits": count, "search_email": seed})]
+    return ModuleResult(findings=out)
+
+
+async def sourcehut_user(client: Client, seed: str) -> ModuleResult:
+    """SourceHut: open-source code hosting. Check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://sr.ht/~" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="sourcehut: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if "not found" in title.lower() or "sourcehut" == title.lower():
+        return ModuleResult()
+    out = [_acc("sourcehut", "sr.ht/~" + handle, url, "title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def gitea_user(client: Client, seed: str) -> ModuleResult:
+    """Gitea/Codeberg: check if handle exists on Gitea instance."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://codeberg.org/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="gitea: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "codeberg" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*codeberg\s*$', '', title, flags=re.I).strip()
+    out = [_acc("codeberg", "codeberg.org/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Codeberg", "name", display, url, "codeberg display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def lichess_api(client: Client, seed: str) -> ModuleResult:
+    """Lichess: check profile via public Lichess API (returns real name, country, bio)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://lichess.org/api/user/" + handle
+    try:
+        d = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="lichess_api: " + describe(exc))
+    if not d or d.get("error"):
+        return ModuleResult()
+    username = d.get("username") or handle
+    profile = d.get("profile") or {}
+    name_parts = []
+    if profile.get("firstName"):
+        name_parts.append(str(profile["firstName"]))
+    if profile.get("lastName"):
+        name_parts.append(str(profile["lastName"]))
+    real_name = " ".join(name_parts).strip()
+    country = profile.get("country") or ""
+    bio = str(profile.get("bio") or "")[:120]
+    profile_url = "https://lichess.org/@/" + username
+    out = [_acc("lichess", "lichess.org/@/" + username, profile_url,
+                "lichess API: username=" + username, username)]
+    if real_name:
+        out.append(_id("Lichess", "name", real_name, profile_url, "lichess real name: " + real_name))
+    if country:
+        out.append(Finding(kind="identity", source="lichess_api", title="Lichess country: " + country,
+                           url=profile_url, snippet="country=" + country, tier=2,
+                           evidence="api_named", confidence=0.75,
+                           data={"class": "location", "value": country, "field": "country"}))
+    if bio:
+        out.append(Finding(kind="exposure", source="lichess_api", title="Lichess bio",
+                           url=profile_url, snippet="bio=" + bio, tier=2, evidence="api_named",
+                           confidence=0.7, data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)
