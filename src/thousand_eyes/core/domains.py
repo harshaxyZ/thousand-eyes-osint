@@ -47,6 +47,7 @@ ARM_DOMAIN = {
     "data_broker": "biodata",
     "github_search": "work",
     "telegram_deep": "social",
+    "pypi_npm": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -91,6 +92,7 @@ YIELD_PRIOR = {
     "data_broker": 0.65,   # data broker presence check — high value for self-audit
     "github_search": 0.70,  # GitHub code/commit search — email_keyed evidence
     "telegram_deep": 0.55,  # Telegram channel/account deep check + TGStat stats
+    "pypi_npm": 0.50,       # PyPI/npm packages reveal real name, email, homepage
 }
 
 DEFAULT_PRIOR = 0.35
