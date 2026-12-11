@@ -31,6 +31,47 @@ def _say(text: str, style: str = "") -> None:
         print(text)
 
 
+def _extract_handle_from_url(url: str) -> tuple:
+    """(handle, platform) from any profile URL.
+
+    Covers Instagram, Twitter/X, TikTok, Snapchat, Telegram, YouTube, Reddit,
+    GitHub, LinkedIn, Medium, Twitch, Pinterest, and generic URLs.
+    Returns ('', '') when no handle can be extracted.
+    """
+    from urllib.parse import urlsplit
+    try:
+        p = urlsplit(url)
+        host = (p.hostname or "").lower()
+        if host.startswith("www."):
+            host = host[4:]
+        # Use the registered domain name (second-to-last label) as the platform.
+        # e.g. in.pinterest.com → pinterest, twitter.com → twitter
+        parts = host.split(".")
+        platform = parts[-2] if len(parts) >= 2 else parts[0]
+
+        # Path-based handle extraction with platform-aware prefix skipping
+        _SKIP = {"in", "pub", "company", "user", "u", "add", "channel", "c",
+                 "profile", "people", "public", "about", "home"}
+        segs = [s.lstrip("@") for s in p.path.strip("/").split("/")
+                if s and s.lstrip("@").lower() not in _SKIP and s.lstrip("@")]
+
+        # YouTube @handle
+        if "youtube" in host:
+            for s in p.path.strip("/").split("/"):
+                if s.startswith("@"):
+                    return s.lstrip("@"), "youtube"
+
+        handle = segs[0] if segs else ""
+        # Reject handles that look like page names, not usernames
+        if handle.lower() in ("search", "explore", "trending", "login", "signup",
+                               "register", "home", "feed", "notifications", "messages",
+                               "settings", "help", "privacy", "terms", "about"):
+            handle = ""
+        return handle, platform
+    except Exception:
+        return "", ""
+
+
 def detect(seed: str) -> str:
     s = seed.strip()
     import re as _re
@@ -40,7 +81,7 @@ def detect(seed: str) -> str:
     if "@" in s and "." in s.split("@")[-1]:
         return "email"
     if s.startswith("http://") or s.startswith("https://"):
-        return "handle"
+        return "url"
     if s.count(".") == 1 and not s.startswith("."):
         return "domain"
     return "handle"
@@ -102,14 +143,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _run_and_exit(coro) -> int:
-    """Run to completion, then leave without waiting for abandoned name lookups.
-
-    asyncio.run() waits for the default executor before it returns, and a sweep that the
-    budget stops leaves DNS lookups in flight in that executor. Measured on a real address:
-    the dossier was finished at 82.5s and the process did not exit until 96-100s - every
-    second of it after the person had already read their results. That work is abandoned by
-    definition (the run is over), so the CLI flushes and leaves instead of sitting there.
-    """
+    """Run to completion, then leave without waiting for abandoned name lookups."""
     loop = asyncio.new_event_loop()
     try:
         asyncio.set_event_loop(loop)
@@ -127,23 +161,26 @@ def _run_and_exit(coro) -> int:
     os._exit(int(code or 0))
 
 
-async def _run_dossier(args, seed: str, budget: float) -> int:
-    """The dossier path: the same run and the same object the interface renders.
-
-    The scripted command used to take a different road to a different report, so the tool
-    printed an older scan for `thousand-eyes someone@example.com` while the interface
-    printed the dossier. One input, one dossier.
-    """
+async def _run_dossier(args, seed: str, budget: float, seed_type: str = "email") -> int:
+    """The dossier path: the same run and the same object the interface renders."""
     import json as _json
 
     from .dossier_model import render_text, save as save_dossier
-    if getattr(args, "engine", "v2") == "v2":
+    use_v2 = getattr(args, "engine", "v2") == "v2"
+    if use_v2:
         from .core.run import investigate as run_email
     else:
         from .pipeline import run_email
 
-    dossier = await run_email(seed, budget=budget,
-                              include_adult=bool(getattr(args, "include_adult", False)))
+    kwargs = dict(budget=budget, include_adult=bool(getattr(args, "include_adult", False)))
+    if use_v2:
+        kwargs["seed_kind"] = seed_type
+        seed_url = getattr(args, "_seed_url", "")
+        seed_platform = getattr(args, "_seed_platform", "")
+        if seed_url:
+            kwargs["seed_url"] = seed_url
+            kwargs["seed_platform"] = seed_platform
+    dossier = await run_email(seed, **kwargs)
     print(render_text(dossier))
     if getattr(args, "save_dir", None):
         paths = save_dossier(dossier, args.save_dir)
@@ -156,14 +193,12 @@ async def _run_dossier(args, seed: str, budget: float) -> int:
 
 
 async def _run(args, seed: str, seed_type: str) -> int:
-    # An address always takes the dossier path. It used to take the v1 scan path unless a
-    # dossier flag was passed, so `thousand-eyes someone@example.com` and the interactive
-    # interface printed different reports for the same input. One input, one dossier; the
-    # old scan route is no longer reachable for an address at all.
-    if seed_type == "email":
-        # 120s is his number: the whole footprint, dossier on screen by 110.
-        budget = args.budget or (45.0 if args.quick else 240.0 if args.deep else 120.0)
-        return await _run_dossier(args, seed, budget)
+    # All seed types take the dossier path - one input, one structured investigation.
+    use_v2 = getattr(args, "engine", "v2") == "v2"
+    budget = args.budget or (45.0 if args.quick else 300.0 if args.deep
+                             else (120.0 if use_v2 else 90.0))
+    if seed_type in ("email", "url", "handle", "name", "phone", "domain"):
+        return await _run_dossier(args, seed, budget, seed_type=seed_type)
     budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
     eng = Engine(budget=budget, quiet=args.quiet, tor=args.tor, url_log=args.url_log,
                  only=[m.strip() for m in args.only.split(",") if m.strip()] or None,
@@ -219,6 +254,15 @@ def _read_password():
 
 
 def main(argv=None) -> int:
+    # Windows: use SelectorEventLoop for httpx compatibility (ProactorEventLoop has
+    # known TLS issues with some async networking). Suppress the 3.14 deprecation
+    # warning since there's no drop-in replacement that works for asyncio+httpx yet.
+    if sys.platform == "win32":
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
     args = build_parser().parse_args(argv)
     if args.verify:
         from .ledger import verify
@@ -263,6 +307,20 @@ def main(argv=None) -> int:
             return 1
         seed_type = ("name" if args.name else "domain" if args.domain else
                      "phone" if args.phone else "handle" if args.handle else detect(seed))
+        # URL input: extract handle + platform, then investigate as handle.
+        # The scrape_url arm also runs directly on the URL for any additional fields.
+        if seed_type == "url":
+            handle, platform = _extract_handle_from_url(seed)
+            if handle:
+                _say("\n  url detected → " + platform + " profile  handle: " + handle, "bold cyan")
+                # Store original URL so investigate() can seed-confirm the handle
+                args._seed_url = seed
+                args._seed_platform = platform
+                seed = handle
+                seed_type = "handle"
+            else:
+                _say("\n  url detected → scraping directly", "bold cyan")
+                seed_type = "url"
     _shown = "<password redacted>" if seed_type == "password" else seed
     _say("\n  auditing " + _shown + " as " + seed_type + "\n", "bold")
     try:

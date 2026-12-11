@@ -267,6 +267,70 @@ async def pwned_password(client: Client, seed: str) -> ModuleResult:
     return ModuleResult()
 
 
+async def emailrep(client: Client, seed: str) -> ModuleResult:
+    """EmailRep.io - keyless reputation + profile metadata from email address.
+
+    Returns the platforms the address has been seen on, its reputation tier,
+    first/last observed date, and whether credentials have been leaked.
+    No API key required; rate limit is ~10/min from one IP.
+    """
+    if "@" not in seed:
+        return ModuleResult(skipped="emailrep: needs an email")
+    url = "https://emailrep.io/" + seed
+    try:
+        data = await client.get_json(url, headers={"User-Agent": "thousand-eyes/1.0 osint-self-audit"})
+    except Exception as exc:
+        return ModuleResult(error="emailrep: " + describe(exc))
+    if not data or not isinstance(data, dict):
+        return ModuleResult(error="emailrep: empty or non-JSON response")
+    if data.get("status") == "unknown":
+        return ModuleResult()
+    out = []
+    details = data.get("details") or {}
+    profiles = details.get("profiles") or []
+    for p in profiles:
+        plat = str(p).strip()
+        if plat:
+            out.append(Finding(kind="account", source="emailrep",
+                               title=plat + ": registered (emailrep)",
+                               url=url, snippet="emailrep profiles[]=" + plat,
+                               evidence="email_keyed", tier=2,
+                               data={"platform": plat, "class": "account",
+                                     "verified_title": plat,
+                                     "tied_back": True}))
+    # First/last seen as history
+    if details.get("first_seen"):
+        out.append(Finding(kind="exposure", source="emailrep",
+                           title="email first seen " + str(details["first_seen"])[:20],
+                           url=url, snippet="emailrep first_seen=" + str(details["first_seen"]),
+                           tier=2, data={"class": "webmention",
+                                         "value": "email first observed " + str(details["first_seen"])[:20]}))
+    if details.get("last_seen"):
+        out.append(Finding(kind="exposure", source="emailrep",
+                           title="email last seen " + str(details["last_seen"])[:20],
+                           url=url, snippet="emailrep last_seen=" + str(details["last_seen"]),
+                           tier=2, data={"class": "webmention",
+                                         "value": "email last observed " + str(details["last_seen"])[:20]}))
+    # Credentials leaked flag
+    if details.get("credentials_leaked"):
+        out.append(Finding(kind="breach", source="emailrep",
+                           title="Credentials leaked (emailrep)",
+                           url=url, snippet="emailrep credentials_leaked=true",
+                           tier=1, data={"class": "breach", "breach": "emailrep"}))
+    if details.get("data_breach"):
+        out.append(Finding(kind="breach", source="emailrep",
+                           title="Appeared in data breaches (emailrep)",
+                           url=url, snippet="emailrep data_breach=true",
+                           tier=1, data={"class": "breach", "breach": "emailrep-breach"}))
+    # Spam/malicious flag as a signal
+    if data.get("reputation") in ("low", "none"):
+        out.append(Finding(kind="signal", source="emailrep",
+                           title="Low email reputation: " + str(data.get("reputation", "")),
+                           url=url, snippet="emailrep reputation=" + str(data.get("reputation", "")),
+                           tier=2, data={"class": "reputation"}))
+    return ModuleResult(findings=out)
+
+
 async def xposedornot_analytics(client: Client, seed: str) -> ModuleResult:
     """Breach depth: which datasets, which year, which data classes.
 

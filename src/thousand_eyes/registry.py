@@ -22,7 +22,7 @@ class ModuleSpec:
 
 def _load():
     from .modules import (
-        gravatar, pgp_keys, mail_posture, hudson_rock, xposedornot, xposedornot_analytics, leakcheck,
+        emailrep, gravatar, pgp_keys, mail_posture, hudson_rock, xposedornot, xposedornot_analytics, leakcheck,
         pwned_password, crtsh, rdap_domain, github_user, keybase, bluesky,
         mastodon, hackernews, stackexchange, telegram, reddit_arctic,
         ahmia, urlscan, internetdb, hackertarget, wayback, searx, dorks, wikidata, wikipedia, companies_house, sec_fulltext,
@@ -35,8 +35,12 @@ def _load():
         github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks,
         yandex_reverse, naver, ubuntu_keyserver, bluesky_name, mastodon_search,
         social_dorks,
+        instagram, twitter_profile, tiktok_profile, snapchat_profile,
+        telegram_profile, youtube_profile, reddit_profile, medium_profile,
+        twitch_profile, pinterest_profile, scrape_url,
     )
     return [
+        ModuleSpec("emailrep", ("email",), emailrep, "identity", weight=2),
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),
         ModuleSpec("gravatar", ("email",), gravatar, "identity"),
@@ -100,6 +104,19 @@ def _load():
         ModuleSpec("huggingface", ("handle", "email"), huggingface, "account"),
         ModuleSpec("gdelt", ("name", "handle"), gdelt, "exposure"),
         ModuleSpec("courtlistener", ("name",), courtlistener, "record"),
+        # Social platform profile scrapers - run on confirmed handles
+        ModuleSpec("instagram", ("handle",), instagram, "account", weight=3),
+        ModuleSpec("twitter_profile", ("handle",), twitter_profile, "account", weight=3),
+        ModuleSpec("tiktok_profile", ("handle",), tiktok_profile, "account", weight=2),
+        ModuleSpec("snapchat_profile", ("handle",), snapchat_profile, "account", weight=2),
+        ModuleSpec("telegram_profile", ("handle",), telegram_profile, "account", weight=2),
+        ModuleSpec("youtube_profile", ("handle",), youtube_profile, "account", weight=2),
+        ModuleSpec("reddit_profile", ("handle",), reddit_profile, "account", weight=2),
+        ModuleSpec("medium_profile", ("handle",), medium_profile, "account", weight=1),
+        ModuleSpec("twitch_profile", ("handle",), twitch_profile, "account", weight=1),
+        ModuleSpec("pinterest_profile", ("handle",), pinterest_profile, "account", weight=1),
+        # Any-URL scraper: profile URL given directly as seed
+        ModuleSpec("scrape_url", ("url",), scrape_url, "identity", weight=3),
     ]
 
 

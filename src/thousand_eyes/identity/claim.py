@@ -76,8 +76,11 @@ class Claim:
             return
         for p in self.proofs:
             if p.key() == proof.key():
-                # same site: keep the richer snippet, still ONE observation
-                if len(proof.snippet) > len(p.snippet):
+                # same site: one observation — keep the strongest evidence.
+                # email_keyed > any other evidence class, regardless of snippet length.
+                new_ceil = CLASS_CEILING.get(proof.evidence, 0.3)
+                old_ceil = CLASS_CEILING.get(p.evidence, 0.3)
+                if new_ceil > old_ceil or (new_ceil == old_ceil and len(proof.snippet) > len(p.snippet)):
                     self.proofs[self.proofs.index(p)] = proof
                 return
         self.proofs.append(proof)

@@ -59,7 +59,7 @@ def _lead(kind: str, value: str, confidence: float):
     return Lead(kind=kind, value=value, confidence=float(confidence or 0.0))
 
 
-def _attribution(f, seed_type: str) -> str:
+def _attribution(f, seed_type: str, seed_keyed: bool = False) -> str:
     """How much this finding actually attributes to the person.
 
     The trap this closes: three platforms returning display name "Test" for the handle
@@ -67,16 +67,18 @@ def _attribution(f, seed_type: str) -> str:
     printed "Full name: Test" for test@example.com. A display name on an account found
     by a HANDLE is the handle's owner, whoever that is - one weak class, never an
     identity. Only an account tied to the email itself carries real attribution.
+
+    seed_keyed=True is set when the user provided a URL for this exact handle — their
+    URL is the self-attestation, so findings behave like email-keyed ones.
     """
     cls = str((f.data or {}).get("class") or "")
     is_name_claim = cls == "name" or f.kind == "identity"
-    if is_name_claim and seed_type != "email":
+    is_keyed = seed_type == "email" or seed_keyed
+    if is_name_claim and not is_keyed:
         return "handle_only"
     if f.kind == "breach":
         return "breach"
-    if seed_type == "email":
-        # the account, record or key was looked up BY this address, so it is tied to
-        # the address rather than inferred from a shared string
+    if is_keyed:
         return "email_keyed"
     return f.evidence if f.evidence in (
         "body_named", "pgp_uid", "record", "bio_link", "co_activity", "handle_only") else "body_named"
@@ -106,6 +108,9 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
     check let 'harshaxyZ' into the name field, where it tied with the real name and the tie
     rule (correctly) printed neither. The dossier then lost a proved name for a whole run.
     """
+    # A seed provided as a URL (e.g. instagram.com/handle) means the user confirmed
+    # this exact handle — treat it like an email-keyed seed for attribution purposes.
+    seed_keyed = str(seed).strip().lower() in getattr(ctx, "email_keyed_handles", set())
     added = 0
     findings = list(getattr(res, "findings", []) or [])
     known_handles = set()
@@ -118,13 +123,9 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
         data = f.data or {}
         cls = str(data.get("class") or "")
         value = str(data.get("value") or "").strip()
-        evidence = _attribution(f, seed_type)
+        evidence = _attribution(f, seed_type, seed_keyed=seed_keyed)
         art = data.get("avatar_match") or {}
         if (cls == "account" or f.kind == "account") and art:
-            # The page serves an image that is byte-identical to one keyed to him. A
-            # Gravatar is derived from the address itself, so that match is address-keyed
-            # evidence and confirms on its own. A proved handle's avatar is inherited
-            # evidence: it counts as one independent source and cannot confirm alone.
             evidence = "email_keyed" if art.get("kind") == "gravatar" else "body_named"
         elif (cls == "account" or f.kind == "account") and str(data.get("verified_title") or ""):
             # the candidate survived a fetch of its own page, which named the handle. It is

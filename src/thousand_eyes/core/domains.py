@@ -28,6 +28,11 @@ ARM_DOMAIN = {
     "hackernews": "social", "telegram": "social", "reddit": "social", "steam": "social",
     "lichess": "social", "devto": "social", "codeberg": "social", "namemc": "social",
     "chess_com": "social", "wmn": "social", "sherlock": "social", "maigret": "social",
+    "instagram": "social", "twitter_profile": "social", "tiktok_profile": "social",
+    "snapchat_profile": "social", "telegram_profile": "social", "youtube_profile": "social",
+    "reddit_profile": "social", "medium_profile": "social", "twitch_profile": "social",
+    "pinterest_profile": "social", "scrape_url": "personal",
+    "emailrep": "biodata", "recovery_probe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
     "stackexchange": "work", "huggingface": "work", "hackerone": "work",
@@ -50,9 +55,13 @@ YIELD_PRIOR = {
     "hackernews": 0.40, "stackexchange": 0.40, "telegram": 0.35, "reddit": 0.35,
     "npm": 0.40, "gitlab": 0.40, "dockerhub": 0.35, "devto": 0.30,
     "wmn": 0.45, "sherlock": 0.40, "maigret": 0.15,   # measured: maigret has not paid yet
+    "instagram": 0.60, "twitter_profile": 0.55, "tiktok_profile": 0.45,
+    "snapchat_profile": 0.35, "telegram_profile": 0.40, "youtube_profile": 0.50,
+    "reddit_profile": 0.45, "medium_profile": 0.30, "twitch_profile": 0.35,
+    "pinterest_profile": 0.25, "scrape_url": 0.50, "emailrep": 0.65,
     "social_dorks": 0.30, "bio_dorks": 0.25, "dorks": 0.25, "brave": 0.20,
     "hudsonrock": 0.30, "xposedornot": 0.30, "xposedornot_analytics": 0.20,
-    "leakcheck": 0.20, "mail_posture": 0.10,
+    "leakcheck": 0.20, "mail_posture": 0.10, "recovery_probe": 0.25,
 }
 
 DEFAULT_PRIOR = 0.35
@@ -75,13 +84,13 @@ LEAD_DISCOUNT = 0.5
 def may_expand(node, expanded: dict, parent_confirmed: bool = False) -> bool:
     """Whether this node's arms should be asked about it now.
 
-    A name is the one lead allowed to run before it is confirmed: a name is a search key,
-    not a line, and whatever its arms find still has to pass the gate. Every other kind
-    must be confirmed first, so a guess never spends the clock.
+    The seed (no parent) always expands. A name is a search key so it also expands
+    before confirmation. Everything else must be confirmed or have a confirmed parent.
     """
     if node.expanded:
         return False
-    if (node.kind != "email" and node.kind != "name"
+    is_seed = getattr(node, "depth", 1) == 0  # depth-0 node is the user's direct input
+    if (not is_seed and node.kind != "email" and node.kind != "name"
             and not node.confirmed() and not parent_confirmed):
         # A name is a search key; a lead hanging off a proved node is a guess worth one
         # cheap question. Everything else has to be confirmed before it spends the clock.

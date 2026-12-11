@@ -23,6 +23,7 @@ What is different underneath:
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 
 from ..dossier_model import Dossier
@@ -36,22 +37,27 @@ from ..workers.verify import keyed_avatars, verify_findings
 from .budget import Budget
 from .domains import LEAD_DISCOUNT, domain_of, may_expand, prior
 from .evidence import Evidence
-from .graph import Investigation
+from .graph import Investigation, KINDS
 from .scheduler import Job, Scheduler
 
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
-              "mail_posture", "hudsonrock", "xposedornot", "xposedornot_analytics", "leakcheck"]
+              "mail_posture", "emailrep", "hudsonrock", "xposedornot", "xposedornot_analytics",
+              "leakcheck", "recovery_probe"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
-               "steam", "codeberg", "namemc", "chess_com", "social_dorks"]
+               "steam", "codeberg", "namemc", "chess_com", "social_dorks",
+               "instagram", "twitter_profile", "tiktok_profile", "snapchat_profile",
+               "telegram_profile", "youtube_profile", "reddit_profile",
+               "medium_profile", "twitch_profile", "pinterest_profile"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "wayback"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
+URL_ARMS = ["scrape_url"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
-            "email": EMAIL_ARMS, "phone": ["phone_meta"]}
+            "email": EMAIL_ARMS, "phone": ["phone_meta"], "url": URL_ARMS}
 
 MAX_JOBS = 90
 PAGE_RESERVE = 8.0
@@ -134,8 +140,15 @@ def _evidence_for(finding, module: str, seed_type: str) -> Evidence:
 
 
 async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=None,
-                      include_adult: bool = False, deep: bool = False) -> Dossier:
-    """Run the whole investigation and return the dossier the old pipeline would print."""
+                      include_adult: bool = False, deep: bool = False,
+                      seed_kind: str = "email", seed_url: str = "",
+                      seed_platform: str = "") -> Dossier:
+    """Run the whole investigation and return the dossier.
+
+    seed_kind can be "email", "handle", "url", "phone", "domain", "name".
+    seed_url: when seeding from a URL, the original URL — used to pre-confirm the
+    handle so the proof gate fires on the first platform-specific source.
+    """
     emit = emit or on_progress or (lambda *a, **k: None)
     email = (email or "").strip()
     b = Budget(seconds=max(20.0, float(budget)))
@@ -161,8 +174,33 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
         ctx = WorkerContext(client=client, ledger=inv.claims, graph=legacy,
                             deadline=b.started_at + b.seconds, emit=emit,
                             include_adult=bool(include_adult))
-        seed = inv.add("email", email, why="the seed", confidence=0.95)
-        local = _handle_from_email(email)
+        # Seed node: for email we also add the local-part handle as a guess.
+        # For handle/url/phone/domain/name seeds we start from that node directly.
+        actual_seed_kind = seed_kind if seed_kind in KINDS else "email"
+        seed = inv.add(actual_seed_kind, email, why="the seed", confidence=0.95)
+        # For URL seeds: the user provided the platform URL directly — that counts as one
+        # confirmed source so a single platform arm can satisfy the proof gate.
+        # Marking the seed handle as email_keyed lets any single arm finding prove it.
+        if seed_url and actual_seed_kind == "handle":
+            seed.add("handle", email,
+                     Evidence(source="seed_url", url=seed_url,
+                              snippet=seed_platform + " profile url provided by user",
+                              email_keyed=True))
+            ctx.email_keyed_handles.add(email.strip().lower())
+            # Pre-add account claim with seed URL as email-keyed proof.
+            # Prints even if the platform arm is blocked; a later arm adds the 2nd source.
+            if seed_platform:
+                from ..workers.taxonomy import section_field as _sf
+                from ..identity.claim import Proof as _Proof
+                _section = _sf(seed_platform, bool(include_adult))
+                if _section:
+                    inv.claims.add(_section,
+                                   seed_platform.capitalize() + ": " + email,
+                                   _Proof(source="seed_url", url=seed_url,
+                                          snippet=seed_platform + " profile url",
+                                          evidence="email_keyed"))
+        # For email seeds, derive a handle from the local part as a low-confidence guess
+        local = _handle_from_email(email) if actual_seed_kind == "email" else ""
         guess = inv.add("handle", local, why="email local part", parent=seed.label,
                         confidence=0.7) if local else None
 
@@ -338,6 +376,105 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             n_fields = await attach_page_fields(ctx, limit=12)
         except Exception as exc:
             emit("pages", "skipped", type(exc).__name__)
+
+        # Harvest social links found on profile pages (Instagram/LinkedIn etc. linked from GitHub).
+        # attach_page_fields writes them as account_field "platform:handle|links=url1,url2".
+        # We pick them up here while the client is still live, then immediately probe each one.
+        _SOCIAL_HOSTS = {
+            "instagram.com": "instagram", "twitter.com": "twitter", "x.com": "twitter",
+            "tiktok.com": "tiktok", "linkedin.com": "linkedin", "t.me": "telegram",
+            "youtube.com": "youtube", "reddit.com": "reddit", "snapchat.com": "snapchat",
+            "github.com": "github", "gitlab.com": "gitlab", "medium.com": "medium",
+            "twitch.tv": "twitch", "pinterest.com": "pinterest", "bsky.app": "bluesky",
+        }
+        # Arm names for direct platform probes (handle → one specific arm)
+        _PLATFORM_ARM = {
+            "instagram": "instagram", "twitter": "twitter_profile",
+            "tiktok": "tiktok_profile", "snapchat": "snapchat_profile",
+            "telegram": "telegram_profile", "youtube": "youtube_profile",
+            "reddit": "reddit_profile", "medium": "medium_profile",
+            "twitch": "twitch_profile", "pinterest": "pinterest_profile",
+            "github": "github", "gitlab": "gitlab",
+        }
+
+        def _handle_from_social_url(url: str):
+            from urllib.parse import urlsplit
+            try:
+                p = urlsplit(url.strip())
+                host = (p.hostname or "").lower().lstrip("www.")
+                platform = _SOCIAL_HOSTS.get(host, "")
+                if not platform:
+                    return "", ""
+                segs = [s.lstrip("@") for s in p.path.strip("/").split("/")
+                        if s and s.lstrip("@").lower() not in ("in", "pub", "u", "user", "add")]
+                handle = segs[0] if segs else ""
+                return handle, platform
+            except Exception:
+                return "", ""
+
+        new_social_handles = []  # (handle, platform, source_url) discovered from profile links
+        for c in inv.claims.claims("account_field"):
+            val = str(c.value or "")
+            if "|links=" not in val:
+                continue
+            links_part = val.split("|links=", 1)[1]
+            for lnk in re.split(r",\s*", links_part):
+                lnk = lnk.strip()
+                if not lnk.startswith("http"):
+                    continue
+                hdl, plt = _handle_from_social_url(lnk)
+                if not hdl or len(hdl) < 2:
+                    continue
+                label = "handle:" + hdl.lower()
+                if label not in inv.nodes:
+                    try:
+                        child = inv.add("handle", hdl,
+                                        why=plt + " link on profile page",
+                                        parent=seed.label,
+                                        confidence=0.80)
+                        child.add("handle", hdl,
+                                  Evidence(source="profile_page", url=lnk,
+                                           snippet="linked from github profile",
+                                           email_keyed=True))
+                        new_social_handles.append((hdl, plt, lnk))
+                    except Exception:
+                        pass
+
+        # Quick second pass: directly probe each newly discovered social handle.
+        if new_social_handles and b.available() > 2.0:
+            social_jobs = []
+            for hdl, plt, src_url in new_social_handles:
+                arm_name = _PLATFORM_ARM.get(plt, "")
+                if not arm_name:
+                    continue
+                arm_specs = specs_for([arm_name], "handle")
+                if not arm_specs:
+                    continue
+                spec = arm_specs[0]
+                node = inv.nodes.get("handle:" + hdl.lower())
+                if node is None:
+                    continue
+
+                async def _probe(hdl=hdl, plt=plt, src_url=src_url, spec=spec, node=node):
+                    try:
+                        res = await spec.fn(ctx.client, hdl)
+                        hits = ingest(ctx, hdl, spec.name, res, seed_type="handle")
+                        _record(inv, node, spec.name, res, "handle")
+                        emit(spec.name, hdl, str(hits) + " hits from " + plt + " link")
+                        return hits
+                    except Exception:
+                        return 0
+
+                social_jobs.append(_probe())
+
+            if social_jobs:
+                timeout_left = max(2.0, min(25.0, b.available() - 1.0))
+                try:
+                    await asyncio.wait_for(
+                        asyncio.gather(*social_jobs, return_exceptions=True),
+                        timeout=timeout_left)
+                except asyncio.TimeoutError:
+                    pass
 
     elapsed = round(b.spent(), 1)
     gaps = list(sched.gaps)

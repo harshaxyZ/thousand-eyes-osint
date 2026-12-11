@@ -22,11 +22,13 @@ from . import (
     records,
     search_arm,
     social_arm,
+    social_profiles as _social_profiles,
     tools_arm,
     wmn,
 )
 
 # email
+emailrep = email_arm.emailrep
 gravatar = email_arm.gravatar
 pgp_keys = email_arm.pgp_keys
 mail_posture = email_arm.mail_posture
@@ -105,3 +107,16 @@ recovery_probe = _recovery_arm.recovery_probe
 bio_dorks = _bio_arm.bio_dorks
 mine_breach_fields = _bio_arm.mine_breach_fields
 mine_pronouns = _bio_arm.mine_pronouns
+
+# social profiles
+instagram = _social_profiles.instagram
+twitter_profile = _social_profiles.twitter
+tiktok_profile = _social_profiles.tiktok
+snapchat_profile = _social_profiles.snapchat
+telegram_profile = _social_profiles.telegram_profile
+youtube_profile = _social_profiles.youtube_channel
+reddit_profile = _social_profiles.reddit_profile
+medium_profile = _social_profiles.medium_profile
+twitch_profile = _social_profiles.twitch_profile
+pinterest_profile = _social_profiles.pinterest_profile
+scrape_url = _social_profiles.scrape_url
