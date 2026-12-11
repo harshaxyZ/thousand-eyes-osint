@@ -156,6 +156,13 @@ class Client:
         r = await self.get(url, **kw)
         return r.text
 
+    async def post_json(self, url: str, json_data=None, **kw):
+        r = await self.get(url, json_body=json_data, method="POST", cache=False, **kw)
+        try:
+            return r.json()
+        except Exception:
+            return None
+
 
 def describe(exc: Exception) -> str:
     name = type(exc).__name__

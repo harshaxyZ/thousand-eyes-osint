@@ -256,6 +256,17 @@ def _load():
     from .modules.linkedin_deep import linkedin_deep
     from .modules.github_email_extractor import github_email_extractor
     from .modules.domain_pivot import domain_pivot
+    from .modules.email_permutation_intel import email_permutation_intel
+    from .modules.paste_deep import paste_deep
+    from .modules.wayback_intel import wayback_intel
+    from .modules.github_advanced3 import github_advanced3
+    from .modules.fediverse_deep import fediverse_deep
+    from .modules.namecheck_deep import namecheck_deep
+    from .modules.email_intel_deep import email_intel_deep
+    from .modules.people_search_deep import people_search_deep
+    from .modules.ip_intel_deep import ip_intel_deep
+    from .modules.blog_intel import blog_intel
+    from .modules.tech_stack_intel import tech_stack_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -500,6 +511,17 @@ def _load():
         ModuleSpec("linkedin_deep", ("handle",), linkedin_deep, "account", weight=2),
         ModuleSpec("github_email_extractor", ("handle",), github_email_extractor, "identity", weight=2),
         ModuleSpec("domain_pivot", ("domain",), domain_pivot, "signal", weight=2),
+        ModuleSpec("email_permutation_intel", ("email", "name"), email_permutation_intel, "identity", weight=2),
+        ModuleSpec("paste_deep", ("handle", "email"), paste_deep, "breach", weight=2),
+        ModuleSpec("wayback_intel", ("handle", "domain"), wayback_intel, "signal", weight=2),
+        ModuleSpec("github_advanced3", ("handle",), github_advanced3, "identity", weight=2),
+        ModuleSpec("fediverse_deep", ("handle",), fediverse_deep, "account", weight=2),
+        ModuleSpec("namecheck_deep", ("handle",), namecheck_deep, "account", weight=2),
+        ModuleSpec("email_intel_deep", ("email",), email_intel_deep, "identity", weight=2),
+        ModuleSpec("people_search_deep", ("name",), people_search_deep, "signal", weight=2),
+        ModuleSpec("ip_intel_deep", ("ip",), ip_intel_deep, "signal", weight=2),
+        ModuleSpec("blog_intel", ("handle",), blog_intel, "account", weight=2),
+        ModuleSpec("tech_stack_intel", ("domain",), tech_stack_intel, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

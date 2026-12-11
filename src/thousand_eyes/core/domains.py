@@ -250,6 +250,17 @@ ARM_DOMAIN = {
     "linkedin_deep": "work",
     "github_email_extractor": "work",
     "domain_pivot": "work",
+    "email_permutation_intel": "personal",
+    "paste_deep": "biodata",
+    "wayback_intel": "social",
+    "github_advanced3": "work",
+    "fediverse_deep": "social",
+    "namecheck_deep": "social",
+    "email_intel_deep": "personal",
+    "people_search_deep": "personal",
+    "ip_intel_deep": "work",
+    "blog_intel": "social",
+    "tech_stack_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -499,6 +510,17 @@ YIELD_PRIOR = {
     "linkedin_deep": 0.75,         # LinkedIn og:title: full name + job title + company
     "github_email_extractor": 0.90, # GitHub PushEvent commit emails — REAL emails from git history!
     "domain_pivot": 0.85,          # DNS MX provider, crt.sh subdomains, SPF TXT analysis
+    "email_permutation_intel": 0.80, # Gravatar hash verify + Microsoft GetCredentialType probe
+    "paste_deep": 0.70,            # GitHub gists analysis, Pastebin profile, email in gist search
+    "wayback_intel": 0.80,         # Wayback CDX: profile history, archive dates, old email extraction
+    "github_advanced3": 0.90,      # Profile README email/links, GitHub Pages site, CITATION.cff
+    "fediverse_deep": 0.70,        # Top Mastodon instances API: display name, bio, fields
+    "namecheck_deep": 0.75,        # 10 platforms: HuggingFace, Kaggle, Replit, Dribbble + name extraction
+    "email_intel_deep": 0.90,      # Gravatar JSON (linked socials!), EmailRep, OpenPGP name extraction
+    "people_search_deep": 0.60,    # TruePeopleSearch + FastPeopleSearch US public records
+    "ip_intel_deep": 0.90,         # ip-api geolocation+ISP, InternetDB open ports+CVEs, BGPView ASN
+    "blog_intel": 0.65,            # GitHub Pages, Substack, Hashnode, RSS feed author email extraction
+    "tech_stack_intel": 0.80,      # HTTP headers + HTML generators → hosting/framework/employer
 }
 
 DEFAULT_PRIOR = 0.35
