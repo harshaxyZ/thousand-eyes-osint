@@ -55,6 +55,7 @@ ARM_DOMAIN = {
     "news_dorks": "personal",
     "whois_pivot": "personal",
     "gmail_osint": "personal",
+    "github_extended": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -107,6 +108,7 @@ YIELD_PRIOR = {
     "news_dorks": 0.55,       # news/media/gov dorks: conference talks, patents, press releases
     "whois_pivot": 0.45,      # reverse WHOIS: find all domains registered to this email
     "gmail_osint": 0.70,      # Gmail: YouTube channel, Google Scholar, Gravatar, Google Play
+    "github_extended": 0.80,  # GitHub: SSH/GPG keys, events timeline, timezone, sensitive gists
 }
 
 DEFAULT_PRIOR = 0.35
