@@ -73,6 +73,8 @@ ARM_DOMAIN = {
     "pkg_author": "work",
     "cms_author": "social",
     "leetcode_profile": "social",
+    "gaming_deep": "social",
+    "academic_search": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -143,6 +145,8 @@ YIELD_PRIOR = {
     "pkg_author": 0.75,           # Package author: npm, PyPI, RubyGems, crates.io → real email
     "cms_author": 0.60,           # CMS author: WordPress.com, Substack, Hashnode profiles
     "leetcode_profile": 0.65,     # LeetCode: real name, company, school, country + Codeforces, CodeChef
+    "gaming_deep": 0.60,          # Gaming deep: Roblox, Xbox, Steam extended, Epic Games
+    "academic_search": 0.60,      # Academic search: Semantic Scholar, arXiv, ResearchGate
 }
 
 DEFAULT_PRIOR = 0.35

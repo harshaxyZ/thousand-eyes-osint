@@ -84,6 +84,8 @@ def _load():
     from .modules.pkg_author import pkg_author
     from .modules.cms_author import cms_author
     from .modules.leetcode_profile import leetcode_profile
+    from .modules.gaming_deep import gaming_deep
+    from .modules.academic_search import academic_search
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -158,6 +160,8 @@ def _load():
         ModuleSpec("pkg_author", ("handle",), pkg_author, "identity", weight=2),
         ModuleSpec("cms_author", ("handle",), cms_author, "account", weight=2),
         ModuleSpec("leetcode_profile", ("handle",), leetcode_profile, "account", weight=2),
+        ModuleSpec("gaming_deep", ("handle",), gaming_deep, "account", weight=2),
+        ModuleSpec("academic_search", ("handle", "name"), academic_search, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
