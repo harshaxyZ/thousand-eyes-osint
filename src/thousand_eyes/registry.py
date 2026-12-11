@@ -317,6 +317,11 @@ def _load():
     from .modules.domain_pivot2 import domain_pivot2
     from .modules.volunteer_intel import volunteer_intel
     from .modules.crypto_intel import crypto_intel
+    from .modules.public_records_intel import public_records_intel
+    from .modules.academic_network_intel import academic_network_intel
+    from .modules.data_broker_deep import data_broker_deep
+    from .modules.art_platform_intel import art_platform_intel
+    from .modules.travel_intel import travel_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -622,6 +627,11 @@ def _load():
         ModuleSpec("domain_pivot2", ("domain",), domain_pivot2, "identity", weight=2),
         ModuleSpec("volunteer_intel", ("handle",), volunteer_intel, "identity", weight=2),
         ModuleSpec("crypto_intel", ("handle",), crypto_intel, "identity", weight=2),
+        ModuleSpec("public_records_intel", ("name",), public_records_intel, "identity", weight=3),
+        ModuleSpec("academic_network_intel", ("handle",), academic_network_intel, "identity", weight=2),
+        ModuleSpec("data_broker_deep", ("handle",), data_broker_deep, "identity", weight=2),
+        ModuleSpec("art_platform_intel", ("handle",), art_platform_intel, "identity", weight=2),
+        ModuleSpec("travel_intel", ("handle",), travel_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

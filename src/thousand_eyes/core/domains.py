@@ -311,6 +311,11 @@ ARM_DOMAIN = {
     "domain_pivot2": "work",
     "volunteer_intel": "social",
     "crypto_intel": "social",
+    "public_records_intel": "personal",
+    "academic_network_intel": "work",
+    "data_broker_deep": "personal",
+    "art_platform_intel": "social",
+    "travel_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -621,6 +626,11 @@ YIELD_PRIOR = {
     "domain_pivot2": 0.85,         # CIRCL passive DNS (historical IPs!), ARIN RDAP (NOC email!)
     "volunteer_intel": 0.65,       # Open Collective JSON (name, twitter, github!), Meetup og: tags
     "crypto_intel": 0.60,          # ENS .eth resolve (twitter + github + email!), Gitcoin profile, BTC lookup
+    "public_records_intel": 0.55,  # FEC donor lookup (address + employer!), CourtListener federal dockets
+    "academic_network_intel": 0.75, # ResearchGate (name + institution!), arXiv affiliation, DBLP CS authors
+    "data_broker_deep": 0.65,      # PeekYou API (linked accounts + name!), og: fallback
+    "art_platform_intel": 0.70,    # ArtStation JSON (name + country + job!), DeviantArt real name, Redbubble
+    "travel_intel": 0.60,          # Nomad List JSON (name + current city!), 500px (name + location!), Flickr
 }
 
 DEFAULT_PRIOR = 0.35

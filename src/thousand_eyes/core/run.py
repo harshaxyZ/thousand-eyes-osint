@@ -134,7 +134,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "linkedin_deep2", "faceit_intel",
                "link_aggregator_intel", "newsletter_intel",
                "jobboard_intel", "rss_intel",
-               "volunteer_intel", "crypto_intel"]
+               "volunteer_intel", "crypto_intel",
+               "academic_network_intel", "data_broker_deep",
+               "art_platform_intel", "travel_intel"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -147,7 +149,8 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "image_search", "corporate_registry", "geo_intel", "email_deep",
              "workplace_intel", "academic_deep", "journalist_intel",
              "people_intel", "llm_enrichment",
-             "people_search_deep", "academic_intel", "name_intel"]
+             "people_search_deep", "academic_intel", "name_intel",
+             "public_records_intel", "academic_network_intel"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",
