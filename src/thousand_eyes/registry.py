@@ -86,6 +86,8 @@ def _load():
         medium_publication, substack_writer, patreon_creator,
         pastebin_user, github_gist_check, stackoverflow_reputation,
         github_starred_repos, github_followers_check,
+        telegram_channel_search, discord_bots_check, codepen_profile,
+        jsfiddle_user, producthunt_user, indie_hacker,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -281,6 +283,11 @@ def _load():
         ModuleSpec("stackoverflow_rep", ("email", "handle"), stackoverflow_reputation, "account"),
         ModuleSpec("github_stars", ("email", "handle"), github_starred_repos, "exposure"),
         ModuleSpec("github_v3", ("email", "handle"), github_followers_check, "account"),
+        ModuleSpec("telegram_ch", ("email", "handle"), telegram_channel_search, "account"),
+        ModuleSpec("topgg", ("email", "handle"), discord_bots_check, "account"),
+        ModuleSpec("codepen", ("email", "handle"), codepen_profile, "account"),
+        ModuleSpec("jsfiddle", ("email", "handle"), jsfiddle_user, "account"),
+        ModuleSpec("indiehackers", ("email", "handle"), indie_hacker, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

@@ -6030,3 +6030,178 @@ async def github_followers_check(client: Client, seed: str) -> ModuleResult:
                            tier=1, evidence="api_named", confidence=0.95,
                            data={"class": "bio", "value": bio[:200]}))
     return ModuleResult(findings=out)
+
+
+async def telegram_channel_search(client: Client, seed: str) -> ModuleResult:
+    """Telegram: check if handle owns a channel (beyond user profile)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Check channel URL format
+    url = "https://t.me/s/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="telegram_ch: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "tgme_channel_info" not in body and "tgme_page_title" not in body:
+        return ModuleResult()
+    # Extract channel info
+    name_m = re.search(r'<div class="tgme_channel_info_header_title"><span[^>]*>([^<]+)</span>', body)
+    if not name_m:
+        name_m = re.search(r'<div class="tgme_page_title"[^>]*><span[^>]*>([^<]+)</span>', body)
+    if not name_m:
+        return ModuleResult()
+    display = name_m.group(1).strip()
+    # Subscriber count
+    sub_m = re.search(r'<div class="tgme_channel_info_counters_[^"]*"><span[^>]*>([^<]+)</span>', body)
+    subs = sub_m.group(1) if sub_m else ""
+    out = [_acc("telegram_ch", "t.me/s/" + handle, url,
+                "telegram channel: name=" + display[:40], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Telegram", "name", display, url, "telegram channel name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def discord_bots_check(client: Client, seed: str) -> ModuleResult:
+    """Discord bots: check top.gg for user-submitted Discord bots."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://top.gg/user/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="topgg: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "top.gg" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("topgg", "top.gg/user/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def codepen_profile(client: Client, seed: str) -> ModuleResult:
+    """CodePen: check frontend developer profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://codepen.io/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="codepen: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "codepen" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*codepen\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("codepen", "codepen.io/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("CodePen", "name", display, url, "codepen display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def jsfiddle_user(client: Client, seed: str) -> ModuleResult:
+    """JSFiddle: check JS developer profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://jsfiddle.net/user/" + handle + "/fiddles/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="jsfiddle: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if m:
+        title = m.group(1).strip()
+        if title and not ("jsfiddle" in title.lower() and len(title) < 10):
+            out = [_acc("jsfiddle", "jsfiddle.net/user/" + handle, url,
+                        "og:title=" + title[:60], handle)]
+            return ModuleResult(findings=out)
+    # Check for fiddle count
+    count_m = re.search(r'(\d+)\s+fiddle', body, re.I)
+    if count_m:
+        count = count_m.group(1)
+        out = [_acc("jsfiddle", "jsfiddle.net/user/" + handle, url,
+                    "jsfiddle: " + count + " fiddles", handle)]
+        return ModuleResult(findings=out)
+    return ModuleResult()
+
+
+async def producthunt_user(client: Client, seed: str) -> ModuleResult:
+    """Product Hunt: maker/founder profile (shows products built)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.producthunt.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="producthunt: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "product hunt" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*product hunt\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("producthunt", "producthunt.com/@" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("ProductHunt", "name", display, url, "producthunt display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def indie_hacker(client: Client, seed: str) -> ModuleResult:
+    """Indie Hackers: entrepreneur community profiles."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.indiehackers.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="indiehackers: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "indie hackers" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*indie hackers\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("indiehackers", "indiehackers.com/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("IndieHackers", "name", display, url, "ih display: " + display))
+    return ModuleResult(findings=out)
