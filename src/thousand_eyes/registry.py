@@ -136,6 +136,8 @@ def _load():
     from .modules.huggingface_deep import huggingface_deep
     from .modules.github_pages_intel import github_pages_intel
     from .modules.internet_archive_deep import internet_archive_deep
+    from .modules.peerlist_profile import peerlist_profile
+    from .modules.email_intel_advanced import email_intel_advanced
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -262,6 +264,8 @@ def _load():
         ModuleSpec("huggingface_deep", ("handle",), huggingface_deep, "account", weight=2),
         ModuleSpec("github_pages_intel", ("handle",), github_pages_intel, "identity", weight=2),
         ModuleSpec("internet_archive_deep", ("handle", "name", "email"), internet_archive_deep, "signal", weight=5),
+        ModuleSpec("peerlist_profile", ("handle",), peerlist_profile, "account", weight=2),
+        ModuleSpec("email_intel_advanced", ("email",), email_intel_advanced, "identity", weight=1),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

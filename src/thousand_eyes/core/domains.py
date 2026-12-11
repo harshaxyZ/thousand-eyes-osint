@@ -125,6 +125,8 @@ ARM_DOMAIN = {
     "huggingface_deep": "work",
     "github_pages_intel": "personal",
     "internet_archive_deep": "personal",
+    "peerlist_profile": "work",
+    "email_intel_advanced": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -247,6 +249,8 @@ YIELD_PRIOR = {
     "huggingface_deep": 0.85,      # HuggingFace: fullname, company, Twitter/GitHub links, orgs
     "github_pages_intel": 0.80,    # GitHub Pages: name, email, LinkedIn/Twitter links, custom domain
     "internet_archive_deep": 0.60, # Archive.org: CDX mentions, text search, TV captions
+    "peerlist_profile": 0.80,      # Peerlist: name, company, tech stack, explicit social links + read.cv experience history
+    "email_intel_advanced": 0.90,  # Email: name extraction, disposable check, Gravatar hash, HIBP domain
 }
 
 DEFAULT_PRIOR = 0.35
