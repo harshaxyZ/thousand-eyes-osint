@@ -67,6 +67,9 @@ ARM_DOMAIN = {
     "username_permutation": "personal",
     "breach_timeline": "biodata",
     "corporate_intel": "work",
+    "hackernews_deep": "social",
+    "bluesky_deep": "social",
+    "github_commits": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -131,6 +134,9 @@ YIELD_PRIOR = {
     "username_permutation": 0.80, # Username permutation: generate handle candidates from email/name
     "breach_timeline": 0.70,      # Breach timeline: BreachDirectory, HIBP domain, BreachCheck
     "corporate_intel": 0.65,      # Corporate intel: Clearbit domain, Hunter.io email format, MX
+    "hackernews_deep": 0.70,      # HackerNews deep: karma, about links, top posts, tech expertise
+    "bluesky_deep": 0.65,         # Bluesky deep: AT Protocol profile, posts, lists, labelers
+    "github_commits": 0.85,       # GitHub commit email harvest: real email from PushEvent stream
 }
 
 DEFAULT_PRIOR = 0.35
