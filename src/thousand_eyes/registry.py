@@ -70,6 +70,7 @@ def _load():
     from .modules.avatar_search import avatar_search
     from .modules.stackoverflow_deep import stackoverflow_deep
     from .modules.medium_deep import medium_deep
+    from .modules.fediverse_search import fediverse_search
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -131,6 +132,7 @@ def _load():
         ModuleSpec("avatar_search", ("handle",), avatar_search, "signal", weight=5),
         ModuleSpec("stackoverflow_deep", ("handle",), stackoverflow_deep, "account", weight=2),
         ModuleSpec("medium_deep", ("handle",), medium_deep, "account", weight=2),
+        ModuleSpec("fediverse_search", ("handle",), fediverse_search, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

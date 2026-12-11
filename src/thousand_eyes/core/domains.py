@@ -59,6 +59,7 @@ ARM_DOMAIN = {
     "avatar_search": "social",
     "stackoverflow_deep": "social",
     "medium_deep": "social",
+    "fediverse_search": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -115,6 +116,7 @@ YIELD_PRIOR = {
     "avatar_search": 0.65,    # avatar reverse image: TinEye, Google, Yandex, extract numeric IDs
     "stackoverflow_deep": 0.65,  # Stack Overflow: profile, top 20 answer tags, LLM bio analysis
     "medium_deep": 0.50,         # Medium: articles, bio, Twitter link, LLM bio analysis
+    "fediverse_search": 0.35,    # Mastodon/fediverse: 8 major instances, profile fields
 }
 
 DEFAULT_PRIOR = 0.35
