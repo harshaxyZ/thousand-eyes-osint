@@ -57,6 +57,31 @@ YIELD_PRIOR = {
 
 DEFAULT_PRIOR = 0.35
 
+# How far the wildfire may walk, and how much of the clock one kind of node may take.
+# A single global count of handle expansions is not a depth: after three handles had been
+# asked about, a fourth handle - a different account, found later - was never asked about at
+# all, so the search stopped spreading while the graph was still growing. Depth bounds the
+# walk; the per-kind cap bounds the clock.
+MAX_NODE_DEPTH = 4
+EXPANSION_CAP = {"handle": 8, "name": 4, "domain": 4}
+
+
+def may_expand(node, expanded: dict) -> bool:
+    """Whether this node's arms should be asked about it now.
+
+    A name is the one lead allowed to run before it is confirmed: a name is a search key,
+    not a line, and whatever its arms find still has to pass the gate. Every other kind
+    must be confirmed first, so a guess never spends the clock.
+    """
+    if node.expanded:
+        return False
+    if node.kind != "email" and not node.confirmed() and node.kind != "name":
+        return False
+    if node.depth > MAX_NODE_DEPTH:
+        return False
+    cap = EXPANSION_CAP.get(node.kind)
+    return cap is None or expanded.get(node.kind, 0) < cap
+
 
 def domain_of(arm: str) -> str:
     """The domain that owns an arm. Unknown arms go to personal rather than nowhere."""

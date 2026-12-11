@@ -401,3 +401,41 @@ def test_a_run_without_lanes_prints_no_lane_block():
     from thousand_eyes.dossier_model import Dossier, render_text
 
     assert "lanes:" not in render_text(Dossier(seed_email="a@b.com", meta={}))
+
+
+# -- the wildfire's bounds --------------------------------------------------
+#
+# Depth, not a global count: the old rule stopped expanding handles after three had been
+# asked about, so a fourth handle found later - a different account - was never searched.
+
+def _node(kind="handle", depth=1, confirmed=True, expanded=False):
+    from thousand_eyes.core.graph import Node
+    from thousand_eyes.core.evidence import Evidence
+    n = Node(kind=kind, value="x" + str(depth), depth=depth, expanded=expanded)
+    if confirmed:
+        n.add(kind, n.value, Evidence(source="a", url="https://one.test/x", email_keyed=True))
+    return n
+
+
+def test_a_handle_past_the_depth_bound_is_not_asked_about():
+    from thousand_eyes.core.domains import MAX_NODE_DEPTH, may_expand
+    assert may_expand(_node(depth=MAX_NODE_DEPTH), {}) is True
+    assert may_expand(_node(depth=MAX_NODE_DEPTH + 1), {}) is False
+
+
+def test_a_later_handle_still_expands_after_others_have():
+    from thousand_eyes.core.domains import may_expand
+    assert may_expand(_node(depth=3), {"handle": 3}) is True
+
+
+def test_a_per_kind_cap_bounds_one_kind_and_not_the_others():
+    from thousand_eyes.core.domains import EXPANSION_CAP, may_expand
+    full = {"handle": EXPANSION_CAP["handle"]}
+    assert may_expand(_node("handle"), full) is False
+    assert may_expand(_node("name"), full) is True
+
+
+def test_an_unconfirmed_handle_is_not_asked_about_but_a_name_may_be():
+    from thousand_eyes.core.domains import may_expand
+    assert may_expand(_node("handle", confirmed=False), {}) is False
+    assert may_expand(_node("name", confirmed=False), {}) is True

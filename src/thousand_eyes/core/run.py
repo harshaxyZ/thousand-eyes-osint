@@ -34,7 +34,7 @@ from ..workers.pagefields import attach as attach_page_fields
 from ..workers.profiles import enrich as enrich_profiles
 from ..workers.verify import verify_findings
 from .budget import Budget
-from .domains import domain_of, prior
+from .domains import domain_of, may_expand, prior
 from .evidence import Evidence
 from .graph import Investigation
 from .scheduler import Job, Scheduler
@@ -53,7 +53,6 @@ DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
             "email": EMAIL_ARMS, "phone": ["phone_meta"]}
 
-MAX_HANDLE_HOPS = 3       # a wildfire that asks every handle forever is a run that never ends
 MAX_JOBS = 90
 PAGE_RESERVE = 8.0
 
@@ -99,7 +98,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                       slice_seconds=15.0, min_slice=5.0, max_per_node=3,
                       on_progress=lambda arm, state, node: emit(arm, state, node))
     queued = set()          # (node label, arm) already asked
-    hops = {"handle": 0}
+    expanded = {"handle": 0, "name": 0, "domain": 0}   # nodes of each kind asked about
     heavy_launched = {"done": False}
 
     async with Client(timeout=12.0) as client:
@@ -161,16 +160,22 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                     child.add("name", name, _evidence_for(f, module, seed_type))
 
         def _expand():
-            """Turn newly confirmed nodes into new jobs. This is the only expansion path."""
+            """Turn newly confirmed nodes into new jobs. This is the only expansion path.
+
+            A name is the one lead that may be looked up before it is confirmed: a name is a
+            search key, not a line, and what the arms find still has to pass the gate. Every
+            other kind has to be confirmed first, so a guess never spends the clock.
+            """
             for n in inv.frontier(("email", "handle", "name", "domain", "phone")):
-                if not n.confirmed() and n.kind != "email":
-                    continue
-                if n.kind == "handle" and hops["handle"] >= MAX_HANDLE_HOPS:
+                if not may_expand(n, expanded):
                     n.expanded = True
                     continue
                 arms = ARMS_FOR.get(n.kind, [])
-                if n.kind == "handle":
-                    hops["handle"] += 1
+                if not arms:
+                    n.expanded = True
+                    continue
+                if n.kind in expanded:
+                    expanded[n.kind] += 1
                 n.expanded = True
                 enqueue(n, arms)
                 if n.kind == "handle":
@@ -265,6 +270,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             pass  # a quiet arm is not a gap; only refusals are
     meta = {"elapsed": elapsed, "jobs": out.get("done"), "queued": len(queued),
             "graph": inv.stats(), "ledger": inv.claims.stats(), "gaps": gaps,
+            "expanded": dict(expanded),
             "eta": out.get("eta"), "fields_read": n_fields,
             "domains": out.get("lanes"),
             "cut": out.get("cut"), "node_seconds": out.get("nodes"),
