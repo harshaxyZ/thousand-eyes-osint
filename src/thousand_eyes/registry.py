@@ -131,7 +131,7 @@ def _load():
         ModuleSpec("semantic_scholar", ("name",), semantic_scholar, "record"),
         ModuleSpec("huggingface", ("handle", "email"), huggingface, "account"),
         ModuleSpec("gdelt", ("name", "handle"), gdelt, "exposure"),
-        ModuleSpec("courtlistener", ("name",), courtlistener, "record"),
+        ModuleSpec("courtlistener", ("name",), courtlistener, "record", weight=3),
         # Social platform profile scrapers - run on confirmed handles
         ModuleSpec("instagram", ("handle",), instagram, "account", weight=3),
         ModuleSpec("twitter_profile", ("handle",), twitter_profile, "account", weight=3),

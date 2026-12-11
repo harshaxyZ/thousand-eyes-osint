@@ -20,6 +20,7 @@ FIELDS = [
     ("occupation",       6, "Role / occupation"),
     ("employer",         6, "Employer"),
     ("education",        6, "School / university"),
+    ("tech_stack",       6, "Tech stack"),
     ("social",           7, "Social"),
     ("network",          8, "Professional network"),
     ("account",          9, "Account"),
@@ -27,11 +28,17 @@ FIELDS = [
     ("state",           10, "State / region"),
     ("city",            10, "City"),
     ("location",        10, "Location"),
+    ("timezone",        10, "Timezone"),
     ("ip",              10, "IP"),
     ("history",         11, "History"),
+    ("paste_mention",   14, "Paste site mentions"),
     ("breach",          12, "Breach"),
     ("breach_data",     12, "Exposed data"),
     ("credential",      12, "Exposed login"),
+    ("wayback_snapshot", 15, "Archived profiles"),
+    ("org_membership",  16, "Organisation memberships"),
+    ("interest",        17, "Known interests / communities"),
+    ("relationship",    17, "Mentioned connections"),
 ]
 
 FIELD_IDS = [f[0] for f in FIELDS]
@@ -41,26 +48,32 @@ LABEL_OF = {f[0]: f[2] for f in FIELDS}
 # Fields that legitimately hold MANY values at once: a person has eighteen accounts, not
 # one. Everything else is single-valued, and a tie there means the dossier says nothing.
 MULTI_FIELDS = {"account", "social", "network", "breach", "breach_data", "credential",
-                "history"}
+                "history", "paste_mention", "wayback_snapshot", "org_membership",
+                "interest", "relationship", "tech_stack"}
 
 IDENTITY_FIELDS = {"full_name", "gender", "dob", "age", "occupation", "employer",
-                   "education", "country", "state", "city", "location", "phone", "ip"}
+                   "education", "country", "state", "city", "location", "phone", "ip",
+                   "tech_stack", "timezone"}
 MIN_CONFIDENCE = {f: 0.6 for f in IDENTITY_FIELDS}
 DEFAULT_MIN_CONFIDENCE = 0.5
 
 SECTIONS = [
-    (1, "Who they are"),
-    (2, "The email"),
-    (3, "Phone"),
-    (4, "Gender"),
-    (5, "Age and date of birth"),
-    (6, "Work and study"),
-    (7, "Social"),
-    (8, "Professional networks"),
-    (9, "Accounts"),
+    (1,  "Who they are"),
+    (2,  "The email"),
+    (3,  "Phone"),
+    (4,  "Gender"),
+    (5,  "Age and date of birth"),
+    (6,  "Work, study and tech stack"),
+    (7,  "Social"),
+    (8,  "Professional networks"),
+    (9,  "Accounts"),
     (10, "Where they are"),
     (11, "History"),
     (12, "Leaks and exposed logins"),
+    (14, "Paste site mentions"),
+    (15, "Archived profiles (Wayback Machine)"),
+    (16, "Organisation memberships"),
+    (17, "Known interests and communities"),
 ]
 
 

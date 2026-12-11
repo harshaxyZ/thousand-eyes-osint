@@ -24,6 +24,8 @@ CLASS_FIELD = {
     "webmention": "history",
     "breach": "breach",
     "key": "credential",
+    "metric": "tech_stack",
+    "record": "occupation",
 }
 
 KIND_FIELD = {
@@ -33,6 +35,17 @@ KIND_FIELD = {
     "key": "credential",
     "record": "occupation",
     "exposure": "history",
+    "signal": "history",  # generic signals go to history by default
+}
+
+# Fine-grained source → field routing for new arms
+_SOURCE_FIELD = {
+    "paste_search": "paste_mention",
+    "wayback": "wayback_snapshot",
+    "github_orgs": "org_membership",
+    "github_social_graph": "interest",
+    "reddit_activity": "interest",
+    "github_repos_stats": "tech_stack",
 }
 
 
@@ -139,6 +152,10 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
             field = _geo_field(value or str(f.title or ""))
         if not field:
             field = KIND_FIELD.get(f.kind, "")
+        # Fine-grained source override: paste_search → paste_mention, etc.
+        source_override = _SOURCE_FIELD.get(f.source or module, "")
+        if source_override and f.kind != "account":
+            field = source_override
 
         if field == "account":
             platform = platform_of(f) or (f.source or module)
