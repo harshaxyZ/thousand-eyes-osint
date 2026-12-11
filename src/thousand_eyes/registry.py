@@ -41,6 +41,7 @@ def _load():
         snapchat_user, discord_lookup, twitter_user,
         reddit_user, tumblr_user, github_search_email,
         hashnode_user, medium_user, leetcode_user, codechef_user,
+        stackoverflow_user,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -73,6 +74,7 @@ def _load():
         ModuleSpec("medium", ("email", "handle"), medium_user, "account"),
         ModuleSpec("leetcode", ("email", "handle"), leetcode_user, "account"),
         ModuleSpec("codechef", ("email", "handle"), codechef_user, "account"),
+        ModuleSpec("stackoverflow_direct", ("email", "handle"), stackoverflow_user, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

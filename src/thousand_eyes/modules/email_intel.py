@@ -779,6 +779,40 @@ async def twitter_user(client: Client, seed: str) -> ModuleResult:
     return ModuleResult(findings=out)
 
 
+async def stackoverflow_user(client: Client, seed: str) -> ModuleResult:
+    """Stack Overflow: check if handle profile exists via search API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Stack Exchange API is public with 300 req/day without key
+    url = "https://api.stackexchange.com/2.3/users"
+    try:
+        resp = await client.get(url, params={
+            "inname": handle, "site": "stackoverflow", "pagesize": "5",
+            "order": "desc", "sort": "reputation", "filter": "default"
+        }, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="stackoverflow: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    items = d.get("items") or []
+    out = []
+    for user in items[:2]:
+        name = user.get("display_name") or ""
+        uid = user.get("user_id") or 0
+        link = user.get("link") or ("https://stackoverflow.com/users/" + str(uid))
+        # Only include if the handle appears in display_name
+        if name and handle.lower() in name.lower():
+            out.append(_acc("stackoverflow", "stackoverflow: " + name,
+                            link, "stackoverflow user: " + name, handle))
+            if name.lower() != handle.lower():
+                out.append(_id("StackOverflow", "name", name, link,
+                               "stackoverflow display name: " + name))
+    return ModuleResult(findings=out)
+
+
 async def leetcode_user(client: Client, seed: str) -> ModuleResult:
     """LeetCode: check if handle profile exists (very popular with CS students)."""
     handle = seed.split("@")[0] if "@" in seed else seed
