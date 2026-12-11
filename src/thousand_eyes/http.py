@@ -109,21 +109,40 @@ class Client:
                 return httpx.Response(200, text=hit, request=httpx.Request(method, url))
         host = httpx.URL(url).host or "?"
         last = None
+        # One call, one wall-clock budget: the retry used to restart the full timeout, so a
+        # request that hung once ran for twice its timeout and a sweep waiting on it blew
+        # past its own deadline. Measured on wmn: 8 requests held the gather open 9s after
+        # the deadline and the run kept none of the 10 profiles it had found.
+        budget = float(timeout or self.timeout)
+        hard = time.time() + budget
         for attempt in range(2):
+            left = hard - time.time()
+            if left <= 0.3:
+                break
             try:
                 async with self._global:
                     async with self._sem(host):
                         self.n_requests += 1
-                        resp = await self._client.request(method, url, params=params,
-                                                          headers=headers, json=json_body,
-                                                          timeout=timeout or self.timeout)
+                        # httpx's own timeout is per socket operation, so a server that
+                        # drips a body (or holds an HTTP/2 stream open) can outlive it
+                        # indefinitely. Measured: eight such streams held a sweep open past
+                        # its deadline and the run threw away everything it had collected.
+                        # wait_for bounds the whole exchange, not one read.
+                        tmo = min(budget, max(0.4, hard - time.time()))
+                        resp = await asyncio.wait_for(
+                            self._client.request(method, url, params=params,
+                                                 headers=headers, json=json_body,
+                                                 timeout=tmo), timeout=tmo + 0.5)
                 if cache and resp.status_code == 200 and len(resp.content) < 200000:
                     self.cache.put(key, resp.text)
                 return resp
             except Exception as exc:
                 last = exc
                 self.n_errors += 1
-                await asyncio.sleep(0.4 + random.random() * 0.8 + attempt * 1.5)
+                pause = 0.4 + random.random() * 0.8 + attempt * 1.5
+                if time.time() + pause >= hard:
+                    break
+                await asyncio.sleep(pause)
         raise last if last else RuntimeError("request failed")
 
     async def get_json(self, url: str, **kw):

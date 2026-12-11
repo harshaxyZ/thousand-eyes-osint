@@ -16,7 +16,7 @@ import random
 from typing import Any
 
 from ..http import Client, describe
-from ..models import Finding, ModuleResult, sweep_deadline
+from ..models import Finding, ModuleResult, request_timeout, sweep_deadline
 
 DATA_URL = "https://raw.githubusercontent.com/WebBreacher/WhatsMyName/main/wmn-data.json"
 CACHE = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
@@ -109,7 +109,7 @@ async def sweep(client: Client, seed: str) -> ModuleResult:
             return None
         async with sem:
             try:
-                resp = await client.get(url, cache=False, timeout=10.0)
+                resp = await client.get(url, cache=False, timeout=request_timeout(deadline))
             except Exception:
                 return None
             checked += 1

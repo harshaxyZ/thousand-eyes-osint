@@ -76,7 +76,8 @@ def _timeout_for(spec, remaining: float, n: int) -> float:
 
 
 async def run_specs(ctx: WorkerContext, specs, seed: str, grant: float = 0.0,
-                    sequential: bool = False) -> dict:
+                    sequential: bool = False, deadline: float = 0.0,
+                    client=None, grace: float = 0.0) -> dict:
     """Run arms in parallel under the deadline. Returns name -> ModuleResult.
 
     One arm failing is a gap, never an exception that takes the run down: a worker
@@ -85,15 +86,20 @@ async def run_specs(ctx: WorkerContext, specs, seed: str, grant: float = 0.0,
     from ..models import ModuleResult, publish_grant, _GRANT
 
     async def one(spec):
-        left = ctx.remaining()
+        # `deadline` is an absolute wall-clock bound for THIS set of arms. A sweep launched
+        # in the background while the hop loop keeps running cannot read ctx.remaining():
+        # the hop loop shortens ctx.deadline for its own light arms, and a sweep that read
+        # it was killed at 19s of a 47s grant (measured).
+        left = (deadline - time.time()) if deadline else ctx.remaining()
         if left <= 3.0:
             ctx.results[spec.name] = ModuleResult(
                 skipped=spec.name + ": budget spent before this arm ran - re-run with a larger budget")
             return
-        g = min(grant, left - 2.0) if grant else _timeout_for(spec, left, len(specs))
+        g = min(grant, left) if grant else _timeout_for(spec, left, len(specs))
         token = publish_grant(time.time() + g)
         try:
-            res = await asyncio.wait_for(spec.fn(ctx.client, seed), timeout=g)
+            res = await asyncio.wait_for(spec.fn(client if client is not None else ctx.client,
+                                                seed), timeout=g + grace)
         except asyncio.TimeoutError:
             res = ModuleResult(error=spec.name + ": timed out after " + str(int(g)) +
                                "s (budget-limited: re-run with a larger budget)")

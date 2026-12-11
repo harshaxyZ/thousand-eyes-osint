@@ -27,7 +27,7 @@ import re
 import time
 
 from ..http import Client
-from ..models import Finding, ModuleResult, sweep_deadline
+from ..models import Finding, ModuleResult, request_timeout, sweep_deadline
 
 SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "280"))
 CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "48"))
@@ -194,7 +194,7 @@ async def sweep(client: Client, seed: str, rules=None) -> ModuleResult:
             return None, url
         async with sem:
             try:
-                resp = await client.get(url, cache=False, timeout=10.0)
+                resp = await client.get(url, cache=False, timeout=request_timeout(deadline))
             except Exception:
                 return None, url
             return resp, url

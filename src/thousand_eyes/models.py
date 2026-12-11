@@ -36,6 +36,14 @@ def sweep_deadline(seconds: float) -> float:
         return min(now + seconds, g - 3.0)
     return now + seconds
 
+def request_timeout(deadline: float, cap: float = 10.0) -> float:
+    """The timeout for one request inside a sweep: it may not outlive the sweep's own
+    deadline. A flat 10s timeout is what let a sweep overrun its grant by up to 10s, and
+    the engine then killed it with every candidate it had collected thrown away
+    (measured: wmn found 10 profiles and the run kept 0)."""
+    return max(0.4, min(cap, deadline - time.time()))
+
+
 EVIDENCE_WEIGHT = {
     "body_named": 0.95,
     "pgp_uid": 0.90,

@@ -8,6 +8,7 @@ is spent. Bounded at every step so it stays light on a laptop.
 
 from __future__ import annotations
 
+import asyncio
 import time
 from dataclasses import dataclass, field
 
@@ -134,6 +135,59 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
         for spec in specs:
             ingest(ctx, email, spec.name, ctx.results.get(spec.name), seed_type="email")
 
+        # Breadth is wall-clock bound, so the sweep starts early rather than last. The
+        # 3029-host sweep is the only arm that fills section 9, and launched after every
+        # other arm it got 18s of a 90s run (measured): three sweeps in a row cannot fit in
+        # what the light arms leave. A handle that proved itself against the address is
+        # enough to start it, so from there it runs beside the handle arms, stops on its own
+        # clock, and whatever came back is what gets verified and ingested.
+        sweep_task, sweep_handle, sweep_finished = None, "", False
+
+        async def _sweep_net(node_value: str, grant: float):
+            heavy = specs_for(HEAVY_ARMS, "handle")
+            ctx.say("sweep", node_value + " (" + str(len(heavy)) + " heavy arms, " +
+                    str(int(grant)) + "s)")
+            dl = min(deadline, time.time() + grant)
+
+            # One connection pool per sweep. All three share a single pool of 64 otherwise,
+            # and measured that way two of the three were still in flight at the deadline
+            # and every candidate they had was thrown away (wmn: 10 findings, 0 kept).
+            # Separate pools let them run beside each other instead of queueing behind each
+            # other; the module still stops itself 3s before its own deadline, and the 3s
+            # of grace keeps whatever it had already collected.
+            async def one_arm(spec):
+                async with Client(timeout=12.0) as own:
+                    await run_specs(ctx, [spec], node_value, grant=grant, deadline=dl,
+                                    client=own, grace=3.0)
+
+            await asyncio.gather(*[one_arm(s) for s in heavy])
+
+        async def _finish_sweep(node_value: str):
+            heavy = specs_for(HEAVY_ARMS, "handle")
+            names = [c.value for c in ledger.claims("full_name")]
+            for spec in heavy:
+                res = ctx.results.get(spec.name)
+                # A sweep returns candidates. Three of 14 on a real handle were a 404 that
+                # echoed the handle, a site answering 200 for anything, and two
+                # username-availability endpoints. Only a page that names the handle in its
+                # own title becomes an account.
+                kept, dropped = await verify_findings(
+                    ctx, getattr(res, "findings", []) or [], node_value,
+                    names=names, email=email)
+                if res is not None:
+                    res.findings = kept
+                if dropped:
+                    ctx.say("verify", "%s: %d profile%s, %d dropped (%s)" % (
+                        spec.name, len(kept), "" if len(kept) == 1 else "s",
+                        len(dropped), dropped[0][1][:60]))
+                ingest(ctx, node_value, spec.name, res, seed_type="handle")
+
+        early = [h for h in sorted(ctx.email_keyed_handles) if h.lower() != handle.lower()]
+        if early and ctx.remaining() > 40.0:
+            sweep_handle = early[0]
+            g = max(20.0, min(SWEEP_GRANT_MAX, ctx.remaining() - 4.0 - VERIFY_RESERVE))
+            sweep_task = asyncio.create_task(_sweep_net(sweep_handle, g))
+
         while ctx.remaining() > 6.0 and rounds < 3:
             rounds += 1
             frontier = [n for n in graph.frontier()
@@ -200,30 +254,15 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                 # is not a handle anyone uses. When the hop has turned up a real one, the
                 # 3029 hosts are worth spending on that instead.
                 guessed = node.value.lower() == handle.lower()
-                if node.kind == "handle" and not guessed and (deep or ctx.remaining() > 25.0):
-                    heavy = specs_for(HEAVY_ARMS, node.kind)
-                    grant = max(15.0, min(SWEEP_GRANT_MAX,
-                                          ctx.remaining() - 4.0 - VERIFY_RESERVE))
-                    ctx.say(node.kind, node.value + " sweep (" + str(len(heavy)) +
-                            " heavy arms, " + str(int(grant)) + "s)")
-                    await run_specs(ctx, heavy, node.value, grant=grant, sequential=True)
-                    for spec in heavy:
-                        res = ctx.results.get(spec.name)
-                        # A sweep returns candidates. Three of 14 on a real handle were a
-                        # 404 that echoed the handle, a site answering 200 for anything,
-                        # and two username-availability endpoints. Only a page that names
-                        # the handle in its own title becomes an account.
-                        names = [c.value for c in ledger.claims("full_name")]
-                        kept, dropped = await verify_findings(
-                            ctx, getattr(res, "findings", []) or [], node.value,
-                            names=names, email=email)
-                        if res is not None:
-                            res.findings = kept
-                        if dropped:
-                            ctx.say("verify", "%s: %d profile%s, %d dropped (%s)" % (
-                                spec.name, len(kept), "" if len(kept) == 1 else "s",
-                                len(dropped), dropped[0][1][:60]))
-                        ingest(ctx, node.value, spec.name, res, seed_type=node.kind)
+                if node.kind == "handle" and not guessed and (deep or ctx.remaining() > 12.0):
+                    if sweep_task is not None and node.value.lower() == sweep_handle.lower():
+                        await sweep_task          # launched right after the email wave
+                    elif sweep_task is None:
+                        grant = max(15.0, min(SWEEP_GRANT_MAX,
+                                              ctx.remaining() - 4.0 - VERIFY_RESERVE))
+                        await _sweep_net(node.value, grant)
+                    await _finish_sweep(node.value)
+                    sweep_finished = True
                 # The wildfire: every account this hop resolved is a new handle to ask
                 # about, and a handle is what the social and professional sections are made
                 # of. Without this the graph expanded nothing and the run stopped at the seed.
@@ -238,6 +277,17 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
                                              " account found for " + node.value,
                                              confidence=max(0.6, c.confidence)))
                 graph.expand(node, children)
+
+    # A sweep launched on the proved handle finishes even when no graph node ever carried
+    # that handle: the run paid for it, so its candidates are verified and ingested here
+    # rather than dropped on the floor when the hop loop ends.
+    if ctx is not None and sweep_task is not None and not sweep_finished:
+        try:
+            await sweep_task
+        except Exception:
+            pass
+        await _finish_sweep(sweep_handle)
+        sweep_finished = True
 
     info.elapsed = round(time.time() - started, 1)
     info.arms_run = len(ctx.results) if ctx else 0
