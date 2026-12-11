@@ -44,7 +44,7 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "mail_posture", "emailrep", "holehe", "hudsonrock", "xposedornot",
               "xposedornot_analytics", "leakcheck", "recovery_probe", "paste_search",
               "socialscan", "deep_dorks", "data_broker", "github_search", "pypi_npm",
-              "news_dorks", "whois_pivot"]
+              "news_dorks", "whois_pivot", "gmail_osint"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",

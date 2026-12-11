@@ -54,6 +54,7 @@ ARM_DOMAIN = {
     "ip_intel": "personal",
     "news_dorks": "personal",
     "whois_pivot": "personal",
+    "gmail_osint": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -105,6 +106,7 @@ YIELD_PRIOR = {
     "ip_intel": 0.90,         # IP geolocation + Shodan attack surface + PTR
     "news_dorks": 0.55,       # news/media/gov dorks: conference talks, patents, press releases
     "whois_pivot": 0.45,      # reverse WHOIS: find all domains registered to this email
+    "gmail_osint": 0.70,      # Gmail: YouTube channel, Google Scholar, Gravatar, Google Play
 }
 
 DEFAULT_PRIOR = 0.35
