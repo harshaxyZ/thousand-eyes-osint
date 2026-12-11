@@ -52,6 +52,7 @@ ARM_DOMAIN = {
     "dns_recon": "personal",
     "bio_fingerprint": "personal",
     "ip_intel": "personal",
+    "news_dorks": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -101,6 +102,7 @@ YIELD_PRIOR = {
     "dns_recon": 0.80,      # DNS recon: MX/TXT/NS records reveal email provider + services
     "bio_fingerprint": 0.60,  # bio text cross-platform fingerprinting
     "ip_intel": 0.90,         # IP geolocation + Shodan attack surface + PTR
+    "news_dorks": 0.55,       # news/media/gov dorks: conference talks, patents, press releases
 }
 
 DEFAULT_PRIOR = 0.35
