@@ -170,6 +170,10 @@ def _load():
     from .modules.document_dorks import document_dorks
     from .modules.gaming_identity import gaming_identity
     from .modules.music_publishing import music_publishing
+    from .modules.whois_deep import whois_deep
+    from .modules.email_header_intel import email_header_intel
+    from .modules.dating_platforms import dating_platforms
+    from .modules.professional_networks import professional_networks
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -330,6 +334,10 @@ def _load():
         ModuleSpec("document_dorks", ("handle",), document_dorks, "account", weight=2),
         ModuleSpec("gaming_identity", ("handle",), gaming_identity, "account", weight=2),
         ModuleSpec("music_publishing", ("handle",), music_publishing, "account", weight=2),
+        ModuleSpec("whois_deep", ("domain",), whois_deep, "identity", weight=2),
+        ModuleSpec("email_header_intel", ("name",), email_header_intel, "identity", weight=2),
+        ModuleSpec("dating_platforms", ("handle",), dating_platforms, "account", weight=2),
+        ModuleSpec("professional_networks", ("handle",), professional_networks, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

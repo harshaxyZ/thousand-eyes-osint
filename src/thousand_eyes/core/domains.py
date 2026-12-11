@@ -159,6 +159,10 @@ ARM_DOMAIN = {
     "document_dorks": "work",
     "gaming_identity": "social",
     "music_publishing": "social",
+    "whois_deep": "work",
+    "email_header_intel": "personal",
+    "dating_platforms": "personal",
+    "professional_networks": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -315,6 +319,10 @@ YIELD_PRIOR = {
     "document_dorks": 0.75,        # SlideShare (name+employer+LinkedIn!), Scribd profile
     "gaming_identity": 0.65,       # PSN trophies+country, Xbox gamerscore, Rockstar, GOG
     "music_publishing": 0.70,      # Bandcamp email+name, Last.fm realname+country, MusicBrainz, Mixcloud
+    "whois_deep": 0.80,            # WHOIS registrant: name, email, phone, org via HackerTarget + RDAP
+    "email_header_intel": 0.70,    # Email pattern generation + Gravatar hash verification
+    "dating_platforms": 0.55,      # OkCupid (keyless!): age, location, education; POF; Badoo
+    "professional_networks": 0.75, # Crunchbase person: name, employer, education, Twitter; Xing
 }
 
 DEFAULT_PRIOR = 0.35

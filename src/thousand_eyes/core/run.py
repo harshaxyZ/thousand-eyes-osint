@@ -87,7 +87,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "linktree_bio", "calendly_intel", "kick_odysee", "freecodecamp_credly",
                "ens_web3", "indiehackers_lobsters", "etsy_gumroad",
                "vk_regional", "opensea_nft", "github_gist_intel",
-               "document_dorks", "gaming_identity", "music_publishing"]
+               "document_dorks", "gaming_identity", "music_publishing",
+               "dating_platforms", "professional_networks"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -95,10 +96,11 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "appstore_lookup", "email_pattern_gen", "webmention_search",
              "google_scholar", "quora_profile", "glassdoor_intel",
              "internet_archive_deep", "linkedin_company", "image_dorks",
-             "academia_platforms", "podcast_rss"]
+             "academia_platforms", "podcast_rss", "email_header_intel"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
-               "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel"]
+               "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",
+               "whois_deep"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler"]
