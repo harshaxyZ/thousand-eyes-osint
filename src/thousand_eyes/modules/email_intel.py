@@ -6845,3 +6845,164 @@ async def soundcloud_api(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("SoundCloud", "name", display, url, "soundcloud display: " + display))
     return ModuleResult(findings=out)
+
+
+async def twitter_nitter_check(client: Client, seed: str) -> ModuleResult:
+    """Twitter: check via nitter frontend (additional mirror for confirmation)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try public nitter instances
+    for base in ("https://nitter.net", "https://nitter.1d4.us", "https://nitter.poast.org"):
+        url = base + "/" + handle
+        try:
+            resp = await client.get(url, timeout=6.0)
+            if resp.status_code != 200:
+                continue
+            body = resp.text or ""
+            if "user not found" in body.lower() or "has not tweeted" in body.lower():
+                continue
+            m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+            if not m:
+                continue
+            title = m.group(1).strip()
+            if not title:
+                continue
+            display = re.sub(r'\s*\(@[^)]+\)\s*[-–|].*$', '', title).strip()
+            profile_url = "https://twitter.com/" + handle
+            out = [_acc("twitter_nitter", "twitter.com/" + handle, profile_url,
+                        "nitter: name=" + display[:30], handle)]
+            if display and display.lower() != handle.lower():
+                out.append(_id("Twitter/X", "name", display, profile_url,
+                               "nitter name: " + display))
+            return ModuleResult(findings=out)
+        except Exception:
+            continue
+    return ModuleResult()
+
+
+async def facebook_username(client: Client, seed: str) -> ModuleResult:
+    """Facebook: check profile by username in multiple URL formats."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try Facebook mobile site (less JS, more og tags)
+    url = "https://m.facebook.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="facebook_v3: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    if "log in" in body[:1500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "facebook" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("facebook_v3", "facebook.com/" + handle, "https://facebook.com/" + handle,
+                "og:title=" + title[:60], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Facebook", "name", title, "https://facebook.com/" + handle,
+                       "facebook mobile name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def tiktok_user_check(client: Client, seed: str) -> ModuleResult:
+    """TikTok: check user profile (massive user base, good name source)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.tiktok.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="tiktok_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "tiktok" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|].*tiktok.*$', '', title, flags=re.I).strip()
+    # Look for structured data
+    name_m = re.search(r'"nickname"\s*:\s*"([^"]+)"', body)
+    full_name = name_m.group(1) if name_m else display
+    out = [_acc("tiktok_v2", "tiktok.com/@" + handle, url, "og:title=" + title[:60], handle)]
+    if full_name and full_name.lower() != handle.lower():
+        out.append(_id("TikTok", "name", full_name, url, "tiktok nickname: " + full_name))
+    return ModuleResult(findings=out)
+
+
+async def youtube_at_handle(client: Client, seed: str) -> ModuleResult:
+    """YouTube: check @handle format (new YouTube handle system)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.youtube.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="youtube_at: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "youtube" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*youtube\s*.*$', '', title, flags=re.I).strip()
+    # Look for subscriber count
+    sub_m = re.search(r'"subscriberCountText"\s*:\s*\{"simpleText"\s*:\s*"([^"]+)"', body)
+    subs = sub_m.group(1) if sub_m else ""
+    out = [_acc("youtube_at", "youtube.com/@" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("YouTube", "name", display, url, "youtube @handle name: " + display))
+    if subs:
+        out.append(Finding(kind="exposure", source="youtube_at",
+                           title="YouTube subscribers: " + subs,
+                           url="https://youtube.com/@" + handle,
+                           snippet="youtube subs: " + subs, tier=3,
+                           evidence="page_named", confidence=0.8,
+                           data={"class": "metric", "subscribers": subs}))
+    return ModuleResult(findings=out)
+
+
+async def snap_check(client: Client, seed: str) -> ModuleResult:
+    """Snapchat: check public snap/story (snapchat.com/add/<handle>)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.snapchat.com/add/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="snapchat_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "snapchat" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*snapchat\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("snapchat_v2", "snapchat.com/add/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Snapchat", "name", display, url, "snapchat display: " + display))
+    return ModuleResult(findings=out)

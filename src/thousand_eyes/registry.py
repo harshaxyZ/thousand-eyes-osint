@@ -94,6 +94,8 @@ def _load():
         hashnode_api, twitter_intent_check, github_events, gitlab_api_full,
         npm_maintainer, docker_hub_api, sourcehut_full, bandcamp_artist,
         soundcloud_api,
+        twitter_nitter_check, facebook_username, tiktok_user_check,
+        youtube_at_handle, snap_check,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -312,6 +314,11 @@ def _load():
         ModuleSpec("sourcehut_v2", ("email", "handle"), sourcehut_full, "account"),
         ModuleSpec("bandcamp_v2", ("email", "handle"), bandcamp_artist, "account"),
         ModuleSpec("soundcloud_v2", ("email", "handle"), soundcloud_api, "account"),
+        ModuleSpec("twitter_nitter_v2", ("email", "handle"), twitter_nitter_check, "account"),
+        ModuleSpec("facebook_v3", ("email", "handle"), facebook_username, "account"),
+        ModuleSpec("tiktok_v2", ("email", "handle"), tiktok_user_check, "account"),
+        ModuleSpec("youtube_at", ("email", "handle"), youtube_at_handle, "account"),
+        ModuleSpec("snapchat_v2", ("email", "handle"), snap_check, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
