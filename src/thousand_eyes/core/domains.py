@@ -70,6 +70,9 @@ ARM_DOMAIN = {
     "hackernews_deep": "social",
     "bluesky_deep": "social",
     "github_commits": "social",
+    "pkg_author": "work",
+    "cms_author": "social",
+    "leetcode_profile": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -137,6 +140,9 @@ YIELD_PRIOR = {
     "hackernews_deep": 0.70,      # HackerNews deep: karma, about links, top posts, tech expertise
     "bluesky_deep": 0.65,         # Bluesky deep: AT Protocol profile, posts, lists, labelers
     "github_commits": 0.85,       # GitHub commit email harvest: real email from PushEvent stream
+    "pkg_author": 0.75,           # Package author: npm, PyPI, RubyGems, crates.io → real email
+    "cms_author": 0.60,           # CMS author: WordPress.com, Substack, Hashnode profiles
+    "leetcode_profile": 0.65,     # LeetCode: real name, company, school, country + Codeforces, CodeChef
 }
 
 DEFAULT_PRIOR = 0.35

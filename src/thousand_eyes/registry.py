@@ -81,6 +81,9 @@ def _load():
     from .modules.hackernews_deep import hackernews_deep
     from .modules.bluesky_deep import bluesky_deep
     from .modules.github_commits import github_commits
+    from .modules.pkg_author import pkg_author
+    from .modules.cms_author import cms_author
+    from .modules.leetcode_profile import leetcode_profile
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -152,6 +155,9 @@ def _load():
         ModuleSpec("hackernews_deep", ("handle",), hackernews_deep, "account", weight=2),
         ModuleSpec("bluesky_deep", ("handle",), bluesky_deep, "account", weight=2),
         ModuleSpec("github_commits", ("handle",), github_commits, "identity", weight=2),
+        ModuleSpec("pkg_author", ("handle",), pkg_author, "identity", weight=2),
+        ModuleSpec("cms_author", ("handle",), cms_author, "account", weight=2),
+        ModuleSpec("leetcode_profile", ("handle",), leetcode_profile, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
@@ -188,7 +194,7 @@ def _load():
         ModuleSpec("semantic_scholar", ("name",), semantic_scholar, "record"),
         ModuleSpec("huggingface", ("handle", "email"), huggingface, "account"),
         ModuleSpec("gdelt", ("name", "handle"), gdelt, "exposure"),
-        ModuleSpec("courtlistener", ("name",), courtlistener, "record", weight=3),
+        ModuleSpec("courtlistener", ("name",), courtlistener, "record", weight=5),
         # Social platform profile scrapers - run on confirmed handles
         ModuleSpec("instagram", ("handle",), instagram, "account", weight=3),
         ModuleSpec("twitter_profile", ("handle",), twitter_profile, "account", weight=3),
