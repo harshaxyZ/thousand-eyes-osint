@@ -7360,3 +7360,282 @@ async def xda_forums_check(client: Client, seed: str) -> ModuleResult:
     out = [_acc("xda_v2", "forum.xda-developers.com/members/" + handle, url,
                 "og:title=" + title[:60], handle)]
     return ModuleResult(findings=out)
+
+
+async def osu_profile(client: Client, seed: str) -> ModuleResult:
+    """osu!: rhythm game profile (highly active gaming community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://osu.ppy.sh/users/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="osu: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "osu!" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("osu", "osu.ppy.sh/users/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def speedrun_com(client: Client, seed: str) -> ModuleResult:
+    """Speedrun.com: check if handle has a speedrunner profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.speedrun.com/user/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="speedrun: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "user not found" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("speedrun", "speedrun.com/user/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def artstation_check(client: Client, seed: str) -> ModuleResult:
+    """ArtStation: artist portfolio (often real names, professional artists)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.artstation.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="artstation_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "artstation" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*artstation\s*.*$', '', title, flags=re.I).strip()
+    # Try to get name from API
+    api_url = "https://www.artstation.com/api/v2/users/" + handle + "/biography.json"
+    try:
+        data = await client.get_json(api_url, timeout=6.0)
+        full_name = (data or {}).get("full_name") or display
+    except Exception:
+        full_name = display
+    out = [_acc("artstation_v2", "artstation.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if full_name and full_name.lower() != handle.lower():
+        out.append(_id("ArtStation", "name", full_name, url, "artstation name: " + full_name))
+    return ModuleResult(findings=out)
+
+
+async def behance_check(client: Client, seed: str) -> ModuleResult:
+    """Behance: Adobe creative portfolio (real names required, real professionals)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.behance.net/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="behance_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "behance" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*behance\s*.*$', '', title, flags=re.I).strip()
+    # Look for location in page
+    loc_m = re.search(r'"location"\s*:\s*"([^"]+)"', body)
+    location = loc_m.group(1) if loc_m else ""
+    company_m = re.search(r'"company"\s*:\s*"([^"]+)"', body)
+    company = company_m.group(1) if company_m else ""
+    out = [_acc("behance_v2", "behance.net/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Behance", "name", display, url, "behance display: " + display))
+    if location:
+        out.append(_id("Behance", "location", location, url, "behance location: " + location))
+    if company:
+        out.append(_id("Behance", "employer", company, url, "behance company: " + company))
+    return ModuleResult(findings=out)
+
+
+async def dribbble_check(client: Client, seed: str) -> ModuleResult:
+    """Dribbble: design community (UI/UX designers, often real names)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://dribbble.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="dribbble_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "dribbble" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*dribbble\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("dribbble_v2", "dribbble.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Dribbble", "name", display, url, "dribbble display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def deviantart_check(client: Client, seed: str) -> ModuleResult:
+    """DeviantArt: art community (large overlap with anime/game fans)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.deviantart.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="deviantart_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "deviantart" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("deviantart_v2", "deviantart.com/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def pixiv_check(client: Client, seed: str) -> ModuleResult:
+    """Pixiv: Japanese art platform (huge in anime/manga community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.pixiv.net/en/users/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="pixiv_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "pixiv" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("pixiv_v2", "pixiv.net/en/users/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def vsco_check(client: Client, seed: str) -> ModuleResult:
+    """VSCO: photography community (popular with photographers, often real names)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://vsco.co/" + handle + "/gallery"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="vsco_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "vsco" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("vsco_v2", "vsco.co/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def instructables_check(client: Client, seed: str) -> ModuleResult:
+    """Instructables: DIY maker community (Autodesk). Real names often used."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.instructables.com/member/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="instructables_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "instructables" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("instructables_v2", "instructables.com/member/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def sketchfab_check(client: Client, seed: str) -> ModuleResult:
+    """Sketchfab: 3D model platform (3D artists, game devs, architects)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://sketchfab.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="sketchfab: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "sketchfab" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*sketchfab\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("sketchfab", "sketchfab.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Sketchfab", "name", display, url, "sketchfab display: " + display))
+    return ModuleResult(findings=out)
