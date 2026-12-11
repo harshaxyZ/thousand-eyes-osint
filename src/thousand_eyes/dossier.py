@@ -23,7 +23,8 @@ SOCIAL = {
     "flickr_direct", "vk", "ok.ru", "telegram", "whatsapp", "discord",
     "twitch", "twitch_direct", "kick", "youtube", "clubhouse", "truth social",
     "parler", "mewe", "minds", "gab", "linktree", "beacons", "quora", "skype",
-    "sharechat", "koo", "josh",
+    "sharechat", "koo", "josh", "bluesky_api", "mastodon_api",
+    "twitter_nitter", "twitter_x",
 }
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",
@@ -37,11 +38,12 @@ NETWORK = {
     "wellfound", "crunchbase", "foursquare", "peerlist", "contra",
     "daily_dev", "chess.com", "chess_com_api", "wikipedia", "wikipedia_user",
     "sourcehut", "gitea", "lichess", "lichess_api", "medium_api",
+    "keybase", "keybase_api",
 }
 GAMING = {
-    "steam", "xbox", "playstation", "nintendo", "battlenet", "epicgames",
-    "roblox", "minecraft", "ubisoft", "ea", "origin", "gog", "itch.io",
-    "speedrun", "twitch",
+    "steam", "steam_vanity", "xbox", "playstation", "nintendo", "battlenet",
+    "epicgames", "roblox", "roblox_api", "minecraft", "ubisoft", "ea",
+    "origin", "gog", "itch.io", "itch_io", "speedrun", "twitch",
 }
 CREATIVE = {
     "behance", "behance_direct", "dribbble", "dribbble_direct", "artstation",

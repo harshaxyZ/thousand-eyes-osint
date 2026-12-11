@@ -2569,3 +2569,231 @@ async def lichess_api(client: Client, seed: str) -> ModuleResult:
                            url=profile_url, snippet="bio=" + bio, tier=2, evidence="api_named",
                            confidence=0.7, data={"class": "bio", "value": bio}))
     return ModuleResult(findings=out)
+
+
+async def steam_vanity(client: Client, seed: str) -> ModuleResult:
+    """Steam: resolve vanity URL handle via Steam community pages (no API key)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://steamcommunity.com/id/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="steam_vanity: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Steam shows "The specified profile could not be found." for bad vanity URLs
+    if "could not be found" in body.lower() or "error" in body[:200].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "steam" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*steam\s*.*$', '', title, flags=re.I).strip()
+    # Also try to find the steamid64
+    id_m = re.search(r'"steamid"\s*:\s*"(\d+)"', body)
+    steam64 = id_m.group(1) if id_m else ""
+    snippet = "steam community: title=" + title[:60]
+    if steam64:
+        snippet += " steamid64=" + steam64
+    out = [_acc("steam", "steamcommunity.com/id/" + handle, url, snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Steam", "name", display, url, "steam display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def itch_io_user(client: Client, seed: str) -> ModuleResult:
+    """Itch.io: indie game publishing platform. Check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".itch.io/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="itch_io: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "itch.io" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*itch\.io\s*$', '', title, flags=re.I).strip()
+    out = [_acc("itch.io", handle + ".itch.io", url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Itch.io", "name", display, url, "itch.io display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def roblox_profile(client: Client, seed: str) -> ModuleResult:
+    """Roblox: check if username exists via Roblox's public user API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://users.roblox.com/v1/usernames/users"
+    try:
+        resp = await client.get_json(url, method="POST", json_body={"usernames": [handle], "excludeBannedUsers": True}, timeout=12.0, cache=False)
+    except Exception as exc:
+        return ModuleResult(error="roblox_profile: " + describe(exc))
+    if not resp:
+        return ModuleResult()
+    users = resp.get("data") or []
+    if not users:
+        return ModuleResult()
+    u = users[0]
+    user_id = u.get("id")
+    display = u.get("displayName") or u.get("name") or handle
+    username = u.get("name") or handle
+    profile_url = "https://www.roblox.com/users/" + str(user_id) + "/profile"
+    out = [_acc("roblox", "roblox.com/users/" + str(user_id) + "/profile", profile_url,
+                "roblox API: id=" + str(user_id) + " username=" + username, username)]
+    if display and display.lower() != username.lower():
+        out.append(_id("Roblox", "name", display, profile_url, "roblox display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def minecraft_mojang(client: Client, seed: str) -> ModuleResult:
+    """Minecraft: check Mojang/Microsoft API for Minecraft username."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.mojang.com/users/profiles/minecraft/" + handle
+    try:
+        d = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="minecraft: " + describe(exc))
+    if not d or d.get("error"):
+        return ModuleResult()
+    uuid = d.get("id") or ""
+    name = d.get("name") or handle
+    profile_url = "https://namemc.com/profile/" + uuid if uuid else "https://minecraft.net"
+    out = [_acc("minecraft", "namemc.com/profile/" + uuid, profile_url,
+                "mojang API: uuid=" + uuid + " name=" + name, handle)]
+    if name and name.lower() != handle.lower():
+        out.append(_id("Minecraft", "name", name, profile_url, "minecraft username: " + name))
+    return ModuleResult(findings=out)
+
+
+async def twitter_communities(client: Client, seed: str) -> ModuleResult:
+    """Check Twitter/X handle via nitter (more reliable public instances)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try multiple nitter instances for redundancy
+    instances = [
+        "https://nitter.poast.org/" + handle,
+        "https://nitter.privacydev.net/" + handle,
+    ]
+    for base_url in instances:
+        try:
+            resp = await client.get(base_url, timeout=8.0)
+        except Exception:
+            continue
+        if resp.status_code != 200:
+            continue
+        body = resp.text or ""
+        if "timeline-tweets" not in body.lower() and "tweets" not in body.lower():
+            continue
+        m = re.search(r'<title>([^<]+)</title>', body, re.I)
+        if not m:
+            continue
+        title = m.group(1).strip()
+        if not title or "nitter" in title.lower() and len(title) < 10:
+            continue
+        display = re.sub(r'\s*\([^)]+\)\s*$', '', title).strip()
+        out = [_acc("twitter_x", "twitter.com/" + handle, "https://twitter.com/" + handle,
+                    "nitter probe: title=" + title[:60], handle)]
+        if display and display.lower() != handle.lower():
+            out.append(_id("Twitter/X", "name", display, "https://twitter.com/" + handle,
+                           "twitter display name via nitter: " + display))
+        return ModuleResult(findings=out)
+    return ModuleResult()
+
+
+async def bluesky_profile(client: Client, seed: str) -> ModuleResult:
+    """Bluesky: check via public AT Protocol API for profile info."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Bluesky public API - no auth needed for profile lookup
+    url = "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile"
+    try:
+        d = await client.get_json(url, params={"actor": handle + ".bsky.social"}, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="bluesky_profile: " + describe(exc))
+    if not d or d.get("error"):
+        return ModuleResult()
+    display = d.get("displayName") or handle
+    bio = str(d.get("description") or "")[:120]
+    did = d.get("did") or ""
+    profile_url = "https://bsky.app/profile/" + handle + ".bsky.social"
+    out = [_acc("bluesky", "bsky.app/profile/" + handle + ".bsky.social", profile_url,
+                "bsky API: did=" + did[:20], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Bluesky", "name", display, profile_url, "bluesky display name: " + display))
+    if bio:
+        out.append(Finding(kind="exposure", source="bluesky_profile", title="Bluesky bio",
+                           url=profile_url, snippet="bio=" + bio, tier=2, evidence="api_named",
+                           confidence=0.75, data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)
+
+
+async def mastodon_profile(client: Client, seed: str) -> ModuleResult:
+    """Mastodon: check mastodon.social via public API (no auth required)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://mastodon.social/api/v1/accounts/lookup"
+    try:
+        d = await client.get_json(url, params={"acct": handle}, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="mastodon_profile: " + describe(exc))
+    if not d or d.get("error"):
+        return ModuleResult()
+    display = d.get("display_name") or handle
+    bio = re.sub(r'<[^>]+>', '', str(d.get("note") or ""))[:120]
+    acct = d.get("acct") or handle
+    profile_url = d.get("url") or ("https://mastodon.social/@" + handle)
+    out = [_acc("mastodon", "mastodon.social/@" + acct, profile_url,
+                "mastodon API: acct=" + acct, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Mastodon", "name", display, profile_url, "mastodon display name: " + display))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="mastodon_profile", title="Mastodon bio",
+                           url=profile_url, snippet="bio=" + bio, tier=2, evidence="api_named",
+                           confidence=0.7, data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)
+
+
+async def keybase_profile(client: Client, seed: str) -> ModuleResult:
+    """Keybase: public API returns crypto keys, linked accounts, bio."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://keybase.io/_/api/1.0/user/lookup.json"
+    try:
+        d = await client.get_json(url, params={"username": handle, "fields": "proofs_summary,profile,basics"},
+                                  timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="keybase_profile: " + describe(exc))
+    if not d or d.get("status", {}).get("code") != 0:
+        return ModuleResult()
+    them = (d.get("them") or [{}])
+    if isinstance(them, list):
+        them = them[0] if them else {}
+    if not them:
+        return ModuleResult()
+    out = []
+    profile_url = "https://keybase.io/" + handle
+    username = (them.get("basics") or {}).get("username") or handle
+    out.append(_acc("keybase", "keybase.io/" + username, profile_url,
+                    "keybase API: username=" + username, username))
+    # Extract full name
+    full_name = (them.get("profile") or {}).get("full_name") or ""
+    if full_name:
+        out.append(_id("Keybase", "name", full_name, profile_url, "keybase full name: " + full_name))
+    # Extract linked accounts (proofs)
+    proofs = (them.get("proofs_summary") or {}).get("all") or []
+    for proof in proofs[:5]:
+        proof_type = proof.get("proof_type") or ""
+        proof_name = proof.get("nametag") or proof.get("display_markup") or ""
+        proof_url = proof.get("service_url") or ""
+        if proof_type and proof_name:
+            out.append(_acc(proof_type, proof_type + ": " + proof_name, proof_url or profile_url,
+                            "keybase proof: " + proof_type + "=" + proof_name, proof_name))
+    return ModuleResult(findings=out)
