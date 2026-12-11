@@ -293,6 +293,10 @@ def _load():
     from .modules.email_provider_intel import email_provider_intel
     from .modules.groq_deep_enrichment import groq_deep_enrichment
     from .modules.certificate_intel import certificate_intel
+    from .modules.threat_intel import threat_intel
+    from .modules.github_deep2 import github_deep2
+    from .modules.instagram_deep3 import instagram_deep3
+    from .modules.twitter_deep2 import twitter_deep2
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -574,6 +578,10 @@ def _load():
         ModuleSpec("email_provider_intel", ("email",), email_provider_intel, "exposure", weight=2),
         ModuleSpec("groq_deep_enrichment", ("handle",), groq_deep_enrichment, "identity", weight=5),
         ModuleSpec("certificate_intel", ("domain",), certificate_intel, "signal", weight=2),
+        ModuleSpec("threat_intel", ("domain",), threat_intel, "exposure", weight=2),
+        ModuleSpec("github_deep2", ("handle",), github_deep2, "signal", weight=2),
+        ModuleSpec("instagram_deep3", ("handle",), instagram_deep3, "account", weight=2),
+        ModuleSpec("twitter_deep2", ("handle",), twitter_deep2, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

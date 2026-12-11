@@ -287,6 +287,10 @@ ARM_DOMAIN = {
     "email_provider_intel": "personal",
     "groq_deep_enrichment": "personal",
     "certificate_intel": "work",
+    "threat_intel": "work",
+    "github_deep2": "work",
+    "instagram_deep3": "social",
+    "twitter_deep2": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -573,6 +577,10 @@ YIELD_PRIOR = {
     "email_provider_intel": 0.85,  # ProtonMail key check, PGP UID real name, O365 autodiscover
     "groq_deep_enrichment": 0.60,  # LLM identity resolution (public figures only, weight=5 slow)
     "certificate_intel": 0.90,     # crt.sh SAN email extraction, HackerTarget SSL org name
+    "threat_intel": 0.70,          # OTX pulse count, URLhaus malware host, ThreatFox IOC
+    "github_deep2": 0.85,          # GitHub SSH key comment (email!), gist mining
+    "instagram_deep3": 0.80,       # Picuki viewer (full name!), IG og:title, mobile UA
+    "twitter_deep2": 0.75,         # SocialBlade creation date, Mastodon federated search
 }
 
 DEFAULT_PRIOR = 0.35
