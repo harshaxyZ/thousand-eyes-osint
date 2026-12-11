@@ -558,9 +558,8 @@ SECTION_LABEL = [
 def print_dossier(result, console=None) -> None:
     """The 12-section person autopsy. Sections with nothing proven are hidden -
     the reader sees only confirmed, linked facts."""
-    from .dossier import build
+    from .dossier import build as _dos_build
     links = _want_links()
-    d = d_preview  # already built above in the header block
     st = result.stats
 
     def out(line: str = "", style: str = "") -> None:
@@ -571,8 +570,7 @@ def print_dossier(result, console=None) -> None:
             print(line)
 
     # ── header ───────────────────────────────────────────────────────────
-    from .dossier import build as _dos_build
-    d_preview = _dos_build(result)
+    d = _dos_build(result)
 
     total_findings = len(result.findings)
     total_accts = sum(1 for f in result.findings if f.kind == "account" and f.confidence >= 0.6)
@@ -582,10 +580,10 @@ def print_dossier(result, console=None) -> None:
     ghost = result.ghost.get("findings", 0)
 
     # Quick identity summary from dossier
-    names_q = d_preview.get("name") or []
-    geos_q  = d_preview.get("geo") or []
-    dob_q   = d_preview.get("dob") or []
-    phones_q = d_preview.get("phone") or []
+    names_q = d.get("name") or []
+    geos_q  = d.get("geo") or []
+    dob_q   = d.get("dob") or []
+    phones_q = d.get("phone") or []
 
     out()
     out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "bold magenta")
