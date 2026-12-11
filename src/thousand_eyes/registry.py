@@ -88,6 +88,8 @@ def _load():
     from .modules.academic_search import academic_search
     from .modules.gravatar_osint import gravatar_osint
     from .modules.social_links import social_links
+    from .modules.telegram_channel import telegram_channel
+    from .modules.appstore_lookup import appstore_lookup
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -166,6 +168,8 @@ def _load():
         ModuleSpec("academic_search", ("handle", "name"), academic_search, "account", weight=2),
         ModuleSpec("gravatar_osint", ("email",), gravatar_osint, "identity", weight=2),
         ModuleSpec("social_links", ("domain", "url"), social_links, "signal", weight=2),
+        ModuleSpec("telegram_channel", ("handle",), telegram_channel, "account", weight=2),
+        ModuleSpec("appstore_lookup", ("handle", "email", "name"), appstore_lookup, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

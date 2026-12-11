@@ -77,6 +77,8 @@ ARM_DOMAIN = {
     "academic_search": "work",
     "gravatar_osint": "biodata",
     "social_links": "social",
+    "telegram_channel": "social",
+    "appstore_lookup": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -151,6 +153,8 @@ YIELD_PRIOR = {
     "academic_search": 0.60,      # Academic search: Semantic Scholar, arXiv, ResearchGate
     "gravatar_osint": 0.90,       # Gravatar: email → avatar, real name, linked accounts, bio
     "social_links": 0.80,         # Social link pivot: scrape website → extract all social handles
+    "telegram_channel": 0.65,     # Telegram channel/group: name, bio, links, email, post count
+    "appstore_lookup": 0.55,      # App Store/Google Play: developer name, website, apps
 }
 
 DEFAULT_PRIOR = 0.35
