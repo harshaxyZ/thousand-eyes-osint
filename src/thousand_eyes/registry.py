@@ -267,6 +267,11 @@ def _load():
     from .modules.ip_intel_deep import ip_intel_deep
     from .modules.blog_intel import blog_intel
     from .modules.tech_stack_intel import tech_stack_intel
+    from .modules.npm_deep import npm_deep
+    from .modules.academic_intel import academic_intel
+    from .modules.social_graph_intel import social_graph_intel
+    from .modules.osint_frameworks_deep import osint_frameworks_deep
+    from .modules.dossier_deep import dossier_deep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -522,6 +527,11 @@ def _load():
         ModuleSpec("ip_intel_deep", ("ip",), ip_intel_deep, "signal", weight=2),
         ModuleSpec("blog_intel", ("handle",), blog_intel, "account", weight=2),
         ModuleSpec("tech_stack_intel", ("domain",), tech_stack_intel, "signal", weight=2),
+        ModuleSpec("npm_deep", ("handle",), npm_deep, "identity", weight=2),
+        ModuleSpec("academic_intel", ("name",), academic_intel, "identity", weight=2),
+        ModuleSpec("social_graph_intel", ("handle",), social_graph_intel, "account", weight=2),
+        ModuleSpec("osint_frameworks_deep", ("handle",), osint_frameworks_deep, "account", weight=2),
+        ModuleSpec("dossier_deep", ("handle",), dossier_deep, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

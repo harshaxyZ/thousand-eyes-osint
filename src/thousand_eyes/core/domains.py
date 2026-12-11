@@ -261,6 +261,11 @@ ARM_DOMAIN = {
     "ip_intel_deep": "work",
     "blog_intel": "social",
     "tech_stack_intel": "work",
+    "npm_deep": "work",
+    "academic_intel": "work",
+    "social_graph_intel": "social",
+    "osint_frameworks_deep": "social",
+    "dossier_deep": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -521,6 +526,11 @@ YIELD_PRIOR = {
     "ip_intel_deep": 0.90,         # ip-api geolocation+ISP, InternetDB open ports+CVEs, BGPView ASN
     "blog_intel": 0.65,            # GitHub Pages, Substack, Hashnode, RSS feed author email extraction
     "tech_stack_intel": 0.80,      # HTTP headers + HTML generators → hosting/framework/employer
+    "npm_deep": 0.75,              # NPM maintainer search → author email, PyPI profile, RubyGems
+    "academic_intel": 0.70,        # Semantic Scholar affiliation+hIndex, ORCID, DBLP, CrossRef
+    "social_graph_intel": 0.85,    # Keybase reverse lookup: GitHub/Twitter → all verified identities!
+    "osint_frameworks_deep": 0.75, # WMN-style: HackerNews, AngelList, GitLab, Twitch, Steam, Duolingo
+    "dossier_deep": 0.80,          # About.me (name+bio), Linktree (linked accounts!), Gravatar handle
 }
 
 DEFAULT_PRIOR = 0.35
