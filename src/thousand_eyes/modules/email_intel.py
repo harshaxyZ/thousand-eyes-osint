@@ -4963,3 +4963,192 @@ async def twitter_bearer_check(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="api_named", confidence=0.8,
                            data={"class": "bio", "value": bio, "platform": "twitter"}))
     return ModuleResult(findings=out)
+
+
+async def twitter_bio_dork(client: Client, seed: str) -> ModuleResult:
+    """Google dork: site:twitter.com to find Twitter profile + bio."""
+    if "@" not in seed:
+        return ModuleResult(skipped="twitter_bio_dork: needs email")
+    local = seed.split("@")[0]
+    # Google Custom Search approach via HTML parse
+    q = quote('site:twitter.com "' + local + '" -signup -login')
+    url = "https://www.google.com/search?q=" + q + "&num=5"
+    try:
+        resp = await client.get(url, timeout=10.0,
+                                headers={"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)"})
+    except Exception as exc:
+        return ModuleResult(error="twitter_bio_dork: " + describe(exc))
+    if resp.status_code not in (200, 301, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    # Look for twitter profile links
+    links = re.findall(r'twitter\.com/([A-Za-z0-9_]{3,20})(?:/|&quot;|")', body)
+    links = [l for l in links if l.lower() not in ('home', 'login', 'signup', 'intent', 'share',
+                                                     'hashtag', 'search', 'explore', 'notifications')]
+    if not links:
+        return ModuleResult()
+    out = []
+    for handle in dict.fromkeys(links)[:3]:
+        profile_url = "https://twitter.com/" + handle
+        out.append(_acc("twitter_dork", "twitter.com/" + handle, profile_url,
+                        "google dork: site:twitter.com", handle))
+    return ModuleResult(findings=out)
+
+
+async def facebook_graph(client: Client, seed: str) -> ModuleResult:
+    """Facebook Graph: check Facebook profile via graph endpoint (no auth for public)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Facebook's graph sometimes returns basic info for public profiles
+    url = "https://www.facebook.com/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="facebook_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower() or "page not found" in body[:500].lower():
+        return ModuleResult()
+    # Extract profile from meta tags
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "facebook" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    # Confirm it's a real user profile, not an error/login page
+    if "log in" in body[:1000].lower() or "create new account" in body[:1000].lower():
+        return ModuleResult()
+    out = [_acc("facebook_v2", "facebook.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Facebook", "name", title, url, "facebook display name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def twitter_handle_check(client: Client, seed: str) -> ModuleResult:
+    """Twitter: check @{handle} directly via mobile URL (5th parallel probe)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Twitter mobile URL sometimes returns profile data
+    url = "https://mobile.twitter.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="twitter_v5: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "this account doesn't exist" in body.lower() or "user not found" in body.lower():
+        return ModuleResult()
+    m = re.search(r'"description"\s*:\s*"([^"]+)"', body)
+    name_m = re.search(r'"name"\s*:\s*"([^"]+)"', body)
+    if not name_m:
+        return ModuleResult()
+    name = name_m.group(1)
+    bio = m.group(1)[:100] if m else ""
+    out = [_acc("twitter_v5", "twitter.com/" + handle,
+                "https://twitter.com/" + handle,
+                "twitter mobile: name=" + name[:30], handle)]
+    return ModuleResult(findings=out)
+
+
+async def quora_profile(client: Client, seed: str) -> ModuleResult:
+    """Quora: check user profile (popular Q&A platform)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Quora profile URL uses name format
+    url = "https://www.quora.com/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="quora: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "quora" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*quora\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("quora", "quora.com/profile/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Quora", "name", display, url, "quora display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def reddit_karma(client: Client, seed: Client) -> ModuleResult:
+    """Reddit: enhanced check via JSON API (/user/<handle>/about.json) for karma + account age."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.reddit.com/user/" + handle + "/about.json"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     headers={"User-Agent": "OSINT-Audit/1.0"})
+    except Exception as exc:
+        return ModuleResult(error="reddit_v2: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    d = data.get("data") or {}
+    if not d:
+        return ModuleResult()
+    name = d.get("name") or handle
+    link_karma = d.get("link_karma") or 0
+    comment_karma = d.get("comment_karma") or 0
+    total_karma = link_karma + comment_karma
+    is_verified = d.get("verified") or False
+    created = d.get("created_utc") or 0
+    if not name:
+        return ModuleResult()
+    profile_url = "https://www.reddit.com/user/" + handle + "/"
+    snippet = "reddit: karma=" + str(total_karma)
+    if is_verified:
+        snippet += " verified=true"
+    if created:
+        import datetime
+        age = datetime.datetime.utcfromtimestamp(created).strftime("%Y-%m-%d")
+        snippet += " created=" + age
+    out = [_acc("reddit_v2", "reddit.com/u/" + handle, profile_url, snippet, handle)]
+    return ModuleResult(findings=out)
+
+
+async def stackexchange_network(client: Client, seed: str) -> ModuleResult:
+    """Stack Exchange: check user across full SE network via API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.stackexchange.com/2.3/users"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"inname": handle, "site": "stackoverflow",
+                                             "pagesize": "5", "filter": "!9YdnSAHle"})
+    except Exception as exc:
+        return ModuleResult(error="stackexchange: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    items = data.get("items") or []
+    if not items:
+        return ModuleResult()
+    out = []
+    for item in items[:2]:
+        display = item.get("display_name") or ""
+        user_id = item.get("user_id") or ""
+        profile_url = item.get("link") or ("https://stackoverflow.com/users/" + str(user_id))
+        location = item.get("location") or ""
+        reputation = item.get("reputation") or 0
+        snippet = "se_api: rep=" + str(reputation)
+        if location:
+            snippet += " loc=" + location[:40]
+        out.append(_acc("stackexchange_net", "stackoverflow.com/users/" + str(user_id),
+                        profile_url, snippet, handle))
+        if display:
+            out.append(_id("StackExchange", "name", display, profile_url,
+                           "se display_name: " + display))
+        if location:
+            out.append(_id("StackExchange", "location", location, profile_url,
+                           "se location: " + location))
+    return ModuleResult(findings=out)

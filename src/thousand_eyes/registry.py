@@ -74,6 +74,8 @@ def _load():
         academia_edu, researchgate_user, stackoverflow_careers,
         twitter_analytics, google_scholar, pinterest_api, youtube_official,
         instagram_scrape, xhs_user, twitter_bearer_check,
+        twitter_bio_dork, facebook_graph, twitter_handle_check,
+        quora_profile, reddit_karma, stackexchange_network,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -236,6 +238,12 @@ def _load():
         ModuleSpec("instagram_v2", ("email", "handle"), instagram_scrape, "account"),
         ModuleSpec("xiaohongshu", ("email", "handle"), xhs_user, "account"),
         ModuleSpec("twitter_v4", ("email", "handle"), twitter_bearer_check, "account"),
+        ModuleSpec("twitter_dork", ("email",), twitter_bio_dork, "account"),
+        ModuleSpec("facebook_v2", ("email", "handle"), facebook_graph, "account"),
+        ModuleSpec("twitter_v5", ("email", "handle"), twitter_handle_check, "account"),
+        ModuleSpec("quora_v2", ("email", "handle"), quora_profile, "account"),
+        ModuleSpec("reddit_v2", ("email", "handle"), reddit_karma, "account"),
+        ModuleSpec("stackexchange_net", ("email", "handle"), stackexchange_network, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
