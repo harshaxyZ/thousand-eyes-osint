@@ -40,8 +40,14 @@ def _load():
         twitch_profile, pinterest_profile, scrape_url,
     )
     from .modules.holehe_arm import holehe
+    from .modules.social_analyzer_arm import social_analyzer_sweep
+    from .modules.deep_enrich import linkedin_public, reddit_deep, spotify_public
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
+        ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
+        ModuleSpec("linkedin_deep", ("handle",), linkedin_public, "account", weight=2),
+        ModuleSpec("reddit_deep", ("handle",), reddit_deep, "account", weight=2),
+        ModuleSpec("spotify_deep", ("handle",), spotify_public, "account", weight=1),
         ModuleSpec("emailrep", ("email",), emailrep, "identity", weight=2),
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),

@@ -110,7 +110,6 @@ async def holehe(client: Client, seed: str) -> ModuleResult:
             url=url, snippet=snippet,
             evidence="email_keyed", tier=2,
             data={"platform": name, "class": "account",
-                  "verified_title": name, "tied_back": True,
                   "recovery_email": str(recovery or ""),
                   "phone": str(phone or "")}
         ))
