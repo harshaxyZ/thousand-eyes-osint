@@ -62,6 +62,7 @@ def _load():
     from .modules.specialist_platforms import specialist_sweep
     from .modules.dns_recon import dns_recon
     from .modules.bio_fingerprint import bio_fingerprint
+    from .modules.ip_intel import ip_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -115,6 +116,7 @@ def _load():
         ModuleSpec("specialist", ("handle",), specialist_sweep, "account", weight=5),
         ModuleSpec("dns_recon", ("domain",), dns_recon, "signal", weight=1),
         ModuleSpec("bio_fingerprint", ("handle",), bio_fingerprint, "exposure", weight=5),
+        ModuleSpec("ip_intel", ("ip",), ip_intel, "signal", weight=1),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
@@ -169,5 +171,5 @@ def _load():
 
 
 MODULES = _load()
-SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone")
+SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone", "ip")
 BY_NAME = {m.name: m for m in MODULES}

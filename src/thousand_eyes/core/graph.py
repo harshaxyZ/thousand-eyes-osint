@@ -25,7 +25,7 @@ from .evidence import Evidence, independent, proved
 
 # What a node can be. Keeping this closed is what stops a renderer from inventing a kind
 # and printing something the gate never saw.
-KINDS = ("email", "handle", "name", "phone", "domain", "profile", "breach")
+KINDS = ("email", "handle", "name", "phone", "domain", "profile", "breach", "ip")
 
 
 @dataclass

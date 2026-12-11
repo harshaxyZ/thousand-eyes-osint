@@ -51,6 +51,7 @@ ARM_DOMAIN = {
     "specialist": "social",
     "dns_recon": "personal",
     "bio_fingerprint": "personal",
+    "ip_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -99,6 +100,7 @@ YIELD_PRIOR = {
     "specialist": 0.40,     # 29 specialist platforms: Codeforces, LeetCode, Strava, etc.
     "dns_recon": 0.80,      # DNS recon: MX/TXT/NS records reveal email provider + services
     "bio_fingerprint": 0.60,  # bio text cross-platform fingerprinting
+    "ip_intel": 0.90,         # IP geolocation + Shodan attack surface + PTR
 }
 
 DEFAULT_PRIOR = 0.35
