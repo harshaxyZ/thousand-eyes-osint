@@ -2034,3 +2034,283 @@ async def pypi_email(client: Client, seed: str) -> ModuleResult:
     if author and author.lower() != handle.lower():
         out.append(_id("PyPI", "name", author, pkg_url, "pypi author name: " + author))
     return ModuleResult(findings=out)
+
+
+async def peerlist_user(client: Client, seed: str) -> ModuleResult:
+    """Peerlist: developer portfolio platform popular in India."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://peerlist.io/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="peerlist: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "peerlist" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*peerlist\s*$', '', title, flags=re.I).strip()
+    out = [_acc("peerlist", "peerlist.io/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Peerlist", "name", display, url, "peerlist display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def contra_user(client: Client, seed: str) -> ModuleResult:
+    """Contra: freelance portfolio platform."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://contra.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="contra: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "contra" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*contra\s*$', '', title, flags=re.I).strip()
+    out = [_acc("contra", "contra.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Contra", "name", display, url, "contra display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def daily_dev_user(client: Client, seed: str) -> ModuleResult:
+    """Daily.dev: developer news community profile check."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://app.daily.dev/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="daily_dev: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    out = [_acc("daily_dev", "app.daily.dev/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def chess_com_api(client: Client, seed: str) -> ModuleResult:
+    """Chess.com public API: profile, country, join date, title."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.chess.com/pub/player/" + handle
+    try:
+        d = await client.get_json(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="chess_com_api: " + describe(exc))
+    if not d or d.get("code") == 0:
+        return ModuleResult()
+    out = []
+    username = d.get("username") or handle
+    profile_url = d.get("url") or ("https://www.chess.com/member/" + username)
+    country = d.get("country", "")
+    name = d.get("name", "")
+    title = d.get("title", "")
+    joined = d.get("joined", 0)
+    out.append(_acc("chess.com", "chess.com/member/" + username, profile_url,
+                    "chess.com API: username=" + username, username))
+    if name:
+        out.append(_id("Chess.com", "name", name, profile_url, "chess.com real name: " + name))
+    if country:
+        country_code = country.split("/")[-1] if "/" in country else country
+        out.append(Finding(kind="identity", source="chess_com_api", title="Chess.com country: " + country_code,
+                           url=profile_url, snippet="country=" + country_code, tier=2,
+                           evidence="api_named", confidence=0.75,
+                           data={"class": "location", "value": country_code, "field": "country"}))
+    if title:
+        out.append(Finding(kind="identity", source="chess_com_api", title="Chess title: " + title,
+                           url=profile_url, snippet="title=" + title + " (national/FIDE chess title)",
+                           tier=2, evidence="api_named", confidence=0.9,
+                           data={"class": "title", "value": title}))
+    return ModuleResult(findings=out)
+
+
+async def twitter_intent(client: Client, seed: str) -> ModuleResult:
+    """Twitter/X: check via mobile intent URL for lower rate-limit exposure."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try oembedded endpoint (public, no auth needed for existence check)
+    url = "https://publish.twitter.com/oembed?url=https://twitter.com/" + handle + "&dnt=true"
+    try:
+        d = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="twitter_intent: " + describe(exc))
+    if not d or not d.get("author_name"):
+        return ModuleResult()
+    author = d.get("author_name") or handle
+    profile_url = d.get("author_url") or ("https://twitter.com/" + handle)
+    out = [_acc("twitter", "twitter.com/" + handle, profile_url,
+                "twitter oembed: author_name=" + author, handle)]
+    if author and author.lower() != handle.lower() and not author.startswith("@"):
+        out.append(_id("Twitter/X", "name", author, profile_url, "twitter display name: " + author))
+    return ModuleResult(findings=out)
+
+
+async def facebook_lookup(client: Client, seed: str) -> ModuleResult:
+    """Facebook: check OG tags on public profile page."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.facebook.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="facebook: " + describe(exc))
+    if resp.status_code not in (200, 302, 303):
+        return ModuleResult()
+    body = resp.text or ""
+    if "profile" not in body.lower() and handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "facebook" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("facebook", "facebook.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if title and title.lower() != handle.lower():
+        out.append(_id("Facebook", "name", title, url, "facebook display name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def tiktok_api(client: Client, seed: str) -> ModuleResult:
+    """TikTok: check via oEmbed API (public, no auth required)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # TikTok oEmbed doesn't do profiles well, use direct page check instead
+    url = "https://www.tiktok.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="tiktok_api: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'"uniqueId"\s*:\s*"([^"]+)"', body)
+    if not m:
+        m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+        if not m:
+            return ModuleResult()
+        title = m.group(1).strip()
+    else:
+        title = m.group(1)
+    if not title or "tiktok" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    # Also try to grab follower count
+    follower_m = re.search(r'"followerCount"\s*:\s*(\d+)', body)
+    followers = ""
+    if follower_m:
+        followers = follower_m.group(1)
+    display = re.sub(r'\s*[-–|]\s*tiktok\s*$', '', title, flags=re.I).strip()
+    snippet = "tiktok uniqueId=" + title[:80]
+    if followers:
+        snippet += " followers=" + followers
+    out = [_acc("tiktok", "tiktok.com/@" + handle, url, snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("TikTok", "name", display, url, "tiktok display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def skype_live(client: Client, seed: str) -> ModuleResult:
+    """Skype/Live: check Skype account existence via public profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.skype.com/en/people/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="skype: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*skype\s*$', '', title, flags=re.I).strip()
+    out = [_acc("skype", "skype.com/en/people/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Skype", "name", display, url, "skype display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def vk_user(client: Client, seed: str) -> ModuleResult:
+    """VK.com (VKontakte): check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://vk.com/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="vk: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "profile_deleted" in body or "deactivated" in body:
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "vkontakte" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("vk", "vk.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if title and title.lower() != handle.lower():
+        out.append(_id("VK", "name", title, url, "vk display name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def wikipedia_user(client: Client, seed: str) -> ModuleResult:
+    """Wikipedia: check if username has edit history via MediaWiki API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://en.wikipedia.org/w/api.php"
+    try:
+        d = await client.get_json(url, params={"action": "query", "list": "users",
+                                               "ususers": handle, "usprop": "editcount|registration|groups",
+                                               "format": "json"}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="wikipedia_user: " + describe(exc))
+    users = (d.get("query") or {}).get("users") or []
+    if not users:
+        return ModuleResult()
+    u = users[0]
+    if u.get("missing") is not None or "invalid" in u:
+        return ModuleResult()
+    edit_count = u.get("editcount", 0)
+    if edit_count == 0:
+        return ModuleResult()
+    profile_url = "https://en.wikipedia.org/wiki/User:" + handle
+    reg = str(u.get("registration") or "")[:10]
+    out = [_acc("wikipedia", "en.wikipedia.org/wiki/User:" + handle, profile_url,
+                "wikipedia API: editcount=" + str(edit_count), handle)]
+    if reg:
+        out.append(Finding(kind="exposure", source="wikipedia_user", title="Wikipedia editor since " + reg,
+                           url=profile_url, snippet="wikipedia editcount=" + str(edit_count) + " registered=" + reg,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "account", "edit_count": edit_count, "registered": reg}))
+    return ModuleResult(findings=out)

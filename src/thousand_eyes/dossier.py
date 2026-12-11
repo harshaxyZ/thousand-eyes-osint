@@ -17,12 +17,12 @@ from __future__ import annotations
 from .models import Finding
 
 SOCIAL = {
-    "instagram", "facebook", "x", "twitter", "twitter_direct", "reddit",
-    "reddit_direct", "snapchat", "tiktok", "threads", "bluesky", "mastodon",
-    "pinterest", "tumblr", "tumblr_direct", "flickr", "flickr_direct",
-    "vk", "ok.ru", "telegram", "whatsapp", "discord", "twitch", "twitch_direct",
-    "kick", "youtube", "clubhouse", "truth social", "parler", "mewe", "minds",
-    "gab", "linktree", "beacons", "quora",
+    "instagram", "facebook", "x", "twitter", "twitter_direct", "twitter_oembed",
+    "reddit", "reddit_direct", "snapchat", "tiktok", "tiktok_api", "threads",
+    "bluesky", "mastodon", "pinterest", "tumblr", "tumblr_direct", "flickr",
+    "flickr_direct", "vk", "ok.ru", "telegram", "whatsapp", "discord",
+    "twitch", "twitch_direct", "kick", "youtube", "clubhouse", "truth social",
+    "parler", "mewe", "minds", "gab", "linktree", "beacons", "quora", "skype",
 }
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",
@@ -33,7 +33,8 @@ NETWORK = {
     "hackerrank", "hackerearth", "codechef", "topcoder", "kaggle", "kaggle_direct",
     "dockerhub", "packagist", "crates.io", "rubygems", "producthunt", "wakatime",
     "codepen", "codepen_direct", "codesandbox", "xda_forums", "xda",
-    "wellfound", "crunchbase", "foursquare",
+    "wellfound", "crunchbase", "foursquare", "peerlist", "contra",
+    "daily_dev", "chess.com", "chess_com_api", "wikipedia", "wikipedia_user",
 }
 GAMING = {
     "steam", "xbox", "playstation", "nintendo", "battlenet", "epicgames",
