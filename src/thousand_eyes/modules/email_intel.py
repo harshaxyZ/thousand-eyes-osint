@@ -3478,3 +3478,194 @@ async def public_records_india(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="body_named", confidence=0.65,
                            data={"class": "public_record"}))
     return ModuleResult(findings=out)
+
+
+async def gitbook_user(client: Client, seed: str) -> ModuleResult:
+    """GitBook: check if handle has a published gitbook space."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.gitbook.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="gitbook: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "gitbook" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("gitbook", "gitbook.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def lottiefiles_user(client: Client, seed: str) -> ModuleResult:
+    """LottieFiles: animation design platform (popular among UI/UX devs)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://lottiefiles.com/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="lottiefiles: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "lottiefiles" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*lottiefiles\s*$', '', title, flags=re.I).strip()
+    out = [_acc("lottiefiles", "lottiefiles.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("LottieFiles", "name", display, url, "lottiefiles display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def figma_user(client: Client, seed: str) -> ModuleResult:
+    """Figma: check if handle's public profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.figma.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="figma: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "figma" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*figma\s*$', '', title, flags=re.I).strip()
+    out = [_acc("figma", "figma.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Figma", "name", display, url, "figma display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def vercel_user(client: Client, seed: str) -> ModuleResult:
+    """Vercel: check if handle has a public profile / deployed project."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Check handle.vercel.app (deployed project)
+    url = "https://" + handle + ".vercel.app/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="vercel: " + describe(exc))
+    if resp.status_code not in (200, 304):
+        return ModuleResult()
+    body = resp.text or ""
+    if len(body) < 200:
+        return ModuleResult()
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    title = m.group(1).strip() if m else handle + ".vercel.app"
+    if "404" in title or "not found" in title.lower():
+        return ModuleResult()
+    out = [Finding(kind="exposure", source="vercel",
+                   title="Vercel deployed site: " + handle + ".vercel.app",
+                   url=url, snippet="vercel app exists: title=" + title[:60],
+                   tier=2, evidence="body_named", confidence=0.8,
+                   data={"class": "website", "platform": "vercel", "handle": handle})]
+    return ModuleResult(findings=out)
+
+
+async def netlify_user(client: Client, seed: str) -> ModuleResult:
+    """Netlify: check if handle.netlify.app site exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".netlify.app/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="netlify: " + describe(exc))
+    if resp.status_code not in (200, 304):
+        return ModuleResult()
+    body = resp.text or ""
+    if len(body) < 100:
+        return ModuleResult()
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    title = m.group(1).strip() if m else handle + ".netlify.app"
+    if "404" in title or "not found" in title.lower() or "netlify" == title.lower():
+        return ModuleResult()
+    out = [Finding(kind="exposure", source="netlify",
+                   title="Netlify site: " + handle + ".netlify.app",
+                   url=url, snippet="netlify app exists: title=" + title[:60],
+                   tier=2, evidence="body_named", confidence=0.8,
+                   data={"class": "website", "platform": "netlify", "handle": handle})]
+    return ModuleResult(findings=out)
+
+
+async def render_user(client: Client, seed: str) -> ModuleResult:
+    """Render.com: check if handle has a deployed render.com site."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".onrender.com/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="render: " + describe(exc))
+    if resp.status_code not in (200, 304):
+        return ModuleResult()
+    body = resp.text or ""
+    if len(body) < 200:
+        return ModuleResult()
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    title = m.group(1).strip() if m else handle + ".onrender.com"
+    if "not found" in title.lower():
+        return ModuleResult()
+    out = [Finding(kind="exposure", source="render",
+                   title="Render.com site: " + handle + ".onrender.com",
+                   url=url, snippet="render.com app: title=" + title[:60],
+                   tier=2, evidence="body_named", confidence=0.75,
+                   data={"class": "website", "platform": "render", "handle": handle})]
+    return ModuleResult(findings=out)
+
+
+async def hashnode_v2(client: Client, seed: str) -> ModuleResult:
+    """Hashnode v2: check via public GraphQL API for blog posts and real name."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Hashnode's public GraphQL endpoint (no auth)
+    url = "https://gql.hashnode.com/"
+    gql = {
+        "query": "query { user(username: \"%s\") { name bio profilePicture followersCount publicationDomain } }" % handle
+    }
+    try:
+        resp = await client.get_json(url, method="POST", json_body=gql, timeout=10.0, cache=False)
+    except Exception as exc:
+        return ModuleResult(error="hashnode_v2: " + describe(exc))
+    if not resp:
+        return ModuleResult()
+    user = (resp.get("data") or {}).get("user")
+    if not user:
+        return ModuleResult()
+    display = user.get("name") or handle
+    bio = str(user.get("bio") or "")[:100]
+    domain = user.get("publicationDomain") or ""
+    followers = user.get("followersCount") or 0
+    profile_url = "https://hashnode.com/@" + handle
+    if domain:
+        profile_url = "https://" + domain
+    snippet = "hashnode GQL: name=" + display
+    if followers:
+        snippet += " followers=" + str(followers)
+    out = [_acc("hashnode_v2", "hashnode.com/@" + handle, "https://hashnode.com/@" + handle,
+                snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Hashnode", "name", display, "https://hashnode.com/@" + handle,
+                       "hashnode real name: " + display))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="hashnode_v2", title="Hashnode bio",
+                           url="https://hashnode.com/@" + handle, snippet="bio=" + bio,
+                           tier=2, evidence="api_named", confidence=0.75,
+                           data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)

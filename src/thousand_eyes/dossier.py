@@ -41,7 +41,8 @@ NETWORK = {
     "keybase", "keybase_api", "peerlist", "contra", "daily_dev",
     "tryhackme", "hackthebox", "exercism", "scaler", "unstop",
     "coursera", "udemy", "notion", "gitlab", "gitlab_api",
-    "dockerhub", "dockerhub_api", "npm_profile",
+    "dockerhub", "dockerhub_api", "npm_profile", "gitbook",
+    "hashnode", "hashnode_v2", "hashnode_gql",
 }
 GAMING = {
     "steam", "steam_vanity", "xbox", "playstation", "nintendo", "battlenet",
@@ -56,6 +57,7 @@ CREATIVE = {
     "mixcloud", "audiomack", "reverbnation", "vimeo", "strava", "goodreads",
     "substack", "substack_direct", "ko-fi", "ko_fi", "patreon", "patreon_direct",
     "gumroad", "gumroad_direct", "letterboxd", "instructables", "wattpad", "mix",
+    "figma", "lottiefiles",
 }
 
 
