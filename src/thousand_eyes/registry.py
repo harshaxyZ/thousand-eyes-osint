@@ -77,6 +77,7 @@ def _load():
     from .modules.activity_clock import activity_clock
     from .modules.username_permutation import username_permutation
     from .modules.breach_timeline import breach_timeline
+    from .modules.corporate_intel import corporate_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -144,6 +145,7 @@ def _load():
         ModuleSpec("activity_clock", ("handle",), activity_clock, "signal", weight=2),
         ModuleSpec("username_permutation", ("email", "name"), username_permutation, "signal", weight=1),
         ModuleSpec("breach_timeline", ("email",), breach_timeline, "breach", weight=2),
+        ModuleSpec("corporate_intel", ("domain", "name"), corporate_intel, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
