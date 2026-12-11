@@ -88,6 +88,8 @@ def _load():
         github_starred_repos, github_followers_check,
         telegram_channel_search, discord_bots_check, codepen_profile,
         jsfiddle_user, producthunt_user, indie_hacker,
+        internet_archive, keybase_full, gravatar_avatar_check,
+        foursquare_tips, tripadvisor_member,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -288,6 +290,11 @@ def _load():
         ModuleSpec("codepen", ("email", "handle"), codepen_profile, "account"),
         ModuleSpec("jsfiddle", ("email", "handle"), jsfiddle_user, "account"),
         ModuleSpec("indiehackers", ("email", "handle"), indie_hacker, "account"),
+        ModuleSpec("archive_search", ("email",), internet_archive, "exposure"),
+        ModuleSpec("keybase_v2", ("email", "handle"), keybase_full, "account"),
+        ModuleSpec("gravatar_avt", ("email",), gravatar_avatar_check, "account"),
+        ModuleSpec("foursquare_v2", ("email", "handle"), foursquare_tips, "account"),
+        ModuleSpec("tripadvisor", ("email", "handle"), tripadvisor_member, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

@@ -6205,3 +6205,159 @@ async def indie_hacker(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("IndieHackers", "name", display, url, "ih display: " + display))
     return ModuleResult(findings=out)
+
+
+async def internet_archive(client: Client, seed: str) -> ModuleResult:
+    """Internet Archive: check if email/handle owns archived pages/posts."""
+    if "@" not in seed:
+        return ModuleResult(skipped="archive: needs email")
+    email = seed
+    url = "https://archive.org/search"
+    try:
+        resp = await client.get(url, timeout=10.0,
+                                params={"query": email, "output": "json"})
+    except Exception as exc:
+        return ModuleResult(error="archive_org: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    try:
+        data = resp.json()
+    except Exception:
+        data = {}
+    total = data.get("response", {}).get("numFound") or 0
+    if total == 0:
+        return ModuleResult()
+    out = [Finding(kind="exposure", source="archive_org",
+                   title="Internet Archive: " + str(total) + " results",
+                   url="https://archive.org/search?query=" + quote(email),
+                   snippet="archive.org: " + str(total) + " indexed results for email",
+                   tier=2, evidence="api_named", confidence=0.65,
+                   data={"class": "archive", "count": str(total)})]
+    return ModuleResult(findings=out)
+
+
+async def keybase_full(client: Client, seed: str) -> ModuleResult:
+    """Keybase: full profile including proof chain (Twitter, GitHub, Reddit, Coinbase)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://keybase.io/_/api/1.0/user/lookup.json"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"username": handle, "fields": "proofs_summary,profile"})
+    except Exception as exc:
+        return ModuleResult(error="keybase_v2: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    if data.get("status", {}).get("code") != 0:
+        return ModuleResult()
+    them = (data.get("them") or [{}])
+    if not them:
+        return ModuleResult()
+    user = them[0] if isinstance(them, list) else them
+    profile = user.get("profile") or {}
+    display = profile.get("full_name") or ""
+    location = profile.get("location") or ""
+    bio = profile.get("bio") or ""
+    proofs = user.get("proofs_summary") or {}
+    all_proofs = []
+    for ptype, plist in proofs.items():
+        for p in (plist if isinstance(plist, list) else []):
+            proof_id = p.get("proof_id") or p.get("nametag") or ""
+            proof_url = p.get("proof_url") or ""
+            if proof_id:
+                all_proofs.append((ptype, proof_id, proof_url))
+    profile_url = "https://keybase.io/" + handle
+    out = [_acc("keybase_v2", "keybase.io/" + handle, profile_url,
+                "keybase: proofs=" + str(len(all_proofs)), handle)]
+    if display:
+        out.append(_id("Keybase", "name", display, profile_url, "keybase full_name: " + display))
+    if location:
+        out.append(_id("Keybase", "location", location, profile_url, "keybase location: " + location))
+    # Add proof chain accounts
+    for ptype, proof_id, proof_url in all_proofs[:5]:
+        proof_purl = proof_url or ("https://" + ptype + ".com/" + proof_id)
+        out.append(_acc("keybase_proof_" + ptype, ptype + ".com/" + proof_id,
+                        proof_purl, "keybase proof: " + ptype + "=" + proof_id, proof_id))
+    return ModuleResult(findings=out)
+
+
+async def gravatar_avatar_check(client: Client, seed: str) -> ModuleResult:
+    """Gravatar: check if email has custom avatar (presence = account exists)."""
+    if "@" not in seed:
+        return ModuleResult(skipped="gravatar_avt: needs email")
+    import hashlib
+    email = seed.strip().lower()
+    digest = hashlib.md5(email.encode()).hexdigest()
+    # 404 means no Gravatar, 302 means default, 200 means custom avatar
+    url = "https://www.gravatar.com/avatar/" + digest + "?d=404&s=1"
+    try:
+        resp = await client.get(url, timeout=6.0)
+    except Exception as exc:
+        return ModuleResult(error="gravatar_avt: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 302):
+        return ModuleResult()
+    # Has Gravatar - link back to profile
+    profile_url = "https://gravatar.com/" + digest
+    out = [_acc("gravatar_avt", "gravatar.com/" + digest, profile_url,
+                "gravatar avatar: exists (hash=" + digest[:8] + "...)", seed)]
+    return ModuleResult(findings=out)
+
+
+async def foursquare_tips(client: Client, seed: str) -> ModuleResult:
+    """Foursquare: check for user via tip/check-in profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://foursquare.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="foursquare_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "foursquare" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*foursquare\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("foursquare_v2", "foursquare.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Foursquare", "name", display, url, "foursquare display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def tripadvisor_member(client: Client, seed: str) -> ModuleResult:
+    """TripAdvisor: check member profile (reviews reveal real name + travel history)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # TripAdvisor uses numeric IDs; try handle-based member URL format
+    url = "https://www.tripadvisor.com/members/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="tripadvisor: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower() or "0 review" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "tripadvisor" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*tripadvisor\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("tripadvisor", "tripadvisor.com/members/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("TripAdvisor", "name", display, url, "tripadvisor display: " + display))
+    return ModuleResult(findings=out)
