@@ -639,7 +639,17 @@ def print_dossier(result, console=None) -> None:
     elif links:
         out("  proof links are clickable · ctrl/cmd-click opens the source", "dim")
 
-    # platform coverage footer
+    # Cascade chain summary - show how the wildfire spread
+    _leads = getattr(result, "nodes", None) or []
+    if _leads:
+        lead_types = {}
+        for n in _leads:
+            t = getattr(n, "kind", None) or str(n).split(":")[0] if hasattr(n, "__str__") else "?"
+            lead_types[t] = lead_types.get(t, 0) + 1
+        chain = " → ".join("%d %s" % (v, k) for k, v in list(lead_types.items())[:5])
+        out("  cascade: 1 email → " + chain, "dim cyan")
+
+    # Platform coverage footer
     try:
         import sys
         if "tools" not in sys.path:
@@ -650,4 +660,14 @@ def print_dossier(result, console=None) -> None:
             c["union"], c["wmn"], c["sherlock"], c["maigret"]), "dim")
     except Exception:
         pass
+
+    # Final stats footer
+    total_accts_final = sum(1 for f in result.findings if f.kind == "account" and f.confidence >= 0.6)
+    total_breach_final = sum(1 for f in result.findings if f.kind == "breach")
+    total_identity = sum(1 for f in result.findings if f.kind == "identity" and f.confidence >= 0.6)
+    out()
+    out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "dim magenta")
+    out("  total confirmed: %d accounts · %d identity facts · %d breaches  ·  scan OK" % (
+        total_accts_final, total_identity, total_breach_final), "bold green")
+    out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "dim magenta")
     out()
