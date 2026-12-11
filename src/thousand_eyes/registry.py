@@ -69,7 +69,7 @@ def _load():
         ModuleSpec("twitter_direct", ("email", "handle"), twitter_user, "account"),
         ModuleSpec("reddit_direct", ("email", "handle"), reddit_user, "account"),
         ModuleSpec("tumblr_direct", ("email", "handle"), tumblr_user, "account"),
-        ModuleSpec("github_commits", ("email",), github_search_email, "exposure"),
+        ModuleSpec("github_search", ("email",), github_search_email, "exposure"),
         ModuleSpec("hashnode", ("email", "handle"), hashnode_user, "account"),
         ModuleSpec("medium", ("email", "handle"), medium_user, "account"),
         ModuleSpec("leetcode", ("email", "handle"), leetcode_user, "account"),
