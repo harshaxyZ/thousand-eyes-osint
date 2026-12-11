@@ -98,6 +98,9 @@ def _load():
         youtube_at_handle, snap_check,
         mastodon_webfinger, bluesky_api, threads_check,
         beehiiv_newsletter, ghost_blog,
+        gitea_api, forgejo_check, php_net_user,
+        stackoverflow_teams_check, pagerduty_check,
+        coderwall_check, xda_forums_check,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -326,6 +329,13 @@ def _load():
         ModuleSpec("threads", ("email", "handle"), threads_check, "account"),
         ModuleSpec("beehiiv", ("email", "handle"), beehiiv_newsletter, "account"),
         ModuleSpec("ghost_blog", ("email", "handle"), ghost_blog, "account"),
+        ModuleSpec("gitea_api", ("email", "handle"), gitea_api, "account"),
+        ModuleSpec("forgejo", ("email", "handle"), forgejo_check, "account"),
+        ModuleSpec("php_net", ("email", "handle"), php_net_user, "account"),
+        ModuleSpec("so_answers", ("email", "handle"), stackoverflow_teams_check, "account"),
+        ModuleSpec("pagerduty", ("email", "handle"), pagerduty_check, "account"),
+        ModuleSpec("coderwall", ("email", "handle"), coderwall_check, "account"),
+        ModuleSpec("xda_v2", ("email", "handle"), xda_forums_check, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

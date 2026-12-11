@@ -7157,3 +7157,206 @@ async def ghost_blog(client: Client, seed: str) -> ModuleResult:
         return ModuleResult()
     out = [_acc("ghost_blog", handle + ".ghost.io", url, "og:title=" + title[:60], handle)]
     return ModuleResult(findings=out)
+
+
+async def gitea_api(client: Client, seed: str) -> ModuleResult:
+    """Gitea: check user on major public Gitea instances."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Codeberg is the largest public Gitea instance
+    for base in ("https://codeberg.org", "https://gitea.io", "https://try.gitea.io"):
+        url = base + "/api/v1/users/" + handle
+        try:
+            data = await client.get_json(url, timeout=6.0)
+        except Exception:
+            continue
+        if not data:
+            continue
+        if data.get("message") in ("user redirect", "user not found", None):
+            if not data.get("login"):
+                continue
+        display = data.get("full_name") or ""
+        login = data.get("login") or handle
+        location = data.get("location") or ""
+        bio = data.get("description") or ""
+        website = data.get("website") or ""
+        profile_url = base + "/" + login
+        if not login:
+            continue
+        snippet = "gitea: " + base.replace("https://", "") + " user=" + login
+        if location:
+            snippet += " loc=" + location[:25]
+        out = [_acc("gitea_api", base.replace("https://", "") + "/" + login,
+                    profile_url, snippet, handle)]
+        if display:
+            out.append(_id("Gitea", "name", display, profile_url, "gitea full_name: " + display))
+        if location:
+            out.append(_id("Gitea", "location", location, profile_url, "gitea location: " + location))
+        return ModuleResult(findings=out)
+    return ModuleResult()
+
+
+async def forgejo_check(client: Client, seed: str) -> ModuleResult:
+    """Forgejo: check user on major Forgejo instances (Codeberg fork)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try Codeberg which runs Forgejo
+    url = "https://codeberg.org/api/v1/users/" + handle
+    try:
+        data = await client.get_json(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="forgejo: " + describe(exc))
+    if not data or not data.get("login"):
+        return ModuleResult()
+    display = data.get("full_name") or ""
+    login = data.get("login") or handle
+    location = data.get("location") or ""
+    bio = data.get("description") or ""
+    profile_url = "https://codeberg.org/" + login
+    snippet = "codeberg: user=" + login
+    if location:
+        snippet += " loc=" + location[:25]
+    out = [_acc("forgejo", "codeberg.org/" + login, profile_url, snippet, handle)]
+    if display:
+        out.append(_id("Codeberg", "name", display, profile_url, "codeberg full_name: " + display))
+    if location:
+        out.append(_id("Codeberg", "location", location, profile_url, "codeberg location: " + location))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="forgejo", title="Codeberg bio",
+                           url=profile_url, snippet="bio=" + bio[:100],
+                           tier=2, evidence="api_named", confidence=0.85,
+                           data={"class": "bio", "value": bio[:200]}))
+    return ModuleResult(findings=out)
+
+
+async def php_net_user(client: Client, seed: str) -> ModuleResult:
+    """PHP.net: check user contributions to PHP documentation."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://people.php.net/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="php_net: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("php_net", "people.php.net/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def stackoverflow_teams_check(client: Client, seed: Client) -> ModuleResult:
+    """Stack Overflow: Teams user check and tag scores."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Check tags/answers by this user via search
+    url = "https://stackoverflow.com/users/" + handle + "/answers"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="so_answers: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "stack overflow" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*stack overflow\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("so_answers", "stackoverflow.com/users/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("StackOverflow", "name", display, url, "so answers display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def pagerduty_check(client: Client, seed: str) -> ModuleResult:
+    """PagerDuty: status page checks for DevOps/SRE professionals."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Check if username appears in status.pagerduty.com
+    url = "https://www.pagerduty.com/users/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="pagerduty: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("pagerduty", "pagerduty.com/users/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def coderwall_check(client: Client, seed: str) -> ModuleResult:
+    """Coderwall: developer achievement platform."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://coderwall.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="coderwall: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "coderwall" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*coderwall\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("coderwall", "coderwall.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Coderwall", "name", display, url, "coderwall display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def xda_forums_check(client: Client, seed: str) -> ModuleResult:
+    """XDA Forums: Android development community."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://forum.xda-developers.com/member.php?username=" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="xda_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "no members found" in body.lower() or "invalid user" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("xda_v2", "forum.xda-developers.com/members/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
