@@ -200,3 +200,100 @@ def test_a_spent_budget_starts_no_new_job():
     assert ran == []
     assert out["done"] == 0
     assert out["left"] == 1
+
+
+# -- the scheduler's clock --------------------------------------------------
+#
+# The slice lives in the scheduler and is worked out at dequeue. These rules are the ones a
+# run can be lost without: a late job cannot carry the run past its budget, a job that needs
+# its seconds keeps them, a cut job is not charged as a miss, and one node cannot hold every
+# worker.
+
+def test_a_job_started_late_cannot_run_past_the_budget():
+    async def slow():
+        await asyncio.sleep(10)
+        return 1
+
+    async def main():
+        b = Budget(seconds=2.0)
+        s = Scheduler(b, max_workers=1, floor=0.2, slice_seconds=30.0)
+        s.add(Job("n", "slow", slow))
+        t0 = time.time()
+        out = await s.run()
+        return time.time() - t0, out
+
+    took, out = asyncio.run(main())
+    assert took < 2.7
+    assert out["cut"] == 1
+    assert out["gaps"] == []
+
+
+def test_the_slice_is_worked_out_when_the_job_starts_not_when_it_is_queued():
+    job = Job("n", "arm", None)
+    fresh = Scheduler(Budget(seconds=100.0), slice_seconds=30.0)
+    late = Scheduler(Budget(seconds=100.0, started_at=time.time() - 96.0), slice_seconds=30.0)
+    assert fresh.slice_for(job, {"n"}) == pytest.approx(30.0, abs=0.5)
+    assert late.slice_for(job, {"n"}) == pytest.approx(4.0, abs=0.5)
+
+
+def test_a_crowded_queue_gives_each_node_a_share_of_the_clock():
+    s = Scheduler(Budget(seconds=100.0), slice_seconds=30.0, min_slice=5.0)
+    job = Job("n", "arm", None)
+    assert s.slice_for(job, {"a", "b", "c", "d"}) == pytest.approx(25.0, abs=0.5)
+    assert s.slice_for(job, {"a"}) == pytest.approx(30.0, abs=0.5)
+    # an arm that knows what it needs keeps it, but never more than what is left
+    sweep = Job("n", "maigret", None, slice=45.0)
+    assert s.slice_for(sweep, {"a", "b", "c", "d"}) == pytest.approx(45.0, abs=0.5)
+    assert s.slice_for(sweep, {"a"}) <= 100.0
+
+
+def test_a_job_that_needs_its_slice_is_not_cut():
+    async def work():
+        await asyncio.sleep(1.2)
+        return 3
+
+    async def main():
+        s = Scheduler(Budget(seconds=30.0), max_workers=1, slice_seconds=5.0)
+        s.add(Job("n", "arm", work))
+        return await s.run()
+
+    out = asyncio.run(main())
+    assert out["cut"] == 0
+    assert out["arms"]["arm"]["hits"] == 3
+
+
+def test_a_cut_job_does_not_sink_the_arms_measured_yield():
+    async def slow():
+        await asyncio.sleep(10)
+        return 5
+
+    async def main():
+        s = Scheduler(Budget(seconds=2.0), max_workers=1, floor=0.2, slice_seconds=30.0)
+        s.add(Job("n", "arm", slow))
+        await s.run()
+        return s
+
+    s = asyncio.run(main())
+    assert s.ran == {}
+    assert s.yield_of("arm") == 0.5
+
+
+def test_one_node_cannot_hold_every_worker():
+    started = []
+
+    async def work(name):
+        started.append(name)
+        await asyncio.sleep(0.35)
+        return 1
+
+    async def main():
+        s = Scheduler(Budget(seconds=10.0), max_workers=2, max_per_node=1, floor=0.2)
+        s.add(Job("a", "a1", lambda: work("a1"), score=0.9))
+        s.add(Job("a", "a2", lambda: work("a2"), score=0.8))
+        s.add(Job("b", "b1", lambda: work("b1"), score=0.1))
+        await s.run()
+        return started
+
+    order = asyncio.run(main())
+    assert "b1" in order
+    assert order.index("b1") < order.index("a2")

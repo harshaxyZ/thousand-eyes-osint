@@ -57,6 +57,13 @@ MAX_HANDLE_HOPS = 3       # a wildfire that asks every handle forever is a run t
 MAX_JOBS = 90
 PAGE_RESERVE = 8.0
 
+# What an arm needs, declared, so a default slice cannot cut it in half. Measured: the
+# registration check answers in about 25s, and the dork arms make several requests plus
+# verification. A sweep sets its own grant inside the job; the slice must not be shorter.
+SLICE_OF = {"user_scanner": 34.0}
+DORK_SLICE = 25.0
+HEAVY_SLICE = 45.0
+
 
 def _handle_from_email(email: str) -> str:
     local = (email.split("@")[0] or "").strip().lower().split("+")[0]
@@ -90,6 +97,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
     from .budget import Budget as _B
     sched_budget = _B(seconds=max(10.0, b.seconds - PAGE_RESERVE), started_at=b.started_at)
     sched = Scheduler(sched_budget, max_workers=6, floor=1.5,
+                      slice_seconds=15.0, min_slice=5.0, max_per_node=3,
                       on_progress=lambda arm, state, node: emit(arm, state, node))
     queued = set()          # (node label, arm) already asked
     hops = {"handle": 0}
@@ -112,7 +120,9 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                 queued.add(key)
                 sched.add(Job(node=node.label, arm=spec.name,
                               run=_make_job(ctx, inv, ledger, node, spec, emit),
-                              score=prior(spec.name), domain=domain_of(spec.name)))
+                              score=prior(spec.name), domain=domain_of(spec.name),
+                              slice=DORK_SLICE if spec.name in DORK_ARMS
+                              else SLICE_OF.get(spec.name, 0.0)))
 
         def _make_job(ctx, inv, ledger, node, spec, emit):
             async def job():
@@ -222,7 +232,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                     _record(inv, node, s.name, res, "handle")
                     return hits
                 sched.add(Job(node=node.label, arm=s.name, run=job, score=prior(s.name),
-                              domain="social"))
+                              domain="social", slice=HEAVY_SLICE))
 
         # The seed's own arms start immediately; the local-part handle is a guess, so it
         # waits until something proves a handle rather than sweeping a guess for 60 seconds.
@@ -257,6 +267,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
     meta = {"elapsed": elapsed, "jobs": out.get("done"), "queued": len(queued),
             "graph": inv.stats(), "ledger": ledger.stats(), "gaps": gaps,
             "eta": out.get("eta"), "fields_read": n_fields,
+            "cut": out.get("cut"), "node_seconds": out.get("nodes"),
             "yield": {k: round(v["hits"] / v["seconds"], 3)
                       for k, v in (out.get("arms") or {}).items() if v["seconds"]},
             "budget": b.to_dict()}
