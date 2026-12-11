@@ -69,8 +69,8 @@ DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url"]
 IP_ARMS = ["ip_intel"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
-            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller"], "url": URL_ARMS,
-            "ip": IP_ARMS}
+            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep"],
+            "url": URL_ARMS, "ip": IP_ARMS}
 
 MAX_JOBS = 120
 PAGE_RESERVE = 10.0
