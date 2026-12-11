@@ -74,7 +74,11 @@ class Scheduler:
         st = self.ran.get(arm)
         if not st or st["seconds"] <= 0:
             return 0.5
-        return (st["hits"] / st["seconds"]) if st["hits"] else 0.02
+        if not st["hits"]:
+            return 0.02
+        # Confirmations per second, capped: an arm that answers in 20ms would otherwise
+        # dominate the queue on speed alone and starve the arms that find people.
+        return min(5.0, st["hits"] / st["seconds"])
 
     def _record(self, job: Job, seconds: float, hits: int, error: str = "") -> None:
         st = self.ran.setdefault(job.arm, {"runs": 0, "hits": 0, "seconds": 0.0})

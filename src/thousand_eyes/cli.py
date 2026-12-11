@@ -86,6 +86,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--full", action="store_true", help="verbose grouped report instead of the clean summary")
     p.add_argument("--dossier", action="store_true",
                    help="the 12-section structured person autopsy (confirmed facts only, silent where unproven)")
+    p.add_argument("--engine", default="classic", choices=("classic", "v2"),
+                   help="which engine runs the investigation (v2 is the graph-driven one)")
     p.add_argument("--no-banner", action="store_true")
     p.add_argument("--no-ghost", action="store_true")
     p.add_argument("--quiet", action="store_true")
@@ -105,7 +107,10 @@ async def _run_dossier(args, seed: str, budget: float) -> int:
     import json as _json
 
     from .dossier_model import render_text, save as save_dossier
-    from .pipeline import run_email
+    if getattr(args, "engine", "classic") == "v2":
+        from .core.run import investigate as run_email
+    else:
+        from .pipeline import run_email
 
     dossier = await run_email(seed, budget=budget,
                               include_adult=bool(getattr(args, "include_adult", False)))

@@ -174,3 +174,29 @@ def test_a_measured_dead_arm_starts_below_a_productive_one():
     from thousand_eyes.core.domains import prior
     assert prior("maigret") < prior("github_commits")
     assert prior("maigret") < prior("user_scanner")
+
+
+def test_the_cli_offers_the_new_engine_and_keeps_the_old_one():
+    from thousand_eyes.cli import build_parser
+    a = build_parser().parse_args(["someone@example.com", "--engine", "v2"])
+    assert a.engine == "v2"
+    assert build_parser().parse_args(["someone@example.com"]).engine == "classic"
+
+
+def test_a_spent_budget_starts_no_new_job():
+    ran = []
+
+    async def job():
+        ran.append(1)
+        return 1
+
+    async def main():
+        b = Budget(seconds=1.0, started_at=time.time() - 5.0)      # already spent
+        s = Scheduler(b, max_workers=2, floor=1.5)
+        s.add(Job("n", "a", job))
+        return await s.run()
+
+    out = asyncio.run(main())
+    assert ran == []
+    assert out["done"] == 0
+    assert out["left"] == 1

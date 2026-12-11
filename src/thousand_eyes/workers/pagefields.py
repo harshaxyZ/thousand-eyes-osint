@@ -296,7 +296,7 @@ async def attach(ctx, limit: int = 10) -> int:
         if key in seen:
             continue
         seen.add(key)
-        if read >= limit or ctx.remaining() < 4.0:
+        if read >= limit or ctx.remaining() < 1.5:
             break
         read += 1
         got = await extract(ctx.client, page, handle or platform)
