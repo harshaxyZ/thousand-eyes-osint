@@ -474,3 +474,14 @@ def test_a_lead_off_a_proved_node_may_expand_and_a_stray_one_may_not():
     assert may_expand(lead, {}, parent_confirmed=True) is True
     assert may_expand(lead, {}, parent_confirmed=False) is False
     assert 0.0 < LEAD_DISCOUNT < 1.0
+
+
+def test_an_arm_with_no_slice_of_its_own_gets_what_is_left_of_the_run():
+    from thousand_eyes.core.run import SLICE_OF
+
+    s = Scheduler(Budget(seconds=100.0), slice_seconds=15.0, min_slice=5.0)
+    job = Job("n", "user_scanner", None, slice=SLICE_OF["user_scanner"])
+    # never shared away between nodes, and never more than the clock has left
+    assert s.slice_for(job, {"a", "b", "c", "d"}) == pytest.approx(100.0, abs=1.0)
+    late = Scheduler(Budget(seconds=100.0, started_at=time.time() - 97.0), slice_seconds=15.0)
+    assert late.slice_for(job, {"a", "b", "c", "d"}) == pytest.approx(3.0, abs=0.5)

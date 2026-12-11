@@ -59,7 +59,13 @@ PAGE_RESERVE = 8.0
 # What an arm needs, declared, so a default slice cannot cut it in half. Measured: the
 # registration check answers in about 25s, and the dork arms make several requests plus
 # verification. A sweep sets its own grant inside the job; the slice must not be shorter.
-SLICE_OF = {"user_scanner": 34.0}
+#
+# user_scanner gets no slice of its own: it gets whatever is left of the run. It is one
+# job, it is the biggest account source there is, and it has its own 200s internal timeout.
+# A 34s slice was cutting it on slow runs, and because its findings are the whole
+# registration list, one cut costs every one of those lines at once - a loss that looks
+# random rather than explainable. Everything else keeps its protected slice.
+SLICE_OF = {"user_scanner": float("inf")}
 DORK_SLICE = 25.0
 HEAVY_SLICE = 45.0
 
