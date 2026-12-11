@@ -38,7 +38,9 @@ NETWORK = {
     "wellfound", "crunchbase", "foursquare", "peerlist", "contra",
     "daily_dev", "chess.com", "chess_com_api", "wikipedia", "wikipedia_user",
     "sourcehut", "gitea", "lichess", "lichess_api", "medium_api",
-    "keybase", "keybase_api",
+    "keybase", "keybase_api", "peerlist", "contra", "daily_dev",
+    "tryhackme", "hackthebox", "exercism", "scaler", "unstop",
+    "coursera", "udemy", "notion",
 }
 GAMING = {
     "steam", "steam_vanity", "xbox", "playstation", "nintendo", "battlenet",

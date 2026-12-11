@@ -3055,3 +3055,216 @@ async def google_cache_dork(client: Client, seed: str) -> ModuleResult:
                                tier=1, evidence="body_named", confidence=0.65,
                                data={"class": "phone", "value": phone, "field": "phone"}))
     return ModuleResult(findings=out)
+
+
+async def notion_user(client: Client, seed: str) -> ModuleResult:
+    """Notion: check if handle's public page/workspace exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.notion.so/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="notion: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "notion" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("notion", "notion.so/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def coursera_user(client: Client, seed: str) -> ModuleResult:
+    """Coursera: check if handle profile exists (certificate lookup)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.coursera.org/user/~" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="coursera: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "coursera" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*coursera\s*$', '', title, flags=re.I).strip()
+    out = [_acc("coursera", "coursera.org/user/~" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Coursera", "name", display, url, "coursera display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def udemy_user(client: Client, seed: str) -> ModuleResult:
+    """Udemy: check if instructor/user profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.udemy.com/user/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="udemy: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "udemy" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*udemy\s*$', '', title, flags=re.I).strip()
+    out = [_acc("udemy", "udemy.com/user/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Udemy", "name", display, url, "udemy display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def tryhackme_user(client: Client, seed: str) -> ModuleResult:
+    """TryHackMe: cybersecurity learning platform profile check."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://tryhackme.com/p/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="tryhackme: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "user does not exist" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*tryhackme\s*$', '', title, flags=re.I).strip()
+    out = [_acc("tryhackme", "tryhackme.com/p/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("TryHackMe", "name", display, url, "tryhackme display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def hackthebox_user(client: Client, seed: str) -> ModuleResult:
+    """HackTheBox: cybersecurity platform profile check via public API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.hackthebox.com/api/v4/user/profile/basic/" + handle
+    try:
+        d = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="hackthebox: " + describe(exc))
+    if not d or d.get("message"):
+        return ModuleResult()
+    profile = d.get("profile") or {}
+    if not profile:
+        return ModuleResult()
+    username = profile.get("name") or handle
+    user_id = str(profile.get("id") or "")
+    country = profile.get("country_name") or ""
+    profile_url = "https://app.hackthebox.com/users/" + user_id if user_id else "https://hackthebox.com"
+    out = [_acc("hackthebox", "app.hackthebox.com/users/" + user_id, profile_url,
+                "htb API: name=" + username + " id=" + user_id, username)]
+    if username and username.lower() != handle.lower():
+        out.append(_id("HackTheBox", "name", username, profile_url, "htb name: " + username))
+    if country:
+        out.append(Finding(kind="identity", source="hackthebox",
+                           title="HackTheBox country: " + country,
+                           url=profile_url, snippet="country=" + country,
+                           tier=2, evidence="api_named", confidence=0.75,
+                           data={"class": "location", "value": country, "field": "country"}))
+    return ModuleResult(findings=out)
+
+
+async def exercism_user(client: Client, seed: str) -> ModuleResult:
+    """Exercism: coding exercises platform API (public profile)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://exercism.org/profiles/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="exercism: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "exercism" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("exercism", "exercism.org/profiles/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def scaler_user(client: Client, seed: str) -> ModuleResult:
+    """Scaler Academy: coding interview prep platform (India-popular). Check profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.scaler.com/academy/profile/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="scaler: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "scaler" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*scaler\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("scaler", "scaler.com/academy/profile/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Scaler", "name", display, url, "scaler display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def unstop_user(client: Client, seed: str) -> ModuleResult:
+    """Unstop (formerly Dare2Compete): India's #1 student competitions platform."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://unstop.com/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="unstop: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "unstop" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("unstop", "unstop.com/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
