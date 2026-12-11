@@ -90,6 +90,7 @@ def _load():
         jsfiddle_user, producthunt_user, indie_hacker,
         internet_archive, keybase_full, gravatar_avatar_check,
         foursquare_tips, tripadvisor_member,
+        huggingface_api, wakatime_check, devto_full, codesandbox_user,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -295,6 +296,10 @@ def _load():
         ModuleSpec("gravatar_avt", ("email",), gravatar_avatar_check, "account"),
         ModuleSpec("foursquare_v2", ("email", "handle"), foursquare_tips, "account"),
         ModuleSpec("tripadvisor", ("email", "handle"), tripadvisor_member, "account"),
+        ModuleSpec("hf_api", ("email", "handle"), huggingface_api, "account"),
+        ModuleSpec("wakatime_v2", ("email", "handle"), wakatime_check, "account"),
+        ModuleSpec("devto_v2", ("email", "handle"), devto_full, "account"),
+        ModuleSpec("codesandbox_v2", ("email", "handle"), codesandbox_user, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

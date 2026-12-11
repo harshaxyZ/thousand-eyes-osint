@@ -308,3 +308,7 @@ keybase_full = _email_intel.keybase_full
 gravatar_avatar_check = _email_intel.gravatar_avatar_check
 foursquare_tips = _email_intel.foursquare_tips
 tripadvisor_member = _email_intel.tripadvisor_member
+huggingface_api = _email_intel.huggingface_api
+wakatime_check = _email_intel.wakatime_check
+devto_full = _email_intel.devto_full
+codesandbox_user = _email_intel.codesandbox_user

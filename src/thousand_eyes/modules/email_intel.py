@@ -6361,3 +6361,165 @@ async def tripadvisor_member(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("TripAdvisor", "name", display, url, "tripadvisor display: " + display))
     return ModuleResult(findings=out)
+
+
+async def huggingface_api(client: Client, seed: str) -> ModuleResult:
+    """HuggingFace: check AI/ML model publisher via API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://huggingface.co/api/users/" + handle
+    try:
+        data = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="hf_api: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    if data.get("error"):
+        return ModuleResult()
+    display = data.get("fullname") or data.get("name") or ""
+    username = data.get("user") or handle
+    models = data.get("numModels") or 0
+    datasets = data.get("numDatasets") or 0
+    spaces = data.get("numSpaces") or 0
+    location = data.get("location") or ""
+    bio = data.get("bio") or ""
+    website = data.get("website") or ""
+    profile_url = "https://huggingface.co/" + username
+    if not display and models == 0 and datasets == 0:
+        return ModuleResult()
+    snippet = "hf: models=" + str(models) + " datasets=" + str(datasets)
+    if location:
+        snippet += " loc=" + location[:30]
+    out = [_acc("hf_api", "huggingface.co/" + username, profile_url, snippet, handle)]
+    if display:
+        out.append(_id("HuggingFace", "name", display, profile_url, "hf fullname: " + display))
+    if location:
+        out.append(_id("HuggingFace", "location", location, profile_url, "hf location: " + location))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="hf_api", title="HuggingFace bio",
+                           url=profile_url, snippet="bio=" + bio[:100],
+                           tier=2, evidence="api_named", confidence=0.9,
+                           data={"class": "bio", "value": bio[:200]}))
+    if website and website.startswith("http"):
+        out.append(Finding(kind="exposure", source="hf_api", title="HuggingFace website",
+                           url=website, snippet="hf website: " + website,
+                           tier=2, evidence="api_named", confidence=0.9,
+                           data={"class": "website", "value": website}))
+    return ModuleResult(findings=out)
+
+
+async def wakatime_check(client: Client, seed: str) -> ModuleResult:
+    """WakaTime: coding activity tracker (shows languages, projects, hours)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://wakatime.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="wakatime_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "wakatime" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*wakatime\s*.*$', '', title, flags=re.I).strip()
+    # Look for language stats
+    lang_m = re.findall(r'"name"\s*:\s*"([^"]+)".*?"percent"\s*:\s*([\d.]+)', body[:3000])
+    top_langs = [l[0] for l in lang_m[:5]] if lang_m else []
+    snippet = "wakatime: " + (" ".join(top_langs) if top_langs else "active")
+    out = [_acc("wakatime_v2", "wakatime.com/@" + handle, url, snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("WakaTime", "name", display, url, "wakatime display: " + display))
+    if top_langs:
+        out.append(Finding(kind="exposure", source="wakatime_v2",
+                           title="WakaTime top languages: " + ", ".join(top_langs),
+                           url="https://wakatime.com/@" + handle,
+                           snippet="wakatime langs: " + ", ".join(top_langs),
+                           tier=3, evidence="page_named", confidence=0.75,
+                           data={"class": "skills", "languages": top_langs}))
+    return ModuleResult(findings=out)
+
+
+async def devto_full(client: Client, seed: str) -> ModuleResult:
+    """DEV.to: check developer community via public API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://dev.to/api/users/by_username"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"url": handle})
+    except Exception as exc:
+        return ModuleResult(error="devto_v2: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    if data.get("error"):
+        return ModuleResult()
+    display = data.get("name") or ""
+    summary = data.get("summary") or ""
+    location = data.get("location") or ""
+    username = data.get("username") or handle
+    website = data.get("website_url") or ""
+    twitter = data.get("twitter_username") or ""
+    github = data.get("github_username") or ""
+    profile_url = "https://dev.to/" + username
+    if not display:
+        return ModuleResult()
+    snippet = "devto: name=" + display[:30]
+    if location:
+        snippet += " loc=" + location[:25]
+    out = [_acc("devto_v2", "dev.to/" + username, profile_url, snippet, handle)]
+    if display:
+        out.append(_id("DEV.to", "name", display, profile_url, "devto.name: " + display))
+    if location:
+        out.append(_id("DEV.to", "location", location, profile_url, "devto.location: " + location))
+    if twitter:
+        out.append(_acc("twitter_devto", "twitter.com/" + twitter,
+                        "https://twitter.com/" + twitter,
+                        "devto.twitter_username: " + twitter, twitter))
+    if github:
+        out.append(_acc("github_devto", "github.com/" + github,
+                        "https://github.com/" + github,
+                        "devto.github_username: " + github, github))
+    if website and website.startswith("http"):
+        out.append(Finding(kind="exposure", source="devto_v2",
+                           title="DEV.to website", url=website,
+                           snippet="devto website: " + website, tier=2,
+                           evidence="api_named", confidence=0.9,
+                           data={"class": "website", "value": website}))
+    if summary and len(summary) > 10:
+        out.append(Finding(kind="exposure", source="devto_v2",
+                           title="DEV.to bio", url=profile_url,
+                           snippet="devto.bio=" + summary[:100], tier=2,
+                           evidence="api_named", confidence=0.9,
+                           data={"class": "bio", "value": summary[:200]}))
+    return ModuleResult(findings=out)
+
+
+async def codesandbox_user(client: Client, seed: str) -> ModuleResult:
+    """CodeSandbox: check user profile (online IDE, popular for web dev)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://codesandbox.io/u/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="codesandbox: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "codesandbox" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("codesandbox", "codesandbox.io/u/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
