@@ -75,6 +75,7 @@ def _load():
     from .modules.phone_deep import phone_deep
     from .modules.paste_intel import paste_intel
     from .modules.activity_clock import activity_clock
+    from .modules.username_permutation import username_permutation
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -140,6 +141,7 @@ def _load():
         ModuleSpec("phone_deep", ("phone",), phone_deep, "signal", weight=2),
         ModuleSpec("paste_intel", ("email", "handle"), paste_intel, "breach", weight=2),
         ModuleSpec("activity_clock", ("handle",), activity_clock, "signal", weight=2),
+        ModuleSpec("username_permutation", ("email", "name"), username_permutation, "signal", weight=1),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
