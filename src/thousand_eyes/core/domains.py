@@ -146,6 +146,9 @@ ARM_DOMAIN = {
     "calendly_intel": "work",
     "kick_odysee": "social",
     "freecodecamp_credly": "work",
+    "ens_web3": "personal",
+    "indiehackers_lobsters": "social",
+    "etsy_gumroad": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -289,6 +292,9 @@ YIELD_PRIOR = {
     "calendly_intel": 0.80,        # Calendly title "Name | Job at Company" + timezone (geo!); Cal.com API
     "kick_odysee": 0.70,           # Kick.com JSON (name, bio, all social links); Odysee; Rumble
     "freecodecamp_credly": 0.70,   # fCC public API (name, GitHub link, certs) + Credly badge timeline
+    "ens_web3": 0.75,              # ENS .eth records (email, twitter, github, url) + Etherscan labels
+    "indiehackers_lobsters": 0.80, # IndieHackers API (name, company, revenue) + Lobste.rs (email in about!) + HN about
+    "etsy_gumroad": 0.75,          # Etsy owner name + location + email, Gumroad name, Patreon full_name
 }
 
 DEFAULT_PRIOR = 0.35
