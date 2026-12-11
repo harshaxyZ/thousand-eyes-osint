@@ -71,3 +71,25 @@ def test_extract_is_silent_on_a_refused_page():
             return Resp()
 
     assert asyncio.run(extract(Client(), "https://example.com/asha", "asha")) == {}
+
+
+def test_a_page_title_is_not_a_display_name():
+    # "asha - Overview" is the browser tab, not what the person is called.
+    html = ('<html><head><title>x</title>'
+            '<meta property="og:title" content="asha - Overview"></head><body>asha</body></html>')
+    assert "display_name" not in fields_from_html(html, "asha", "https://example.com/asha")
+
+
+def test_the_sites_own_links_are_not_the_persons_links():
+    # docs.example.com is the site talking to itself; github.com/asha is his.
+    html = ('<html><body>asha <a href="https://docs.example.com/x">docs</a>'
+            ' <a href="https://github.com/asha">gh</a></body></html>')
+    f = fields_from_html(html, "asha", "https://example.com/asha")
+    assert f.get("links") == "https://github.com/asha"
+
+
+def test_a_bio_that_names_the_handle_is_the_site_talking():
+    # Measured on Telegram: "You can contact @handle right away." That is not a bio.
+    html = ('<html><head><meta property="og:description" '
+            'content="You can contact @asha right away."></head><body>asha</body></html>')
+    assert "bio" not in fields_from_html(html, "asha", "https://example.com/asha")

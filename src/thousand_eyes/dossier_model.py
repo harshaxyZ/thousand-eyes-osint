@@ -45,14 +45,61 @@ def display_name(platform: str) -> str:
     return _DISPLAY.get(p.lower(), p[:1].upper() + p[1:] if p else p)
 
 
+# Platforms that carry code, a public body of work someone can walk into.
+CODE_PLATFORMS = {"github", "gitlab", "codeberg", "npm", "docker hub", "dockerhub",
+                  "hugging face", "huggingface", "stack overflow", "stack exchange",
+                  "kaggle", "pypi", "hackerrank", "hackerearth", "hackerone",
+                  "dev.to", "devto", "keybase"}
+
+
+def capability(platform: str, fields, tied: bool) -> int:
+    """What an account carries, not how many accounts there are.
+
+    The brief asked twice for this: an account that can reach people or unlock another
+    account outranks fifteen that cannot. Every point below is a fact already proved
+    about the account, so the order never claims more than the lines do:
+      audience   a follower count the page itself shows            3
+      identity   the page names the person it belongs to           2
+      access     a registration keyed to this address, so a reset
+                 for it lands in this inbox                        2
+      code       a platform that carries public work               2
+      reach      a bio or links out the page shows                 1
+    """
+    labels = {str(f[0]).lower() for f in (fields or ())}
+    score = 0
+    if "followers" in labels:
+        score += 3
+    if "display name" in labels:
+        score += 2
+    if tied:
+        score += 2
+    if display_name(platform).lower() in CODE_PLATFORMS:
+        score += 2
+    if "bio" in labels or "links" in labels:
+        score += 1
+    return score
+
+
 @dataclass
 class Line:
     text: str
     proofs: list = field(default_factory=list)   # urls, strongest first
     note: str = ""
+    # What the account's own page states about its owner: (label, value, proof url).
+    # Only ever read off the page (workers/pagefields.py), never inferred, and each one
+    # carries the url it came from so the reader can check it.
+    fields: list = field(default_factory=list)
+    # What this account carries (audience, identity, code, access). Section 9 is ordered
+    # by it so one account that can reach people outranks fifteen that cannot.
+    rank: int = 0
 
     def to_dict(self) -> dict:
-        return {"text": self.text, "proofs": list(self.proofs), "note": self.note}
+        d = {"text": self.text, "proofs": list(self.proofs), "note": self.note}
+        if self.fields:
+            d["fields"] = [{"label": f[0], "value": f[1], "proof": f[2]} for f in self.fields]
+        if self.rank:
+            d["rank"] = self.rank
+        return d
 
 
 @dataclass
@@ -100,6 +147,17 @@ class Dossier:
         # One platform, one line. A registration check says "Canva"; a profile says
         # "canva: asha". They are the same account, so they merge, the handle wins the
         # text and both proofs are kept - a platform described twice reads as two findings.
+        # What each account's own page stated about its owner, keyed the way the account
+        # rows below are keyed: display name of the platform, then the handle.
+        detail: dict = {}
+        for c in ledger.claims("account_field"):
+            acct_key, _, rest = str(c.value or "").partition("|")
+            label, _, val = rest.partition("=")
+            p_name, _, h = acct_key.partition(":")
+            urls = c.urls()
+            detail.setdefault((display_name(p_name).lower(), h.strip().lower()), []).append(
+                (label.strip(), val.strip(), urls[0] if urls else ""))
+
         for fld in ("social", "network", "account"):
             acct: dict = {}
             for c in ledger.claims(fld):
@@ -136,8 +194,10 @@ class Dossier:
                 target = SECTION_OF[fld]
                 if fld in ("social", "network") and not row["proofs"]:
                     target = 9
+                got = detail.get((key, row["handle"].strip().lower()), [])
                 by_section.setdefault(target, []).append(
-                    Line(text=text, proofs=row["proofs"], note=""))
+                    Line(text=text, proofs=row["proofs"], note="", fields=got,
+                         rank=capability(row["platform"], got, row["tied"])))
 
         secs = []
         for num, title in SECTIONS:
@@ -149,6 +209,8 @@ class Dossier:
                 linked = sum(1 for ln in lines if ln.proofs)
                 note = "%d account%s · %d with a public profile link" % (
                     len(lines), "" if len(lines) == 1 else "s", linked)
+                if any(ln.fields for ln in lines):
+                    note += " · strongest first"
             secs.append(Section(number=num, title=title, lines=lines, note=note))
         # Last, because it reads the sections above it: an impact line may only exist for
         # evidence that already printed.
@@ -158,7 +220,9 @@ class Dossier:
         # registration that moved out of section 7 does not belong at the top of it.
         for sec in secs:
             if sec.number == 9:
-                sec.lines.sort(key=lambda ln: ln.text.lower())
+                # What the account carries first, then name. Alphabetical order put a
+                # registration for a cooking site above the account that reaches people.
+                sec.lines.sort(key=lambda ln: (-getattr(ln, "rank", 0), ln.text.lower()))
         built = cls(seed_email=seed_email, sections=secs, meta=dict(meta or {}),
                     leads_held=ledger.stats().get("leads", 0))
         hits = impact_lines(built)
@@ -208,6 +272,10 @@ def render_text(d: "Dossier") -> str:
             out.append("   " + ln.text)
             if ln.note:
                 out.append("     basis: " + ln.note)
+            for label, value, url in (getattr(ln, "fields", ()) or ()):
+                out.append("     " + label + ": " + value)
+                if url:
+                    out.append("       proof: " + url)
             for u in ln.proofs:
                 out.append("     proof: " + u)
     if d.is_empty():

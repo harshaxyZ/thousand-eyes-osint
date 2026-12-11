@@ -18,6 +18,7 @@ from .identity.graph import Lead, LeadGraph
 from .identity.ledger import ProofLedger
 from .workers import WorkerContext, ingest, run_specs, specs_for
 from .workers.verify import verify_findings
+from .workers.pagefields import attach as attach_page_fields
 from .workers.profiles import enrich as enrich_profiles
 
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
@@ -43,6 +44,12 @@ SWEEP_GRANT_MAX = 70.0
 # budget and all nine candidates were dropped as "budget spent before this candidate" -
 # a run that paid for the sweep and then threw its results away.
 VERIFY_RESERVE = 14.0
+# One page fetch per printed account, at most this many per run: a profile page is cheap
+# (about a second) but a run has a budget and the account list can be long.
+PAGE_READ_MAX = 12
+# Seconds held back so the page reading actually runs. Without it the sweep and its
+# verification spent the reserve and the pass read two fields out of twelve accounts.
+PAGE_RESERVE = 8.0
 
 PUBLIC_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com",
                "live.com", "icloud.com", "protonmail.com", "proton.me", "aol.com",
@@ -185,7 +192,8 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
         early = [h for h in sorted(ctx.email_keyed_handles) if h.lower() != handle.lower()]
         if early and ctx.remaining() > 40.0:
             sweep_handle = early[0]
-            g = max(20.0, min(SWEEP_GRANT_MAX, ctx.remaining() - 4.0 - VERIFY_RESERVE))
+            g = max(20.0, min(SWEEP_GRANT_MAX,
+                              ctx.remaining() - 4.0 - VERIFY_RESERVE - PAGE_RESERVE))
             sweep_task = asyncio.create_task(_sweep_net(sweep_handle, g))
 
         while ctx.remaining() > 6.0 and rounds < 3:
@@ -288,6 +296,17 @@ async def run_email(email: str, budget: float = 90.0, deep: bool = False,
             pass
         await _finish_sweep(sweep_handle)
         sweep_finished = True
+
+    # Page reading, last: the accounts are settled by now, and each one that has a public
+    # page gets that page read once so the dossier can print what it states under the
+    # account instead of stopping at the handle.
+    if ctx is not None:
+        try:
+            n = await attach_page_fields(ctx, limit=PAGE_READ_MAX)
+            if n:
+                ctx.say("pages", str(n) + " profile field" + ("" if n == 1 else "s") + " read")
+        except Exception as exc:
+            ctx.say("pages", "skipped: " + type(exc).__name__ + " - " + str(exc)[:60])
 
     info.elapsed = round(time.time() - started, 1)
     info.arms_run = len(ctx.results) if ctx else 0

@@ -238,6 +238,16 @@ def build(dossier, width: int = 80, plain: bool = True) -> Doc:
                     notes[note_text] = len(notes) + 1
                 marker = _mark(notes[note_text], plain)
             _add_item(doc, label, value, text, proofs, avail, width, marker)
+            # What the account's own page stated, printed under the line it belongs to,
+            # each with the url it was read from.
+            for got in (getattr(line, "fields", ()) or ()):
+                try:
+                    f_label, f_value, f_url = got[0], got[1], got[2]
+                except Exception:
+                    continue
+                doc.add("cont", PROOF_INDENT + _safe(str(f_label)) + ": " + _safe(str(f_value)))
+                if f_url:
+                    doc.add("proof", PROOF_INDENT + _safe(str(f_url)))
 
     # Counts of the page itself, not of the dossier object, so the header can
     # never claim more than the reader can see.
