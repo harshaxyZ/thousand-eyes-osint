@@ -512,6 +512,77 @@ async def pinterest_user(client: Client, seed: str) -> ModuleResult:
     return ModuleResult()
 
 
+async def instagram_user(client: Client, seed: str) -> ModuleResult:
+    """Instagram: check if handle profile exists (HTML scrape)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.instagram.com/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=15.0)
+    except Exception as exc:
+        return ModuleResult(error="instagram: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Instagram profile pages have og:title: "Display Name (@handle) - Instagram..."
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        m = re.search(r'"fullName":"([^"]+)"', body)
+    if not m:
+        # Try the JSON-LD or meta description
+        m = re.search(r'"username":"' + re.escape(handle) + '"', body)
+        if m:
+            return ModuleResult(findings=[
+                _acc("instagram", "instagram.com/" + handle, url,
+                     "instagram profile confirmed via username match", handle)])
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "instagram" in title.lower() and "photos" not in title.lower():
+        # Check og:description for real user markers
+        desc = re.search(r'<meta[^>]*property="og:description"[^>]*content="([^"]+)"', body, re.I)
+        if not desc:
+            return ModuleResult()
+        title = "Instagram user"
+    # Extract display name from "Display Name (@handle) - Instagram" format
+    display = re.match(r"^(.+?)\s*\(@", title)
+    out = [_acc("instagram", "instagram: @" + handle, url, "og:title=" + title[:80], handle)]
+    if display:
+        name = display.group(1).strip()
+        if name and name.lower() not in ("instagram", handle.lower()):
+            out.append(_id("Instagram", "name", name, url, "instagram display name: " + name))
+    return ModuleResult(findings=out)
+
+
+async def youtube_user(client: Client, seed: str) -> ModuleResult:
+    """YouTube: check if handle channel exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # YouTube handle format is @username
+    url = "https://www.youtube.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=15.0)
+    except Exception as exc:
+        return ModuleResult(error="youtube: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # YouTube channel pages have og:title
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        m = re.search(r'"channelName":"([^"]+)"', body)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or title.lower() == "youtube":
+        return ModuleResult()
+    out = [_acc("youtube", "youtube: @" + handle, url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("YouTube", "name", title, url, "youtube channel name: " + title))
+    return ModuleResult(findings=out)
+
+
 async def linktree_user(client: Client, seed: str) -> ModuleResult:
     """Linktree: check if handle has a Linktree page (reveals linked socials)."""
     handle = seed.split("@")[0] if "@" in seed else seed

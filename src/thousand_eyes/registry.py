@@ -37,7 +37,7 @@ def _load():
         duolingo, gravatar_extended, spotify_user, github_email,
         protonmail_check, pastebin_user, roblox_user, archive_org, telegram_username,
         cashapp_user, tiktok_user, pinterest_user, handle_metadata,
-        linktree_user, beacons_user,
+        linktree_user, beacons_user, instagram_user, youtube_user,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -58,6 +58,8 @@ def _load():
         ModuleSpec("handle_meta", ("email",), handle_metadata, "identity"),
         ModuleSpec("linktree", ("email", "handle"), linktree_user, "account"),
         ModuleSpec("beacons", ("email", "handle"), beacons_user, "account"),
+        ModuleSpec("instagram", ("email", "handle"), instagram_user, "account"),
+        ModuleSpec("youtube", ("email", "handle"), youtube_user, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

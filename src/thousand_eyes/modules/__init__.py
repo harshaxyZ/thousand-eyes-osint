@@ -122,3 +122,5 @@ pinterest_user = _email_intel.pinterest_user
 handle_metadata = _email_intel.handle_metadata
 linktree_user = _email_intel.linktree_user
 beacons_user = _email_intel.beacons_user
+instagram_user = _email_intel.instagram_user
+youtube_user = _email_intel.youtube_user
