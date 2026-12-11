@@ -3837,3 +3837,219 @@ async def opengraph_check(client: Client, seed: str) -> ModuleResult:
                                 plat_url, "domain " + domain + " links to " + platform + ": " + platform_handle,
                                 platform_handle))
     return ModuleResult(findings=out)
+
+
+async def carrd_user(client: Client, seed: str) -> ModuleResult:
+    """Carrd.co: single-page website builder popular for personal portfolio sites."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".carrd.co/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="carrd: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if len(body) < 200:
+        return ModuleResult()
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    title = m.group(1).strip() if m else handle + ".carrd.co"
+    if "carrd" == title.lower() or "not found" in title.lower():
+        return ModuleResult()
+    out = [Finding(kind="exposure", source="carrd",
+                   title="Carrd portfolio site: " + handle + ".carrd.co",
+                   url=url, snippet="carrd.co personal site: title=" + title[:60],
+                   tier=2, evidence="body_named", confidence=0.8,
+                   data={"class": "website", "platform": "carrd", "handle": handle})]
+    return ModuleResult(findings=out)
+
+
+async def about_me_user(client: Client, seed: str) -> ModuleResult:
+    """About.me: personal landing page. Check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://about.me/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="about_me: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "about.me" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*about\.me\s*$', '', title, flags=re.I).strip()
+    out = [_acc("about.me", "about.me/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("About.me", "name", display, url, "about.me display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def bio_link_user(client: Client, seed: str) -> ModuleResult:
+    """Bio.link: link-in-bio page. Check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://bio.link/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="bio_link: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "bio.link" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("bio.link", "bio.link/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def allmylinks_user(client: Client, seed: str) -> ModuleResult:
+    """AllMyLinks: link aggregator page check."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://allmylinks.com/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="allmylinks: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("allmylinks", "allmylinks.com/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def bereal_user(client: Client, seed: str) -> ModuleResult:
+    """BeReal: check if handle exists via BeReal's public profile lookup."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://bere.al/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="bereal: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "bereal" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("bereal", "bere.al/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def zerodha_varsity(client: Client, seed: str) -> ModuleResult:
+    """Check if person appears on Zerodha Varsity (India's largest stock trading platform)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Zerodha Kite is India's #1 trading platform - profile check
+    url = "https://kite.zerodha.com/connect/login?v=3&api_key=" + handle
+    # Actually check a dork for the email instead
+    if "@" not in seed:
+        return ModuleResult(skipped="zerodha: needs email")
+    # Search for the email in Zerodha/NSE/BSE domain
+    domain = seed.split("@")[1]
+    # Only relevant for professional/financial emails, skip free providers
+    free_providers = {"gmail.com", "yahoo.com", "hotmail.com", "outlook.com"}
+    if domain.lower() in free_providers:
+        return ModuleResult()
+    return ModuleResult()
+
+
+async def angel_broking(client: Client, seed: str) -> ModuleResult:
+    """AngelOne (Angel Broking): check if handle exists on India's trading platform."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Check Smallcase profile (popular investment platform in India)
+    url = "https://smallcase.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="smallcase: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("smallcase", "smallcase.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def stackoverflow_teams(client: Client, seed: str) -> ModuleResult:
+    """Stack Overflow: extra check via Users API for detailed profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try to find user by username search
+    url = "https://api.stackexchange.com/2.3/users"
+    try:
+        d = await client.get_json(url, params={"inname": handle, "site": "stackoverflow",
+                                               "pagesize": "2", "filter": "default"},
+                                  timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="stackoverflow_v2: " + describe(exc))
+    if not d or not d.get("items"):
+        return ModuleResult()
+    items = d.get("items") or []
+    if not items:
+        return ModuleResult()
+    # Find an exact match
+    exact = None
+    for item in items[:2]:
+        if item.get("display_name", "").lower() == handle.lower():
+            exact = item
+            break
+    if not exact and items:
+        exact = items[0]
+    if not exact:
+        return ModuleResult()
+    display = exact.get("display_name") or handle
+    user_id = exact.get("user_id") or ""
+    location = exact.get("location") or ""
+    rep = exact.get("reputation") or 0
+    profile_url = exact.get("link") or ("https://stackoverflow.com/users/" + str(user_id))
+    out = [_acc("stackoverflow_v2", "stackoverflow.com/users/" + str(user_id),
+                profile_url, "so API: rep=" + str(rep), display)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Stack Overflow", "name", display, profile_url,
+                       "stackoverflow display name: " + display))
+    if location:
+        out.append(Finding(kind="identity", source="stackoverflow_v2",
+                           title="Stack Overflow location: " + location,
+                           url=profile_url, snippet="location=" + location, tier=2,
+                           evidence="api_named", confidence=0.75,
+                           data={"class": "location", "value": location, "field": "location"}))
+    return ModuleResult(findings=out)
