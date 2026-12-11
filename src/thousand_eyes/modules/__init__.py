@@ -130,3 +130,5 @@ twitter_user = _email_intel.twitter_user
 reddit_user = _email_intel.reddit_user
 tumblr_user = _email_intel.tumblr_user
 github_search_email = _email_intel.github_search_email
+hashnode_user = _email_intel.hashnode_user
+medium_user = _email_intel.medium_user

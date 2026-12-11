@@ -779,6 +779,58 @@ async def twitter_user(client: Client, seed: str) -> ModuleResult:
     return ModuleResult(findings=out)
 
 
+async def hashnode_user(client: Client, seed: str) -> ModuleResult:
+    """Hashnode: check if handle has a blog (popular with Indian devs)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://hashnode.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="hashnode: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "hashnode" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("hashnode", "hashnode.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Hashnode", "name", title, url, "hashnode display name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def medium_user(client: Client, seed: str) -> ModuleResult:
+    """Medium: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://medium.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="medium: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "medium" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("medium", "medium.com/@" + handle, url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower() and " – medium" not in title.lower():
+        display = re.sub(r'\s*[-–]\s*medium\s*$', '', title, flags=re.I).strip()
+        if display and display.lower() != handle.lower():
+            out.append(_id("Medium", "name", display, url, "medium display name: " + display))
+    return ModuleResult(findings=out)
+
+
 async def wikipedia_person(client: Client, seed: str) -> ModuleResult:
     """Wikipedia: search for a person with the email display name heuristic."""
     handle = seed.split("@")[0] if "@" in seed else seed
