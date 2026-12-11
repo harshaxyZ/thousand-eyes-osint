@@ -24,7 +24,7 @@ SOCIAL = {
     "twitch", "twitch_direct", "kick", "youtube", "clubhouse", "truth social",
     "parler", "mewe", "minds", "gab", "linktree", "beacons", "quora", "skype",
     "sharechat", "koo", "josh", "bluesky_api", "mastodon_api",
-    "twitter_nitter", "twitter_x",
+    "twitter_nitter", "twitter_x", "telegram_web", "youtube_channel",
 }
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",

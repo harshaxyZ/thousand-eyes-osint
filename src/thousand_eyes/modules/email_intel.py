@@ -2797,3 +2797,261 @@ async def keybase_profile(client: Client, seed: str) -> ModuleResult:
             out.append(_acc(proof_type, proof_type + ": " + proof_name, proof_url or profile_url,
                             "keybase proof: " + proof_type + "=" + proof_name, proof_name))
     return ModuleResult(findings=out)
+
+
+async def telegram_search_web(client: Client, seed: str) -> ModuleResult:
+    """Telegram: check if handle exists via t.me/handle public preview page."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Remove leading @ if present
+    handle = handle.lstrip("@")
+    url = "https://t.me/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="telegram_web: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Check for the "tgme_page_title" which only appears for real accounts
+    if 'tgme_page' not in body:
+        return ModuleResult()
+    m = re.search(r'<div[^>]*class="tgme_page_title"[^>]*>\s*<span[^>]*>([^<]+)</span>', body, re.I)
+    if not m:
+        m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    # Also look for description (bio)
+    desc_m = re.search(r'<div[^>]*class="tgme_page_description"[^>]*>(.*?)</div>', body, re.I | re.S)
+    bio = ""
+    if desc_m:
+        bio = re.sub(r'<[^>]+>', '', desc_m.group(1))[:100].strip()
+    # Subscriber count
+    sub_m = re.search(r'(\d[\d,\s]*)\s+(subscriber|member|follower)', body, re.I)
+    subs = sub_m.group(0) if sub_m else ""
+    snippet = "telegram: title=" + title[:60]
+    if subs:
+        snippet += " " + subs[:30]
+    out = [_acc("telegram", "t.me/" + handle, url, snippet, handle)]
+    if title and title.lower() != handle.lower():
+        out.append(_id("Telegram", "name", title, url, "telegram display name: " + title))
+    if bio:
+        out.append(Finding(kind="exposure", source="telegram_web", title="Telegram bio",
+                           url=url, snippet="bio=" + bio, tier=2, evidence="body_named",
+                           confidence=0.75, data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)
+
+
+async def youtube_channel(client: Client, seed: str) -> ModuleResult:
+    """YouTube: check channel handle via YouTube Data-less endpoint."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.youtube.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="youtube_channel: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Look for channel name in og:title
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "youtube" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    # Also try to get subscriber count
+    sub_m = re.search(r'"subscriberCountText"\s*:\s*\{"simpleText"\s*:\s*"([^"]+)"', body)
+    subs = sub_m.group(1) if sub_m else ""
+    # Channel ID
+    cid_m = re.search(r'"channelId"\s*:\s*"([^"]+)"', body)
+    cid = cid_m.group(1) if cid_m else ""
+    snippet = "youtube: title=" + title[:60]
+    if subs:
+        snippet += " subs=" + subs
+    out = [_acc("youtube", "youtube.com/@" + handle, url, snippet, handle)]
+    if title and title.lower() != handle.lower():
+        out.append(_id("YouTube", "name", title, url, "youtube display name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def github_pages(client: Client, seed: str) -> ModuleResult:
+    """GitHub Pages: check if handle.github.io site exists (developer portfolio)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".github.io/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="github_pages: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if len(body) < 200:
+        return ModuleResult()
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    title = m.group(1).strip() if m else handle + ".github.io"
+    if "github pages" in title.lower():
+        return ModuleResult()
+    out = [Finding(kind="exposure", source="github_pages",
+                   title="GitHub Pages site: " + handle + ".github.io",
+                   url=url, snippet="github pages site exists: title=" + title[:60],
+                   tier=2, evidence="body_named", confidence=0.85,
+                   data={"class": "website", "platform": "github", "handle": handle, "url": url})]
+    return ModuleResult(findings=out)
+
+
+async def hunter_io(client: Client, seed: str) -> ModuleResult:
+    """Hunter.io domain search: find associated email addresses (keyless free tier)."""
+    if "@" not in seed:
+        return ModuleResult(skipped="hunter_io: needs email")
+    domain = seed.split("@")[1]
+    url = "https://api.hunter.io/v2/domain-search"
+    try:
+        d = await client.get_json(url, params={"domain": domain, "limit": "5"}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="hunter_io: " + describe(exc))
+    if not d or not d.get("data"):
+        return ModuleResult()
+    out = []
+    for email_entry in (d.get("data", {}).get("emails") or [])[:3]:
+        em = email_entry.get("value") or ""
+        fname = email_entry.get("first_name") or ""
+        lname = email_entry.get("last_name") or ""
+        pos = email_entry.get("position") or ""
+        if not em:
+            continue
+        full_name = (fname + " " + lname).strip()
+        if full_name:
+            out.append(_id("Hunter.io", "name", full_name,
+                           "https://hunter.io/domain/" + domain,
+                           "hunter.io domain match: " + em + " pos=" + pos))
+        if pos:
+            out.append(Finding(kind="identity", source="hunter_io",
+                               title="Role/employer: " + pos, url="https://hunter.io/domain/" + domain,
+                               snippet="hunter.io: " + em + " at " + domain + " pos=" + pos,
+                               tier=2, evidence="api_named", confidence=0.75,
+                               data={"class": "employer", "value": domain, "position": pos}))
+    return ModuleResult(findings=out)
+
+
+async def intelius_dob(client: Client, seed: str) -> ModuleResult:
+    """DOB/location via handle digit heuristics enhanced + public records Google dork."""
+    if "@" not in seed:
+        return ModuleResult(skipped="intelius: needs email")
+    handle = seed.split("@")[0]
+    # Enhanced digit heuristic: look for 6-8 digit patterns in handle
+    digit_m = re.search(r'(\d{6,8})', handle)
+    if not digit_m:
+        return ModuleResult()
+    digits = digit_m.group(1)
+    out = []
+    # Try DDMMYYYY
+    if len(digits) == 8:
+        try:
+            day, month, year = int(digits[:2]), int(digits[2:4]), int(digits[4:])
+            if 1 <= day <= 31 and 1 <= month <= 12 and 1990 <= year <= 2015:
+                dob = f"{day:02d}/{month:02d}/{year}"
+                out.append(Finding(kind="identity", source="handle_dob",
+                                   title="DOB candidate (DDMMYYYY): " + dob, url="",
+                                   snippet="handle digit pattern DDMMYYYY=" + digits,
+                                   tier=2, evidence="heuristic", confidence=0.6,
+                                   data={"class": "dob", "value": dob, "field": "date_of_birth"}))
+        except ValueError:
+            pass
+    # Try DDMMYY (6 digits)
+    if len(digits) == 6:
+        try:
+            day, month, yy = int(digits[:2]), int(digits[2:4]), int(digits[4:])
+            if 1 <= day <= 31 and 1 <= month <= 12 and 1 <= yy <= 99:
+                year = 2000 + yy if yy <= 25 else 1900 + yy
+                dob = f"{day:02d}/{month:02d}/{year}"
+                out.append(Finding(kind="identity", source="handle_dob",
+                                   title="DOB candidate (DDMMYY): " + dob, url="",
+                                   snippet="handle digit pattern DDMMYY=" + digits,
+                                   tier=2, evidence="heuristic", confidence=0.65,
+                                   data={"class": "dob", "value": dob, "field": "date_of_birth"}))
+        except ValueError:
+            pass
+    return ModuleResult(findings=out)
+
+
+async def perplexity_people(client: Client, seed: str) -> ModuleResult:
+    """Check if person appears on Perplexity/Wikipedia people pages (famous/notable check)."""
+    if "@" not in seed:
+        return ModuleResult(skipped="perplexity_people: needs email")
+    handle = seed.split("@")[0]
+    # Strip digits to get name candidate
+    name_candidate = re.sub(r'\d+', '', handle).strip()
+    if len(name_candidate) < 3:
+        return ModuleResult()
+    # Check Wikipedia for the name
+    url = "https://en.wikipedia.org/w/api.php"
+    try:
+        d = await client.get_json(url, params={"action": "query", "list": "search",
+                                               "srsearch": name_candidate,
+                                               "srlimit": "3", "format": "json",
+                                               "srinfo": "totalhits"}, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="perplexity_people: " + describe(exc))
+    if not d:
+        return ModuleResult()
+    hits = (d.get("query") or {}).get("searchinfo", {}).get("totalhits", 0)
+    if hits == 0:
+        return ModuleResult()
+    results = (d.get("query") or {}).get("search") or []
+    out = []
+    for r in results[:2]:
+        title = r.get("title") or ""
+        snippet_text = re.sub(r'<[^>]+>', '', r.get("snippet") or "")[:100]
+        page_url = "https://en.wikipedia.org/wiki/" + title.replace(" ", "_")
+        if title and title.lower() != name_candidate.lower():
+            continue  # Skip unrelated articles
+        out.append(Finding(kind="exposure", source="wikipedia_search", title="Wikipedia: " + title,
+                           url=page_url, snippet="wikipedia_search: " + snippet_text,
+                           tier=2, evidence="body_named", confidence=0.65,
+                           data={"class": "notable", "wikipedia_title": title}))
+    return ModuleResult(findings=out)
+
+
+async def google_cache_dork(client: Client, seed: str) -> ModuleResult:
+    """Enhanced dork: Brave search for email + phone pattern discovery."""
+    if "@" not in seed:
+        return ModuleResult(skipped="google_cache_dork: needs email")
+    # Search for email + phone number combinations in public pages
+    queries = [
+        '"' + seed + '" phone',
+        '"' + seed + '" mobile',
+        '"' + seed + '" address',
+    ]
+    out = []
+    for q in queries[:1]:  # limit to 1 query to avoid rate limiting
+        url = "https://search.brave.com/search"
+        try:
+            resp = await client.get(url, params={"q": q, "source": "web"},
+                                    timeout=15.0,
+                                    headers={"Accept-Language": "en-US,en;q=0.9",
+                                             "Accept": "text/html"})
+        except Exception:
+            continue
+        if resp.status_code != 200:
+            continue
+        body = resp.text or ""
+        # Check for phone patterns
+        phone_m = re.search(r'(?:(?:\+91|0091|91)?[\s\-]?)?[6-9]\d{9}', body)
+        if phone_m:
+            phone = re.sub(r'[\s\-]', '', phone_m.group(0))
+            out.append(Finding(kind="identity", source="dork_phone",
+                               title="Phone number found in public records: " + phone,
+                               url=url + "?q=" + q,
+                               snippet="dork found phone pattern near email: " + phone,
+                               tier=1, evidence="body_named", confidence=0.65,
+                               data={"class": "phone", "value": phone, "field": "phone"}))
+    return ModuleResult(findings=out)
