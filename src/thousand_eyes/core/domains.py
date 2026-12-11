@@ -60,6 +60,7 @@ ARM_DOMAIN = {
     "stackoverflow_deep": "social",
     "medium_deep": "social",
     "fediverse_search": "social",
+    "google_maps_reviews": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -117,6 +118,7 @@ YIELD_PRIOR = {
     "stackoverflow_deep": 0.65,  # Stack Overflow: profile, top 20 answer tags, LLM bio analysis
     "medium_deep": 0.50,         # Medium: articles, bio, Twitter link, LLM bio analysis
     "fediverse_search": 0.35,    # Mastodon/fediverse: 8 major instances, profile fields
+    "google_maps_reviews": 0.55, # Google Maps: Local Guide profile, review count, location
 }
 
 DEFAULT_PRIOR = 0.35
