@@ -100,7 +100,7 @@ def build(result) -> dict:
 
     # ── 3. PHONE / CC ──────────────────────────────────────────────────────
     phones = _dedup([(_val(f), f.url) for f in fs
-                     if _cls(f) == "phone" and _val(f) and _conf(f, 0.6)])
+                     if _cls(f) == "phone" and _val(f) and _conf(f, 0.4)])
     cards = _dedup([(_val(f), f.url) for f in fs
                     if _cls(f) == "card" and _val(f) and _conf(f, 0.6)])
 

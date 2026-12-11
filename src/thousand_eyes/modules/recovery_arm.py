@@ -38,9 +38,11 @@ def _digits(s: str) -> str:
 PHONE_DORKS = [
     '"{s}" phone',
     '"{s}" mobile',
-    '"{s}" contact number',
+    '"{s}" contact',
     '"{local}" phone number',
-    '"{local}" resume',
+    '"{local}" "+91"',
+    '"{local}" mobile number',
+    '"{local}" whatsapp',
 ]
 
 RECOVERY_DORKS = [
