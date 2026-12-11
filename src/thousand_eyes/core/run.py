@@ -80,7 +80,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "wellfound_profile", "github_org_intel",
                "mastodon_deep", "huggingface_deep", "github_pages_intel",
                "peerlist_profile", "pinterest_deep", "roblox_gaming",
-               "telegram_username_search", "image_dorks", "cashapp_venmo"]
+               "telegram_username_search", "image_dorks", "cashapp_venmo",
+               "github_contributions"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -91,7 +92,7 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "academia_platforms"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
-               "domain_emails", "linkedin_company"]
+               "domain_emails", "linkedin_company", "dns_history"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url"]

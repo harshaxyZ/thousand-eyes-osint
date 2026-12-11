@@ -146,6 +146,8 @@ def _load():
     from .modules.image_dorks import image_dorks
     from .modules.cashapp_venmo import cashapp_venmo
     from .modules.academia_platforms import academia_platforms
+    from .modules.github_contributions import github_contributions
+    from .modules.dns_history import dns_history
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -282,6 +284,8 @@ def _load():
         ModuleSpec("image_dorks", ("email", "handle", "name"), image_dorks, "signal", weight=2),
         ModuleSpec("cashapp_venmo", ("handle",), cashapp_venmo, "identity", weight=2),
         ModuleSpec("academia_platforms", ("name",), academia_platforms, "signal", weight=2),
+        ModuleSpec("github_contributions", ("handle",), github_contributions, "identity", weight=2),
+        ModuleSpec("dns_history", ("domain",), dns_history, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

@@ -135,6 +135,8 @@ ARM_DOMAIN = {
     "image_dorks": "personal",
     "cashapp_venmo": "personal",
     "academia_platforms": "work",
+    "github_contributions": "work",
+    "dns_history": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -267,6 +269,8 @@ YIELD_PRIOR = {
     "image_dorks": 0.75,           # Gravatar avatar existence, GitHub/Reddit avatar URLs, reverse image dork links
     "cashapp_venmo": 0.80,         # CashApp real name (financial accountability), PayPal.me, Ko-fi
     "academia_platforms": 0.65,    # Academia.edu + ResearchGate + Semantic Scholar + ORCID
+    "github_contributions": 0.90,  # GitHub events: commit emails (noreply bypass!), real names, orgs, timezone
+    "dns_history": 0.80,           # DNS A/NS records + IP geolocation + hosting provider + subdomains
 }
 
 DEFAULT_PRIOR = 0.35
