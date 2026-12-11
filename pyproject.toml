@@ -16,6 +16,8 @@ dependencies = ["httpx[http2]>=0.27,<0.29", "rich>=13,<16"]
 banner = ["numpy>=1.26,<3"]
 tor = ["socksio>=1.0,<2"]
 phone = ["phonenumbers>=8"]
+llm = ["groq>=1.0"]
+stealth = ["scrapling>=0.5"]
 # The two extra username datasets. Without them the host sweep runs on the
 # WhatsMyName set alone (~663 hosts) instead of the advertised ~3000.
 sweep = ["sherlock-project>=0.16", "maigret>=0.6"]
@@ -30,6 +32,8 @@ full = [
     "sherlock-project>=0.16",
     "maigret>=0.6",
     "ddgs>=9",
+    "groq>=1.0",
+    "scrapling>=0.5",
 ]
 dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2"]
 

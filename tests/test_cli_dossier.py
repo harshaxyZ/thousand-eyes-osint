@@ -65,7 +65,7 @@ def test_the_interface_and_the_command_ask_for_the_same_run(monkeypatch):
     calls = []
 
     async def fake_investigate(email, budget=120.0, deep=False, emit=None, on_progress=None,
-                               include_adult=False):
+                               include_adult=False, **kwargs):
         calls.append(("investigate", email, budget))
         return _fake_dossier()
 

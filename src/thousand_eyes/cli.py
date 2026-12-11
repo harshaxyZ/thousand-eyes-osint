@@ -139,6 +139,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--verify", metavar="LEDGER", default="",
                    help="recompute the sha256 of every finding in a ledger file")
     p.add_argument("--version", action="version", version="thousand-eyes " + __version__)
+    p.add_argument("--setup-llm", action="store_true",
+                   help="run the LLM setup wizard (configure Groq / OpenAI-compat key)")
     return p
 
 
@@ -195,8 +197,7 @@ async def _run_dossier(args, seed: str, budget: float, seed_type: str = "email")
 async def _run(args, seed: str, seed_type: str) -> int:
     # All seed types take the dossier path - one input, one structured investigation.
     use_v2 = getattr(args, "engine", "v2") == "v2"
-    budget = args.budget or (45.0 if args.quick else 300.0 if args.deep
-                             else (120.0 if use_v2 else 90.0))
+    budget = args.budget or (45.0 if args.quick else 240.0 if args.deep else 120.0)
     if seed_type in ("email", "url", "handle", "name", "phone", "domain"):
         return await _run_dossier(args, seed, budget, seed_type=seed_type)
     budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
@@ -264,6 +265,17 @@ def main(argv=None) -> int:
             asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
     args = build_parser().parse_args(argv)
+    if getattr(args, "setup_llm", False):
+        from .config_wizard import run_wizard
+        run_wizard(force=True)
+        return 0
+    # First-run wizard: fires once when no config exists, fully skippable
+    try:
+        from .config_wizard import run_wizard, CONFIG_PATH, _SKIP_FLAG
+        if not CONFIG_PATH.exists() and not _SKIP_FLAG.exists() and sys.stdin.isatty():
+            run_wizard()
+    except Exception:
+        pass
     if args.verify:
         from .ledger import verify
         ok, bad, legacy, total = verify(args.verify)

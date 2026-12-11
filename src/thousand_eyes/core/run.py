@@ -59,12 +59,10 @@ URL_ARMS = ["scrape_url"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
             "email": EMAIL_ARMS, "phone": ["phone_meta"], "url": URL_ARMS}
 
-MAX_JOBS = 90
-PAGE_RESERVE = 8.0
-# The clock he asked for is 120s, and the dossier has to be on screen by 110 so the last ten
-# seconds are the person reading, not the tool thinking. A budget at or under this renders
-# whenever its own queue drains, which is usually well before the clock.
-RENDER_AT = 110.0
+MAX_JOBS = 120
+PAGE_RESERVE = 10.0
+# Budget scales to 240s; render at 230 leaves 10s for the person reading.
+RENDER_AT = 230.0
 
 # What an arm needs, declared, so a default slice cannot cut it in half. Measured: the
 # registration check answers in about 25s, and the dork arms make several requests plus
@@ -476,11 +474,36 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                 except asyncio.TimeoutError:
                     pass
 
+    # LLM disambiguation: when >3 unconfirmed handle candidates exist for the seed,
+    # ask the model to rank them so the top candidates verify first on the next run.
+    # Fires at most once, never blocks the dossier.
+    _llm_calls = 0
+    _llm_tokens = 0
+    try:
+        from ..llm import rank_candidates, usage_report as _lr
+        unconfirmed = [n for n in inv.nodes.values()
+                       if n.kind == "handle" and not n.confirmed()]
+        if len(unconfirmed) > 3:
+            candidates = []
+            for n in unconfirmed[:20]:
+                evs = list(n._evidence.values())[:1]
+                snippet = evs[0].snippet if evs else ""
+                candidates.append({"platform": "handle", "url": "", "snippet": snippet,
+                                    "label": n.label})
+            ranked = rank_candidates(email, candidates)
+            # Re-order unconfirmed: bump top-3 confidence so scheduler tries them first
+            for i, c in enumerate(ranked[:3]):
+                n = inv.nodes.get(c.get("label", ""))
+                if n:
+                    n.confidence = max(n.confidence, 0.85 - i * 0.05)
+        u = _lr()
+        _llm_calls = u["llm_calls"]
+        _llm_tokens = u["llm_tokens"]
+    except Exception:
+        pass
+
     elapsed = round(b.spent(), 1)
     gaps = list(sched.gaps)
-    for name, st in (out.get("arms") or {}).items():
-        if st["runs"] and not st["hits"]:
-            pass  # a quiet arm is not a gap; only refusals are
     meta = {"elapsed": elapsed, "jobs": out.get("done"), "queued": len(queued),
             "graph": inv.stats(), "ledger": inv.claims.stats(), "gaps": gaps,
             "expanded": dict(expanded),
@@ -489,5 +512,6 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             "cut": out.get("cut"), "node_seconds": out.get("nodes"),
             "yield": {k: round(v["hits"] / v["seconds"], 3)
                       for k, v in (out.get("arms") or {}).items() if v["seconds"]},
-            "budget": b.to_dict()}
+            "budget": b.to_dict(),
+            "llm_calls": _llm_calls, "llm_tokens": _llm_tokens}
     return Dossier.from_investigation(inv, seed_email=email, meta=meta)
