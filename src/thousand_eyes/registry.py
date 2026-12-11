@@ -70,7 +70,9 @@ def _load():
         stackoverflow_teams, gfg_user, interviewbit_user, codingninjas_user,
         iiitd_profile, tcs_ion, practo_check, github_orgs, github_repos_check,
         discord_server_check, twitter_intent_v3, github_full_profile,
-        leetcode_graphql, codechef_api, hackerrank_api,
+        leetcode_graphql, codechef_api, hackerrank_api, slideshare_user,
+        academia_edu, researchgate_user, stackoverflow_careers,
+        twitter_analytics, google_scholar,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -222,6 +224,12 @@ def _load():
         ModuleSpec("leetcode_gql", ("email", "handle"), leetcode_graphql, "account"),
         ModuleSpec("codechef_v2", ("email", "handle"), codechef_api, "account"),
         ModuleSpec("hackerrank_v2", ("email", "handle"), hackerrank_api, "account"),
+        ModuleSpec("slideshare", ("email", "handle"), slideshare_user, "account"),
+        ModuleSpec("academia_edu", ("email", "handle"), academia_edu, "account"),
+        ModuleSpec("researchgate", ("email", "handle"), researchgate_user, "account"),
+        ModuleSpec("stackoverflow_story", ("email", "handle"), stackoverflow_careers, "account"),
+        ModuleSpec("twitter_socialblade", ("email", "handle"), twitter_analytics, "account"),
+        ModuleSpec("google_scholar", ("email",), google_scholar, "exposure"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

@@ -4596,3 +4596,194 @@ async def hackerrank_api(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="api_named", confidence=0.75,
                            data={"class": "employer", "value": school, "field": "school"}))
     return ModuleResult(findings=out)
+
+
+async def slideshare_user(client: Client, seed: str) -> ModuleResult:
+    """SlideShare: presentation platform (popular for academic/professional slides)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.slideshare.net/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="slideshare: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "slideshare" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*slideshare\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("slideshare", "slideshare.net/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("SlideShare", "name", display, url, "slideshare display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def academia_edu(client: Client, seed: str) -> ModuleResult:
+    """Academia.edu: academic paper sharing. Check if profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try independent researcher profile URL
+    url = "https://independent.academia.edu/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="academia_edu: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower() and "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "academia" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*academia\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("academia.edu", "academia.edu/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Academia.edu", "name", display, url, "academia display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def researchgate_user(client: Client, seed: str) -> ModuleResult:
+    """ResearchGate: academic networking platform for researchers."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # ResearchGate profile URL uses name format, try different formats
+    url = "https://www.researchgate.net/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="researchgate: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "researchgate" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*researchgate\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("researchgate", "researchgate.net/profile/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("ResearchGate", "name", display, url, "researchgate display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def stackoverflow_careers(client: Client, seed: str) -> ModuleResult:
+    """Stack Overflow Jobs: check if handle has developer story."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://stackoverflow.com/story/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="so_story: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower() or "doesn't exist" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("stackoverflow_story", "stackoverflow.com/story/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def twitter_analytics(client: Client, seed: str) -> ModuleResult:
+    """Check Twitter/X handle via tweet detail for one more data point."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try Twitter's search to see if handle returns tweets (existence check)
+    url = "https://api.twitter.com/2/users/by/username/" + handle
+    # This requires auth, skip. Instead use sociallinks approach.
+    # Try socialblade which tracks social stats
+    sb_url = "https://socialblade.com/twitter/user/" + handle
+    try:
+        resp = await client.get(sb_url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="socialblade: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower() or "0 followers" in body[:1000].lower():
+        return ModuleResult()
+    # Check for follower count
+    follower_m = re.search(r'(\d[\d,]+)\s*Followers', body, re.I)
+    following_m = re.search(r'(\d[\d,]+)\s*Following', body, re.I)
+    if not follower_m:
+        return ModuleResult()
+    followers = follower_m.group(1).replace(",", "")
+    if int(followers) < 1:
+        return ModuleResult()
+    following = following_m.group(1).replace(",", "") if following_m else ""
+    snippet = "socialblade twitter: followers=" + followers
+    if following:
+        snippet += " following=" + following
+    out = [_acc("twitter_sb", "twitter.com/" + handle,
+                "https://twitter.com/" + handle, snippet, handle)]
+    return ModuleResult(findings=out)
+
+
+async def google_scholar(client: Client, seed: str) -> ModuleResult:
+    """Google Scholar: check if person has academic publications."""
+    if "@" not in seed:
+        return ModuleResult(skipped="scholar: needs email")
+    # Scholar allows search by email domain for affiliated researchers
+    email = seed
+    url = "https://scholar.google.com/scholar"
+    try:
+        resp = await client.get(url, params={"q": email, "as_sdt": "0,5"},
+                                timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="scholar: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Look for citation results
+    result_m = re.search(r'About\s+([\d,]+)\s+result', body, re.I)
+    if not result_m:
+        return ModuleResult()
+    count = result_m.group(1).replace(",", "")
+    if count == "0":
+        return ModuleResult()
+    # Try to find author links
+    author_m = re.search(r'href="/citations\?[^"]*user=([^"&]+)"[^>]*>([^<]+)</a>', body)
+    out = []
+    if author_m:
+        user_id = author_m.group(1)
+        author_name = author_m.group(2).strip()
+        profile_url = "https://scholar.google.com/citations?user=" + user_id
+        out.append(_acc("google_scholar", "scholar.google.com/citations?user=" + user_id,
+                        profile_url, "scholar: author=" + author_name, author_name))
+        if author_name:
+            out.append(_id("Google Scholar", "name", author_name, profile_url,
+                           "scholar author name: " + author_name))
+    else:
+        search_url = "https://scholar.google.com/scholar?q=" + quote(email)
+        out.append(Finding(kind="exposure", source="google_scholar",
+                           title="Google Scholar: " + count + " results",
+                           url=search_url, snippet="scholar search results: " + count,
+                           tier=2, evidence="body_named", confidence=0.65,
+                           data={"class": "academic", "result_count": count}))
+    return ModuleResult(findings=out)
