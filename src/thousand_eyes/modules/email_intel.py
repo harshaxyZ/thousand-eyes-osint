@@ -5666,3 +5666,177 @@ async def vimeo_user_check(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("Vimeo", "name", display, url, "vimeo display: " + display))
     return ModuleResult(findings=out)
+
+
+async def strava_athlete(client: Client, seed: str) -> ModuleResult:
+    """Strava: running/cycling athlete profile (often has real name + location)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Strava athlete search by name
+    url = "https://www.strava.com/athletes/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="strava_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "strava" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*strava\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("strava_v2", "strava.com/athletes/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Strava", "name", display, url, "strava athlete name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def goodreads_user(client: Client, seed: str) -> ModuleResult:
+    """Goodreads: book reading profile (often has real name + city)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.goodreads.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="goodreads_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "goodreads" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r"\s*'s bookshelf.*$|\s*[-–|]\s*goodreads\s*.*$", '', title, flags=re.I).strip()
+    out = [_acc("goodreads_v2", "goodreads.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Goodreads", "name", display, url, "goodreads display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def letterboxd_user(client: Client, seed: str) -> ModuleResult:
+    """Letterboxd: film diary (popular for movie lovers, usually real first name)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://letterboxd.com/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="letterboxd_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    # Bio / location
+    bio_m = re.search(r'<meta[^>]*property="og:description"[^>]*content="([^"]+)"', body, re.I)
+    bio = bio_m.group(1).strip()[:100] if bio_m else ""
+    out = [_acc("letterboxd_v2", "letterboxd.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="letterboxd_v2", title="Letterboxd bio",
+                           url=url, snippet="bio=" + bio,
+                           tier=3, evidence="page_named", confidence=0.65,
+                           data={"class": "bio", "value": bio}))
+    return ModuleResult(findings=out)
+
+
+async def medium_publication(client: Client, seed: str) -> ModuleResult:
+    """Medium: check publication page in addition to user page."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try medium.com/@handle as well as medium.com/handle (publication)
+    url = "https://medium.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="medium_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "medium" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("medium_v2", "medium.com/" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def substack_writer(client: Client, seed: str) -> ModuleResult:
+    """Substack: check newsletter/writer profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".substack.com/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="substack_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    # Look for author name
+    author_m = re.search(r'"authorName"\s*:\s*"([^"]+)"', body)
+    author = author_m.group(1) if author_m else ""
+    out = [_acc("substack_v2", handle + ".substack.com", url, "og:title=" + title[:60], handle)]
+    if author and author.lower() != handle.lower():
+        out.append(_id("Substack", "name", author, url, "substack author: " + author))
+    return ModuleResult(findings=out)
+
+
+async def patreon_creator(client: Client, seed: str) -> ModuleResult:
+    """Patreon: check creator/patron profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.patreon.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="patreon_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "patreon" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*patreon\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("patreon_v2", "patreon.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Patreon", "name", display, url, "patreon creator name: " + display))
+    return ModuleResult(findings=out)

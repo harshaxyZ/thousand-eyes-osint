@@ -82,6 +82,8 @@ def _load():
         wellfound_startup, internshala_check,
         apple_music_check, spotify_user_check, twitch_api_check,
         tumblr_user, flickr_api, vimeo_user_check,
+        strava_athlete, goodreads_user, letterboxd_user,
+        medium_publication, substack_writer, patreon_creator,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -266,6 +268,12 @@ def _load():
         ModuleSpec("tumblr", ("email", "handle"), tumblr_user, "account"),
         ModuleSpec("flickr_v2", ("email", "handle"), flickr_api, "account"),
         ModuleSpec("vimeo_v2", ("email", "handle"), vimeo_user_check, "account"),
+        ModuleSpec("strava_v2", ("email", "handle"), strava_athlete, "account"),
+        ModuleSpec("goodreads_v2", ("email", "handle"), goodreads_user, "account"),
+        ModuleSpec("letterboxd_v2", ("email", "handle"), letterboxd_user, "account"),
+        ModuleSpec("medium_v2", ("email", "handle"), medium_publication, "account"),
+        ModuleSpec("substack_v2", ("email", "handle"), substack_writer, "account"),
+        ModuleSpec("patreon_v2", ("email", "handle"), patreon_creator, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
