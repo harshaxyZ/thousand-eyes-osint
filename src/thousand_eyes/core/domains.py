@@ -117,6 +117,8 @@ ARM_DOMAIN = {
     "glassdoor_intel": "work",
     "design_platforms": "personal",
     "music_platforms": "personal",
+    "sports_identity": "personal",
+    "tryhackme_htb": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -231,6 +233,8 @@ YIELD_PRIOR = {
     "glassdoor_intel": 0.70,       # Clearbit + LinkedIn + Crunchbase: company domain, HQ, industry
     "design_platforms": 0.65,      # Behance + Dribbble: name, location, company, occupation, website
     "music_platforms": 0.65,       # SoundCloud + Bandcamp + Last.fm: name, location, country
+    "sports_identity": 0.60,       # Peloton + AllTrails: name, location, Instagram/Twitter links
+    "tryhackme_htb": 0.70,         # TryHackMe + HackTheBox: country, team (employer), badges
 }
 
 DEFAULT_PRIOR = 0.35
