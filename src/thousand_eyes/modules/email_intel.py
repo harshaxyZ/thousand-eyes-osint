@@ -4,6 +4,9 @@ Each check uses an official or publicly documented API endpoint that reveals
 whether an email is registered. Only endpoints that also return a verifiable
 identifier (username, handle, profile URL) are included - a bare 200/404 is
 not proof without the body confirming the seed.
+
+Also handles handle-embedded date heuristics (e.g. user210108 -> born ~2008)
+and name normalization (strip trailing digits from handle to get candidate name).
 """
 
 from __future__ import annotations
@@ -14,6 +17,99 @@ from urllib.parse import quote
 
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
+
+
+def _extract_handle_metadata(handle: str) -> list:
+    """Extract candidate DOB, name, and other facts from a username string.
+
+    Heuristics:
+    - Trailing digits that form DDMMYY or YYMMDD or DDMMYYYY -> DOB candidate
+    - Leading alphabetic word stripped of trailing digits -> name candidate
+
+    Returns a list of Finding objects to add to the result.
+    """
+    out = []
+    if not handle:
+        return out
+
+    # Strip common separators
+    h = handle.lower().replace(".", "").replace("_", "").replace("-", "")
+
+    # Name: leading alphabetic string (before first digit)
+    name_part = re.match(r"^([a-z]{3,})", h)
+    digits_part = re.search(r"(\d{4,8})$", handle)
+
+    name_cand = ""
+    if name_part:
+        name_cand = name_part.group(1)
+        if len(name_cand) >= 3:
+            out.append(Finding(
+                kind="identity", source="handle_analysis",
+                title="handle name fragment: " + name_cand,
+                url="",
+                snippet="alphabetic prefix of handle '" + handle + "' may be first name",
+                evidence="handle_only", tier=3,
+                confidence=0.4,
+                data={"class": "name", "value": name_cand.capitalize(),
+                      "attribution": "handle prefix, unverified"}))
+
+    if digits_part:
+        raw = digits_part.group(1)
+        # Try DDMMYY (6 digits): e.g. 210108 = 21 Jan 2008
+        if len(raw) == 6:
+            dd, mm, yy = raw[:2], raw[2:4], raw[4:6]
+            yr = int(yy)
+            yr_full = 2000 + yr if yr <= 25 else 1900 + yr
+            if 1 <= int(dd) <= 31 and 1 <= int(mm) <= 12:
+                dob_str = "%s/%s/%d" % (dd, mm, yr_full)
+                out.append(Finding(
+                    kind="identity", source="handle_analysis",
+                    title="handle DOB candidate: " + dob_str,
+                    url="",
+                    snippet="digits '" + raw + "' in handle '" + handle + "' match DDMMYY pattern",
+                    evidence="handle_only", tier=3, confidence=0.5,
+                    data={"class": "dob", "value": dob_str,
+                          "attribution": "handle digit pattern, verify independently"}))
+            # Also try YYMMDD
+            yy2, mm2, dd2 = raw[:2], raw[2:4], raw[4:6]
+            if yy2 != dd and 0 <= int(yy2) <= 99 and 1 <= int(mm2) <= 12 and 1 <= int(dd2) <= 31:
+                yr_full2 = 2000 + int(yy2) if int(yy2) <= 25 else 1900 + int(yy2)
+                dob_str2 = "%s/%s/%d" % (dd2, mm2, yr_full2)
+                if dob_str2 != dob_str:
+                    out.append(Finding(
+                        kind="identity", source="handle_analysis",
+                        title="handle DOB candidate (alt): " + dob_str2,
+                        url="",
+                        snippet="digits '" + raw + "' in handle '" + handle + "' match YYMMDD pattern",
+                        evidence="handle_only", tier=3, confidence=0.4,
+                        data={"class": "dob", "value": dob_str2,
+                              "attribution": "handle digit pattern (alt), verify independently"}))
+        # 8-digit DDMMYYYY or YYYYMMDD
+        elif len(raw) == 8:
+            dd, mm, yyyy = raw[:2], raw[2:4], raw[4:]
+            if 1 <= int(dd) <= 31 and 1 <= int(mm) <= 12 and 1900 <= int(yyyy) <= 2025:
+                dob_str = "%s/%s/%s" % (dd, mm, yyyy)
+                out.append(Finding(
+                    kind="identity", source="handle_analysis",
+                    title="handle DOB candidate: " + dob_str,
+                    url="",
+                    snippet="digits '" + raw + "' in handle '" + handle + "' match DDMMYYYY pattern",
+                    evidence="handle_only", tier=3, confidence=0.5,
+                    data={"class": "dob", "value": dob_str,
+                          "attribution": "handle digit pattern, verify independently"}))
+
+    return out
+
+
+async def handle_metadata(client: Client, seed: str) -> ModuleResult:
+    """Extract candidate DOB and name fragments from the email handle."""
+    if "@" not in seed:
+        return ModuleResult(skipped="handle_meta: email only")
+    handle = seed.split("@")[0]
+    if len(handle) < 4:
+        return ModuleResult(skipped="handle_meta: too short")
+    findings = _extract_handle_metadata(handle)
+    return ModuleResult(findings=findings)
 
 
 def _acc(platform: str, title: str, url: str, snippet: str, handle: str = "") -> Finding:
