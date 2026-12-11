@@ -73,6 +73,7 @@ def _load():
     from .modules.fediverse_search import fediverse_search
     from .modules.google_maps_reviews import google_maps_reviews
     from .modules.phone_deep import phone_deep
+    from .modules.paste_intel import paste_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -136,6 +137,7 @@ def _load():
         ModuleSpec("fediverse_search", ("handle",), fediverse_search, "account", weight=2),
         ModuleSpec("google_maps_reviews", ("handle",), google_maps_reviews, "account", weight=5),
         ModuleSpec("phone_deep", ("phone",), phone_deep, "signal", weight=2),
+        ModuleSpec("paste_intel", ("email", "handle"), paste_intel, "breach", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

@@ -62,6 +62,7 @@ ARM_DOMAIN = {
     "fediverse_search": "social",
     "google_maps_reviews": "personal",
     "phone_deep": "personal",
+    "paste_intel": "biodata",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -121,6 +122,7 @@ YIELD_PRIOR = {
     "fediverse_search": 0.35,    # Mastodon/fediverse: 8 major instances, profile fields
     "google_maps_reviews": 0.55, # Google Maps: Local Guide profile, review count, location
     "phone_deep": 0.75,          # Phone OSINT: country, carrier, WhatsApp/Telegram, Indian ops
+    "paste_intel": 0.65,         # Paste site search: psbdmp.ws, GitHub code, IntelX free
 }
 
 DEFAULT_PRIOR = 0.35
