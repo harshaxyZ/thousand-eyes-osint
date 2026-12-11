@@ -665,9 +665,22 @@ def print_dossier(result, console=None) -> None:
     total_accts_final = sum(1 for f in result.findings if f.kind == "account" and f.confidence >= 0.6)
     total_breach_final = sum(1 for f in result.findings if f.kind == "breach")
     total_identity = sum(1 for f in result.findings if f.kind == "identity" and f.confidence >= 0.6)
+    total_exposure = sum(1 for f in result.findings if f.kind == "exposure")
+    total_findings_all = len(result.findings)
+    # Category breakdown
+    by_cat = {}
+    for f in result.findings:
+        if f.kind == "account" and f.confidence >= 0.6:
+            src = (f.source or "other").split("_")[0]
+            by_cat[src] = by_cat.get(src, 0) + 1
+    top_cats = sorted(by_cat.items(), key=lambda x: -x[1])[:5]
+    cat_str = " · ".join("%s:%d" % (k, v) for k, v in top_cats) if top_cats else ""
     out()
     out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "dim magenta")
-    out("  total confirmed: %d accounts · %d identity facts · %d breaches  ·  scan OK" % (
-        total_accts_final, total_identity, total_breach_final), "bold green")
+    out("  total confirmed: %d accounts · %d identity facts · %d breaches · %d exposures" % (
+        total_accts_final, total_identity, total_breach_final, total_exposure), "bold green")
+    if cat_str:
+        out("  account sources: " + cat_str, "dim green")
+    out("  sites probed   : %d  ·  %d total findings  ·  scan OK" % (sites_checked, total_findings_all), "dim green")
     out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "dim magenta")
     out()
