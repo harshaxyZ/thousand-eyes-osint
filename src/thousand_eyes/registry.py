@@ -289,6 +289,10 @@ def _load():
     from .modules.portfolio_intel import portfolio_intel
     from .modules.osint_aggregator import osint_aggregator
     from .modules.location_intel import location_intel
+    from .modules.advertising_intel import advertising_intel
+    from .modules.email_provider_intel import email_provider_intel
+    from .modules.groq_deep_enrichment import groq_deep_enrichment
+    from .modules.certificate_intel import certificate_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -566,6 +570,10 @@ def _load():
         ModuleSpec("portfolio_intel", ("handle",), portfolio_intel, "account", weight=2),
         ModuleSpec("osint_aggregator", ("handle",), osint_aggregator, "identity", weight=2),
         ModuleSpec("location_intel", ("handle",), location_intel, "identity", weight=2),
+        ModuleSpec("advertising_intel", ("handle",), advertising_intel, "signal", weight=2),
+        ModuleSpec("email_provider_intel", ("email",), email_provider_intel, "exposure", weight=2),
+        ModuleSpec("groq_deep_enrichment", ("handle",), groq_deep_enrichment, "identity", weight=5),
+        ModuleSpec("certificate_intel", ("domain",), certificate_intel, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

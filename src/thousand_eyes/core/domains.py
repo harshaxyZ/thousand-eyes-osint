@@ -283,6 +283,10 @@ ARM_DOMAIN = {
     "portfolio_intel": "social",
     "osint_aggregator": "personal",
     "location_intel": "personal",
+    "advertising_intel": "work",
+    "email_provider_intel": "personal",
+    "groq_deep_enrichment": "personal",
+    "certificate_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -565,6 +569,10 @@ YIELD_PRIOR = {
     "portfolio_intel": 0.70,       # Dribbble (job+company+location!), Behance, ArtStation
     "osint_aggregator": 0.65,      # Usersearch.org multi-platform, FastPeopleSearch relatives
     "location_intel": 0.65,        # Strava (city+country!), AllTrails location data
+    "advertising_intel": 0.75,     # iOS App Store publisher (real name + website!), Google Play dev
+    "email_provider_intel": 0.85,  # ProtonMail key check, PGP UID real name, O365 autodiscover
+    "groq_deep_enrichment": 0.60,  # LLM identity resolution (public figures only, weight=5 slow)
+    "certificate_intel": 0.90,     # crt.sh SAN email extraction, HackerTarget SSL org name
 }
 
 DEFAULT_PRIOR = 0.35
