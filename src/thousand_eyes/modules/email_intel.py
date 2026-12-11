@@ -1347,3 +1347,457 @@ async def wakatime_user(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("WakaTime", "name", display, url, "wakatime display name: " + display))
     return ModuleResult(findings=out)
+
+
+async def twitch_user(client: Client, seed: str) -> ModuleResult:
+    """Twitch: check if handle channel exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.twitch.tv/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="twitch: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "twitch" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("twitch", "twitch.tv/" + handle, url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Twitch", "name", title, url, "twitch channel name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def soundcloud_user(client: Client, seed: str) -> ModuleResult:
+    """SoundCloud: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://soundcloud.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="soundcloud: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "soundcloud" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*listen.*$', '', title, flags=re.I).strip()
+    out = [_acc("soundcloud", "soundcloud.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("SoundCloud", "name", display, url, "soundcloud display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def spotify_username(client: Client, seed: str) -> ModuleResult:
+    """Spotify: check if handle profile exists via open.spotify.com/user/<handle>."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://open.spotify.com/user/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="spotify_user: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "spotify" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("spotify_user", "open.spotify.com/user/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Spotify", "name", title, url, "spotify profile name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def lastfm_user(client: Client, seed: str) -> ModuleResult:
+    """Last.fm: check if handle profile exists via JSON API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.last.fm/user/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="lastfm: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "last.fm" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r"\s*'s Library.*$", "", title, flags=re.I).strip()
+    display = re.sub(r"\s*[-–]\s*last\.fm\s*$", "", display, flags=re.I).strip()
+    out = [_acc("last.fm", "last.fm/user/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Last.fm", "name", display, url, "lastfm display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def flickr_user(client: Client, seed: str) -> ModuleResult:
+    """Flickr: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.flickr.com/people/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="flickr: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "flickr" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("flickr", "flickr.com/people/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def behance_user(client: Client, seed: str) -> ModuleResult:
+    """Behance: check if handle profile exists (design portfolio)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.behance.net/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="behance: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "behance" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*behance\s*$', '', title, flags=re.I).strip()
+    out = [_acc("behance", "behance.net/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Behance", "name", display, url, "behance display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def dribbble_user(client: Client, seed: str) -> ModuleResult:
+    """Dribbble: check if handle profile exists (design community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://dribbble.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="dribbble: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "dribbble" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*on dribbble\s*$', '', title, flags=re.I).strip()
+    out = [_acc("dribbble", "dribbble.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Dribbble", "name", display, url, "dribbble display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def artstation_user(client: Client, seed: str) -> ModuleResult:
+    """ArtStation: check if handle profile exists (professional art)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.artstation.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="artstation: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "artstation" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*artstation\s*$', '', title, flags=re.I).strip()
+    out = [_acc("artstation", "artstation.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("ArtStation", "name", display, url, "artstation display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def bandcamp_user(client: Client, seed: str) -> ModuleResult:
+    """Bandcamp: check if handle artist page exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".bandcamp.com/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="bandcamp: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 301, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or ("bandcamp" in title.lower() and len(title) < 10):
+        return ModuleResult()
+    out = [_acc("bandcamp", handle + ".bandcamp.com", url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Bandcamp", "name", title, url, "bandcamp artist name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def substack_user(client: Client, seed: str) -> ModuleResult:
+    """Substack: check if handle newsletter exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".substack.com/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="substack: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 301, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "substack" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("substack", handle + ".substack.com", url, "og:title=" + title[:80], handle)]
+    if title.lower() != handle.lower():
+        out.append(_id("Substack", "name", title, url, "substack newsletter name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def ko_fi_user(client: Client, seed: str) -> ModuleResult:
+    """Ko-fi: check if handle creator page exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://ko-fi.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="kofi: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "ko-fi" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*ko-fi\s*$', '', title, flags=re.I).strip()
+    out = [_acc("ko-fi", "ko-fi.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Ko-fi", "name", display, url, "ko-fi creator name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def patreon_user(client: Client, seed: str) -> ModuleResult:
+    """Patreon: check if handle creator page exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.patreon.com/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="patreon: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "patreon" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*patreon\s*$', '', title, flags=re.I).strip()
+    out = [_acc("patreon", "patreon.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Patreon", "name", display, url, "patreon creator name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def gumroad_user(client: Client, seed: str) -> ModuleResult:
+    """Gumroad: check if handle store page exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".gumroad.com/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="gumroad: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 301, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "gumroad" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("gumroad", handle + ".gumroad.com", url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def codepen_user(client: Client, seed: str) -> ModuleResult:
+    """CodePen: check if handle profile exists (front-end code sharing)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://codepen.io/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="codepen: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "codepen" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*on codepen\s*$', '', title, flags=re.I).strip()
+    out = [_acc("codepen", "codepen.io/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("CodePen", "name", display, url, "codepen display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def codesandbox_user(client: Client, seed: str) -> ModuleResult:
+    """CodeSandbox: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://codesandbox.io/u/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="codesandbox: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "codesandbox" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("codesandbox", "codesandbox.io/u/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def xda_user(client: Client, seed: str) -> ModuleResult:
+    """XDA Developers: check if handle member profile exists (popular in India for tech)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://xdaforums.com/m/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="xda: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "xda" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("xda", "xdaforums.com/m/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def instructables_user(client: Client, seed: str) -> ModuleResult:
+    """Instructables: check if handle profile exists (maker community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.instructables.com/member/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="instructables: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "instructables" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("instructables", "instructables.com/member/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def letterboxd_user(client: Client, seed: str) -> ModuleResult:
+    """Letterboxd: check if handle film diary profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://letterboxd.com/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="letterboxd: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "letterboxd" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r"\s*'s films\s*$", "", title, flags=re.I).strip()
+    display = re.sub(r'\s*[-–]\s*letterboxd\s*$', '', display, flags=re.I).strip()
+    out = [_acc("letterboxd", "letterboxd.com/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Letterboxd", "name", display, url, "letterboxd display name: " + display))
+    return ModuleResult(findings=out)

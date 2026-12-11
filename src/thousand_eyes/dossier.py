@@ -19,20 +19,20 @@ from .models import Finding
 SOCIAL = {
     "instagram", "facebook", "x", "twitter", "twitter_direct", "reddit",
     "reddit_direct", "snapchat", "tiktok", "threads", "bluesky", "mastodon",
-    "pinterest", "tumblr", "tumblr_direct", "flickr", "vk", "ok.ru", "telegram",
-    "whatsapp", "discord", "twitch", "kick", "youtube", "clubhouse",
-    "truth social", "parler", "mewe", "minds", "gab", "linktree", "beacons",
+    "pinterest", "tumblr", "tumblr_direct", "flickr", "flickr_direct",
+    "vk", "ok.ru", "telegram", "whatsapp", "discord", "twitch", "twitch_direct",
+    "kick", "youtube", "clubhouse", "truth social", "parler", "mewe", "minds",
+    "gab", "linktree", "beacons", "quora",
 }
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",
     "stackoverflow_direct", "stackexchange", "npm", "pypi", "huggingface",
     "huggingface_direct", "devto", "keybase", "orcid", "hackernews", "medium",
-    "substack", "hashnode", "behance", "dribbble", "artstation", "soundcloud",
-    "bandcamp", "itch.io", "steam", "chess.com", "lichess", "replit",
-    "replit_direct", "leetcode", "codeforces", "hackerrank", "hackerrank_direct",
-    "hackerearth", "codechef", "topcoder", "kaggle", "kaggle_direct",
-    "dockerhub", "packagist", "crates.io", "rubygems", "producthunt",
-    "wakatime", "quora",
+    "hashnode", "itch.io", "steam", "chess.com", "lichess", "replit",
+    "replit_direct", "leetcode", "codeforces", "hackerrank", "hackerearth",
+    "codechef", "topcoder", "kaggle", "kaggle_direct", "dockerhub", "packagist",
+    "crates.io", "rubygems", "producthunt", "wakatime", "codepen",
+    "codepen_direct", "codesandbox", "xda_forums", "xda",
 }
 GAMING = {
     "steam", "xbox", "playstation", "nintendo", "battlenet", "epicgames",
@@ -40,10 +40,13 @@ GAMING = {
     "speedrun", "twitch",
 }
 CREATIVE = {
-    "behance", "dribbble", "artstation", "deviantart", "pixiv", "flickr",
-    "vsco", "500px", "unsplash", "soundcloud", "bandcamp", "spotify",
-    "last.fm", "mixcloud", "audiomack", "reverbnation", "vimeo", "strava",
-    "goodreads",
+    "behance", "behance_direct", "dribbble", "dribbble_direct", "artstation",
+    "artstation_direct", "deviantart", "pixiv", "flickr", "flickr_direct",
+    "vsco", "500px", "unsplash", "soundcloud", "soundcloud_direct", "bandcamp",
+    "bandcamp_direct", "spotify", "spotify_username", "last.fm", "lastfm",
+    "mixcloud", "audiomack", "reverbnation", "vimeo", "strava", "goodreads",
+    "substack", "substack_direct", "ko-fi", "ko_fi", "patreon", "patreon_direct",
+    "gumroad", "gumroad_direct", "letterboxd", "instructables",
 }
 
 
