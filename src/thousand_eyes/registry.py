@@ -92,6 +92,8 @@ def _load():
         foursquare_tips, tripadvisor_member,
         huggingface_api, wakatime_check, devto_full, codesandbox_user,
         hashnode_api, twitter_intent_check, github_events, gitlab_api_full,
+        npm_maintainer, docker_hub_api, sourcehut_full, bandcamp_artist,
+        soundcloud_api,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -305,6 +307,11 @@ def _load():
         ModuleSpec("twitter_v6", ("email", "handle"), twitter_intent_check, "account"),
         ModuleSpec("github_events", ("email", "handle"), github_events, "exposure"),
         ModuleSpec("gitlab_v2", ("email", "handle"), gitlab_api_full, "account"),
+        ModuleSpec("npm_maint", ("email", "handle"), npm_maintainer, "exposure"),
+        ModuleSpec("dockerhub_v2", ("email", "handle"), docker_hub_api, "account"),
+        ModuleSpec("sourcehut_v2", ("email", "handle"), sourcehut_full, "account"),
+        ModuleSpec("bandcamp_v2", ("email", "handle"), bandcamp_artist, "account"),
+        ModuleSpec("soundcloud_v2", ("email", "handle"), soundcloud_api, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

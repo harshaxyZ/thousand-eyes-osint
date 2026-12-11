@@ -6688,3 +6688,160 @@ async def gitlab_api_full(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="api_named", confidence=0.9,
                            data={"class": "bio", "value": bio[:200]}))
     return ModuleResult(findings=out)
+
+
+async def npm_maintainer(client: Client, seed: str) -> ModuleResult:
+    """npm: check packages maintained by this user (using npm registry user API)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://registry.npmjs.org/-/v1/search"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"text": "maintainer:" + handle, "size": "10"})
+    except Exception as exc:
+        return ModuleResult(error="npm_maint: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    total = data.get("total") or 0
+    if total == 0:
+        return ModuleResult()
+    objects = data.get("objects") or []
+    pkg_names = [o.get("package", {}).get("name", "") for o in objects[:5] if o.get("package")]
+    snippet = "npm maintainer: " + str(total) + " pkgs"
+    if pkg_names:
+        snippet += " (" + ", ".join(pkg_names[:3]) + ")"
+    out = [Finding(kind="exposure", source="npm_maint",
+                   title="npm maintainer: " + str(total) + " packages",
+                   url="https://www.npmjs.com/~" + handle,
+                   snippet=snippet, tier=2, evidence="api_named", confidence=0.85,
+                   data={"class": "code", "count": str(total), "packages": pkg_names[:5]})]
+    return ModuleResult(findings=out)
+
+
+async def docker_hub_api(client: Client, seed: str) -> ModuleResult:
+    """Docker Hub: check user/org via official API (pulls+stars)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://hub.docker.com/v2/users/" + handle + "/"
+    try:
+        data = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="dockerhub_v2: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    if data.get("message") == "Object not found":
+        return ModuleResult()
+    display = data.get("full_name") or data.get("display_name") or ""
+    location = data.get("location") or ""
+    company = data.get("company") or ""
+    bio = data.get("bio") or ""
+    num_repos = data.get("num_repos") or 0
+    profile_url = "https://hub.docker.com/u/" + handle
+    if not display and num_repos == 0:
+        return ModuleResult()
+    snippet = "dockerhub: repos=" + str(num_repos)
+    if company:
+        snippet += " company=" + company[:25]
+    out = [_acc("dockerhub_v2", "hub.docker.com/u/" + handle, profile_url, snippet, handle)]
+    if display:
+        out.append(_id("Docker Hub", "name", display, profile_url, "dockerhub.full_name: " + display))
+    if company:
+        out.append(_id("Docker Hub", "employer", company, profile_url, "dockerhub.company: " + company))
+    if location:
+        out.append(_id("Docker Hub", "location", location, profile_url, "dockerhub.location: " + location))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="dockerhub_v2", title="DockerHub bio",
+                           url=profile_url, snippet="bio=" + bio[:100],
+                           tier=2, evidence="api_named", confidence=0.9,
+                           data={"class": "bio", "value": bio[:200]}))
+    return ModuleResult(findings=out)
+
+
+async def sourcehut_full(client: Client, seed: str) -> ModuleResult:
+    """SourceHut: check user profile (popular with FOSS developers)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # SourceHut usernames start with ~
+    url = "https://sr.ht/~" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="sourcehut_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        # Try title tag
+        m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "sourcehut" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("sourcehut_v2", "sr.ht/~" + handle, url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def bandcamp_artist(client: Client, seed: str) -> ModuleResult:
+    """Bandcamp: check artist page (musicians use real names here)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".bandcamp.com/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="bandcamp_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "this site doesn't exist" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*bandcamp\s*.*$', '', title, flags=re.I).strip()
+    # Look for artist/band name
+    artist_m = re.search(r'"artist"\s*:\s*"([^"]+)"', body)
+    artist = artist_m.group(1) if artist_m else display
+    out = [_acc("bandcamp_v2", handle + ".bandcamp.com", url, "og:title=" + title[:60], handle)]
+    if artist and artist.lower() != handle.lower():
+        out.append(_id("Bandcamp", "name", artist, url, "bandcamp artist: " + artist))
+    return ModuleResult(findings=out)
+
+
+async def soundcloud_api(client: Client, seed: str) -> ModuleResult:
+    """SoundCloud: enhanced check with username and display name."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://soundcloud.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="soundcloud_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "soundcloud" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*soundcloud\s*.*$', '', title, flags=re.I).strip()
+    # Look for user data in page JSON
+    full_name_m = re.search(r'"username"\s*:\s*"([^"]+)"\s*,\s*"full_name"\s*:\s*"([^"]+)"', body)
+    if full_name_m:
+        display = full_name_m.group(2) or display
+    out = [_acc("soundcloud_v2", "soundcloud.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("SoundCloud", "name", display, url, "soundcloud display: " + display))
+    return ModuleResult(findings=out)
