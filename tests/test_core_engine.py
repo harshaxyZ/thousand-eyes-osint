@@ -439,3 +439,38 @@ def test_an_unconfirmed_handle_is_not_asked_about_but_a_name_may_be():
     from thousand_eyes.core.domains import may_expand
     assert may_expand(_node("handle", confirmed=False), {}) is False
     assert may_expand(_node("name", confirmed=False), {}) is True
+
+
+# -- leads off a proved account ---------------------------------------------
+#
+# A profile that publishes a homepage names a domain, and one that publishes a linked
+# account names a handle. Both are leads: the page proves the link exists, not that the
+# account is this person's, so they carry the page as evidence and stay unconfirmed.
+
+def test_a_profile_link_becomes_a_domain_lead_with_the_page_as_evidence():
+    from thousand_eyes.core.run import link_nodes
+
+    got = link_nodes("handle:seeduser", [
+        ("history", "homepage https://www.example.dev/about", "https://github.com/seeduser"),
+        ("social", "@seeduser", "https://github.com/seeduser"),
+        ("full_name", "Subject Name", "https://github.com/seeduser"),
+    ])
+    assert got == [
+        ("domain", "example.dev", "https://github.com/seeduser"),
+        ("handle", "seeduser", "https://github.com/seeduser"),
+    ]
+
+
+def test_a_link_with_no_host_is_not_a_domain_lead():
+    from thousand_eyes.core.run import link_nodes
+
+    assert link_nodes("handle:x", [("history", "homepage mailto:someone@example.dev", "")]) == []
+
+
+def test_a_lead_off_a_proved_node_may_expand_and_a_stray_one_may_not():
+    from thousand_eyes.core.domains import LEAD_DISCOUNT, may_expand
+
+    lead = _node("handle", confirmed=False)
+    assert may_expand(lead, {}, parent_confirmed=True) is True
+    assert may_expand(lead, {}, parent_confirmed=False) is False
+    assert 0.0 < LEAD_DISCOUNT < 1.0

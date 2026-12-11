@@ -65,8 +65,14 @@ DEFAULT_PRIOR = 0.35
 MAX_NODE_DEPTH = 4
 EXPANSION_CAP = {"handle": 8, "name": 4, "domain": 4}
 
+# A lead reached from a node we have proved is worth asking about, but it has to lose to the
+# work that is already proved: a link on a profile is a guess about where the person also
+# is, and a guess must not outrank a confirmed account for the clock. So it runs at a
+# discount, and at a measured-yield scheduler that means it runs last.
+LEAD_DISCOUNT = 0.5
 
-def may_expand(node, expanded: dict) -> bool:
+
+def may_expand(node, expanded: dict, parent_confirmed: bool = False) -> bool:
     """Whether this node's arms should be asked about it now.
 
     A name is the one lead allowed to run before it is confirmed: a name is a search key,
@@ -75,7 +81,10 @@ def may_expand(node, expanded: dict) -> bool:
     """
     if node.expanded:
         return False
-    if node.kind != "email" and not node.confirmed() and node.kind != "name":
+    if (node.kind != "email" and node.kind != "name"
+            and not node.confirmed() and not parent_confirmed):
+        # A name is a search key; a lead hanging off a proved node is a guess worth one
+        # cheap question. Everything else has to be confirmed before it spends the clock.
         return False
     if node.depth > MAX_NODE_DEPTH:
         return False

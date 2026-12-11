@@ -34,7 +34,7 @@ from ..workers.pagefields import attach as attach_page_fields
 from ..workers.profiles import enrich as enrich_profiles
 from ..workers.verify import verify_findings
 from .budget import Budget
-from .domains import domain_of, may_expand, prior
+from .domains import LEAD_DISCOUNT, domain_of, may_expand, prior
 from .evidence import Evidence
 from .graph import Investigation
 from .scheduler import Job, Scheduler
@@ -67,6 +67,39 @@ HEAVY_SLICE = 45.0
 def _handle_from_email(email: str) -> str:
     local = (email.split("@")[0] or "").strip().lower().split("+")[0]
     return local if len(local) >= 3 else ""
+
+
+def _host(url: str) -> str:
+    from urllib.parse import urlsplit
+    try:
+        h = (urlsplit(str(url or "")).hostname or "").lower()
+    except Exception:
+        return ""
+    if h.startswith("www."):
+        h = h[4:]
+    return h if "." in h else ""
+
+
+def link_nodes(node_label: str, claims) -> list:
+    """Profile links as graph leads: (kind, value, url) for each one worth following.
+
+    A profile that publishes a homepage names a domain; one that publishes a linked account
+    names a handle. Both are leads - the page is the evidence that the link is there, not
+    evidence that the account is this person's - so they carry the profile url and stay
+    unconfirmed until something independent confirms them.
+    """
+    out = []
+    for field, value, url in claims:
+        v = " ".join(str(value or "").split()).strip()
+        if not v:
+            continue
+        if field == "history" and v.lower().startswith("homepage "):
+            host = _host(v.split(None, 1)[1] if " " in v else "")
+            if host:
+                out.append(("domain", host, url))
+        elif field == "social" and " " not in v and 2 <= len(v) < 40:
+            out.append(("handle", v.lstrip("@"), url))
+    return out
 
 
 def _evidence_for(finding, module: str, seed_type: str) -> Evidence:
@@ -109,7 +142,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
         guess = inv.add("handle", local, why="email local part", parent=seed.label,
                         confidence=0.7) if local else None
 
-        def enqueue(node, arms, why=""):
+        def enqueue(node, arms, why="", discount=1.0):
             specs = specs_for(arms, node.kind)
             for spec in specs:
                 key = (node.label, spec.name)
@@ -118,7 +151,8 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                 queued.add(key)
                 sched.add(Job(node=node.label, arm=spec.name,
                               run=_make_job(ctx, inv, node, spec, emit),
-                              score=prior(spec.name), domain=domain_of(spec.name),
+                              score=prior(spec.name) * discount,
+                              domain=domain_of(spec.name),
                               slice=DORK_SLICE if spec.name in DORK_ARMS
                               else SLICE_OF.get(spec.name, 0.0)))
 
@@ -167,7 +201,8 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             other kind has to be confirmed first, so a guess never spends the clock.
             """
             for n in inv.frontier(("email", "handle", "name", "domain", "phone")):
-                if not may_expand(n, expanded):
+                parent = inv.nodes.get(n.parent)
+                if not may_expand(n, expanded, parent_confirmed=bool(parent and parent.confirmed())):
                     n.expanded = True
                     continue
                 arms = ARMS_FOR.get(n.kind, [])
@@ -177,7 +212,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                 if n.kind in expanded:
                     expanded[n.kind] += 1
                 n.expanded = True
-                enqueue(n, arms)
+                enqueue(n, arms, discount=1.0 if n.confirmed() else LEAD_DISCOUNT)
                 if n.kind == "handle":
                     _profile_job(n)
                     _heavy_job(n)
@@ -189,8 +224,19 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             queued.add(key)
 
             async def job():
+                before = {(c.field, c.value) for f in inv.claims.fields()
+                          for c in inv.claims.claims(f)}
                 n = await enrich_profiles(ctx, node.value,
                                           email_keyed=node.value.lower() in ctx.email_keyed_handles)
+                fresh = [(c.field, c.value, (c.urls() or [""])[0])
+                         for f in inv.claims.fields() for c in inv.claims.claims(f)
+                         if (c.field, c.value) not in before]
+                for kind, value, url in link_nodes(node.label, fresh):
+                    child = inv.add(kind, value, why="link on " + node.label,
+                                    parent=node.label, confidence=0.6)
+                    child.add(kind, value, Evidence(source="profiles", url=url,
+                                                    snippet="published on " + node.value,
+                                                    email_keyed=False))
                 emit("profiles", node.value, str(n) + " field claims")
                 return int(n or 0)
             sched.add(Job(node=node.label, arm="profiles", run=job, score=0.8, domain="personal"))
