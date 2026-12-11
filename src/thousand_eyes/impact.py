@@ -96,5 +96,61 @@ def impact_lines(dossier) -> list:
                  "footprint in the order it was created and guess what else exists.",
             proofs=[u for ln in history.lines for u in ln.proofs][:1])))
 
+    # GitHub org membership: confirms employer, enables targeted spear-phish
+    for s in dossier.sections:
+        for ln in s.lines:
+            if "GitHub org membership" in ln.text and ln.proofs:
+                out.append((7, Line(
+                    text="GitHub organisation membership is public: "
+                         "the target's employer is confirmed, their colleagues are findable on "
+                         "the same org, and their work email pattern is guessable from the org's "
+                         "public contributor list.",
+                    proofs=[ln.proofs[0]])))
+                break
+
+    # Wayback: deleted profiles recovered
+    for s in dossier.sections:
+        for ln in s.lines:
+            if "Wayback" in ln.text and ln.proofs:
+                out.append((3, Line(
+                    text="Archived snapshots exist for previously deleted profiles: "
+                         "old bios, linked accounts, and former usernames are still readable "
+                         "on the Wayback Machine even after the person deleted them.",
+                    proofs=[ln.proofs[0]])))
+                break
+
+    # Reddit activity: location + interests
+    for s in dossier.sections:
+        for ln in s.lines:
+            if "Reddit active subreddits" in ln.text:
+                out.append((2, Line(
+                    text="Reddit posting history maps the target's interests, location "
+                         "(city subreddits), and time zone (UTC posting hours). "
+                         "Combined with their handle it enables targeted social engineering.",
+                    note="derived from reddit_activity arm findings")))
+                break
+
+    # Spotify public profile: linked accounts often show real name
+    for s in dossier.sections:
+        for ln in s.lines:
+            if "Spotify display name" in ln.text and ln.proofs:
+                out.append((2, Line(
+                    text="A Spotify display name is public: Spotify accounts are often "
+                         "linked to Facebook/Google login, so the display name may be a real "
+                         "name even when other platforms show a pseudonym.",
+                    proofs=[ln.proofs[0]])))
+                break
+
+    # Holehe: email registered on 10+ sites
+    holehe_lines = [ln for s in dossier.sections for ln in s.lines
+                    if getattr(ln, "note", "").startswith("1 source") and
+                    any("holehe" in p for p in ln.proofs)]
+    if len(holehe_lines) >= 10:
+        out.append((8, Line(
+            text="This address is registered on %d+ platforms (holehe): "
+                 "if any reuses the same password, a single breach enables all accounts. "
+                 "This is a credential-stuffing target." % len(holehe_lines),
+            note="derived from holehe email-keyed registration checks")))
+
     out.sort(key=lambda pair: -pair[0])
     return [line for _, line in out]
