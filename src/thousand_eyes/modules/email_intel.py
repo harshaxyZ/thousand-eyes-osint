@@ -5840,3 +5840,193 @@ async def patreon_creator(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("Patreon", "name", display, url, "patreon creator name: " + display))
     return ModuleResult(findings=out)
+
+
+async def pastebin_user(client: Client, seed: str) -> ModuleResult:
+    """Pastebin: check user profile (devs often paste code, configs, keys)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://pastebin.com/u/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="pastebin_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    # Look for paste count
+    count_m = re.search(r'(\d+)\s+Public Paste', body, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = int(count_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    out = [_acc("pastebin_v2", "pastebin.com/u/" + handle,
+                "https://pastebin.com/u/" + handle,
+                "pastebin: " + str(count) + " public pastes", handle)]
+    return ModuleResult(findings=out)
+
+
+async def github_gist_check(client: Client, seed: str) -> ModuleResult:
+    """GitHub Gist: check user gists via API (code snippets exposure)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.github.com/users/" + handle + "/gists"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"per_page": "5"},
+                                     headers={"Accept": "application/vnd.github.v3+json"})
+    except Exception as exc:
+        return ModuleResult(error="gist_v2: " + describe(exc))
+    if not data or not isinstance(data, list):
+        return ModuleResult()
+    if len(data) == 0:
+        return ModuleResult()
+    # First gist
+    first = data[0]
+    gist_url = first.get("html_url") or ("https://gist.github.com/" + handle)
+    desc = first.get("description") or ""
+    files = list(first.get("files", {}).keys())
+    file_names = ", ".join(files[:3]) if files else ""
+    snippet = "gist: " + str(len(data)) + " gists"
+    if file_names:
+        snippet += " files=" + file_names[:50]
+    out = [Finding(kind="exposure", source="gist_v2",
+                   title="GitHub Gist: " + str(len(data)) + " public gists",
+                   url=gist_url, snippet=snippet, tier=2,
+                   evidence="api_named", confidence=0.85,
+                   data={"class": "code", "count": str(len(data))})]
+    return ModuleResult(findings=out)
+
+
+async def stackoverflow_reputation(client: Client, seed: str) -> ModuleResult:
+    """Stack Overflow: direct user search with detailed reputation check."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.stackexchange.com/2.3/users"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"inname": handle, "site": "stackoverflow",
+                                             "pagesize": "3", "sort": "reputation",
+                                             "order": "desc"})
+    except Exception as exc:
+        return ModuleResult(error="stackoverflow_rep: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    items = data.get("items") or []
+    if not items:
+        return ModuleResult()
+    item = items[0]
+    display = item.get("display_name") or handle
+    user_id = item.get("user_id") or ""
+    reputation = item.get("reputation") or 0
+    location = item.get("location") or ""
+    website = item.get("website_url") or ""
+    profile_url = item.get("link") or ("https://stackoverflow.com/users/" + str(user_id))
+    snippet = "so: rep=" + str(reputation)
+    if location:
+        snippet += " loc=" + location[:40]
+    if website:
+        snippet += " web=" + website[:40]
+    out = [_acc("stackoverflow_rep", "stackoverflow.com/users/" + str(user_id),
+                profile_url, snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("StackOverflow", "name", display, profile_url,
+                       "so display_name: " + display))
+    if location:
+        out.append(_id("StackOverflow", "location", location, profile_url,
+                       "so location: " + location))
+    if website and website.startswith("http"):
+        out.append(Finding(kind="exposure", source="stackoverflow_rep",
+                           title="StackOverflow website", url=website,
+                           snippet="so website: " + website, tier=2,
+                           evidence="api_named", confidence=0.9,
+                           data={"class": "website", "value": website}))
+    return ModuleResult(findings=out)
+
+
+async def github_starred_repos(client: Client, seed: str) -> ModuleResult:
+    """GitHub: check starred repos (reveals interests and tech stack)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.github.com/users/" + handle + "/starred"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"per_page": "10"},
+                                     headers={"Accept": "application/vnd.github.v3+json"})
+    except Exception as exc:
+        return ModuleResult(error="github_stars: " + describe(exc))
+    if not data or not isinstance(data, list):
+        return ModuleResult()
+    if len(data) == 0:
+        return ModuleResult()
+    # Collect top languages/topics
+    langs = {}
+    for repo in data[:10]:
+        lang = repo.get("language") or ""
+        if lang:
+            langs[lang] = langs.get(lang, 0) + 1
+    top_langs = sorted(langs, key=langs.get, reverse=True)[:5]
+    snippet = "github stars: " + str(len(data)) + " repos"
+    if top_langs:
+        snippet += " langs=" + ",".join(top_langs)
+    out = [Finding(kind="exposure", source="github_stars",
+                   title="GitHub starred repos: " + str(len(data)) + " repos",
+                   url="https://github.com/" + handle + "?tab=stars",
+                   snippet=snippet, tier=3, evidence="api_named", confidence=0.8,
+                   data={"class": "interests", "languages": top_langs})]
+    return ModuleResult(findings=out)
+
+
+async def github_followers_check(client: Client, seed: str) -> ModuleResult:
+    """GitHub: get follower count and company/blog from REST API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.github.com/users/" + handle
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     headers={"Accept": "application/vnd.github.v3+json"})
+    except Exception as exc:
+        return ModuleResult(error="github_v3: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    if data.get("message") == "Not Found":
+        return ModuleResult()
+    name = data.get("name") or ""
+    company = data.get("company") or ""
+    blog = data.get("blog") or ""
+    location = data.get("location") or ""
+    followers = data.get("followers") or 0
+    following = data.get("following") or 0
+    bio = data.get("bio") or ""
+    email_pub = data.get("email") or ""
+    twitter_un = data.get("twitter_username") or ""
+    profile_url = data.get("html_url") or ("https://github.com/" + handle)
+    if not name and followers == 0:
+        return ModuleResult()
+    snippet = "github: followers=" + str(followers)
+    if company:
+        snippet += " company=" + company[:30]
+    if location:
+        snippet += " loc=" + location[:30]
+    out = [_acc("github_v3", "github.com/" + handle, profile_url, snippet, handle)]
+    if name:
+        out.append(_id("GitHub", "name", name, profile_url, "github.name: " + name))
+    if company:
+        out.append(_id("GitHub", "employer", company.lstrip("@"), profile_url,
+                       "github.company: " + company))
+    if location:
+        out.append(_id("GitHub", "location", location, profile_url,
+                       "github.location: " + location))
+    if email_pub and "@" in email_pub:
+        out.append(_id("GitHub", "email", email_pub, profile_url,
+                       "github public email: " + email_pub))
+    if twitter_un:
+        out.append(_acc("twitter_github", "twitter.com/" + twitter_un,
+                        "https://twitter.com/" + twitter_un,
+                        "github twitter_username: " + twitter_un, twitter_un))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="github_v3", title="GitHub bio",
+                           url=profile_url, snippet="bio=" + bio[:100],
+                           tier=1, evidence="api_named", confidence=0.95,
+                           data={"class": "bio", "value": bio[:200]}))
+    return ModuleResult(findings=out)

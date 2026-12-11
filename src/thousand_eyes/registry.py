@@ -84,6 +84,8 @@ def _load():
         tumblr_user, flickr_api, vimeo_user_check,
         strava_athlete, goodreads_user, letterboxd_user,
         medium_publication, substack_writer, patreon_creator,
+        pastebin_user, github_gist_check, stackoverflow_reputation,
+        github_starred_repos, github_followers_check,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -274,6 +276,11 @@ def _load():
         ModuleSpec("medium_v2", ("email", "handle"), medium_publication, "account"),
         ModuleSpec("substack_v2", ("email", "handle"), substack_writer, "account"),
         ModuleSpec("patreon_v2", ("email", "handle"), patreon_creator, "account"),
+        ModuleSpec("pastebin_v2", ("email", "handle"), pastebin_user, "account"),
+        ModuleSpec("gist_v2", ("email", "handle"), github_gist_check, "exposure"),
+        ModuleSpec("stackoverflow_rep", ("email", "handle"), stackoverflow_reputation, "account"),
+        ModuleSpec("github_stars", ("email", "handle"), github_starred_repos, "exposure"),
+        ModuleSpec("github_v3", ("email", "handle"), github_followers_check, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
