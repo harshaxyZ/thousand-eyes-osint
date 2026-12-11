@@ -636,3 +636,27 @@ def test_cancelled_jobs_finish_cleaning_up_before_the_run_returns():
         return state["cleaned"]
 
     assert asyncio.run(main()) is True
+
+
+def test_the_cli_leaves_without_waiting_for_abandoned_lookups(monkeypatch):
+    """asyncio.run() waits for the default executor; a stopped sweep leaves DNS lookups in
+    it. Measured: dossier at 82.5s, process gone at 96-100s, all of it after the results."""
+    from thousand_eyes import cli
+
+    seen = {}
+
+    class _Stop(Exception):
+        pass
+
+    def fake_exit(code):
+        seen["code"] = code
+        raise _Stop()
+
+    monkeypatch.setattr(cli.os, "_exit", fake_exit)
+
+    async def work():
+        return 7
+
+    with pytest.raises(_Stop):
+        cli._run_and_exit(work())
+    assert seen["code"] == 7

@@ -101,6 +101,32 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _run_and_exit(coro) -> int:
+    """Run to completion, then leave without waiting for abandoned name lookups.
+
+    asyncio.run() waits for the default executor before it returns, and a sweep that the
+    budget stops leaves DNS lookups in flight in that executor. Measured on a real address:
+    the dossier was finished at 82.5s and the process did not exit until 96-100s - every
+    second of it after the person had already read their results. That work is abandoned by
+    definition (the run is over), so the CLI flushes and leaves instead of sitting there.
+    """
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        code = loop.run_until_complete(coro)
+    finally:
+        try:
+            loop.close()
+        finally:
+            asyncio.set_event_loop(None)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+    os._exit(int(code or 0))
+
+
 async def _run_dossier(args, seed: str, budget: float) -> int:
     """The dossier path: the same run and the same object the interface renders.
 
@@ -239,7 +265,7 @@ def main(argv=None) -> int:
     _shown = "<password redacted>" if seed_type == "password" else seed
     _say("\n  auditing " + _shown + " as " + seed_type + "\n", "bold")
     try:
-        return asyncio.run(_run(args, seed, seed_type))
+        return _run_and_exit(_run(args, seed, seed_type))
     except KeyboardInterrupt:
         _say("\n  interrupted", "yellow")
         return 130
