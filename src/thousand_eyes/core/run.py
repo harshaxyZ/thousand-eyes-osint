@@ -43,7 +43,7 @@ from .scheduler import Job, Scheduler
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "mail_posture", "emailrep", "holehe", "hudsonrock", "xposedornot",
               "xposedornot_analytics", "leakcheck", "recovery_probe", "paste_search",
-              "socialscan", "deep_dorks", "data_broker"]
+              "socialscan", "deep_dorks", "data_broker", "github_search"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -54,7 +54,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "linkedin_deep", "reddit_deep", "spotify_deep",
                "github_orgs", "github_repos_stats",
                "wayback", "github_social_graph", "reddit_activity",
-               "paste_search", "nexfil", "osrf", "deep_dorks", "data_broker"]
+               "paste_search", "nexfil", "osrf", "deep_dorks", "data_broker",
+               "github_search"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker"]

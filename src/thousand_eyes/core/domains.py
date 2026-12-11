@@ -45,6 +45,7 @@ ARM_DOMAIN = {
     "deep_dorks": "personal",
     "email_hunter": "work",
     "data_broker": "biodata",
+    "github_search": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -87,6 +88,7 @@ YIELD_PRIOR = {
     "deep_dorks": 0.45,  # targeted dorks: documents, pastes, leaked data
     "email_hunter": 0.55,  # work email pattern generation + gravatar/github validation
     "data_broker": 0.65,   # data broker presence check — high value for self-audit
+    "github_search": 0.70,  # GitHub code/commit search — email_keyed evidence
 }
 
 DEFAULT_PRIOR = 0.35
