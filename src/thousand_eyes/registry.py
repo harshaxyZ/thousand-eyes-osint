@@ -115,6 +115,9 @@ def _load():
     from .modules.tumblr_profile import tumblr_profile
     from .modules.quora_profile import quora_profile
     from .modules.github_advanced import github_advanced
+    from .modules.google_scholar import google_scholar
+    from .modules.snapchat_profile import snapchat_profile
+    from .modules.reddit_advanced import reddit_advanced
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -220,6 +223,9 @@ def _load():
         ModuleSpec("tumblr_profile", ("handle",), tumblr_profile, "account", weight=2),
         ModuleSpec("quora_profile", ("handle",), quora_profile, "identity", weight=2),
         ModuleSpec("github_advanced", ("handle",), github_advanced, "signal", weight=2),
+        ModuleSpec("google_scholar", ("handle", "name"), google_scholar, "identity", weight=2),
+        ModuleSpec("snapchat_profile", ("handle",), snapchat_profile, "account", weight=2),
+        ModuleSpec("reddit_advanced", ("handle",), reddit_advanced, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

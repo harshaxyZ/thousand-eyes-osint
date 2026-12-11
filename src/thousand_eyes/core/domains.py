@@ -104,6 +104,9 @@ ARM_DOMAIN = {
     "tumblr_profile": "personal",
     "quora_profile": "biodata",
     "github_advanced": "work",
+    "google_scholar": "work",
+    "snapchat_profile": "social",
+    "reddit_advanced": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -205,6 +208,9 @@ YIELD_PRIOR = {
     "tumblr_profile": 0.60,        # Tumblr: blog title, description links, post tags
     "quora_profile": 0.75,         # Quora: requires real name, employer, education, credentials
     "github_advanced": 0.85,       # GitHub: GPG email, SSH keys, gist metadata, stars topics
+    "google_scholar": 0.75,        # Google Scholar: affiliation, interests, citations, homepage
+    "snapchat_profile": 0.60,      # Snapchat: display name, profile existence
+    "reddit_advanced": 0.75,       # Reddit: comment history, location/employer self-disclosures
 }
 
 DEFAULT_PRIOR = 0.35

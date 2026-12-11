@@ -70,12 +70,14 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "github_sponsors", "keybase_proofs", "gitlab_extended",
                "bitbucket_profile", "devto_profile", "stackoverflow_deep",
                "medium_profile", "product_hunt", "npm_extended", "instagram_graph",
-               "tumblr_profile", "quora_profile", "github_advanced"]
+               "tumblr_profile", "quora_profile", "github_advanced",
+               "snapchat_profile", "reddit_advanced"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
              "whois_pivot", "username_permutation", "corporate_intel", "academic_search",
-             "appstore_lookup", "email_pattern_gen", "webmention_search"]
+             "appstore_lookup", "email_pattern_gen", "webmention_search",
+             "google_scholar", "quora_profile"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
