@@ -148,3 +148,29 @@ def test_an_arm_that_never_confirms_sinks_but_still_runs():
     s.ran["dead"] = {"runs": 9, "hits": 0, "seconds": 30.0}
     s.ran["live"] = {"runs": 9, "hits": 6, "seconds": 30.0}
     assert s.yield_of("dead") < s.yield_of("live")
+
+
+# -- domains ----------------------------------------------------------------
+
+def test_every_arm_in_the_pipeline_belongs_to_exactly_one_domain():
+    from thousand_eyes.core.domains import DOMAINS, domain_of, orphans
+    from thousand_eyes.pipeline import (DOMAIN_ARMS, EMAIL_ARMS, HANDLE_ARMS, HEAVY_ARMS,
+                                        LEAK_ARMS, NAME_ARMS)
+
+    arms = set(EMAIL_ARMS + HANDLE_ARMS + HEAVY_ARMS + LEAK_ARMS + NAME_ARMS + DOMAIN_ARMS)
+    assert orphans(sorted(arms)) == []
+    for a in arms:
+        assert domain_of(a) in DOMAINS
+
+
+def test_a_domain_worker_gets_the_arms_it_owns():
+    from thousand_eyes.core.domains import jobs_for
+    got = jobs_for("handle", ["github", "wmn", "social_dorks"])
+    assert ("github", "social") in [(a, d) for a, d, _s in got]
+    assert ("social_dorks", "personal") in [(a, d) for a, d, _s in got]
+
+
+def test_a_measured_dead_arm_starts_below_a_productive_one():
+    from thousand_eyes.core.domains import prior
+    assert prior("maigret") < prior("github_commits")
+    assert prior("maigret") < prior("user_scanner")

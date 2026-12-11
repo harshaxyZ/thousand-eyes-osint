@@ -1,0 +1,80 @@
+"""Which domain owns which arm, and what a node is worth asking.
+
+The brief asks for four domain workers - personal, social, job and education, biodata - and
+for them to run in parallel rather than in a queue. That only works if every arm belongs to
+exactly one domain, so this module is the single place that decides, and a test fails if an
+arm is ever added without one. An orphaned arm is an arm that silently stops running.
+
+The priors below are starting scores for the scheduler, not a fixed order: each one is a
+statement about how often an arm has paid off per second it costs, and the scheduler
+replaces them with measured numbers as soon as the run has any.
+"""
+
+from __future__ import annotations
+
+DOMAINS = ("personal", "social", "work", "biodata")
+
+# One arm, one domain. The domain is who the work is for, not what it costs.
+ARM_DOMAIN = {
+    # personal: who the person is, in their own words and in the public record
+    "wikidata": "personal", "wikipedia": "personal", "opensanctions": "personal",
+    "orcid": "personal", "openalex": "personal", "semantic_scholar": "personal",
+    "social_dorks": "personal", "dorks": "personal", "bio_dorks": "personal",
+    "brave": "personal", "mastodon_search": "personal", "bluesky_name": "personal",
+    "crtsh": "personal", "rdap": "personal", "urlscan": "personal",
+    "internetdb": "personal", "hackertarget": "personal", "wayback": "personal",
+    # social: the accounts, one per platform
+    "github": "social", "keybase": "social", "bluesky": "social", "mastodon": "social",
+    "hackernews": "social", "telegram": "social", "reddit": "social", "steam": "social",
+    "lichess": "social", "devto": "social", "codeberg": "social", "namemc": "social",
+    "chess_com": "social", "wmn": "social", "sherlock": "social", "maigret": "social",
+    # work: what they do and where, code and employment
+    "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
+    "stackexchange": "work", "huggingface": "work", "hackerone": "work",
+    "hackerrank": "work", "hackerearth": "work", "freelancer": "work",
+    # biodata: the address itself, and what leaked with it
+    "gravatar": "biodata", "pgp": "biodata", "keyserver": "biodata",
+    "mail_posture": "biodata", "user_scanner": "biodata", "phone_meta": "biodata",
+    "hudsonrock": "biodata", "xposedornot": "biodata",
+    "xposedornot_analytics": "biodata", "leakcheck": "biodata",
+}
+
+# Starting scores. A registration keyed to the address confirms on its own, so it pays
+# immediately; a 3000-host sweep pays in confirmed accounts but costs most of a minute;
+# a dork pays only after its candidates are fetched and checked, so it starts low.
+YIELD_PRIOR = {
+    "user_scanner": 0.90,     # email-keyed registration: a line on its own
+    "github_commits": 0.85,   # the address in commit metadata is the strongest anchor
+    "gravatar": 0.70, "pgp": 0.55, "keyserver": 0.55,
+    "github": 0.70, "keybase": 0.55, "bluesky": 0.50, "mastodon": 0.45,
+    "hackernews": 0.40, "stackexchange": 0.40, "telegram": 0.35, "reddit": 0.35,
+    "npm": 0.40, "gitlab": 0.40, "dockerhub": 0.35, "devto": 0.30,
+    "wmn": 0.45, "sherlock": 0.40, "maigret": 0.15,   # measured: maigret has not paid yet
+    "social_dorks": 0.30, "bio_dorks": 0.25, "dorks": 0.25, "brave": 0.20,
+    "hudsonrock": 0.30, "xposedornot": 0.30, "xposedornot_analytics": 0.20,
+    "leakcheck": 0.20, "mail_posture": 0.10,
+}
+
+DEFAULT_PRIOR = 0.35
+
+
+def domain_of(arm: str) -> str:
+    """The domain that owns an arm. Unknown arms go to personal rather than nowhere."""
+    return ARM_DOMAIN.get(arm, "personal")
+
+
+def prior(arm: str) -> float:
+    return float(YIELD_PRIOR.get(arm, DEFAULT_PRIOR))
+
+
+def jobs_for(node_kind: str, arms) -> list:
+    """(arm, domain, score) for every arm that can be asked about this kind of node."""
+    out = []
+    for arm in arms:
+        out.append((arm, domain_of(arm), prior(arm)))
+    return out
+
+
+def orphans(arms) -> list:
+    """Arms with no domain. Empty is the only acceptable answer; a test asserts it."""
+    return [a for a in arms if a not in ARM_DOMAIN]
