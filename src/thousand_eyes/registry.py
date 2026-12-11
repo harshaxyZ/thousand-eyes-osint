@@ -104,6 +104,10 @@ def _load():
     from .modules.github_sponsors import github_sponsors
     from .modules.keybase_proofs import keybase_proofs
     from .modules.email_header_analysis import email_header_analysis
+    from .modules.gitlab_extended import gitlab_extended
+    from .modules.bitbucket_profile import bitbucket_profile
+    from .modules.devto_profile import devto_profile
+    from .modules.stackoverflow_deep import stackoverflow_deep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -198,6 +202,10 @@ def _load():
         ModuleSpec("github_sponsors", ("handle",), github_sponsors, "signal", weight=2),
         ModuleSpec("keybase_proofs", ("handle",), keybase_proofs, "account", weight=2),
         ModuleSpec("email_header_analysis", ("email",), email_header_analysis, "signal", weight=1),
+        ModuleSpec("gitlab_extended", ("handle",), gitlab_extended, "account", weight=2),
+        ModuleSpec("bitbucket_profile", ("handle",), bitbucket_profile, "account", weight=2),
+        ModuleSpec("devto_profile", ("handle",), devto_profile, "account", weight=2),
+        ModuleSpec("stackoverflow_deep", ("handle",), stackoverflow_deep, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

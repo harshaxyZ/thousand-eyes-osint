@@ -93,6 +93,10 @@ ARM_DOMAIN = {
     "github_sponsors": "work",
     "keybase_proofs": "social",
     "email_header_analysis": "biodata",
+    "gitlab_extended": "work",
+    "bitbucket_profile": "work",
+    "devto_profile": "social",
+    "stackoverflow_deep": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -183,6 +187,10 @@ YIELD_PRIOR = {
     "github_sponsors": 0.65,      # GitHub Sponsors + Open Collective + Ko-fi profiles
     "keybase_proofs": 0.85,       # Keybase: cryptographic proofs linking multiple accounts
     "email_header_analysis": 0.80, # Email: provider, MX, SPF/DMARC, AbstractAPI validation
+    "gitlab_extended": 0.75,       # GitLab: full profile, name, org, job title, projects
+    "bitbucket_profile": 0.65,     # Bitbucket: display_name, location, repos, language breakdown
+    "devto_profile": 0.80,         # DEV.to: name, bio, explicit GH/Twitter links, tech tags
+    "stackoverflow_deep": 0.80,    # Stack Overflow: rep, top tags, SE site network, about_me
 }
 
 DEFAULT_PRIOR = 0.35
