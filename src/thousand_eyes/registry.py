@@ -160,6 +160,12 @@ def _load():
     from .modules.ens_web3 import ens_web3
     from .modules.indiehackers_lobsters import indiehackers_lobsters
     from .modules.etsy_gumroad import etsy_gumroad
+    from .modules.vk_regional import vk_regional
+    from .modules.podcast_rss import podcast_rss
+    from .modules.domain_threat_intel import domain_threat_intel
+    from .modules.opensea_nft import opensea_nft
+    from .modules.people_search import people_search
+    from .modules.github_gist_intel import github_gist_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -310,6 +316,12 @@ def _load():
         ModuleSpec("ens_web3", ("handle",), ens_web3, "signal", weight=2),
         ModuleSpec("indiehackers_lobsters", ("handle",), indiehackers_lobsters, "account", weight=2),
         ModuleSpec("etsy_gumroad", ("handle",), etsy_gumroad, "account", weight=2),
+        ModuleSpec("vk_regional", ("handle",), vk_regional, "account", weight=2),
+        ModuleSpec("podcast_rss", ("name",), podcast_rss, "identity", weight=2),
+        ModuleSpec("domain_threat_intel", ("domain",), domain_threat_intel, "signal", weight=2),
+        ModuleSpec("opensea_nft", ("handle",), opensea_nft, "account", weight=2),
+        ModuleSpec("people_search", ("name", "email"), people_search, "exposure", weight=2),
+        ModuleSpec("github_gist_intel", ("handle",), github_gist_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

@@ -149,6 +149,12 @@ ARM_DOMAIN = {
     "ens_web3": "personal",
     "indiehackers_lobsters": "social",
     "etsy_gumroad": "personal",
+    "vk_regional": "social",
+    "podcast_rss": "personal",
+    "domain_threat_intel": "work",
+    "opensea_nft": "personal",
+    "people_search": "personal",
+    "github_gist_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -295,6 +301,12 @@ YIELD_PRIOR = {
     "ens_web3": 0.75,              # ENS .eth records (email, twitter, github, url) + Etherscan labels
     "indiehackers_lobsters": 0.80, # IndieHackers API (name, company, revenue) + Lobste.rs (email in about!) + HN about
     "etsy_gumroad": 0.75,          # Etsy owner name + location + email, Gumroad name, Patreon full_name
+    "vk_regional": 0.80,           # VK keyless API: real name, employer, university, city, home town, website
+    "podcast_rss": 0.85,           # iTunes search + RSS itunes:owner email/name extraction (goldmine!)
+    "domain_threat_intel": 0.80,   # Shodan InternetDB (open ports, CVEs), URLhaus (malware), ThreatFox
+    "opensea_nft": 0.70,           # OpenSea ETH address, name, Twitter; Foundation; Zora
+    "people_search": 0.75,         # ThatsThem (email→name), TruePeopleSearch, Spokeo (data broker exposure)
+    "github_gist_intel": 0.85,     # GitHub Gist content: email in configs, SSH key comments; Sourcehut profile
 }
 
 DEFAULT_PRIOR = 0.35
