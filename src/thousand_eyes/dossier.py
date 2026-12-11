@@ -107,14 +107,20 @@ def build(result) -> dict:
     # ── 4. DEMOGRAPHICS: gender + DOB ─────────────────────────────────────
     from .modules.bio_arm import mine_breach_fields, mine_pronouns
     gender = _dedup([(_val(f), f.url) for f in fs
-                     if _cls(f) == "gender" and _val(f) and _conf(f, 0.6)])
+                     if _cls(f) == "gender" and _val(f) and _conf(f, 0.4)])
     dob = _dedup([(_val(f), f.url) for f in fs
-                  if _cls(f) in ("dob", "birthday") and _val(f) and _conf(f, 0.6)])
+                  if _cls(f) in ("dob", "birthday") and _val(f) and _conf(f, 0.4)])
     for want, label, url in mine_breach_fields(fs) + mine_pronouns(fs):
         if want == "gender":
             gender.append((label + "  [candidate]", url))
         elif want == "dob":
             dob.append((label + "  [candidate]", url))
+    # Also add handle-derived DOB candidates from handle_analysis
+    for f in fs:
+        if _cls(f) == "dob" and _val(f) and _src(f) == "handle_analysis":
+            label = _val(f) + "  [handle pattern - verify independently]"
+            if label not in [r for r, _ in dob]:
+                dob.append((label, f.url))
     gender = _dedup(gender)
     dob = _dedup(dob)
 

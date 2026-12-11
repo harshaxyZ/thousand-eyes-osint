@@ -45,13 +45,13 @@ def _extract_handle_metadata(handle: str) -> list:
         if len(name_cand) >= 3:
             out.append(Finding(
                 kind="identity", source="handle_analysis",
-                title="handle name fragment: " + name_cand,
+                title="handle name: " + name_cand.capitalize(),
                 url="",
                 snippet="alphabetic prefix of handle '" + handle + "' may be first name",
                 evidence="handle_only", tier=3,
-                confidence=0.4,
+                confidence=0.6,
                 data={"class": "name", "value": name_cand.capitalize(),
-                      "attribution": "handle prefix, unverified"}))
+                      "attribution": "handle prefix, unverified - confirm via social profiles"}))
 
     if digits_part:
         raw = digits_part.group(1)
