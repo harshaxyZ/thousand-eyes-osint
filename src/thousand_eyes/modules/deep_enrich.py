@@ -86,6 +86,46 @@ async def linkedin_public(client: Client, seed: str) -> ModuleResult:
             tier=2, data={"class": "geo", "value": loc_match.group(1)}
         ))
 
+    # Company/employer from experience section
+    company_matches = re.findall(r'"companyName":"([^"]+)"', body)
+    for company in company_matches[:2]:  # first 2 employers
+        if company and len(company) > 1 and company.lower() not in ("linkedin",):
+            findings.append(Finding(
+                kind="signal", source="linkedin_public",
+                title="LinkedIn employer: " + company,
+                url=url, snippet='companyName="' + company + '"',
+                tier=2, data={"class": "record", "value": company, "field": "employer"}
+            ))
+            break  # just the most recent
+
+    # Education/school
+    school_matches = re.findall(r'"schoolName":"([^"]+)"', body)
+    for school in school_matches[:2]:
+        if school and len(school) > 1:
+            findings.append(Finding(
+                kind="signal", source="linkedin_public",
+                title="LinkedIn education: " + school,
+                url=url, snippet='schoolName="' + school + '"',
+                tier=2, data={"class": "record", "value": school, "field": "education"}
+            ))
+            break
+
+    # Skills from JSON-LD
+    skills_m = re.findall(r'"name":"([A-Za-z][A-Za-z0-9+ ]{3,30})"', body)
+    # filter to things that look like tech skills
+    _TECH = {"python", "javascript", "java", "react", "node", "aws", "sql", "git",
+             "docker", "kubernetes", "typescript", "go", "rust", "c++", "linux",
+             "machine learning", "data science", "cloud", "devops", "android", "ios"}
+    tech_skills = [s for s in skills_m if s.lower() in _TECH][:5]
+    if tech_skills:
+        findings.append(Finding(
+            kind="signal", source="linkedin_public",
+            title="LinkedIn skills: " + ", ".join(tech_skills),
+            url=url, snippet="skills from LinkedIn JSON-LD",
+            tier=3, data={"class": "metric", "value": "Skills: " + ", ".join(tech_skills),
+                          "field": "tech_stack"}
+        ))
+
     return ModuleResult(findings=findings)
 
 

@@ -57,6 +57,7 @@ def _load():
     from .modules.email_hunter import email_hunter
     from .modules.data_broker import data_broker_check
     from .modules.github_search import github_code_search
+    from .modules.telegram_search import telegram_deep_search
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -105,6 +106,7 @@ def _load():
         ModuleSpec("email_hunter", ("name",), email_hunter, "identity", weight=2),
         ModuleSpec("data_broker", ("email", "name", "handle"), data_broker_check, "exposure", weight=5),
         ModuleSpec("github_search", ("email", "handle"), github_code_search, "exposure", weight=2),
+        ModuleSpec("telegram_deep", ("handle",), telegram_deep_search, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
