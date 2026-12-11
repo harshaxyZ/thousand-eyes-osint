@@ -24,8 +24,8 @@ CACHE = os.path.join(os.path.expanduser("~"), ".thousand-eyes", "wmn-data.json")
 DEFAULT_LIMIT = int(os.environ.get("TE_WMN_LIMIT", "0"))
 MAX_SITES = int(os.environ.get("TE_WMN_MAX", "7000"))
 # self-imposed wall clock so a full sweep cannot overrun the engine per-module budget
-SWEEP_SECONDS = float(os.environ.get("TE_WMN_SECONDS", "300"))
-CONCURRENCY = int(os.environ.get("TE_WMN_CONC", "64"))
+SWEEP_SECONDS = float(os.environ.get("TE_WMN_SECONDS", "360"))
+CONCURRENCY = int(os.environ.get("TE_WMN_CONC", "80"))
 
 
 def _effective_cap(usable: int) -> int:

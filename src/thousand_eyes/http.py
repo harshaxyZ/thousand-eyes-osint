@@ -14,8 +14,8 @@ import httpx
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/122.0 Safari/537.36")
-GLOBAL_LIMIT = int(os.environ.get("TE_GLOBAL_LIMIT", "192"))
-PER_HOST_LIMIT = 2
+GLOBAL_LIMIT = int(os.environ.get("TE_GLOBAL_LIMIT", "256"))
+PER_HOST_LIMIT = int(os.environ.get("TE_PER_HOST", "3"))
 
 
 class Cache:

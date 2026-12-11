@@ -29,8 +29,8 @@ import time
 from ..http import Client
 from ..models import Finding, ModuleResult, sweep_deadline, report_sweep_progress
 
-SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "300"))
-CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "64"))
+SWEEP_SECONDS = float(os.environ.get("TE_MAIGRET_SECONDS", "360"))
+CONCURRENCY = int(os.environ.get("TE_MAIGRET_CONC", "80"))
 MAX_SITES = int(os.environ.get("TE_MAIGRET_MAX", "4000"))
 
 

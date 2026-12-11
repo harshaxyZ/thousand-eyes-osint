@@ -136,7 +136,7 @@ def derive_next(seed: str, seed_type: str, findings) -> list:
             continue
         seen.add(k)
         final.append((v, t, spec))
-    return final[:6]
+    return final[:8]
 
 
 # A speculative lattice handle (a name-mutation guess) may still surface real
@@ -204,7 +204,7 @@ class Engine:
         deadline = time.time() + self.budget
         ghost_keys, ghost_count = set(), 0
         ghost_done = False
-        max_leads = int(__import__('os').environ.get('TE_MAX_LEADS', '10'))
+        max_leads = int(__import__('os').environ.get('TE_MAX_LEADS', '15'))
         frontier = [(seed, seed_type, 0, False)]
         seen = {(seed.strip().lower(), seed_type)}
         stats = Stats(0)

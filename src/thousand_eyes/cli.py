@@ -155,7 +155,7 @@ def main(argv=None) -> int:
         seed_type = ("name" if args.name else "domain" if args.domain else
                      "phone" if args.phone else "handle" if args.handle else detect(seed))
     _shown = "<password redacted>" if seed_type == "password" else seed
-    _budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 300.0)
+    _budget = args.budget or (60.0 if args.quick else 1200.0 if args.deep else 420.0)
     _say("\n  THOUSAND EYES  ·  v19", "bold magenta")
     _say("  " + "─" * 68, "dim")
     _say("  target   : " + _shown + "  (" + seed_type + ")", "bold")
