@@ -340,3 +340,64 @@ def test_an_investigation_carries_its_own_field_claims():
         source="github_commits", url="https://github.com/search?q=x", evidence="email_keyed"))
     d = Dossier.from_investigation(inv, seed_email="a@b.com")
     assert any("Subject Name" in ln.text for s in d.sections for ln in s.lines)
+
+
+# -- lanes ------------------------------------------------------------------
+#
+# Four domain lanes run in parallel, so progress and the estimate are per lane: a run is
+# finished when the slowest lane is, and an estimate that averaged them would promise a
+# finish that one lane cannot make.
+
+def test_each_lane_reports_its_own_progress():
+    async def work():
+        await asyncio.sleep(0.02)
+        return 1
+
+    async def main():
+        s = Scheduler(Budget(seconds=10.0), max_workers=4, floor=0.2)
+        s.add(Job("a", "github", work, domain="social"))
+        s.add(Job("a", "npm", work, domain="work"))
+        s.add(Job("b", "gravatar", work, domain="biodata"))
+        s.add(Job("b", "github", work, domain="social"))
+        return await s.run()
+
+    out = asyncio.run(main())
+    assert out["lanes"]["social"]["done"] == 2
+    assert out["lanes"]["work"]["queued"] == 1
+    assert out["lanes"]["biodata"]["done"] == 1
+    assert out["lanes"]["social"]["hits"] == 2
+
+
+def test_the_estimate_is_the_slowest_lane_not_the_average():
+    s = Scheduler(Budget(seconds=60.0))
+    s.lanes = {
+        "social": {"queued": 4, "done": 1, "seconds": 10.0, "hits": 0, "cut": 0},
+        "work": {"queued": 2, "done": 2, "seconds": 0.4, "hits": 0, "cut": 0},
+    }
+    # 10s per job with three left, not the (10.4s / 3 done) * 3 the average would give
+    assert s.lane_eta() == pytest.approx(30.0, abs=0.5)
+
+
+def test_a_lane_that_finishes_early_does_not_hold_the_estimate_up():
+    s = Scheduler(Budget(seconds=60.0))
+    s.lanes = {"work": {"queued": 2, "done": 2, "seconds": 4.0, "hits": 0, "cut": 0}}
+    assert s.lane_eta() == 0.0
+
+
+def test_the_text_renderer_prints_the_lanes_and_the_estimate():
+    from thousand_eyes.dossier_model import Dossier, render_text
+
+    d = Dossier(seed_email="a@b.com", meta={
+        "lanes": {"social": {"queued": 9, "done": 9, "seconds": 21.3, "hits": 4, "cut": 0},
+                  "biodata": {"queued": 6, "done": 2, "seconds": 12.0, "hits": 1, "cut": 0}},
+        "eta": 24.0, "budget": {"seconds": 90.0}})
+    text = render_text(d)
+    assert "lanes: social 9/9 jobs in 21.3s" in text
+    assert "biodata 2/6 jobs in 12.0s" in text
+    assert "24s of queued work did not fit the 90s budget" in text
+
+
+def test_a_run_without_lanes_prints_no_lane_block():
+    from thousand_eyes.dossier_model import Dossier, render_text
+
+    assert "lanes:" not in render_text(Dossier(seed_email="a@b.com", meta={}))

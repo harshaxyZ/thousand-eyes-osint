@@ -280,6 +280,22 @@ def render_text(d: "Dossier") -> str:
     c = d.counts()
     out.append("%d sections · %d proved lines · %d proof links · %d leads held back (unproved)"
                % (c["sections"], c["lines"], c["proof_links"], c["leads_held"]))
+    # The four lanes, and how much of the clock each one used. A lane that ran out of time
+    # says so with the estimate rather than letting a short dossier look like a quiet person.
+    lanes = (d.meta or {}).get("lanes") or (d.meta or {}).get("domains") or {}
+    if lanes:
+        order = [n for n in ("personal", "social", "work", "biodata") if n in lanes]
+        order += [n for n in lanes if n not in order]
+        out.append("")
+        out.append("lanes: " + " · ".join(
+            "%s %d/%d jobs in %ss" % (n, lanes[n]["done"], lanes[n]["queued"],
+                                      lanes[n]["seconds"]) for n in order))
+        eta = (d.meta or {}).get("eta") or 0
+        budget = ((d.meta or {}).get("budget") or {}).get("seconds")
+        if eta and eta > 0.5:
+            out.append("   about %ss of queued work did not fit%s"
+                       % (int(round(eta)),
+                          (" the %ss budget" % int(budget)) if budget else ""))
     for s in d.sections:
         out.append("")
         out.append("%d. %s" % (s.number, s.title.upper()))

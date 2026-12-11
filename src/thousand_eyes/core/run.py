@@ -266,6 +266,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
     meta = {"elapsed": elapsed, "jobs": out.get("done"), "queued": len(queued),
             "graph": inv.stats(), "ledger": inv.claims.stats(), "gaps": gaps,
             "eta": out.get("eta"), "fields_read": n_fields,
+            "domains": out.get("lanes"),
             "cut": out.get("cut"), "node_seconds": out.get("nodes"),
             "yield": {k: round(v["hits"] / v["seconds"], 3)
                       for k, v in (out.get("arms") or {}).items() if v["seconds"]},

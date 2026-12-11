@@ -65,6 +65,7 @@ class Scheduler:
         self.gaps: list = []
         self.ran: dict = {}           # arm -> {"runs": n, "hits": n, "seconds": s}
         self.node_seconds: dict = {}  # node -> seconds spent, so fairness can be seen
+        self.lanes: dict = {}         # domain -> {queued, done, seconds, hits, cut}
         self.cut = 0                  # jobs stopped at their slice
         self.done = 0
         self.queued_total = 0
@@ -74,6 +75,14 @@ class Scheduler:
         self._seq += 1
         heapq.heappush(self._heap, (-float(job.score), self._seq, job))
         self.queued_total += 1
+        lane = self.lanes.setdefault(self._lane_of(job),
+                                     {"queued": 0, "done": 0, "seconds": 0.0,
+                                      "hits": 0, "cut": 0})
+        lane["queued"] += 1
+
+    @staticmethod
+    def _lane_of(job: Job) -> str:
+        return job.domain or "personal"
 
     def add_many(self, jobs) -> None:
         for j in jobs:
@@ -142,6 +151,12 @@ class Scheduler:
 
     def _record(self, job: Job, seconds: float, hits: int, error: str = "") -> None:
         self.node_seconds[job.node] = self.node_seconds.get(job.node, 0.0) + seconds
+        lane = self.lanes.setdefault(self._lane_of(job),
+                                     {"queued": 0, "done": 0, "seconds": 0.0,
+                                      "hits": 0, "cut": 0})
+        lane["done"] += 1
+        lane["seconds"] += seconds
+        lane["hits"] += hits
         st = self.ran.setdefault(job.arm, {"runs": 0, "hits": 0, "seconds": 0.0})
         st["runs"] += 1
         st["hits"] += hits
@@ -162,7 +177,14 @@ class Scheduler:
             # Stopped at its slice. Not a gap and not a miss: the arm never answered, so
             # recording a zero here would sink its yield for the rest of the run.
             self.cut += 1
-            self.node_seconds[job.node] = self.node_seconds.get(job.node, 0.0) + (time.time() - t0)
+            elapsed = time.time() - t0
+            self.node_seconds[job.node] = self.node_seconds.get(job.node, 0.0) + elapsed
+            lane = self.lanes.setdefault(self._lane_of(job),
+                                         {"queued": 0, "done": 0, "seconds": 0.0,
+                                          "hits": 0, "cut": 0})
+            lane["done"] += 1
+            lane["seconds"] += elapsed
+            lane["cut"] += 1
             return 0
         except asyncio.CancelledError:
             raise
@@ -170,6 +192,23 @@ class Scheduler:
             self._record(job, time.time() - t0, 0,
                          type(exc).__name__ + " - " + str(exc)[:120])
             return 0
+
+    # -- lanes ---------------------------------------------------------------
+    def lane_eta(self) -> float:
+        """How long the work still queued needs, taking the slowest lane.
+
+        The lanes run in parallel, so the run is not the sum of them and not their average
+        either: it is the one with the most left to do at its own measured rate. That is
+        the number a person waiting on this actually wants.
+        """
+        worst = 0.0
+        for lane in self.lanes.values():
+            left = lane["queued"] - lane["done"]
+            if left <= 0 or lane["done"] <= 0:
+                continue
+            per = lane["seconds"] / lane["done"]
+            worst = max(worst, per * left)
+        return min(worst, max(0.0, self.budget.remaining()))
 
     def _put_back(self, job: Job) -> None:
         """Return a job to the queue without counting it as queued twice."""
@@ -211,7 +250,11 @@ class Scheduler:
                 "left": self.pending(), "gaps": list(self.gaps),
                 "cut": self.cut,
                 "seconds": round(time.time() - t0, 1),
-                "eta": round(self.budget.eta(self.done, max(1, self.queued_total)), 1),
+                "eta": round(self.lane_eta(), 1),
+                "lanes": {k: {"queued": v["queued"], "done": v["done"],
+                              "seconds": round(v["seconds"], 1), "hits": v["hits"],
+                              "cut": v["cut"]}
+                          for k, v in self.lanes.items()},
                 "nodes": {k: round(v, 1) for k, v in self.node_seconds.items()},
                 "arms": {k: {"runs": v["runs"], "hits": v["hits"],
                              "seconds": round(v["seconds"], 1)}
