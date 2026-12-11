@@ -42,6 +42,7 @@ ARM_DOMAIN = {
     "paste_search": "biodata",
     "nexfil": "social", "socialscan": "biodata",
     "osrf": "social",
+    "deep_dorks": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -81,6 +82,7 @@ YIELD_PRIOR = {
     "paste_search": 0.50,
     "nexfil": 0.40, "socialscan": 0.65,
     "osrf": 0.35,   # 167 niche platforms; some dead but unique reach
+    "deep_dorks": 0.45,  # targeted dorks: documents, pastes, leaked data
 }
 
 DEFAULT_PRIOR = 0.35

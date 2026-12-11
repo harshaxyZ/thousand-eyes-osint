@@ -156,6 +156,10 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
         source_override = _SOURCE_FIELD.get(f.source or module, "")
         if source_override and f.kind != "account":
             field = source_override
+        # Arms can embed an explicit target field in data["field"] (e.g. deep_dorks)
+        data_field = data.get("field", "")
+        if data_field and data_field != "account" and f.kind != "account":
+            field = data_field
 
         if field == "account":
             platform = platform_of(f) or (f.source or module)
