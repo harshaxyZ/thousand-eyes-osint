@@ -198,6 +198,52 @@ def _load():
     from .modules.corporate_registry import corporate_registry
     from .modules.geo_intel import geo_intel
     from .modules.email_deep import email_deep
+    from .modules.payment_intel import payment_intel
+    from .modules.osint_frameworks import osint_frameworks
+    from .modules.mastodon_handle_deep import mastodon_handle_deep
+    from .modules.telegram_groups_intel import telegram_groups_intel
+    from .modules.github_actions_intel import github_actions_intel
+    from .modules.domain_footprint import domain_footprint
+    from .modules.email_validation_deep import email_validation_deep
+    from .modules.leetcode_codeforces import leetcode_codeforces
+    from .modules.github_commits_deep import github_commits_deep
+    from .modules.rss_feed_intel import rss_feed_intel
+    from .modules.instagram_threads import instagram_threads
+    from .modules.email_breach_intel import email_breach_intel
+    from .modules.handle_history import handle_history
+    from .modules.cv_intel import cv_intel
+    from .modules.domain_registration import domain_registration
+    from .modules.telegram_bot_intel import telegram_bot_intel
+    from .modules.email_account_intel import email_account_intel
+    from .modules.github_org_deep import github_org_deep
+    from .modules.phone_carrier_intel import phone_carrier_intel
+    from .modules.workplace_intel import workplace_intel
+    from .modules.apple_developer_intel import apple_developer_intel
+    from .modules.internet_identity import internet_identity
+    from .modules.github_stars_intel import github_stars_intel
+    from .modules.newsletter_intel import newsletter_intel
+    from .modules.academic_deep import academic_deep
+    from .modules.image_intel import image_intel
+    from .modules.domain_subdomain import domain_subdomain
+    from .modules.email_header_deep import email_header_deep
+    from .modules.social_media_archive import social_media_archive
+    from .modules.product_intel import product_intel
+    from .modules.forum_intel import forum_intel
+    from .modules.dns_pivot import dns_pivot
+    from .modules.github_ecosystem import github_ecosystem
+    from .modules.breach_intel_deep import breach_intel_deep
+    from .modules.url_seed_deep import url_seed_deep
+    from .modules.gaming_deep2 import gaming_deep2
+    from .modules.music_deep import music_deep
+    from .modules.domain_cert import domain_cert
+    from .modules.handle_permute import handle_permute
+    from .modules.financial_intel import financial_intel
+    from .modules.journalist_intel import journalist_intel
+    from .modules.osint_aggregator import osint_aggregator
+    from .modules.dossier_builder import dossier_builder
+    from .modules.dating_deep import dating_deep
+    from .modules.telegram_deep2 import telegram_deep2
+    from .modules.domain_history import domain_history
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -384,6 +430,52 @@ def _load():
         ModuleSpec("corporate_registry", ("name", "domain"), corporate_registry, "identity", weight=2),
         ModuleSpec("geo_intel", ("name",), geo_intel, "signal", weight=2),
         ModuleSpec("email_deep", ("email",), email_deep, "identity", weight=2),
+        ModuleSpec("payment_intel", ("handle",), payment_intel, "identity", weight=2),
+        ModuleSpec("osint_frameworks", ("handle",), osint_frameworks, "account", weight=2),
+        ModuleSpec("mastodon_handle_deep", ("handle",), mastodon_handle_deep, "account", weight=2),
+        ModuleSpec("telegram_groups_intel", ("handle",), telegram_groups_intel, "account", weight=2),
+        ModuleSpec("github_actions_intel", ("handle",), github_actions_intel, "signal", weight=2),
+        ModuleSpec("domain_footprint", ("domain",), domain_footprint, "signal", weight=2),
+        ModuleSpec("email_validation_deep", ("email",), email_validation_deep, "identity", weight=2),
+        ModuleSpec("leetcode_codeforces", ("handle",), leetcode_codeforces, "identity", weight=2),
+        ModuleSpec("github_commits_deep", ("handle",), github_commits_deep, "identity", weight=2),
+        ModuleSpec("rss_feed_intel", ("handle",), rss_feed_intel, "identity", weight=2),
+        ModuleSpec("instagram_threads", ("handle",), instagram_threads, "account", weight=2),
+        ModuleSpec("email_breach_intel", ("email",), email_breach_intel, "breach", weight=2),
+        ModuleSpec("handle_history", ("handle",), handle_history, "signal", weight=2),
+        ModuleSpec("cv_intel", ("handle",), cv_intel, "identity", weight=2),
+        ModuleSpec("domain_registration", ("domain",), domain_registration, "identity", weight=2),
+        ModuleSpec("telegram_bot_intel", ("handle",), telegram_bot_intel, "account", weight=2),
+        ModuleSpec("email_account_intel", ("email",), email_account_intel, "identity", weight=2),
+        ModuleSpec("github_org_deep", ("handle",), github_org_deep, "signal", weight=2),
+        ModuleSpec("phone_carrier_intel", ("phone",), phone_carrier_intel, "signal", weight=2),
+        ModuleSpec("workplace_intel", ("domain", "name"), workplace_intel, "signal", weight=2),
+        ModuleSpec("apple_developer_intel", ("handle",), apple_developer_intel, "identity", weight=2),
+        ModuleSpec("internet_identity", ("ip",), internet_identity, "signal", weight=2),
+        ModuleSpec("github_stars_intel", ("handle",), github_stars_intel, "signal", weight=2),
+        ModuleSpec("newsletter_intel", ("handle",), newsletter_intel, "account", weight=2),
+        ModuleSpec("academic_deep", ("handle", "name"), academic_deep, "identity", weight=2),
+        ModuleSpec("image_intel", ("image", "email"), image_intel, "identity", weight=2),
+        ModuleSpec("domain_subdomain", ("domain",), domain_subdomain, "signal", weight=2),
+        ModuleSpec("email_header_deep", ("email",), email_header_deep, "signal", weight=1),
+        ModuleSpec("social_media_archive", ("handle",), social_media_archive, "signal", weight=2),
+        ModuleSpec("product_intel", ("handle",), product_intel, "account", weight=2),
+        ModuleSpec("forum_intel", ("handle",), forum_intel, "account", weight=2),
+        ModuleSpec("dns_pivot", ("domain",), dns_pivot, "signal", weight=2),
+        ModuleSpec("github_ecosystem", ("handle",), github_ecosystem, "identity", weight=2),
+        ModuleSpec("breach_intel_deep", ("email",), breach_intel_deep, "signal", weight=2),
+        ModuleSpec("url_seed_deep", ("url",), url_seed_deep, "identity", weight=2),
+        ModuleSpec("gaming_deep2", ("handle",), gaming_deep2, "account", weight=2),
+        ModuleSpec("music_deep", ("handle",), music_deep, "account", weight=2),
+        ModuleSpec("domain_cert", ("domain",), domain_cert, "signal", weight=2),
+        ModuleSpec("handle_permute", ("handle",), handle_permute, "signal", weight=2),
+        ModuleSpec("financial_intel", ("handle",), financial_intel, "account", weight=2),
+        ModuleSpec("journalist_intel", ("handle", "name"), journalist_intel, "account", weight=2),
+        ModuleSpec("osint_aggregator", ("handle",), osint_aggregator, "identity", weight=2),
+        ModuleSpec("dossier_builder", ("handle", "email"), dossier_builder, "identity", weight=1),
+        ModuleSpec("dating_deep", ("handle",), dating_deep, "account", weight=2),
+        ModuleSpec("telegram_deep2", ("handle",), telegram_deep2, "account", weight=2),
+        ModuleSpec("domain_history", ("domain",), domain_history, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

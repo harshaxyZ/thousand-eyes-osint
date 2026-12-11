@@ -49,7 +49,9 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "appstore_lookup", "crt_email", "webmention_search",
               "email_header_analysis", "internet_archive_deep",
               "email_intel_advanced", "domain_emails", "image_dorks",
-              "people_search"]
+              "people_search", "email_validation_deep", "email_breach_intel",
+              "email_account_intel", "image_intel", "email_header_deep",
+              "breach_intel_deep"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -94,7 +96,18 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "telegram_advanced2", "linkedin_intel", "tiktok_intel",
                "youtube_deep", "reddit_deep", "strava_fitness", "devto_hashnode",
                "image_search", "npm_pypi_intel", "pinterest_intel",
-               "internet_archive_deep", "discord_intel", "image_dorks"]
+               "internet_archive_deep", "discord_intel", "image_dorks",
+               "payment_intel", "osint_frameworks", "mastodon_handle_deep", "bluesky_deep",
+               "telegram_groups_intel", "github_actions_intel", "leetcode_codeforces",
+               "github_commits_deep", "rss_feed_intel", "instagram_threads",
+               "handle_history", "cv_intel",
+               "telegram_bot_intel", "github_org_deep",
+               "apple_developer_intel", "github_stars_intel", "newsletter_intel",
+               "social_media_archive", "product_intel", "forum_intel",
+               "github_ecosystem", "gaming_deep2", "music_deep",
+               "handle_permute", "financial_intel", "journalist_intel",
+               "osint_aggregator", "dossier_builder", "dating_deep",
+               "telegram_deep2"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -104,17 +117,20 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "internet_archive_deep", "linkedin_company", "image_dorks",
              "academia_platforms", "podcast_rss", "email_header_intel",
              "github_deep_search", "people_search", "email_provider_intel",
-             "image_search", "corporate_registry", "geo_intel", "email_deep"]
+             "image_search", "corporate_registry", "geo_intel", "email_deep",
+             "workplace_intel", "academic_deep", "journalist_intel"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",
-               "whois_deep", "ssl_certificate", "internet_archive_deep", "corporate_registry"]
+               "whois_deep", "ssl_certificate", "internet_archive_deep", "corporate_registry",
+               "domain_footprint", "domain_registration", "domain_subdomain",
+               "dns_pivot", "domain_cert", "domain_history"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
-URL_ARMS = ["scrape_url", "url_seed_handler"]
-IP_ARMS = ["ip_intel", "ip_geolocation"]
+URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep"]
+IP_ARMS = ["ip_intel", "ip_geolocation", "internet_identity"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
-            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel"],
+            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel", "phone_carrier_intel"],
             "url": URL_ARMS, "ip": IP_ARMS}
 
 MAX_JOBS = 120

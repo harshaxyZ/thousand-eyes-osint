@@ -191,6 +191,53 @@ ARM_DOMAIN = {
     "email_deep": "personal",
     "phone_deep": "personal",
     "image_dorks": "social",
+    "payment_intel": "personal",
+    "osint_frameworks": "social",
+    "mastodon_handle_deep": "social",
+    "bluesky_deep": "social",
+    "telegram_groups_intel": "social",
+    "github_actions_intel": "work",
+    "domain_footprint": "work",
+    "email_validation_deep": "personal",
+    "leetcode_codeforces": "work",
+    "github_commits_deep": "work",
+    "rss_feed_intel": "social",
+    "instagram_threads": "social",
+    "email_breach_intel": "personal",
+    "handle_history": "personal",
+    "cv_intel": "work",
+    "domain_registration": "work",
+    "telegram_bot_intel": "social",
+    "email_account_intel": "personal",
+    "github_org_deep": "work",
+    "phone_carrier_intel": "personal",
+    "workplace_intel": "work",
+    "apple_developer_intel": "work",
+    "internet_identity": "work",
+    "github_stars_intel": "social",
+    "newsletter_intel": "social",
+    "academic_deep": "biodata",
+    "image_intel": "personal",
+    "domain_subdomain": "work",
+    "email_header_deep": "personal",
+    "social_media_archive": "social",
+    "product_intel": "social",
+    "forum_intel": "social",
+    "dns_pivot": "work",
+    "github_ecosystem": "social",
+    "breach_intel_deep": "personal",
+    "url_seed_deep": "personal",
+    "gaming_deep2": "social",
+    "music_deep": "social",
+    "domain_cert": "work",
+    "handle_permute": "personal",
+    "financial_intel": "social",
+    "journalist_intel": "biodata",
+    "osint_aggregator": "social",
+    "dossier_builder": "personal",
+    "dating_deep": "personal",
+    "telegram_deep2": "social",
+    "domain_history": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -379,6 +426,54 @@ YIELD_PRIOR = {
     "email_deep": 0.90,            # Disposable check, name hints, Gravatar, domain emit, HIBP count
     "phone_deep": 0.75,            # Country from prefix, spam reputation, Truecaller name lookup
     "image_dorks": 0.70,           # Picuki (Instagram public viewer), Flickr, 500px, Imgur
+    "payment_intel": 0.75,         # PayPal.me real name, Venmo, Ko-fi, BuyMeACoffee, OpenCollective
+    "osint_frameworks": 0.70,      # InstantUsername bulk platform check; Epieos Google account
+    "mastodon_search": 0.80,       # Mastodon keyless API + cross-instance search
+    "bluesky_deep": 0.80,          # ATProto DID resolution, profile, alsoKnownAs handles
+    "mastodon_handle_deep": 0.75,  # Mastodon keyless API, fields, bio emails
+    "telegram_groups_intel": 0.80, # T.me preview, TGStat analytics, channel description
+    "github_actions_intel": 0.70,  # CI workflows: Docker Hub, cloud providers, emails
+    "domain_footprint": 0.75,      # BuiltWith tech stack, SpyOnWeb, SimilarWeb, Wayback age
+    "email_validation_deep": 0.90, # Microsoft GetCredentialType, GitHub email search, Gravatar
+    "leetcode_codeforces": 0.80,   # LeetCode realName/company/school, Codeforces name/org
+    "github_commits_deep": 0.85,   # Public events commit emails, co-author extraction
+    "rss_feed_intel": 0.80,        # Medium/Substack/GitHub Pages feed: author name+email
+    "instagram_threads": 0.75,     # Threads (Meta), Farcaster, Nostr profiles
+    "email_breach_intel": 0.85,    # GitHub code search, psbdmp, XON analytics, BreachDir
+    "handle_history": 0.70,        # GitHub account age, Wayback first-seen, permutations
+    "cv_intel": 0.80,              # JSON Resume registry, GitHub README career, Wellfound
+    "domain_registration": 0.75,   # RDAP contacts, ViewDNS reverse IP, co-hosted domains
+    "telegram_bot_intel": 0.60,    # T.me bot page, BOTList, creator detection from desc
+    "email_account_intel": 0.85,   # ProtonMail PGP, Zoom SSO, Calendly, HIBP
+    "github_org_deep": 0.80,       # Org email/website, member graph, tech stack
+    "phone_carrier_intel": 0.65,   # Country from prefix, 800notes reports, carrier
+    "workplace_intel": 0.75,       # Clearbit company, Hunter.io email pattern, logo confirm
+    "apple_developer_intel": 0.65, # App Store seller name, developer website, app lookup
+    "internet_identity": 0.80,     # IPinfo, Shodan InternetDB, GreyNoise community
+    "github_stars_intel": 0.75,    # Stars interest graph, gist emails, following network
+    "newsletter_intel": 0.75,      # Substack API author name, Beehiiv, Buttondown, Luma
+    "academic_deep": 0.80,         # ResearchGate, OpenAlex institution, DBLP, arXiv
+    "image_intel": 0.75,           # GitHub avatar ID → user, Gravatar profile, Twitter CDN
+    "domain_subdomain": 0.80,      # HackerTarget + JLDC + crt.sh passive subdomain enum
+    "email_header_deep": 0.70,     # Parse email headers: IP, mailer, DKIM domain
+    "social_media_archive": 0.75,  # Wayback first-seen dates, archive.today, Pushshift
+    "product_intel": 0.75,         # ProductHunt, IndieHackers, HN Show HN, Kickstarter
+    "forum_intel": 0.80,           # StackExchange network + Lobsters + HackerNews Algolia + Discourse
+    "dns_pivot": 0.85,             # DNS TXT verifications, MX provider, NS host, zone transfer
+    "github_ecosystem": 0.80,      # FUNDING.yml, profile README, contribution graph
+    "breach_intel_deep": 0.80,     # XposedOrNot details, LeakCheck, Psbdmp, IntelX
+    "url_seed_deep": 0.90,         # Parse any profile URL → extract platform + handle
+    "gaming_deep2": 0.70,          # Steam XML, PSNProfiles, GOG, op.gg League of Legends
+    "music_deep": 0.70,            # SoundCloud oEmbed, Last.fm, Bandcamp, Mixcloud
+    "domain_cert": 0.85,           # crt.sh CT logs, cert org name, historical SANs
+    "handle_permute": 0.65,        # Handle permutations: check GitHub/PyPI for variants
+    "financial_intel": 0.70,       # ENS text records, Gitcoin, BuyMeACoffee, Coindrop
+    "journalist_intel": 0.65,      # Muck Rack, Guardian test API, Bloomberg, AllSides
+    "osint_aggregator": 0.80,      # Keybase proofs (cryptographic!), GitHub search, InstantUsername
+    "dossier_builder": 0.95,       # Synthesis arm — aggregates all collected findings
+    "dating_deep": 0.50,           # OKCupid public profiles, POF — low yield by design
+    "telegram_deep2": 0.80,        # t.me preview, TGStat analytics, Telemetr.io
+    "domain_history": 0.80,        # HackerTarget WHOIS, Wayback first crawl, ICANN RDAP
 }
 
 DEFAULT_PRIOR = 0.35

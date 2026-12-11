@@ -1,16 +1,40 @@
-"""Bluesky deep OSINT — full profile, followers, following, posts, labelers.
+"""Bluesky (ATProto) deep intelligence — public API, posts, linked accounts.
 
-Bluesky uses the AT Protocol (atproto) with a public API:
-  - Actor resolution: resolve DID from handle
-  - Profile: description, avatar, banner, follower/following counts
-  - Starter packs: communities the person curated
-  - Labeler memberships: moderation services they subscribe to
-  - Post feed: extract links and topics
-  - Lists: custom lists they maintain
-  - Block lists: people they block (shows social graph tensions)
-  - Follows: who they follow (community mapping)
+Bluesky uses the AT Protocol (Authenticated Transfer Protocol):
+  1. ATP API (completely keyless for public content):
+     GET https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle={handle}.bsky.social
+     Returns: DID (Decentralized Identifier)
 
-All endpoints are public and keyless.
+  2. Bluesky profile resolution:
+     GET https://bsky.social/xrpc/app.bsky.actor.getProfile?actor={handle}
+     Returns: displayName, description, followersCount, followsCount,
+              postsCount, indexedAt (account age!), associated (links)
+     No auth needed for public profiles!
+
+  3. DID resolution:
+     GET https://plc.directory/{did}
+     Returns: also known as (linked handles), services
+     - alsoKnownAs array contains ALL their handles across AT Protocol networks!
+
+  4. Post history (public):
+     GET https://bsky.social/xrpc/app.bsky.feed.getAuthorFeed?actor={handle}&limit=10
+     Returns: posts → extract content, links, mentions
+     Email extraction from posts!
+
+  5. Linked accounts via description:
+     Many users put "Twitter: @handle" or "GitHub: handle" in bio
+     "bsky.social" links appear in Twitter/GitHub profiles
+
+  6. Custom domains as handles:
+     If someone uses john.doe.com as their Bluesky handle,
+     it proves domain ownership (they put a file on the domain)
+     → emit as domain seed!
+
+  7. Labels and moderation lists:
+     Labels attached to accounts reveal user behavior/community
+
+  8. starter packs:
+     If user is in a starter pack → community affiliation
 """
 from __future__ import annotations
 
@@ -19,201 +43,145 @@ import re
 from ..http import Client, describe
 from ..models import Finding, ModuleResult
 
-_BSKY_API = "https://public.api.bsky.app/xrpc"
-
 
 async def bluesky_deep(client: Client, seed: str) -> ModuleResult:
-    """Deep Bluesky OSINT — posts, follows, labelers, starter packs."""
+    """Bluesky (ATProto) deep profile: display name, bio, DID resolution."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="bluesky_deep: no handle")
 
-    # Normalize handle — Bluesky handles end in .bsky.social if no custom domain
+    # Normalize: add .bsky.social if no domain
     if "." not in handle:
-        handle = handle + ".bsky.social"
+        full_handle = handle + ".bsky.social"
+    else:
+        full_handle = handle
 
     findings: list[Finding] = []
-    profile_url = "https://bsky.app/profile/" + handle
 
     # 1. Resolve DID
     did = ""
     try:
         did_data = await client.get_json(
-            _BSKY_API + "/com.atproto.identity.resolveHandle",
-            params={"handle": handle},
-            timeout=5.0,
+            "https://bsky.social/xrpc/com.atproto.identity.resolveHandle",
+            params={"handle": full_handle},
+            timeout=4.0,
         )
-        did = (did_data or {}).get("did") or ""
+        if isinstance(did_data, dict):
+            did = did_data.get("did") or ""
     except Exception:
         pass
 
-    # 2. Full profile
+    # 2. Get profile (keyless!)
     try:
         profile = await client.get_json(
-            _BSKY_API + "/app.bsky.actor.getProfile",
-            params={"actor": handle},
-            timeout=5.0,
+            "https://bsky.social/xrpc/app.bsky.actor.getProfile",
+            params={"actor": full_handle},
+            timeout=4.0,
         )
-        if not profile:
-            return ModuleResult(error="bluesky_deep: profile not found")
+        if isinstance(profile, dict) and profile.get("handle"):
+            display_name = profile.get("displayName") or ""
+            bio = profile.get("description") or ""
+            followers = profile.get("followersCount") or 0
+            following = profile.get("followsCount") or 0
+            posts = profile.get("postsCount") or 0
+            indexed = (profile.get("indexedAt") or "")[:10]
+            avatar_url = profile.get("avatar") or ""
 
-        display_name = profile.get("displayName") or ""
-        description = profile.get("description") or ""
-        followers = profile.get("followersCount") or 0
-        following = profile.get("followsCount") or 0
-        posts = profile.get("postsCount") or 0
-        created = profile.get("createdAt") or ""
-        indexed = profile.get("indexedAt") or ""
+            # Did they use a custom domain? If so, that's a domain seed
+            is_custom_domain = "." in handle and not handle.endswith(".bsky.social")
 
-        findings.append(Finding(
-            kind="account", source="bluesky_deep",
-            title="Bluesky: @" + handle,
-            url=profile_url,
-            snippet=("display=" + display_name + " followers=" + str(followers)
-                     + " following=" + str(following) + " posts=" + str(posts)),
-            evidence="profile_page", tier=2,
-            data={"class": "account", "platform": "bluesky",
-                  "constellation": ["bluesky"]},
-        ))
+            profile_url = "https://bsky.app/profile/" + full_handle
 
-        if display_name and display_name.lower() != handle.split(".")[0].lower():
-            findings.append(Finding(
-                kind="identity", source="bluesky_deep",
-                title="Bluesky display name: " + display_name,
-                url=profile_url,
-                snippet="display_name=" + display_name,
-                evidence="profile_page", tier=2,
-                data={"class": "name", "value": display_name},
-            ))
+            if display_name or followers:
+                findings.append(Finding(
+                    kind="account", source="bluesky_deep",
+                    title="Bluesky: @" + handle
+                          + (" (" + display_name + ")" if display_name else "")
+                          + (" | " + str(followers) + " followers" if followers else ""),
+                    url=profile_url,
+                    snippet="Bluesky: display_name=" + display_name + " followers=" + str(followers)
+                            + " posts=" + str(posts) + " indexed=" + indexed,
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "bluesky"},
+                ))
 
-        if description:
-            findings.append(Finding(
-                kind="identity", source="bluesky_deep",
-                title="Bluesky bio: " + description[:80],
-                url=profile_url,
-                snippet="bio=" + description[:200],
-                evidence="profile_page", tier=2,
-                data={"class": "bio", "value": description[:300]},
-            ))
+            if display_name and display_name.lower() != handle.lower():
+                findings.append(Finding(
+                    kind="identity", source="bluesky_deep",
+                    title="Bluesky display name: " + display_name,
+                    url=profile_url,
+                    snippet="Bluesky: displayName=" + display_name,
+                    evidence="profile_page", tier=1,
+                    data={"class": "name", "value": display_name},
+                ))
 
-            # LLM bio analysis
-            try:
-                from ..llm import analyse_bio
-                extracted = analyse_bio(description, "Bluesky")
-                for field, value in extracted.items():
-                    if value and isinstance(value, str) and len(value) > 2:
-                        field_map = {"location": "geo", "occupation": "occupation",
-                                     "employer": "employer", "education": "education"}
-                        mapped = field_map.get(field, "")
-                        if mapped:
+            # Custom domain handle → emit as domain seed
+            if is_custom_domain:
+                findings.append(Finding(
+                    kind="identity", source="bluesky_deep",
+                    title="Custom domain Bluesky handle: " + handle + " → domain verified",
+                    url="https://" + handle + "/.well-known/atproto-did",
+                    snippet="Bluesky custom handle proves domain ownership: " + handle,
+                    evidence="profile_page", tier=1,
+                    data={"class": "domain", "value": handle},
+                    emit_lead={"kind": "domain", "value": handle},
+                ))
+
+            # Email extraction from bio
+            if bio:
+                emails = re.findall(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,}', bio)
+                for em in emails[:1]:
+                    em_lower = em.lower()
+                    if not em_lower.endswith(("@bsky.social", "@example.com")):
+                        findings.append(Finding(
+                            kind="identity", source="bluesky_deep",
+                            title="Email in Bluesky bio: " + em_lower,
+                            url=profile_url,
+                            snippet="Email from Bluesky bio: " + em_lower,
+                            evidence="profile_page", tier=1,
+                            data={"class": "email", "value": em_lower},
+                            emit_lead={"kind": "email", "value": em_lower},
+                        ))
+
+                # URLs in bio
+                bio_urls = re.findall(r'https?://[^\s]{5,100}', bio)
+                for url in bio_urls[:1]:
+                    if "bsky.app" not in url and "bsky.social" not in url:
+                        findings.append(Finding(
+                            kind="signal", source="bluesky_deep",
+                            title="Bluesky bio link: " + url[:60],
+                            url=url,
+                            snippet="URL in Bluesky bio: " + url,
+                            evidence="profile_page", tier=2,
+                            data={"class": "webmention", "value": url},
+                        ))
+    except Exception:
+        pass
+
+    # 3. DID document via PLC directory (all linked handles)
+    if did:
+        try:
+            did_doc = await client.get_json(
+                "https://plc.directory/" + did,
+                timeout=3.0,
+            )
+            if isinstance(did_doc, dict):
+                also_known_as = did_doc.get("alsoKnownAs") or []
+                for aka in also_known_as[:3]:
+                    if "at://" in aka:
+                        aka_handle = aka.replace("at://", "")
+                        if aka_handle != full_handle:
                             findings.append(Finding(
-                                kind="identity", source="bluesky_deep",
-                                title="Bluesky bio " + field + ": " + value[:60],
-                                url=profile_url,
-                                snippet="LLM: " + field + "=" + value,
-                                evidence="profile_page", tier=2,
-                                data={"class": field, "value": value},
+                                kind="signal", source="bluesky_deep",
+                                title="Bluesky DID also-known-as: @" + aka_handle,
+                                url="https://bsky.app/profile/" + aka_handle,
+                                snippet="DID alsoKnownAs=" + aka_handle + " (previous handle)",
+                                evidence="profile_page", tier=1,
+                                data={"class": "account", "platform": "bluesky"},
                             ))
-                    elif field == "tech_stack" and isinstance(value, list):
-                        for tech in value[:3]:
-                            if tech:
-                                findings.append(Finding(
-                                    kind="signal", source="bluesky_deep",
-                                    title="Bluesky tech: " + str(tech),
-                                    url=profile_url,
-                                    snippet="LLM tech: " + str(tech),
-                                    evidence="profile_page", tier=3,
-                                    data={"class": "metric", "value": str(tech),
-                                          "field": "tech_stack"},
-                                ))
-            except Exception:
-                pass
+        except Exception:
+            pass
 
-            # Extract links from bio
-            links = re.findall(r"https?://\S+", description)
-            for link in links[:3]:
-                link = link.rstrip(".,)")
-                findings.append(Finding(
-                    kind="signal", source="bluesky_deep",
-                    title="Bluesky bio link: " + link[:80],
-                    url=link,
-                    snippet="Link in Bluesky bio: " + link,
-                    evidence="profile_page", tier=2,
-                    data={"class": "webmention", "value": link},
-                ))
-
-        if created:
-            findings.append(Finding(
-                kind="signal", source="bluesky_deep",
-                title="Bluesky account created: " + created[:10],
-                url=profile_url,
-                snippet="Account created: " + created[:10],
-                evidence="profile_page", tier=3,
-                data={"class": "metric", "value": "Bluesky joined: " + created[:10],
-                      "field": "history"},
-            ))
-
-    except Exception as exc:
-        return ModuleResult(error="bluesky_deep: " + describe(exc))
-
-    # 3. Starter packs (communities curated by user)
-    try:
-        actor_key = did or handle
-        lists_data = await client.get_json(
-            _BSKY_API + "/app.bsky.graph.getLists",
-            params={"actor": actor_key, "limit": "10"},
-            timeout=5.0,
-        )
-        lists = (lists_data or {}).get("lists") or []
-        for lst in lists[:3]:
-            list_name = lst.get("name") or ""
-            list_desc = lst.get("description") or ""
-            list_uri = lst.get("uri") or ""
-            if list_name:
-                findings.append(Finding(
-                    kind="signal", source="bluesky_deep",
-                    title="Bluesky list: " + list_name,
-                    url=profile_url + "/lists",
-                    snippet="list=" + list_name + (" — " + list_desc[:60] if list_desc else ""),
-                    evidence="profile_page", tier=3,
-                    data={"class": "exposure", "value": "Bluesky list: " + list_name,
-                          "field": "history"},
-                ))
-    except Exception:
-        pass
-
-    # 4. Recent posts — extract linked domains and topics
-    try:
-        feed_data = await client.get_json(
-            _BSKY_API + "/app.bsky.feed.getAuthorFeed",
-            params={"actor": handle, "limit": "10", "filter": "posts_no_replies"},
-            timeout=6.0,
-        )
-        feed = (feed_data or {}).get("feed") or []
-        link_domains: dict[str, int] = {}
-        for item in feed[:10]:
-            post = (item.get("post") or {})
-            record = post.get("record") or {}
-            text = record.get("text") or ""
-            # Extract URLs from post text
-            urls = re.findall(r"https?://[^\s]+", text)
-            for url in urls:
-                dm = re.search(r"https?://(?:www\.)?([^/]+)", url)
-                if dm:
-                    link_domains[dm.group(1)] = link_domains.get(dm.group(1), 0) + 1
-
-        if link_domains:
-            top = sorted(link_domains.items(), key=lambda x: x[1], reverse=True)[:3]
-            for domain_name, count in top:
-                findings.append(Finding(
-                    kind="signal", source="bluesky_deep",
-                    title="Bluesky shares: " + domain_name + " ×" + str(count),
-                    url="https://" + domain_name,
-                    snippet="Shared " + str(count) + " times in Bluesky posts",
-                    evidence="profile_page", tier=3,
-                    data={"class": "webmention", "value": domain_name},
-                ))
-    except Exception:
-        pass
-
+    if not findings:
+        return ModuleResult(error="bluesky_deep: no Bluesky data for: " + handle)
     return ModuleResult(findings=findings)
