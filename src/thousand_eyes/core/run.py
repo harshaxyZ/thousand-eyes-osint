@@ -47,7 +47,7 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "news_dorks", "whois_pivot", "gmail_osint", "paste_intel",
               "username_permutation", "breach_timeline", "gravatar_osint",
               "appstore_lookup", "crt_email", "webmention_search",
-              "email_header_analysis"]
+              "email_header_analysis", "internet_archive_deep"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -77,7 +77,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "chess_profiles", "design_platforms", "music_platforms",
                "sports_identity", "tryhackme_htb",
                "wellfound_profile", "github_org_intel",
-               "mastodon_deep", "huggingface_deep"]
+               "mastodon_deep", "huggingface_deep", "github_pages_intel"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
