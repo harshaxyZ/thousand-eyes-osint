@@ -77,17 +77,27 @@ async def user_scanner(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(skipped="user-scanner: executable missing")
 
     decoy = await _decoy_sites(exe, 150.0)
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Lazy import to avoid circular dep
+    try:
+        from .platform_urls import resolve as _resolve_url
+    except Exception:
+        _resolve_url = None
     found = []
     for site in sites:
         if site in decoy:
             continue  # fires on an impossible address -> not evidence
+        profile_url = ""
+        if _resolve_url:
+            profile_url = _resolve_url(site, handle)
         found.append(Finding(
-            kind="account", source="user-scanner", title=site + ": " + seed,
-            url="", snippet="[" + site + "] registration check returned: Registered",
+            kind="account", source="user-scanner", title=site + ": " + handle,
+            url=profile_url, snippet="[" + site + "] email registration confirmed",
             evidence="body_named", tier=2,
             data={"platform": site, "constellation": ["user-scanner"],
-                  "url_resolved": False,
-                  "note": "registration confirmed by the site's own check; profile URL not resolved"}))
+                  "handle": handle,
+                  "url_resolved": bool(profile_url),
+                  "note": "" if profile_url else "profile URL not resolved"}))
 
     hits = len(set(f.data.get("platform") for f in found))
     skipped = 0

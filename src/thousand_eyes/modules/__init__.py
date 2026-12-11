@@ -11,15 +11,18 @@ from . import (
     devplatforms,
     domain_arm,
     email_arm,
+    email_intel as _email_intel,
     handle_arm,
     image_arm,
     mastodon_search as _mastodon_search,
     naver as _naver,
     pgp2,
     phone_arm,
+    platform_urls as _platform_urls,
     recovery_arm as _recovery_arm,
     records,
     search_arm,
+    sherlock_sweep,
     social_arm,
     tools_arm,
     wmn,
@@ -101,3 +104,15 @@ recovery_probe = _recovery_arm.recovery_probe
 bio_dorks = _bio_arm.bio_dorks
 mine_breach_fields = _bio_arm.mine_breach_fields
 mine_pronouns = _bio_arm.mine_pronouns
+platform_enrich = _platform_urls.enrich_findings
+
+# email_intel
+duolingo = _email_intel.duolingo
+gravatar_extended = _email_intel.gravatar_extended
+spotify_user = _email_intel.spotify_user
+github_email = _email_intel.github_email
+protonmail_check = _email_intel.protonmail_check
+pastebin_user = _email_intel.pastebin_user
+roblox_user = _email_intel.roblox_user
+archive_org = _email_intel.archive_org
+telegram_username = _email_intel.telegram_username

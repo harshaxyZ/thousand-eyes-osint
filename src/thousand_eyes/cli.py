@@ -92,12 +92,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 async def _run(args, seed: str, seed_type: str) -> int:
-    budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 180.0)
+    budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 300.0)
     eng = Engine(budget=budget, quiet=args.quiet, tor=args.tor, url_log=args.url_log,
                  only=[m.strip() for m in args.only.split(",") if m.strip()] or None,
                  ghost=not args.no_ghost)
     result = await eng.run(seed, seed_type)
-    if args.dossier:
+    # Default to dossier for email seeds (the structured 12-section view)
+    if args.dossier or (seed_type == "email" and not args.full):
         print_dossier(result, console)
     elif args.full:
         print_report(result, console)
@@ -146,7 +147,13 @@ def main(argv=None) -> int:
         seed_type = ("name" if args.name else "domain" if args.domain else
                      "phone" if args.phone else "handle" if args.handle else detect(seed))
     _shown = "<password redacted>" if seed_type == "password" else seed
-    _say("\n  auditing " + _shown + " as " + seed_type + "\n", "bold")
+    _budget = args.budget or (45.0 if args.quick else 900.0 if args.deep else 300.0)
+    _say("\n  THOUSAND EYES  ·  v19", "bold magenta")
+    _say("  " + "─" * 68, "dim")
+    _say("  target   : " + _shown + "  (" + seed_type + ")", "bold")
+    _say("  budget   : " + str(int(_budget)) + "s  ·  cascade: depth 3  ·  3000+ platforms", "dim")
+    _say("  " + "─" * 68, "dim")
+    _say("")
     try:
         return asyncio.run(_run(args, seed, seed_type))
     except KeyboardInterrupt:

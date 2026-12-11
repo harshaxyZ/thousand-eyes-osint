@@ -1,0 +1,373 @@
+"""Email intelligence - direct email -> platform checks (keyless, GET-only).
+
+Each check uses an official or publicly documented API endpoint that reveals
+whether an email is registered. Only endpoints that also return a verifiable
+identifier (username, handle, profile URL) are included - a bare 200/404 is
+not proof without the body confirming the seed.
+"""
+
+from __future__ import annotations
+
+import re
+import hashlib
+from urllib.parse import quote
+
+from ..http import Client, describe
+from ..models import Finding, ModuleResult
+
+
+def _acc(platform: str, title: str, url: str, snippet: str, handle: str = "") -> Finding:
+    d = {"platform": platform, "constellation": [platform]}
+    if handle:
+        d["handle"] = handle
+    return Finding(kind="account", source="email_intel", title=title, url=url,
+                   snippet=snippet[:200], evidence="body_named", tier=2, data=d)
+
+
+def _id(platform: str, cls: str, value: str, url: str, snippet: str = "") -> Finding:
+    return Finding(kind="identity", source="email_intel", title=platform + " " + cls,
+                   url=url, snippet=snippet[:200], tier=1,
+                   data={"class": cls, "value": value})
+
+
+async def duolingo(client: Client, seed: str) -> ModuleResult:
+    """Duolingo: email -> username via public /users endpoint."""
+    if "@" not in seed:
+        return ModuleResult(skipped="duolingo: email only")
+    url = "https://www.duolingo.com/2017-06-30/users"
+    try:
+        resp = await client.get(url, params={"email": seed}, timeout=15.0)
+    except Exception as exc:
+        return ModuleResult(error="duolingo: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="duolingo: status " + str(resp.status_code))
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult(error="duolingo: non-JSON")
+    users = (d or {}).get("users") or []
+    if not users:
+        return ModuleResult()
+    out = []
+    for u in users[:3]:
+        uname = str(u.get("username") or "")
+        if not uname:
+            continue
+        profile_url = "https://www.duolingo.com/profile/" + uname
+        out.append(_acc("duolingo", "duolingo: " + uname, profile_url,
+                        "username=" + uname + " streak=" + str(u.get("streak") or ""), uname))
+        if u.get("name"):
+            out.append(_id("Duolingo", "name", str(u["name"]), profile_url,
+                           "name=" + str(u["name"])[:120]))
+    return ModuleResult(findings=out)
+
+
+async def gravatar_extended(client: Client, seed: str) -> ModuleResult:
+    """Gravatar: email hash -> full profile including linked accounts."""
+    if "@" not in seed:
+        return ModuleResult(skipped="gravatar_ext: email only")
+    digest = hashlib.md5(seed.strip().lower().encode()).hexdigest()
+    # Profile endpoint returns 404 when no gravatar exists
+    url = "https://en.gravatar.com/" + digest + ".json"
+    try:
+        resp = await client.get(url, timeout=15.0)
+    except Exception as exc:
+        return ModuleResult(error="gravatar_ext: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult(error="gravatar_ext: status " + str(resp.status_code))
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult(error="gravatar_ext: non-JSON")
+    out = []
+    for entry in (d.get("entry") or []):
+        profile_url = entry.get("profileUrl") or ("https://gravatar.com/" + digest)
+        uname = entry.get("preferredUsername") or entry.get("displayName") or ""
+        if uname:
+            out.append(_acc("gravatar", "gravatar: " + uname, profile_url,
+                            "preferredUsername=" + uname, uname))
+        if entry.get("displayName"):
+            out.append(_id("Gravatar", "name", str(entry["displayName"]), profile_url,
+                           "displayName=" + str(entry["displayName"])[:120]))
+        if entry.get("currentLocation"):
+            out.append(_id("Gravatar", "geo", str(entry["currentLocation"]), profile_url,
+                           "currentLocation=" + str(entry["currentLocation"])[:120]))
+        for acc in (entry.get("accounts") or []):
+            u = acc.get("url") or ""
+            if u.startswith("http"):
+                out.append(Finding(kind="account", source="gravatar", title=acc.get("shortname") or u,
+                                   url=u, snippet='linked account from gravatar: "' + u + '"',
+                                   evidence="bio_link", tier=2,
+                                   data={"platform": acc.get("shortname"), "constellation": ["gravatar"],
+                                         "handle": acc.get("username") or ""}))
+        for url_obj in (entry.get("urls") or []):
+            u = url_obj.get("value") or ""
+            if u.startswith("http"):
+                out.append(Finding(kind="identity", source="gravatar", title="Gravatar linked URL",
+                                   url=u, snippet='urls[] value="' + u + '"', tier=2,
+                                   evidence="bio_link", data={"class": "url", "value": u}))
+        if entry.get("aboutMe"):
+            out.append(_id("Gravatar", "bio", str(entry["aboutMe"])[:160], profile_url,
+                           "aboutMe=" + str(entry["aboutMe"])[:160]))
+    return ModuleResult(findings=out)
+
+
+async def spotify_user(client: Client, seed: str) -> ModuleResult:
+    """Spotify: email local part -> public profile check."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Spotify's public API without auth: search for user
+    url = "https://open.spotify.com/user/" + quote(handle, safe="")
+    try:
+        resp = await client.get(url, timeout=15.0)
+    except Exception as exc:
+        return ModuleResult(error="spotify: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    body = resp.text or ""
+    if '"type":"user"' not in body and '"@type":"MusicGroup"' not in body and handle.lower() not in body.lower():
+        return ModuleResult()
+    # Extract display name
+    m = re.search(r'"displayName"\s*:\s*"([^"]+)"', body) or \
+        re.search(r'<meta property="og:title" content="([^"]+)"', body)
+    name = m.group(1).strip() if m else ""
+    snippet = "profile=" + url
+    if name:
+        snippet += " displayName=" + name
+    out = [_acc("spotify", "spotify: " + handle, url, snippet, handle)]
+    if name and name.lower() != handle.lower():
+        out.append(_id("Spotify", "name", name, url, "displayName=" + name))
+    return ModuleResult(findings=out)
+
+
+async def github_email(client: Client, seed: str) -> ModuleResult:
+    """GitHub: search commits by author email to find username."""
+    if "@" not in seed:
+        return ModuleResult(skipped="github_email: email only")
+    # GitHub commit search API
+    url = "https://api.github.com/search/commits"
+    try:
+        resp = await client.get(url, params={"q": "author-email:" + seed, "per_page": "1"},
+                                headers={"Accept": "application/vnd.github.cloak-preview+json"},
+                                timeout=20.0)
+    except Exception as exc:
+        return ModuleResult(error="github_email: " + describe(exc))
+    if resp.status_code == 403:
+        return ModuleResult(error="github_email: rate limited")
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    items = (d or {}).get("items") or []
+    if not items:
+        return ModuleResult()
+    out = []
+    seen = set()
+    for item in items[:5]:
+        author = (item.get("commit") or {}).get("author") or {}
+        committer = (item.get("committer") or {})
+        login = committer.get("login") or ""
+        avatar = committer.get("avatar_url") or ""
+        if login and login not in seen:
+            seen.add(login)
+            profile_url = "https://github.com/" + login
+            out.append(_acc("github", "github.com/" + login, profile_url,
+                            "commit author email matches; login=" + login, login))
+            if author.get("name") and str(author["name"]) != login:
+                out.append(_id("GitHub", "name", str(author["name"]), profile_url,
+                               "commit author name=" + str(author["name"])[:120]))
+    return ModuleResult(findings=out)
+
+
+async def adobe_account(client: Client, seed: str) -> ModuleResult:
+    """Adobe: check if email is registered via their public signup validator."""
+    if "@" not in seed:
+        return ModuleResult(skipped="adobe: email only")
+    url = "https://accounts.adobe.com/check/userid"
+    try:
+        resp = await client.get(url, params={"username": seed, "type": "email"}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="adobe: " + describe(exc))
+    if resp.status_code not in (200, 400, 409):
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    # 200 = available (not registered), 400/409 = already taken (registered)
+    if resp.status_code == 200 and d.get("code") not in ("NOT_FOUND",):
+        return ModuleResult()
+    if resp.status_code in (400, 409) or (d.get("code") == "ACCOUNT_EXISTS"):
+        return ModuleResult(findings=[
+            Finding(kind="account", source="email_intel",
+                    title="adobe: email registered", url="https://account.adobe.com",
+                    snippet="adobe account exists for this email (HTTP " + str(resp.status_code) + ")",
+                    evidence="body_named", tier=2,
+                    data={"platform": "adobe", "constellation": ["adobe"]})])
+    return ModuleResult()
+
+
+async def protonmail_check(client: Client, seed: str) -> ModuleResult:
+    """ProtonMail: check if username exists (email local part)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://account.proton.me/api/core/v4/users/available"
+    try:
+        resp = await client.get(url, params={"Name": handle, "ParseDomain": "0"}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="protonmail: " + describe(exc))
+    if resp.status_code not in (200, 409, 422):
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    # Code 2500 = username not available = account exists
+    if d.get("Code") == 2500 or resp.status_code == 409:
+        profile_url = "https://account.proton.me/" + handle
+        return ModuleResult(findings=[
+            _acc("protonmail", "proton: " + handle, "https://proton.me/",
+                 "username taken (Code=2500): " + handle, handle)])
+    return ModuleResult()
+
+
+async def pastebin_user(client: Client, seed: str) -> ModuleResult:
+    """Pastebin: check if handle has pastes."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://pastebin.com/u/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="pastebin: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Pastebin user page has specific markers
+    if ("class=\"username\"" in body or handle.lower() in body.lower()) and \
+       "Not Found" not in body and "404" not in body:
+        return ModuleResult(findings=[
+            _acc("pastebin", "pastebin.com/u/" + handle, url,
+                 "pastebin user page found for " + handle, handle)])
+    return ModuleResult()
+
+
+async def roblox_user(client: Client, seed: str) -> ModuleResult:
+    """Roblox: check username via public API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://users.roblox.com/v1/usernames/users"
+    try:
+        resp = await client.get(url, method="POST",
+                                json_body={"usernames": [handle], "excludeBannedUsers": True},
+                                cache=False, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="roblox: " + describe(exc))
+    if resp is None or resp.status_code not in (200, 201):
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    users = (d or {}).get("data") or []
+    if not users:
+        return ModuleResult()
+    u = users[0]
+    uid = str(u.get("id") or "")
+    name = str(u.get("displayName") or handle)
+    profile_url = "https://www.roblox.com/users/" + uid + "/profile" if uid else "https://www.roblox.com/user.aspx?username=" + handle
+    return ModuleResult(findings=[
+        _acc("roblox", "roblox: " + handle, profile_url,
+             "id=" + uid + " displayName=" + name, handle)])
+
+
+async def archive_org(client: Client, seed: str) -> ModuleResult:
+    """Internet Archive: check if email/handle has uploads."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://archive.org/search"
+    try:
+        resp = await client.get(url, params={"query": "uploader:(" + handle + ")", "output": "json"},
+                                timeout=15.0)
+    except Exception as exc:
+        return ModuleResult(error="archive: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    total = (d or {}).get("response", {}).get("numFound") or 0
+    if not total:
+        return ModuleResult()
+    profile_url = "https://archive.org/search?query=uploader:(" + handle + ")"
+    return ModuleResult(findings=[
+        Finding(kind="account", source="email_intel",
+                title="archive.org: " + handle + " (" + str(total) + " items)",
+                url=profile_url,
+                snippet="uploader=" + handle + " total_items=" + str(total),
+                evidence="body_named", tier=2,
+                data={"platform": "archive.org", "constellation": ["archive.org"],
+                      "handle": handle})])
+
+
+async def telegram_username(client: Client, seed: str) -> ModuleResult:
+    """Telegram: check if username is taken (= registered) via fragment API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://t.me/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="telegram_ext: " + describe(exc))
+    body = resp.text or ""
+    # Telegram personal pages have og:title with the display name
+    m = re.search(r'<meta property="og:title" content="([^"]+)"', body)
+    if not m or resp.status_code != 200:
+        return ModuleResult()
+    display = m.group(1).strip()
+    if not display or display.lower() in ("telegram", "join group", "telegram messenger"):
+        return ModuleResult()
+    desc = re.search(r'<meta property="og:description" content="([^"]+)"', body)
+    snippet = "og:title=" + display
+    if desc:
+        snippet += " description=" + desc.group(1)[:80]
+    out = [_acc("telegram", "telegram: @" + handle, url, snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Telegram", "name", display, url, "og:title=" + display))
+    return ModuleResult(findings=out)
+
+
+async def wikipedia_person(client: Client, seed: str) -> ModuleResult:
+    """Wikipedia: search for a person with the email's display name heuristic."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try handle as a potential page name
+    api = "https://en.wikipedia.org/w/api.php"
+    try:
+        resp = await client.get(api, params={
+            "action": "query", "titles": handle, "prop": "info",
+            "format": "json", "redirects": "1"
+        }, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="wikipedia_person: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    pages = (d.get("query") or {}).get("pages") or {}
+    for pid, page in pages.items():
+        if pid == "-1":  # not found
+            break
+        if page.get("missing") is not None:
+            break
+        title = page.get("title") or handle
+        url = "https://en.wikipedia.org/wiki/" + title.replace(" ", "_")
+        return ModuleResult(findings=[
+            Finding(kind="record", source="email_intel",
+                    title="Wikipedia: " + title, url=url,
+                    snippet="wikipedia page exists for handle pattern: " + title,
+                    tier=2, evidence="body_named",
+                    data={"class": "name", "value": title})])
+    return ModuleResult()

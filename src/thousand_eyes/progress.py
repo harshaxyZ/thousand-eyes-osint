@@ -69,18 +69,22 @@ def render(stats: Stats, last: str = ""):
     last = _safe(last)
     if not RICH:
         return Text("[" + str(stats.done) + "/" + str(stats.total) + "] " + last)
-    w = 28
-    filled = int(w * stats.done / stats.total)
-    bar = "=" * filled + "." * (w - filled)
+    w = 32
+    filled = int(w * stats.done / max(1, stats.total))
+    bar = "█" * filled + "░" * (w - filled)
+    elapsed = fmt(stats.elapsed())
+    eta_str = fmt(stats.eta()) if stats.done > 0 else "..."
     t = Table.grid(padding=(0, 1))
     t.add_row(Text.from_markup(
-        "[bold magenta]" + bar + "[/] [white]" + format(stats.percent(), ".1f") + "%[/]  "
-        "[cyan]" + str(stats.done) + "/" + str(stats.total) + "[/] modules  "
-        "[green]" + str(stats.findings) + "[/] findings  "
-        "[yellow]eta " + fmt(stats.eta()) + "[/]  "
-        "[dim]" + str(stats.requests) + " req · " + str(stats.cached) + " cached[/]"))
+        "[bold cyan]" + bar + "[/]  "
+        "[bold white]" + format(stats.percent(), ".0f") + "%[/]  "
+        "[dim]" + str(stats.done) + "/" + str(stats.total) + " modules[/]  "
+        "[bold green]+" + str(stats.findings) + " found[/]  "
+        "[yellow]⏱ " + elapsed + "[/]"
+        "  [dim]eta " + eta_str + "[/]"
+        "  [dim]" + str(stats.requests) + " req[/]"))
     if last:
-        t.add_row(Text("  " + last[:150], style="dim"))
+        t.add_row(Text.from_markup("  [dim italic]▶ " + last[:160] + "[/]"))
     return t
 
 

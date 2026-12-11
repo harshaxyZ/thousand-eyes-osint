@@ -33,11 +33,23 @@ def _load():
         chess_com, lichess, codeberg, devto, steam, namemc, user_scanner, ransomware, circadian,
         github_commits, openalex, huggingface, semantic_scholar, brave, brave_dorks,
         yandex_reverse, naver, ubuntu_keyserver, bluesky_name, mastodon_search,
+        # new v19 modules
+        duolingo, gravatar_extended, spotify_user, github_email,
+        protonmail_check, pastebin_user, roblox_user, archive_org, telegram_username,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),
+        ModuleSpec("github_email", ("email",), github_email, "account", weight=1),
         ModuleSpec("gravatar", ("email",), gravatar, "identity"),
+        ModuleSpec("gravatar_ext", ("email",), gravatar_extended, "identity"),
+        ModuleSpec("duolingo", ("email",), duolingo, "account"),
+        ModuleSpec("spotify", ("email", "handle"), spotify_user, "account"),
+        ModuleSpec("protonmail", ("email",), protonmail_check, "account"),
+        ModuleSpec("pastebin", ("email", "handle"), pastebin_user, "account"),
+        ModuleSpec("roblox", ("email", "handle"), roblox_user, "account"),
+        ModuleSpec("archive_org", ("email", "handle"), archive_org, "account"),
+        ModuleSpec("telegram_check", ("email", "handle"), telegram_username, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
