@@ -116,3 +116,6 @@ pastebin_user = _email_intel.pastebin_user
 roblox_user = _email_intel.roblox_user
 archive_org = _email_intel.archive_org
 telegram_username = _email_intel.telegram_username
+cashapp_user = _email_intel.cashapp_user
+tiktok_user = _email_intel.tiktok_user
+pinterest_user = _email_intel.pinterest_user

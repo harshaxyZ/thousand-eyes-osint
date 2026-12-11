@@ -196,13 +196,21 @@ async def brave(client: Client, seed: str) -> ModuleResult:
 
 
 DORKS = [
+    # pastes / documents
     'site:pastebin.com "{s}"',
     'site:rentry.co "{s}"',
     'filetype:pdf "{s}"',
-    'filetype:xls "{s}"',
+    # profile / social discovery
     'inurl:profile "{s}"',
-    '"{s}" email',
-    '"{s}" resume',
+    '"{s}" site:linkedin.com',
+    '"{s}" site:twitter.com',
+    '"{s}" site:instagram.com',
+    # personal info dorks
+    '"{s}" phone OR mobile OR "contact"',
+    '"{s}" "date of birth" OR "born" OR "dob"',
+    '"{s}" location OR address OR city',
+    '"{s}" resume OR CV OR portfolio',
+    '"{s}" "about me"',
 ]
 
 

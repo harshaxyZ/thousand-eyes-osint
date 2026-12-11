@@ -338,6 +338,84 @@ async def telegram_username(client: Client, seed: str) -> ModuleResult:
     return ModuleResult(findings=out)
 
 
+async def cashapp_user(client: Client, seed: str) -> ModuleResult:
+    """CashApp: check if $cashtag exists for the handle."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://cash.app/$" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="cashapp: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # CashApp valid profiles have og:title with the display name
+    m = re.search(r'<meta[^>]*name="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "Cash" not in body or "not found" in body.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[
+        _acc("cashapp", "cash.app/$" + handle, url,
+             "og:title=" + title, handle)])
+
+
+async def tiktok_user(client: Client, seed: str) -> ModuleResult:
+    """TikTok: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.tiktok.com/@" + handle
+    try:
+        resp = await client.get(url, timeout=15.0)
+    except Exception as exc:
+        return ModuleResult(error="tiktok: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # TikTok profile pages have specific og tags
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        m = re.search(r'"uniqueId":"([^"]+)"', body)
+    if not m:
+        return ModuleResult()
+    display = m.group(1).strip()
+    if not display or display.lower() in ("tiktok", "make your day"):
+        return ModuleResult()
+    # Check it's not a "user not found" page
+    if "wasn't found" in body.lower() or "currently unavailable" in body.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[
+        _acc("tiktok", "tiktok: @" + handle, url, "tiktok profile found: " + display, handle)])
+
+
+async def pinterest_user(client: Client, seed: str) -> ModuleResult:
+    """Pinterest: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.pinterest.com/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="pinterest: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if '"username":"' + handle in body or '"pinner":{"username":"' + handle in body:
+        return ModuleResult(findings=[
+            _acc("pinterest", "pinterest: " + handle, url,
+                 "pinterest profile found", handle)])
+    # Check og title
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if m:
+        title = m.group(1).strip()
+        if handle.lower() in title.lower() and "not found" not in title.lower():
+            return ModuleResult(findings=[
+                _acc("pinterest", "pinterest: " + handle, url,
+                     "og:title=" + title, handle)])
+    return ModuleResult()
+
+
 async def wikipedia_person(client: Client, seed: str) -> ModuleResult:
     """Wikipedia: search for a person with the email's display name heuristic."""
     handle = seed.split("@")[0] if "@" in seed else seed

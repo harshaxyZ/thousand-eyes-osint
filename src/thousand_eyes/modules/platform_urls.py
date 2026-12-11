@@ -139,6 +139,22 @@ _MAP = {
     "strava": "https://www.strava.com/athletes/{h}",
     "garmin": "https://connect.garmin.com/modern/profile/{h}",
     "nike": "https://www.nike.com/member/profile/{h}",
+    # --- Finance / Commerce ---
+    "cashapp": "https://cash.app/${h}",
+    "venmo": "https://account.venmo.com/{h}",
+    "paypal.me": "https://paypal.me/{h}",
+    "revolut": "https://revolut.me/{h}",
+    # --- Travel / Lifestyle ---
+    "couchsurfing": "https://www.couchsurfing.com/people/{h}",
+    "tripadvisor": "https://www.tripadvisor.com/members/{h}",
+    "untappd": "https://untappd.com/user/{h}",
+    "vivino": "https://www.vivino.com/users/{h}",
+    # --- Education ---
+    "duolingo": "https://www.duolingo.com/profile/{h}",
+    "codecademy": "https://www.codecademy.com/profiles/{h}",
+    "khanacademy": "https://www.khanacademy.org/profile/{h}",
+    "coursera": "https://www.coursera.org/user/{h}",
+    "udemy": "https://www.udemy.com/user/{h}",
     # --- Generic catch-alls ---
     "myspace": "https://myspace.com/{h}",
     "gravatar": "https://gravatar.com/{h}",
@@ -146,12 +162,18 @@ _MAP = {
     "wikidot": "https://www.wikidot.com/user:info/{h}",
     "naverme": "https://me.naver.com/{h}",
     "osu": "https://osu.ppy.sh/users/{h}",
-    "duolingo": "https://www.duolingo.com/profile/{h}",
     "gitlab (self)": "https://gitlab.com/{h}",
     "gitea": "https://gitea.com/{h}",
     "npm (mirror)": "https://www.npmjs.com/~{h}",
     "github gist": "https://gist.github.com/{h}",
     "twitter (old)": "https://twitter.com/{h}",
+    # --- Content ---
+    "linktree": "https://linktr.ee/{h}",
+    "carrd": "https://{h}.carrd.co",
+    "bento": "https://bento.me/{h}",
+    "who.is": "https://who.is/whois/{h}",
+    "archive.org": "https://archive.org/search?query=uploader:({h})",
+    "internet archive": "https://archive.org/search?query=uploader:({h})",
 }
 
 # Normalize platform name to URL pattern

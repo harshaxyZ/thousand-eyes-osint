@@ -36,6 +36,7 @@ def _load():
         # new v19 modules
         duolingo, gravatar_extended, spotify_user, github_email,
         protonmail_check, pastebin_user, roblox_user, archive_org, telegram_username,
+        cashapp_user, tiktok_user, pinterest_user,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -50,6 +51,9 @@ def _load():
         ModuleSpec("roblox", ("email", "handle"), roblox_user, "account"),
         ModuleSpec("archive_org", ("email", "handle"), archive_org, "account"),
         ModuleSpec("telegram_check", ("email", "handle"), telegram_username, "account"),
+        ModuleSpec("cashapp", ("email", "handle"), cashapp_user, "account"),
+        ModuleSpec("tiktok", ("email", "handle"), tiktok_user, "account"),
+        ModuleSpec("pinterest", ("email", "handle"), pinterest_user, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
