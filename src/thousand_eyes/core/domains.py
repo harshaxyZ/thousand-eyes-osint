@@ -266,6 +266,13 @@ ARM_DOMAIN = {
     "social_graph_intel": "social",
     "osint_frameworks_deep": "social",
     "dossier_deep": "personal",
+    "image_reverse_intel": "social",
+    "handle_cross_intel": "social",
+    "telegram_intel_deep": "social",
+    "crunchbase_intel": "work",
+    "discord_intel": "social",
+    "github_contributions_intel": "work",
+    "email_breach_intel": "biodata",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -531,6 +538,13 @@ YIELD_PRIOR = {
     "social_graph_intel": 0.85,    # Keybase reverse lookup: GitHub/Twitter → all verified identities!
     "osint_frameworks_deep": 0.75, # WMN-style: HackerNews, AngelList, GitLab, Twitch, Steam, Duolingo
     "dossier_deep": 0.80,          # About.me (name+bio), Linktree (linked accounts!), Gravatar handle
+    "image_reverse_intel": 0.85,   # GitHub permanent user_id from avatar, Unavatar multi-platform
+    "handle_cross_intel": 0.70,    # Peerlist, IndieHackers, BuyMeACoffee, Patreon, ReadCV
+    "telegram_intel_deep": 0.80,   # t.me bio, TGStat stats, subscriber count, bio links
+    "crunchbase_intel": 0.75,      # HackerNews user (email in bio!), ProductHunt, Wellfound
+    "discord_intel": 0.80,         # discord.bio (name, location, birthday!), API endpoint
+    "github_contributions_intel": 0.85, # GitHub orgs (employer!), starred languages/interests
+    "email_breach_intel": 0.70,    # EmailRep (social profiles!), Leakcheck breach metadata
 }
 
 DEFAULT_PRIOR = 0.35

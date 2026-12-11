@@ -272,6 +272,13 @@ def _load():
     from .modules.social_graph_intel import social_graph_intel
     from .modules.osint_frameworks_deep import osint_frameworks_deep
     from .modules.dossier_deep import dossier_deep
+    from .modules.image_reverse_intel import image_reverse_intel
+    from .modules.handle_cross_intel import handle_cross_intel
+    from .modules.telegram_intel_deep import telegram_intel_deep
+    from .modules.crunchbase_intel import crunchbase_intel
+    from .modules.discord_intel import discord_intel
+    from .modules.github_contributions_intel import github_contributions_intel
+    from .modules.email_breach_intel import email_breach_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -532,6 +539,13 @@ def _load():
         ModuleSpec("social_graph_intel", ("handle",), social_graph_intel, "account", weight=2),
         ModuleSpec("osint_frameworks_deep", ("handle",), osint_frameworks_deep, "account", weight=2),
         ModuleSpec("dossier_deep", ("handle",), dossier_deep, "identity", weight=2),
+        ModuleSpec("image_reverse_intel", ("handle",), image_reverse_intel, "signal", weight=2),
+        ModuleSpec("handle_cross_intel", ("handle",), handle_cross_intel, "account", weight=2),
+        ModuleSpec("telegram_intel_deep", ("handle",), telegram_intel_deep, "account", weight=2),
+        ModuleSpec("crunchbase_intel", ("handle",), crunchbase_intel, "account", weight=2),
+        ModuleSpec("discord_intel", ("handle",), discord_intel, "account", weight=2),
+        ModuleSpec("github_contributions_intel", ("handle",), github_contributions_intel, "signal", weight=2),
+        ModuleSpec("email_breach_intel", ("email",), email_breach_intel, "exposure", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

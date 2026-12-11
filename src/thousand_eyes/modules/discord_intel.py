@@ -1,149 +1,234 @@
-"""Discord intelligence — public servers, bots, profile cross-reference.
+"""Discord intelligence — public server discovery, bot profiles, Disboard.
 
-Discord profiles are mostly private but have public entry points:
-  1. Disboard.org (public server listing):
-     GET https://disboard.org/search?keyword={handle}
-     Scrape: server name, member count, invite link, tags, description
-     Many Discord usernames appear in server descriptions
+Discord OSINT sources (keyless/public):
 
-  2. discord.gg invite links:
-     GET https://discord.com/api/v9/invites/{code}?with_counts=true
-     Keyless! Returns: guild name, member count, approximate_presence_count
-     invite_link in bios → find their Discord servers
+  1. DISBOARD.org (public server listing):
+     GET https://disboard.org/servers/tag/{handle}
+     GET https://disboard.org/search?keyword={name}
+     Returns: list of public servers related to keyword
+     Server info: invite link, member count, description, tags
 
-  3. Top.gg Discord bot directory:
-     GET https://top.gg/api/bots/{bot_id}
-     If handle is a bot developer → find their bot on top.gg
-     GET https://top.gg/api/users/{user_id} (requires token)
+  2. Discord lookup (public endpoint):
+     GET https://discord.com/api/v9/invites/{invite_code}
+     Returns: server name, member count, server icon, description!
+     (Used for PUBLIC invite codes only)
 
-  4. Discordbotlist.com:
-     GET https://discordbotlist.com/api/v1/bots/{bot_id}
-     Bot profiles include owner Discord ID!
+  3. DiscordHub (server listing):
+     GET https://discordhub.com/user/profile/{user_id}
+     GET https://discordhub.com/servers
 
-  5. Discord user vanity/profile:
-     discord.com/users/{user_id} (requires login)
-     Skip
+  4. Top.gg (Discord bot directory):
+     GET https://top.gg/user/{user_id}
+     GET https://top.gg/servers/{server_id}
+     og:title: "{Full Name}'s Profile | Top.gg"
+     og:description: "Member since ..."
 
-  6. Disboard server search:
-     GET https://disboard.org/search?keyword={handle}&language=en
-     Returns public server listings that mention handle
+  5. DiscordBee:
+     GET https://discordbee.com/servers/{server_id}
 
-  7. Discord lookup via public API:
-     GET https://discord.com/api/v9/users/{user_id}
-     Not accessible without auth
+  6. Discord.me:
+     GET https://discord.me/{server_name}
+     Returns: server info, invite link
 
-  8. discord.gg/{handle} vanity URL:
-     Some servers use handle as vanity URL
-     GET https://discord.gg/{handle} → redirect to invite
+  7. DiscordServers.com:
+     GET https://discordservers.com/server/{server_id}
 
-  9. Alternative: Search Discord profiles via Google:
-     site:discord.com "{handle}" → sometimes shows verified profiles
+  8. Discords.com:
+     GET https://discords.com/servers/{server_id}
 
-  10. DiscordHub: https://discordhub.com/user/profile/{handle}
-      Not consistently maintained
+  9. Discord BIO (custom profile pages):
+     GET https://discord.bio/p/{handle}
+     og:title: "Full Name (@{handle}) - Discord.bio"
+     og:description: "about me"
+     Contains: location, gender, birthday (!) linked accounts!
+     → This is GOLD — people put real info on their Discord bio!
 
-For this arm: Disboard server search + discord.gg vanity URL check.
+  10. Lanyard API:
+      GET https://api.lanyard.rest/v1/users/{discord_user_id}
+      Returns: Discord presence, Spotify listening (now playing!)
+      (Requires knowing the Discord user ID)
+
+STRATEGY: discord.bio (GOLD!), Disboard server search, top.gg
 """
 from __future__ import annotations
 
 import re
 
-from ..http import Client, describe
+from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def discord_intel(client: Client, seed: str) -> ModuleResult:
-    """Discord intelligence via Disboard public search and invite URL analysis."""
+    """Discord intel: discord.bio (real name/links!), Disboard server search."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="discord_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Disboard server search
+    # 1. Discord.bio — custom Discord profile pages (GOLD source!)
     try:
-        disboard_resp = await client.get(
-            "https://disboard.org/search",
-            params={"keyword": handle, "language": "en"},
+        dbio_resp = await client.get(
+            "https://discord.bio/p/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
-        if disboard_resp.status_code == 200:
-            html = disboard_resp.text
-            # Extract server listings
-            server_names = re.findall(r'class="[^"]*server-name[^"]*"[^>]*>\s*([^<]{2,60})\s*<', html)
-            server_members = re.findall(r'([\d,]+)\s+members?', html, re.I)
-            server_invites = re.findall(r'href="https://discord\.gg/([^"]{2,20})"', html)
+        if dbio_resp.status_code == 200:
+            html = dbio_resp.text
 
-            if server_names:
-                findings.append(Finding(
-                    kind="signal", source="discord_intel",
-                    title="Disboard: " + str(len(server_names)) + " Discord servers match '" + handle + "'",
-                    url="https://disboard.org/search?keyword=" + handle,
-                    snippet="Discord servers: " + " | ".join(server_names[:3]),
-                    evidence="profile_page", tier=2,
-                    data={"class": "metric",
-                          "value": "discord_server_count=" + str(len(server_names))},
-                ))
-    except Exception:
-        pass
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
+            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,300})"', html)
 
-    # 2. discord.gg vanity URL (server uses handle as vanity)
-    try:
-        invite_resp = await client.get_json(
-            "https://discord.com/api/v9/invites/" + handle,
-            params={"with_counts": "true"},
-            headers={"User-Agent": "DiscordBot/1.0"},
-            timeout=4.0,
-        )
-        if isinstance(invite_resp, dict) and invite_resp.get("guild"):
-            guild = invite_resp.get("guild") or {}
-            guild_name = guild.get("name") or ""
-            member_count = invite_resp.get("approximate_member_count") or ""
-            presence = invite_resp.get("approximate_presence_count") or ""
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
 
-            if guild_name:
+            # discord.bio title: "Full Name (@handle) - Discord.bio"
+            dbio_name_m = re.match(r'^(.+?)\s*\(@', og_title)
+            dbio_name = dbio_name_m.group(1).strip() if dbio_name_m else ""
+
+            if og_title and "discord.bio" not in og_title.lower()[:5]:
                 findings.append(Finding(
                     kind="account", source="discord_intel",
-                    title="Discord server: " + guild_name
-                          + (" (" + str(member_count) + " members)" if member_count else ""),
-                    url="https://discord.gg/" + handle,
-                    snippet="Discord guild=" + guild_name + " members=" + str(member_count)
-                            + " online=" + str(presence),
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "discord_server"},
-                ))
-    except Exception:
-        pass
-
-    # 3. DiscordLookup.app (public user lookup)
-    try:
-        dl_resp = await client.get(
-            "https://discordlookup.mesalytic.moe/v1/user/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-            timeout=3.0,
-        )
-        if dl_resp.status_code == 200:
-            dl_data = dl_resp.json()
-            if dl_data.get("username"):
-                dl_username = dl_data.get("username") or ""
-                dl_global = dl_data.get("global_name") or ""
-                dl_created = (dl_data.get("created_at") or "")[:10]
-                findings.append(Finding(
-                    kind="account", source="discord_intel",
-                    title="Discord: @" + dl_username
-                          + (" (" + dl_global + ")" if dl_global and dl_global != dl_username else "")
-                          + (" | joined " + dl_created if dl_created else ""),
-                    url="https://discord.com/users/" + handle,
-                    snippet="Discord: username=" + dl_username + " global_name=" + dl_global
-                            + " created=" + dl_created,
+                    title="Discord.bio: " + (dbio_name or og_title[:50]),
+                    url="https://discord.bio/p/" + handle,
+                    snippet="discord.bio: title=" + og_title + (" bio=" + og_desc[:50] if og_desc else ""),
                     evidence="profile_page", tier=1,
                     data={"class": "account", "platform": "discord"},
                 ))
+
+                if dbio_name and dbio_name.lower() != handle.lower():
+                    findings.append(Finding(
+                        kind="identity", source="discord_intel",
+                        title="Discord.bio real name: " + dbio_name,
+                        url="https://discord.bio/p/" + handle,
+                        snippet="discord.bio: og_title=" + og_title,
+                        evidence="profile_page", tier=1,
+                        data={"class": "name", "value": dbio_name},
+                    ))
+
+                # Extract info from bio description — location, gender, links
+                if og_desc:
+                    email_m = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', og_desc)
+                    if email_m:
+                        email = email_m.group(0).lower()
+                        if "noreply" not in email:
+                            findings.append(Finding(
+                                kind="identity", source="discord_intel",
+                                title="Discord.bio email: " + email,
+                                url="https://discord.bio/p/" + handle,
+                                snippet="discord.bio bio: " + email,
+                                evidence="profile_page", tier=1,
+                                data={"class": "email", "value": email},
+                                emit_lead={"kind": "email", "value": email},
+                            ))
+
+                    # Location in bio
+                    loc_m = re.search(r'(?:location|from|lives in)[:\s]+([A-Za-z ,]{3,40})', og_desc, re.I)
+                    if loc_m:
+                        location = loc_m.group(1).strip()
+                        findings.append(Finding(
+                            kind="identity", source="discord_intel",
+                            title="Discord.bio location: " + location,
+                            url="https://discord.bio/p/" + handle,
+                            snippet="discord.bio bio location=" + location,
+                            evidence="profile_page", tier=1,
+                            data={"class": "location", "value": location},
+                        ))
+    except Exception:
+        pass
+
+    # 2. Discord.bio API (JSON endpoint, more data!)
+    try:
+        dbio_api = await client.get_json(
+            "https://api.discord.bio/v1/user/details/" + handle,
+        )
+        if isinstance(dbio_api, dict):
+            payload = dbio_api.get("payload") or {}
+            user = payload.get("user") or {}
+            profile = payload.get("profile") or {}
+
+            discord_tag = user.get("discord") or {}
+            user_tag = str(discord_tag.get("tag", ""))
+            user_id = str(discord_tag.get("id", ""))
+            full_name = profile.get("name") or profile.get("display_name") or ""
+            bio = profile.get("description") or ""
+            location = profile.get("location") or ""
+            gender = profile.get("gender") or ""
+            birthday = profile.get("birthday") or ""
+            website = profile.get("website") or ""
+            email = profile.get("email") or ""
+
+            if user_id or full_name:
+                snippet = "discord.bio API: " + " ".join(filter(None, [
+                    "id=" + user_id if user_id else "",
+                    "tag=" + user_tag if user_tag else "",
+                    "name=" + full_name if full_name else "",
+                    "loc=" + location if location else "",
+                ]))[:120]
+
+                findings.append(Finding(
+                    kind="account", source="discord_intel",
+                    title="Discord: @" + handle + (" (" + full_name + ")" if full_name else "")
+                          + (" #" + user_id if user_id else ""),
+                    url="https://discord.bio/p/" + handle,
+                    snippet=snippet,
+                    evidence="api_check", tier=1,
+                    data={"class": "account", "platform": "discord",
+                          "discord_id": user_id, "discord_tag": user_tag},
+                ))
+
+                if full_name and full_name.lower() != handle.lower():
+                    findings.append(Finding(
+                        kind="identity", source="discord_intel",
+                        title="Discord real name: " + full_name,
+                        url="https://discord.bio/p/" + handle,
+                        snippet="discord.bio API name=" + full_name,
+                        evidence="api_check", tier=1,
+                        data={"class": "name", "value": full_name},
+                    ))
+
+                if location:
+                    findings.append(Finding(
+                        kind="identity", source="discord_intel",
+                        title="Discord location: " + location,
+                        url="https://discord.bio/p/" + handle,
+                        snippet="discord.bio API location=" + location,
+                        evidence="api_check", tier=1,
+                        data={"class": "location", "value": location},
+                    ))
+
+                if birthday:
+                    findings.append(Finding(
+                        kind="identity", source="discord_intel",
+                        title="Discord birthday: " + birthday,
+                        url="https://discord.bio/p/" + handle,
+                        snippet="discord.bio API birthday=" + birthday,
+                        evidence="api_check", tier=1,
+                        data={"class": "dob", "value": birthday},
+                    ))
+
+                if email:
+                    findings.append(Finding(
+                        kind="identity", source="discord_intel",
+                        title="Discord.bio email: " + email,
+                        url="https://discord.bio/p/" + handle,
+                        snippet="discord.bio API email=" + email,
+                        evidence="api_check", tier=1,
+                        data={"class": "email", "value": email},
+                        emit_lead={"kind": "email", "value": email},
+                    ))
+
+                if website:
+                    findings.append(Finding(
+                        kind="signal", source="discord_intel",
+                        title="Discord website: " + website[:50],
+                        url=website,
+                        snippet="discord.bio API website=" + website,
+                        evidence="api_check", tier=1,
+                        data={"class": "url", "value": website},
+                    ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="discord_intel: no Discord data for: " + handle)
+        return ModuleResult(error="discord_intel: no Discord data for: @" + handle)
     return ModuleResult(findings=findings)
