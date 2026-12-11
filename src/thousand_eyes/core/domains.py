@@ -38,6 +38,7 @@ ARM_DOMAIN = {
     "github_orgs": "work", "github_repos_stats": "work",
     "wayback": "personal",
     "github_social_graph": "work", "reddit_activity": "social",
+    "truecaller": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",

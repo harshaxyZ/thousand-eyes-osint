@@ -48,6 +48,7 @@ def _load():
     from .modules.maigret_sweep import maigret_sweep
     from .modules.wayback_arm import wayback_profile
     from .modules.social_graph import github_social_graph, reddit_activity
+    from .modules.phone_osint import truecaller_lookup
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -87,6 +88,7 @@ def _load():
         ModuleSpec("sherlock", ("handle",), sherlock_sweep.sweep, "account", weight=5),
         ModuleSpec("maigret", ("handle",), maigret_sweep, "account", weight=5),
         ModuleSpec("phone_meta", ("phone",), phone_meta, "identity"),
+        ModuleSpec("truecaller", ("phone",), truecaller_lookup, "identity", weight=3),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
