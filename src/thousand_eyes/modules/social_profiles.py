@@ -304,16 +304,16 @@ async def twitter(client: Client, handle: str) -> ModuleResult:
     display_name = _clean(name_m.group(1)) if name_m else _clean(title.split(" (@")[0].split(" / ")[0])
 
     if display_name and display_name.lower() not in ("twitter", "x", ""):
-        out.append(_identity("twitter", x_url, "name", display_name,
+        out.append(_identity("twitter", final_url, "name", display_name,
                               'og:title="' + title[:100] + '"'))
 
     if desc and len(desc) > 5:
         # Look for location in bio (nitter shows it)
         loc_m = re.search(r'(?:class="[^"]*location[^"]*"|ðŸ“|ðŸŒ|ðŸŒŽ|ðŸŒ)\s*([^<\n]{3,60})', body)
         if loc_m:
-            out.append(_identity("twitter", x_url, "geo", _clean(loc_m.group(1)),
+            out.append(_identity("twitter", final_url, "geo", _clean(loc_m.group(1)),
                                   "location field on Twitter profile"))
-        out.append(_identity("twitter", x_url, "bio", _clean(desc),
+        out.append(_identity("twitter", final_url, "bio", _clean(desc),
                               "Twitter bio from meta description"))
 
     if img:
@@ -321,7 +321,7 @@ async def twitter(client: Client, handle: str) -> ModuleResult:
                            url=img, snippet="profile image for @" + h, tier=3,
                            data={"class": "image", "value": img}))
 
-    acct = _account("X (Twitter)", h, x_url, "twitter")
+    acct = _account("X (Twitter)", h, final_url, "twitter")
     out.insert(0, acct)
     return ModuleResult(findings=out)
 
@@ -562,6 +562,26 @@ async def reddit_profile(client: Client, handle: str) -> ModuleResult:
         for em in EMAIL_RE.findall(bio):
             out.append(_identity("reddit", profile_url, "email_mention", em[:60],
                                   "email stated in Reddit bio"))
+        if len(bio) > 15:
+            try:
+                from ..llm import analyse_bio
+                extracted = analyse_bio(bio, "Reddit")
+                for field, value in extracted.items():
+                    if field == "tech_stack" and isinstance(value, list):
+                        for tech in value[:3]:
+                            if tech:
+                                out.append(_identity("reddit", profile_url, "tech_stack", str(tech),
+                                                     "LLM bio extract: tech=" + str(tech)))
+                    elif value and isinstance(value, str) and len(value) > 2:
+                        field_map = {"location": "geo", "occupation": "occupation",
+                                     "employer": "employer", "education": "education",
+                                     "url": "webmention"}
+                        mapped = field_map.get(field, "")
+                        if mapped:
+                            out.append(_identity("reddit", profile_url, mapped, value,
+                                                 "LLM bio extract: " + field + "=" + value[:60]))
+            except Exception:
+                pass
 
     # Location from banner/description
     loc_m = re.search(r"(?:ðŸ“|ðŸŒ|ðŸŒŽ|ðŸŒ|location:)\s*([^\n\r]{3,50})", bio, re.I)

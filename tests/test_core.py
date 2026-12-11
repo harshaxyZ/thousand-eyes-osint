@@ -106,7 +106,7 @@ async def test_every_module_returns_the_contract_shape(monkeypatch):
             # social_dorks asks a search engine five questions, one per blocked platform,
             # and is bounded internally at 18s; it needs the longer bound for its contract
             # to be checked at all.
-            bound = 60.0 if spec.name in ("gdelt", "crtsh", "social_dorks") else 8.0
+            bound = 90.0 if spec.name == "social_dorks" else (60.0 if spec.name in ("gdelt", "crtsh") else 8.0)
             try:
                 res = await asyncio.wait_for(spec.fn(c, "nobody"), timeout=bound)
             except asyncio.TimeoutError:
