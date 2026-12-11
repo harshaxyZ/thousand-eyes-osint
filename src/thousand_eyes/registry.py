@@ -80,6 +80,8 @@ def _load():
         npm_registry_email, pypi_registry_email,
         naukri_check, linkedin_public, xing_profile,
         wellfound_startup, internshala_check,
+        apple_music_check, spotify_user_check, twitch_api_check,
+        tumblr_user, flickr_api, vimeo_user_check,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -258,6 +260,12 @@ def _load():
         ModuleSpec("xing", ("email", "handle"), xing_profile, "account"),
         ModuleSpec("wellfound_v2", ("email", "handle"), wellfound_startup, "account"),
         ModuleSpec("internshala", ("email", "handle"), internshala_check, "account"),
+        ModuleSpec("apple_music", ("email", "handle"), apple_music_check, "account"),
+        ModuleSpec("spotify_user", ("email", "handle"), spotify_user_check, "account"),
+        ModuleSpec("twitch_v2", ("email", "handle"), twitch_api_check, "account"),
+        ModuleSpec("tumblr", ("email", "handle"), tumblr_user, "account"),
+        ModuleSpec("flickr_v2", ("email", "handle"), flickr_api, "account"),
+        ModuleSpec("vimeo_v2", ("email", "handle"), vimeo_user_check, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

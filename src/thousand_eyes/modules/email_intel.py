@@ -5503,3 +5503,166 @@ async def internshala_check(client: Client, seed: str) -> ModuleResult:
     out = [_acc("internshala", "internshala.com/recruiter_profile/" + handle, url,
                 "og:title=" + title[:60], handle)]
     return ModuleResult(findings=out)
+
+
+async def apple_music_check(client: Client, seed: str) -> ModuleResult:
+    """Apple Music Connect: check artist profile."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://music.apple.com/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="apple_music: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "apple music" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("apple_music", "music.apple.com/profile/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def spotify_user_check(client: Client, seed: str) -> ModuleResult:
+    """Spotify: check user profile via open.spotify.com/user/<id>."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://open.spotify.com/user/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="spotify_user: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "spotify" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*spotify\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("spotify_user", "open.spotify.com/user/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Spotify", "name", display, url, "spotify display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def twitch_api_check(client: Client, seed: str) -> ModuleResult:
+    """Twitch: check channel via public page and og:title."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.twitch.tv/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="twitch_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or title.lower() == "twitch":
+        return ModuleResult()
+    # Twitch og:title includes stream title, so filter
+    display = re.sub(r'\s*[-–|]\s*twitch\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("twitch_v2", "twitch.tv/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Twitch", "name", display, url, "twitch display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def tumblr_user(client: Client, seed: str) -> ModuleResult:
+    """Tumblr: check user blog (popular for creative content)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".tumblr.com/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="tumblr: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "this blog is not available" in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("tumblr", handle + ".tumblr.com", url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def flickr_api(client: Client, seed: str) -> ModuleResult:
+    """Flickr: check user via public page (photo sharing)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.flickr.com/people/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="flickr_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "flickr" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*flickr\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("flickr_v2", "flickr.com/people/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Flickr", "name", display, url, "flickr display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def vimeo_user_check(client: Client, seed: str) -> ModuleResult:
+    """Vimeo: check user profile (video platform popular with creatives)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://vimeo.com/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="vimeo_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "vimeo" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*vimeo\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("vimeo_v2", "vimeo.com/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Vimeo", "name", display, url, "vimeo display: " + display))
+    return ModuleResult(findings=out)

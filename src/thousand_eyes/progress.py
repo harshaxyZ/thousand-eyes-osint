@@ -223,7 +223,7 @@ def render(stats: Stats, last: str = ""):
     if op:
         t.add_row(Text.from_markup("  [dim italic]▶ " + op[:160] + "[/]"))
 
-    return Panel(t, title="[bold magenta]THOUSAND EYES[/]  [dim]v19 · 233 modules · 12400+ platforms[/]",
+    return Panel(t, title="[bold magenta]THOUSAND EYES[/]  [dim]v19 · 239 modules · 12400+ platforms[/]",
                  border_style="bright_magenta", padding=(0, 1))
 
 
