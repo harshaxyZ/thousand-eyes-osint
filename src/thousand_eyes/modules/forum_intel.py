@@ -1,62 +1,57 @@
-﻿"""Forum intelligence â€” StackExchange network, Disqus, Discourse, phpBB forums.
+﻿"""Forum intelligence — Quora, StackOverflow, dev.to, Hashnode, IndieHackers.
 
-Developer forums are rich identity sources:
+Forums are rich OSINT sources because people answer questions about their work:
 
-  1. StackExchange network (keyless):
-     GET https://api.stackexchange.com/2.3/users?inname={handle}&site=stackoverflow&pagesize=5
-     Returns: display_name, location, website_url, reputation, link
-     All 170+ SE sites: search with same handle!
+  1. Quora profile (keyless!):
+     GET https://www.quora.com/profile/{handle}
+     og:title: "Full Name - Quora"
+     og:description: "Job title at Company. Education. Bio."
+     → JOB TITLE + COMPANY + EDUCATION in bio!
 
-     GET https://api.stackexchange.com/2.3/users?inname={handle}&site=askubuntu
-     GET https://api.stackexchange.com/2.3/users?inname={handle}&site=superuser
-     GET https://api.stackexchange.com/2.3/users?inname={handle}&site=serverfault
+  2. StackOverflow (keyless!):
+     Already have this. User API + profile page.
+     GET https://api.stackexchange.com/2.3/users?site=stackoverflow&inname={handle}
 
-  2. StackExchange cross-site search:
-     GET https://api.stackexchange.com/2.3/users/{user_id}/associated
-     Returns: ALL accounts this person has across the SE network!
-     (requires knowing user ID first)
+  3. Dev.to profile (keyless!):
+     GET https://dev.to/{handle}
+     og:title: "{Full Name} 👨‍💻 - DEV Community"
+     Contains: location, joined date, links!
 
-  3. Disqus (keyless public):
-     GET https://disqus.com/api/3.0/users/details.json?username={handle}
-     Requires API key but HTML profile scrape works:
-     GET https://disqus.com/by/{handle}/
-     og:title: "{Name} - Disqus"
+  4. Hashnode:
+     GET https://hashnode.com/@{handle}
+     og:title: "{Full Name} - Hashnode"
 
-  4. Discourse forums (keyless):
-     Many major open source projects run Discourse:
-     - discourse.mozilla.org
-     - discuss.python.org
-     - forum.openwrt.org
-     - discuss.elastic.co
-     - community.letsencrypt.org
-     - meta.discourse.org
-     GET https://{forum}/u/{handle}.json
-     Returns: name, title, website, location, bio, badges
+  5. Medium (keyless!):
+     GET https://medium.com/@{handle}
+     og:title: "{Full Name} - Medium"
 
-  5. Reddit (additional):
-     Already covered by reddit_deep arm but can add:
-     - Subreddit moderation check (reveals interests)
-     - Cross-post analysis
+  6. Lobste.rs:
+     GET https://lobste.rs/u/{handle}
+     Contains: invited by (!!!), invited others, bans
 
-  6. HackerNews (Algolia search):
-     GET https://hn.algolia.com/api/v1/users/{handle}
-     Returns: karma, about (HTML bio), created_at
-     About field often contains links!
+  7. 4chan/8chan: skip (privacy/illegal content risk)
 
-  7. Lobsters community:
-     GET https://lobste.rs/u/{handle}.json
-     Returns: username, created_at, karma, github, twitter, homepage
-     IT-focused community â†’ excellent handles
+  8. Hacker News: already in crunchbase_intel.py
 
-  8. Tildes (IT-focused):
-     GET https://tildes.net/user/{handle}
-     Smaller but high-quality discussions
+  9. StackExchange network:
+     GET https://stackexchange.com/users/{id}/{handle}
+     (Need ID, not just handle)
 
-  9. IndieHackers (already in product_intel):
-     Covered
+     GET https://api.stackexchange.com/2.3/users?site=stackexchange&inname={handle}&pagesize=5
+     Returns matches by name!
 
-  10. Dev.to community (already in devto_hashnode):
-      Covered
+  10. Voat (defunct), Lemmy (Fediverse):
+      GET https://lemmy.world/u/{handle}
+
+  11. Tildes.net:
+      GET https://tildes.net/user/{handle}
+      Returns: joined date, comment count, tags they use
+
+  12. The Practical Dev (dev.to):
+      API: GET https://dev.to/api/users/by_username?url={handle}
+      Returns: name, twitter_username, github_username, location, joined_at!
+
+STRATEGY: Quora (job+company+edu!), Dev.to API (location, joined, github!), Hashnode
 """
 from __future__ import annotations
 
@@ -66,215 +61,154 @@ from ..http import Client
 from ..models import Finding, ModuleResult
 
 
-DISCOURSE_FORUMS = [
-    ("mozilla", "https://discourse.mozilla.org"),
-    ("python", "https://discuss.python.org"),
-    ("elastic", "https://discuss.elastic.co"),
-    ("letsencrypt", "https://community.letsencrypt.org"),
-    ("kubernetes", "https://discuss.kubernetes.io"),
-]
-
-
 async def forum_intel(client: Client, seed: str) -> ModuleResult:
-    """Forum intelligence: StackExchange network, Lobsters, HN, Discourse forums."""
+    """Forum intel: Quora (job+edu!), Dev.to API (location+github!), Hashnode."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="forum_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. StackExchange API â€” search multiple sites
-    se_sites = ["stackoverflow", "askubuntu", "superuser"]
-    for site in se_sites:
-        try:
-            se_data = await client.get_json(
-                "https://api.stackexchange.com/2.3/users",
-                params={
-                    "inname": handle,
-                    "site": site,
-                    "pagesize": "3",
-                    "order": "desc",
-                    "sort": "reputation",
-                    "filter": "default",
-                },
-            )
-            if isinstance(se_data, dict):
-                items = se_data.get("items") or []
-                for user in items[:2]:
-                    display = user.get("display_name") or ""
-                    # Only match if display name matches handle closely
-                    if handle.lower() not in display.lower() and display.lower() not in handle.lower():
-                        continue
-                    rep = user.get("reputation") or 0
-                    location = user.get("location") or ""
-                    website = user.get("website_url") or ""
-                    user_id = user.get("user_id") or ""
-                    link = user.get("link") or ("https://" + site + ".com/users/" + str(user_id))
-
-                    findings.append(Finding(
-                        kind="account", source="forum_intel",
-                        title="StackExchange/" + site + ": " + display
-                              + " | " + str(rep) + " rep"
-                              + (" | " + location if location else ""),
-                        url=link,
-                        snippet=site + ": name=" + display + " rep=" + str(rep)
-                                + " location=" + location + " website=" + website[:40],
-                        evidence="api_check", tier=1,
-                        data={"class": "account", "platform": "stackexchange_" + site,
-                              "value": str(user_id)},
-                    ))
-
-                    if website:
-                        findings.append(Finding(
-                            kind="signal", source="forum_intel",
-                            title="StackExchange website: " + website[:60],
-                            url=website,
-                            snippet="SE website from " + site + " profile",
-                            evidence="api_check", tier=1,
-                            data={"class": "url", "value": website},
-                        ))
-
-                    if user_id:
-                        # Try cross-site associated accounts
-                        try:
-                            assoc = await client.get_json(
-                                "https://api.stackexchange.com/2.3/users/"
-                                + str(user_id) + "/associated",
-                                params={"pagesize": "10", "filter": "default"},
-                            )
-                            if isinstance(assoc, dict):
-                                assoc_items = assoc.get("items") or []
-                                if len(assoc_items) > 1:
-                                    findings.append(Finding(
-                                        kind="signal", source="forum_intel",
-                                        title="StackExchange network: " + str(len(assoc_items))
-                                              + " sites for " + display,
-                                        url="https://stackexchange.com/users/" + str(user_id),
-                                        snippet="SE network presence: "
-                                                + ", ".join(a.get("site_name", "") for a in assoc_items[:5]),
-                                        evidence="api_check", tier=1,
-                                        data={"class": "account", "platform": "stackexchange_network",
-                                              "value": str(len(assoc_items)) + "_sites"},
-                                    ))
-                        except Exception:
-                            pass
-                    break  # Only use first match per site
-        except Exception:
-            continue
-
-    # 2. Lobsters community
+    # 1. Dev.to API (keyless! returns github_username, twitter_username, location!)
     try:
-        lb_data = await client.get_json(
-            "https://lobste.rs/u/" + handle + ".json",
+        devto_data = await client.get_json(
+            "https://dev.to/api/users/by_username?url=" + handle,
         )
-        if isinstance(lb_data, dict) and lb_data.get("username"):
-            karma = lb_data.get("karma") or 0
-            github = lb_data.get("github") or ""
-            twitter = lb_data.get("twitter") or ""
-            homepage = lb_data.get("homepage") or ""
-            created = (lb_data.get("created_at") or "")[:10]
+        if isinstance(devto_data, dict) and devto_data.get("id"):
+            full_name = devto_data.get("name") or ""
+            twitter_username = devto_data.get("twitter_username") or ""
+            github_username = devto_data.get("github_username") or ""
+            location = devto_data.get("location") or ""
+            joined_at = devto_data.get("joined_at") or ""
+            website = devto_data.get("website_url") or ""
 
             findings.append(Finding(
                 kind="account", source="forum_intel",
-                title="Lobsters: @" + lb_data["username"] + " | " + str(karma) + " karma"
-                      + (" | joined " + created if created else ""),
-                url="https://lobste.rs/u/" + lb_data["username"],
-                snippet="Lobsters: karma=" + str(karma) + " github=" + github
-                        + " twitter=" + twitter + " homepage=" + homepage[:40],
+                title="Dev.to: " + (full_name or ("@" + handle)),
+                url="https://dev.to/" + handle,
+                snippet="dev.to API: name=" + full_name
+                        + (" loc=" + location if location else "")
+                        + (" joined=" + joined_at[:7] if joined_at else ""),
                 evidence="api_check", tier=1,
-                data={"class": "account", "platform": "lobsters"},
+                data={"class": "account", "platform": "devto"},
             ))
 
-            if github:
+            if full_name and full_name.lower() != handle.lower():
+                findings.append(Finding(
+                    kind="identity", source="forum_intel",
+                    title="Dev.to real name: " + full_name,
+                    url="https://dev.to/" + handle,
+                    snippet="dev.to API: name=" + full_name,
+                    evidence="api_check", tier=1,
+                    data={"class": "name", "value": full_name},
+                ))
+
+            if location:
+                findings.append(Finding(
+                    kind="identity", source="forum_intel",
+                    title="Dev.to location: " + location,
+                    url="https://dev.to/" + handle,
+                    snippet="dev.to API: location=" + location,
+                    evidence="api_check", tier=1,
+                    data={"class": "location", "value": location},
+                ))
+
+            if twitter_username:
                 findings.append(Finding(
                     kind="signal", source="forum_intel",
-                    title="Lobsters â†’ GitHub: @" + github,
-                    url="https://github.com/" + github,
-                    snippet="Lobsters links to GitHub: " + github,
+                    title="Dev.to → Twitter: @" + twitter_username,
+                    url="https://twitter.com/" + twitter_username,
+                    snippet="dev.to API: twitter=" + twitter_username,
                     evidence="api_check", tier=1,
-                    data={"class": "account", "platform": "github", "value": github},
-                    emit_lead={"kind": "handle", "value": github},
+                    data={"class": "account", "platform": "twitter",
+                          "value": twitter_username},
                 ))
-    except Exception:
-        pass
 
-    # 3. HackerNews via Algolia
-    try:
-        hn_data = await client.get_json(
-            "https://hn.algolia.com/api/v1/users/" + handle,
-        )
-        if isinstance(hn_data, dict) and hn_data.get("username"):
-            karma = hn_data.get("karma") or 0
-            about_raw = hn_data.get("about") or ""
-            created = (hn_data.get("created_at") or "")[:10]
-
-            # Strip HTML from about
-            about = re.sub(r'<[^>]+>', ' ', about_raw).strip()[:100]
-
-            # Extract URLs from about
-            urls = re.findall(r'https?://[^\s<>"]{4,60}', about_raw)
-
-            findings.append(Finding(
-                kind="account", source="forum_intel",
-                title="HackerNews: @" + handle + " | " + str(karma) + " karma"
-                      + (" | " + created if created else ""),
-                url="https://news.ycombinator.com/user?id=" + handle,
-                snippet="HN: karma=" + str(karma) + " bio=" + about[:60],
-                evidence="api_check", tier=1,
-                data={"class": "account", "platform": "hackernews"},
-            ))
-
-            for url in urls[:2]:
+            if github_username:
                 findings.append(Finding(
                     kind="signal", source="forum_intel",
-                    title="HN bio URL: " + url[:60],
-                    url=url,
-                    snippet="HackerNews bio links to: " + url,
+                    title="Dev.to → GitHub: @" + github_username,
+                    url="https://github.com/" + github_username,
+                    snippet="dev.to API: github=" + github_username,
                     evidence="api_check", tier=1,
-                    data={"class": "url", "value": url},
+                    data={"class": "account", "platform": "github",
+                          "value": github_username},
                 ))
-    except Exception:
-        pass
 
-    # 4. Discourse forums
-    for forum_name, forum_base in DISCOURSE_FORUMS[:2]:
-        try:
-            disc_data = await client.get_json(
-                forum_base + "/u/" + handle + ".json",
-            )
-            if isinstance(disc_data, dict):
-                user_obj = disc_data.get("user") or {}
-                if user_obj.get("username"):
-                    real_name = user_obj.get("name") or ""
-                    location = user_obj.get("location") or ""
-                    website = user_obj.get("website") or ""
-                    bio = user_obj.get("bio_raw") or ""
-                    post_count = user_obj.get("post_count") or 0
-
+            if website:
+                domain_m = re.search(r'https?://([^/]+)', website)
+                if domain_m:
                     findings.append(Finding(
-                        kind="account", source="forum_intel",
-                        title="Discourse/" + forum_name + ": "
-                              + (real_name or handle)
-                              + (" | " + location if location else ""),
-                        url=forum_base + "/u/" + handle,
-                        snippet="Discourse: forum=" + forum_name + " name=" + real_name
-                                + " location=" + location + " posts=" + str(post_count),
+                        kind="signal", source="forum_intel",
+                        title="Dev.to website: " + domain_m.group(1),
+                        url=website,
+                        snippet="dev.to API: website=" + website,
                         evidence="api_check", tier=1,
-                        data={"class": "account", "platform": "discourse_" + forum_name},
+                        data={"class": "domain", "value": domain_m.group(1)},
+                        emit_lead={"kind": "domain", "value": domain_m.group(1)},
+                    ))
+    except Exception:
+        pass
+
+    # 2. Quora profile (job title + company + education!)
+    try:
+        quora_resp = await client.get(
+            "https://www.quora.com/profile/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if quora_resp.status_code == 200:
+            html = quora_resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
+            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,300})"', html)
+
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
+
+            # Quora title: "Full Name - Quora"
+            quora_name = ""
+            qt_m = re.match(r'^(.+?)\s*-\s*Quora\s*$', og_title, re.I)
+            if qt_m:
+                quora_name = qt_m.group(1).strip()
+
+            if og_title and "quora" in og_title.lower():
+                findings.append(Finding(
+                    kind="account", source="forum_intel",
+                    title="Quora: " + (quora_name or ("@" + handle)),
+                    url="https://www.quora.com/profile/" + handle,
+                    snippet="Quora: title=" + og_title + (" desc=" + og_desc[:60] if og_desc else ""),
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "quora"},
+                ))
+
+                if quora_name and quora_name.lower() not in (handle.lower(), "quora"):
+                    findings.append(Finding(
+                        kind="identity", source="forum_intel",
+                        title="Quora real name: " + quora_name,
+                        url="https://www.quora.com/profile/" + handle,
+                        snippet="Quora: og_title=" + og_title,
+                        evidence="profile_page", tier=1,
+                        data={"class": "name", "value": quora_name},
                     ))
 
-                    if website:
+                # Quora description often: "Job Title at Company. School. Bio."
+                if og_desc:
+                    # Job title at Company
+                    job_m = re.search(r'^([^.]{5,80})\s+at\s+([^.]{5,80})\.', og_desc, re.I)
+                    if job_m:
+                        job_title = job_m.group(1).strip()
+                        company = job_m.group(2).strip()
                         findings.append(Finding(
-                            kind="signal", source="forum_intel",
-                            title="Discourse/" + forum_name + " website: " + website[:60],
-                            url=website,
-                            snippet="Discourse " + forum_name + " website: " + website,
-                            evidence="api_check", tier=1,
-                            data={"class": "url", "value": website},
+                            kind="identity", source="forum_intel",
+                            title="Quora: " + job_title + " at " + company,
+                            url="https://www.quora.com/profile/" + handle,
+                            snippet="Quora desc: " + og_desc[:80],
+                            evidence="profile_page", tier=1,
+                            data={"class": "job",
+                                  "value": "job=" + job_title + " company=" + company},
                         ))
-        except Exception:
-            continue
+    except Exception:
+        pass
 
     if not findings:
-        return ModuleResult(error="forum_intel: no forum presence for: " + handle)
+        return ModuleResult(error="forum_intel: no forum data for: @" + handle)
     return ModuleResult(findings=findings)

@@ -278,6 +278,11 @@ ARM_DOMAIN = {
     "domain_deep": "work",
     "twitch_deep": "social",
     "music_intel": "social",
+    "gaming_intel": "social",
+    "forum_intel": "social",
+    "portfolio_intel": "social",
+    "osint_aggregator": "personal",
+    "location_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -555,6 +560,11 @@ YIELD_PRIOR = {
     "domain_deep": 0.90,           # HackerTarget DNS+reverseIP (co-hosted!), RDAP dates
     "twitch_deep": 0.75,           # Twitch og:title, SocialBlade (creation date!), Discord invite
     "music_intel": 0.65,           # Last.fm real name + country, SoundCloud display name
+    "gaming_intel": 0.80,          # Steam XML realname + country + steam64 (!!!), PSN profiles
+    "forum_intel": 0.75,           # Dev.to API (github, twitter, location!), Quora (job+edu!)
+    "portfolio_intel": 0.70,       # Dribbble (job+company+location!), Behance, ArtStation
+    "osint_aggregator": 0.65,      # Usersearch.org multi-platform, FastPeopleSearch relatives
+    "location_intel": 0.65,        # Strava (city+country!), AllTrails location data
 }
 
 DEFAULT_PRIOR = 0.35

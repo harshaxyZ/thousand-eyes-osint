@@ -284,6 +284,11 @@ def _load():
     from .modules.domain_deep import domain_deep
     from .modules.twitch_deep import twitch_deep
     from .modules.music_intel import music_intel
+    from .modules.gaming_intel import gaming_intel
+    from .modules.forum_intel import forum_intel
+    from .modules.portfolio_intel import portfolio_intel
+    from .modules.osint_aggregator import osint_aggregator
+    from .modules.location_intel import location_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -556,6 +561,11 @@ def _load():
         ModuleSpec("domain_deep", ("domain",), domain_deep, "signal", weight=2),
         ModuleSpec("twitch_deep", ("handle",), twitch_deep, "account", weight=2),
         ModuleSpec("music_intel", ("handle",), music_intel, "account", weight=2),
+        ModuleSpec("gaming_intel", ("handle",), gaming_intel, "account", weight=2),
+        ModuleSpec("forum_intel", ("handle",), forum_intel, "account", weight=2),
+        ModuleSpec("portfolio_intel", ("handle",), portfolio_intel, "account", weight=2),
+        ModuleSpec("osint_aggregator", ("handle",), osint_aggregator, "identity", weight=2),
+        ModuleSpec("location_intel", ("handle",), location_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
