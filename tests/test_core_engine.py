@@ -676,3 +676,22 @@ def test_the_interface_hook_survives_the_engines_progress_calls():
     got = asyncio.run(_call_with_progress(fn, "a@b.com", lambda: seen.append(1), 120.0))
     assert got == ("ok", "a@b.com", 120.0)
     assert seen == [1]
+
+
+def test_the_scheduler_reports_each_job_finishing():
+    """The interface counts jobs done from these events; without a finish event it sat at
+    0% for the whole run, because only the classic engine ever reported completions."""
+    events = []
+
+    async def work():
+        return 2
+
+    async def main():
+        s = Scheduler(Budget(seconds=5.0), max_workers=1, floor=0.2,
+                      on_progress=lambda arm, state, node: events.append((arm, state)))
+        s.add(Job("n", "arm", work))
+        await s.run()
+
+    asyncio.run(main())
+    assert ("arm", "start") in events
+    assert ("arm", "done") in events

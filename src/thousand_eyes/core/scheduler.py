@@ -173,6 +173,7 @@ class Scheduler:
             out = await asyncio.wait_for(job.run(), timeout=seconds)
             hits = int(out or 0)
             self._record(job, time.time() - t0, hits)
+            self.on_progress(job.arm, "done", job.node)
             return hits
         except asyncio.TimeoutError:
             # Stopped at its slice. Not a gap and not a miss: the arm never answered, so

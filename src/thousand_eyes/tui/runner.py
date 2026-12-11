@@ -314,8 +314,23 @@ async def run_pipeline(seed: str, progress: Progress, budget: float = 120.0,
     if fn is None:
         raise NotWired("neither core.run.investigate nor pipeline.run_email is available")
 
-    def on_tick():
-        progress.current = progress.current or "working"
+    def on_tick(*event):
+        """Translate the engine's progress event into what the view draws.
+
+        The engine reports (arm, state, node) as each job starts and finishes. The view
+        wants a name and a count, so this is the one place the two vocabularies meet - and
+        without it the interface sat on "working" at 0% for the whole run, because the old
+        path read the classic engine's own counters and the new one has none.
+        """
+        arm = str(event[0]) if event else ""
+        state = str(event[1]) if len(event) > 1 else ""
+        if arm:
+            progress.current = arm
+        if state == "start":
+            progress.observe(arm, "running")
+        elif arm:
+            progress.observe(arm, "ok")
+            progress.advance()
 
     if inspect.iscoroutinefunction(fn):
         dossier = _call_with_progress(fn, seed, on_tick, budget)
