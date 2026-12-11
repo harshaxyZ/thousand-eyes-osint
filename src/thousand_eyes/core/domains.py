@@ -107,6 +107,9 @@ ARM_DOMAIN = {
     "google_scholar": "work",
     "snapchat_profile": "social",
     "reddit_advanced": "social",
+    "discord_lookup": "social",
+    "telegram_advanced": "social",
+    "domain_advanced": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -211,6 +214,9 @@ YIELD_PRIOR = {
     "google_scholar": 0.75,        # Google Scholar: affiliation, interests, citations, homepage
     "snapchat_profile": 0.60,      # Snapchat: display name, profile existence
     "reddit_advanced": 0.75,       # Reddit: comment history, location/employer self-disclosures
+    "discord_lookup": 0.65,        # Discord: vanity invite, server name, Disboard lookup
+    "telegram_advanced": 0.70,     # Telegram: enhanced channel stats, TGStat, bot detection
+    "domain_advanced": 0.80,       # Domain: BuiltWith tech, Wayback first seen, email harvest
 }
 
 DEFAULT_PRIOR = 0.35

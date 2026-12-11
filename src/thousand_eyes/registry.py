@@ -118,6 +118,9 @@ def _load():
     from .modules.google_scholar import google_scholar
     from .modules.snapchat_profile import snapchat_profile
     from .modules.reddit_advanced import reddit_advanced
+    from .modules.discord_lookup import discord_lookup
+    from .modules.telegram_advanced import telegram_advanced
+    from .modules.domain_advanced import domain_advanced
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -226,6 +229,9 @@ def _load():
         ModuleSpec("google_scholar", ("handle", "name"), google_scholar, "identity", weight=2),
         ModuleSpec("snapchat_profile", ("handle",), snapchat_profile, "account", weight=2),
         ModuleSpec("reddit_advanced", ("handle",), reddit_advanced, "signal", weight=2),
+        ModuleSpec("discord_lookup", ("handle",), discord_lookup, "account", weight=2),
+        ModuleSpec("telegram_advanced", ("handle",), telegram_advanced, "signal", weight=2),
+        ModuleSpec("domain_advanced", ("domain",), domain_advanced, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
