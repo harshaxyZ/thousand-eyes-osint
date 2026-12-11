@@ -51,7 +51,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "medium_profile", "twitch_profile", "pinterest_profile",
                "social_analyzer", "maigret",
                "linkedin_deep", "reddit_deep", "spotify_deep",
-               "github_orgs", "github_repos_stats"]
+               "github_orgs", "github_repos_stats",
+               "wayback", "github_social_graph", "reddit_activity"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave"]

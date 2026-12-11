@@ -36,6 +36,8 @@ ARM_DOMAIN = {
     "maigret": "social",
     "linkedin_deep": "work", "reddit_deep": "social", "spotify_deep": "social",
     "github_orgs": "work", "github_repos_stats": "work",
+    "wayback": "personal",
+    "github_social_graph": "work", "reddit_activity": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -71,6 +73,7 @@ YIELD_PRIOR = {
     "maigret": 0.45,         # 1500-site sweep; tag-prioritised, body-named
     "linkedin_deep": 0.60, "reddit_deep": 0.55, "spotify_deep": 0.30,
     "github_orgs": 0.70, "github_repos_stats": 0.65,
+    "wayback": 0.55, "github_social_graph": 0.60, "reddit_activity": 0.65,
 }
 
 DEFAULT_PRIOR = 0.35

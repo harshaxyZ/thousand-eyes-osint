@@ -46,6 +46,8 @@ def _load():
         github_orgs, github_repos_stats,
     )
     from .modules.maigret_sweep import maigret_sweep
+    from .modules.wayback_arm import wayback_profile
+    from .modules.social_graph import github_social_graph, reddit_activity
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -55,6 +57,9 @@ def _load():
         ModuleSpec("spotify_deep", ("handle",), spotify_public, "account", weight=5),
         ModuleSpec("github_orgs", ("handle",), github_orgs, "signal", weight=2),
         ModuleSpec("github_repos_stats", ("handle",), github_repos_stats, "signal", weight=2),
+        ModuleSpec("wayback", ("handle",), wayback_profile, "exposure", weight=5),
+        ModuleSpec("github_social_graph", ("handle",), github_social_graph, "signal", weight=2),
+        ModuleSpec("reddit_activity", ("handle",), reddit_activity, "signal", weight=5),
         ModuleSpec("emailrep", ("email",), emailrep, "identity", weight=2),
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
         ModuleSpec("github_commits", ("email",), github_commits, "account", weight=2),
