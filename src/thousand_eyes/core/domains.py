@@ -320,6 +320,11 @@ ARM_DOMAIN = {
     "devops_intel": "work",
     "influencer_intel": "social",
     "fediverse_intel": "social",
+    "handle_variation_intel": "social",
+    "email_account_intel": "personal",
+    "gaming_intel": "social",
+    "forum_intel": "social",
+    "domain_deep_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -639,6 +644,11 @@ YIELD_PRIOR = {
     "devops_intel": 0.85,          # Docker Hub (name + location + company!), Crates.io (name!), Hex.pm (email!)
     "influencer_intel": 0.65,      # Ninjalitics Instagram analytics (keyless!), Collabstr (real name!)
     "fediverse_intel": 0.75,       # Mastodon API (display name + bio + verified links + email!), Pixelfed
+    "handle_variation_intel": 0.70, # Duolingo API (display name!), Letterboxd, Goodreads, Wattpad
+    "email_account_intel": 0.80,   # Keybase social proofs (!!), Gravatar JSON (social links + location!)
+    "gaming_intel": 0.75,          # Steam XML (realname + location!), Roblox API (displayName!), Minecraft UUID, PSNProfiles
+    "forum_intel": 0.75,           # Dev.to API (name + location + twitter + github!), Discourse, Lobsters
+    "domain_deep_intel": 0.90,     # DNS TXT (verification tokens!), MX (email provider!), URLVoid (IP+ASN)
 }
 
 DEFAULT_PRIOR = 0.35

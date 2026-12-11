@@ -1,159 +1,164 @@
-"""Gaming intelligence — Steam, Xbox, PlayStation, Battle.net, Riot Games.
+"""Gaming platform intelligence — Steam, PlayStation, Xbox, Battle.net, Epic Games, etc.
 
-Gaming platforms for OSINT:
+Gamers often use their real names or cross-platform handles consistently.
+Gaming profiles reveal: real name, location, games played, friends list, achievements.
 
-  1. Steam profile (keyless!):
-     GET https://steamcommunity.com/id/{handle}
+Sources:
+  1. Steam (keyless!):
+     Vanity URL → SteamID64:
      GET https://steamcommunity.com/id/{handle}/?xml=1
-     XML: steamID64, personaname, realname (!!!), country, stateCode, cityID!
-     Real name is OPTIONAL on Steam but many users fill it in!
+     Returns XML: steamID64, steamID (handle), onlineState, stateMessage, privacyState,
+                  avatarIcon, avatarMedium, avatarFull, vacBanned, tradeBanState,
+                  memberSince, steamRating, hoursPlayed2Wk, headline, location, realname!
 
-  2. Steam user summary API (keyless by ID, needs vanity URL first):
-     GET https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?steamids=...&key=...
-     (KEY REQUIRED for steamids API)
+  2. Xbox/Microsoft (keyless!):
+     GET https://www.xbox.com/en-US/Social/page/mygamertag/{handle}
+     Returns og: tags with gamerscore, games, etc.
 
-     BUT the XML API above is keyless!
-
-  3. Xbox Gamertag lookup:
-     GET https://xboxgamertag.com/search/{handle}
-     og:title: "{gamertag} - Xbox Gamertag"
-     Returns: avatar, gamerscore
-
-  4. PSN Profile (keyless!):
+  3. PSN (PlayStation):
      GET https://psnprofiles.com/{handle}
-     og:title: "{handle}'s PSN Profile"
-     og:description: "N trophies, N platinum"
-     Returns: trophy count, games played
+     PSN Profiles site (keyless! — has real PSN data):
+     og:title: "{handle} PSN Profile – PSNProfiles.com"
+     Returns: level, trophies, games played — from PSNProfiles aggregator
 
-  5. Battle.net (requires auth — skip)
+  4. Battle.net/Blizzard:
+     GET https://overwatch.blizzard.com/en-us/career/{handle}/
+     Returns: JSON with player data
 
-  6. Riot Games:
+  5. Epic Games:
+     GET https://epic-games-tracker.vercel.app/api/profile/{handle}
+     Various trackers
+
+  6. Roblox (keyless!):
+     GET https://users.roblox.com/v1/users/search?keyword={handle}&limit=10
+     Returns: users array with id, name, displayName!
+     GET https://users.roblox.com/v1/users/{id}
+     Returns: description (bio!), created, isBanned, externalAppDisplayName, hasVerifiedBadge, name, displayName
+
+  7. Minecraft:
+     GET https://api.mojang.com/users/profiles/minecraft/{handle}
+     Returns: id (UUID), name (exact case)
+
+  8. LoL (League of Legends):
      GET https://www.op.gg/summoners/na/{handle}
-     (league of legends stats)
+     og: tags with rank, tier, games played
 
-  7. Tracker.gg (gaming stats aggregator, keyless!):
-     GET https://tracker.gg/valorant/profile/riot/{handle}
-     GET https://tracker.gg/apex/profile/origin/{handle}
-     Returns: rank, stats
-
-  8. FACEIT (CS:GO competitive):
-     GET https://www.faceit.com/en/players/{handle}
-     og:title: "{Full Name} - Faceit"
-     Returns: real name often! country, level, rank
-
-  9. SteamDB profile:
-     GET https://steamdb.info/calculator/{steam_id}/
-     Returns: estimated game value, playtime
-
-  10. Steam spy:
-      GET https://steamspy.com/
-
-  11. PlaystationTrophies:
-      GET https://www.playstationtrophies.org/user/{handle}/
-
-  12. GameFAQs account:
-      GET https://gamefaqs.gamespot.com/boards/msg.php?user={handle}
-
-STRATEGY: Steam XML (realname + country!), PSN Profiles, FACEIT (realname!)
+STRATEGY: Steam XML (realname + location + memberSince!), Roblox API (displayName!), Minecraft UUID, PSNProfiles (trophy level!)
 """
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def gaming_intel(client: Client, seed: str) -> ModuleResult:
-    """Gaming intel: Steam XML (realname + country!), PSN profiles, FACEIT."""
+    """Gaming intel: Steam XML (realname + location!), Roblox API (displayName!), Minecraft, PSNProfiles."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="gaming_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Steam XML API (keyless! realname + country in XML!)
+    # 1. Steam vanity URL (XML — realname + location!)
     try:
         steam_resp = await client.get(
             "https://steamcommunity.com/id/" + handle + "/?xml=1",
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if steam_resp.status_code == 200:
-            xml_text = steam_resp.text
-            if "<profile>" in xml_text or "<steamID64>" in xml_text:
-                # Extract steam64 ID
-                steamid_m = re.search(r'<steamID64>(\d{17})</steamID64>', xml_text)
-                steam64 = steamid_m.group(1) if steamid_m else ""
+        if steam_resp.status_code == 200 and "<steamID64>" in steam_resp.text:
+            root = ET.fromstring(steam_resp.text)
+            steam_id64 = root.findtext("steamID64") or ""
+            steam_id = root.findtext("steamID") or ""
+            real_name = root.findtext("realname") or ""
+            location = root.findtext("location") or ""
+            member_since = root.findtext("memberSince") or ""
+            headline = root.findtext("headline") or ""
+            hours_2wk = root.findtext("hoursPlayed2Wk") or ""
+            privacy = root.findtext("privacyState") or ""
+            vac_banned = root.findtext("vacBanned") or ""
 
-                # Extract persona name (display name)
-                persona_m = re.search(r'<steamID>([^<]{2,50})</steamID>', xml_text)
-                persona = persona_m.group(1).strip() if persona_m else ""
-
-                # Extract REAL NAME (!!!!)
-                realname_m = re.search(r'<realname>([^<]{2,100})</realname>', xml_text)
-                real_name = realname_m.group(1).strip() if realname_m else ""
-
-                # Extract location
-                country_m = re.search(r'<country>([^<]{2,50})</country>', xml_text)
-                state_m = re.search(r'<stateCode>([^<]{2,20})</stateCode>', xml_text)
-                country = country_m.group(1).strip() if country_m else ""
-                state = state_m.group(1).strip() if state_m else ""
-
-                # Extract member since
-                member_m = re.search(r'<memberSince>([^<]{5,30})</memberSince>', xml_text)
-                member_since = member_m.group(1).strip() if member_m else ""
-
-                if steam64 or persona:
-                    findings.append(Finding(
-                        kind="account", source="gaming_intel",
-                        title="Steam: @" + handle
-                              + (" (" + real_name + ")" if real_name else "")
-                              + (" [" + steam64 + "]" if steam64 else ""),
-                        url="https://steamcommunity.com/id/" + handle,
-                        snippet="Steam XML: steamid=" + steam64
-                                + " persona=" + persona
-                                + (" realname=" + real_name if real_name else "")
-                                + (" country=" + country if country else ""),
-                        evidence="api_check", tier=1,
-                        data={"class": "account", "platform": "steam",
-                              "steam64": steam64},
-                    ))
-
-                    if real_name and real_name.lower() != handle.lower():
-                        findings.append(Finding(
-                            kind="identity", source="gaming_intel",
-                            title="Steam real name: " + real_name,
-                            url="https://steamcommunity.com/id/" + handle,
-                            snippet="Steam XML: realname=" + real_name,
-                            evidence="api_check", tier=1,
-                            data={"class": "name", "value": real_name},
-                        ))
-
-                    if country:
-                        location = (state + ", " + country if state else country)
-                        findings.append(Finding(
-                            kind="identity", source="gaming_intel",
-                            title="Steam location: " + location,
-                            url="https://steamcommunity.com/id/" + handle,
-                            snippet="Steam XML: country=" + country + (" state=" + state if state else ""),
-                            evidence="api_check", tier=1,
-                            data={"class": "location", "value": location},
-                        ))
-
-                    if steam64:
-                        findings.append(Finding(
-                            kind="signal", source="gaming_intel",
-                            title="Steam permanent ID: " + steam64,
-                            url="https://steamcommunity.com/profiles/" + steam64,
-                            snippet="Steam: steam64_id=" + steam64 + " (permanent, survives name changes!)",
-                            evidence="api_check", tier=1,
-                            data={"class": "identity",
-                                  "value": "steam64_id=" + steam64},
-                        ))
+            if steam_id or real_name:
+                findings.append(Finding(
+                    kind="identity" if real_name else "account",
+                    source="gaming_intel",
+                    title="Steam: " + (handle or steam_id)
+                          + (" → " + real_name if real_name else "")
+                          + (" [" + location + "]" if location else ""),
+                    url="https://steamcommunity.com/id/" + handle,
+                    snippet="Steam: handle=" + (steam_id or handle)
+                            + (" real_name=" + real_name if real_name else "")
+                            + (" location=" + location if location else "")
+                            + (" member_since=" + member_since if member_since else "")
+                            + (" headline=" + headline[:30] if headline else "")
+                            + (" vac_banned=YES" if vac_banned == "1" else ""),
+                    evidence="api_check", tier=1,
+                    data={"class": "identity" if real_name else "account",
+                          "platform": "steam",
+                          "value": handle,
+                          "steam_id64": steam_id64,
+                          "real_name": real_name,
+                          "location": location},
+                ))
     except Exception:
         pass
 
-    # 2. PSN Profiles (PlayStation)
+    # 2. Roblox search API (keyless! — displayName != username = real name clue!)
+    try:
+        roblox_data = await client.get_json(
+            "https://users.roblox.com/v1/users/search?keyword=" + handle + "&limit=5",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if isinstance(roblox_data, dict):
+            users = roblox_data.get("data") or []
+            for user in users[:2]:
+                if not isinstance(user, dict):
+                    continue
+                u_name = user.get("name") or ""
+                u_display = user.get("displayName") or ""
+                u_id = user.get("id") or 0
+
+                if u_name.lower() == handle.lower():
+                    findings.append(Finding(
+                        kind="signal", source="gaming_intel",
+                        title="Roblox: @" + u_name
+                              + (" → " + u_display if u_display != u_name else ""),
+                        url="https://www.roblox.com/users/" + str(u_id) + "/profile",
+                        snippet="Roblox: username=" + u_name
+                                + (" display_name=" + u_display if u_display != u_name else "")
+                                + (" id=" + str(u_id)),
+                        evidence="api_check", tier=2,
+                        data={"class": "account", "platform": "roblox",
+                              "value": u_name,
+                              "display_name": u_display},
+                    ))
+                    break
+    except Exception:
+        pass
+
+    # 3. Minecraft username → UUID (confirms account)
+    try:
+        mc_data = await client.get_json(
+            "https://api.mojang.com/users/profiles/minecraft/" + handle,
+        )
+        if isinstance(mc_data, dict) and mc_data.get("id"):
+            mc_id = mc_data.get("id") or ""
+            mc_name = mc_data.get("name") or handle
+            findings.append(Finding(
+                kind="signal", source="gaming_intel",
+                title="Minecraft: @" + mc_name + " (UUID: " + mc_id[:8] + "...)",
+                url="https://namemc.com/profile/" + mc_name,
+                snippet="Minecraft: username=" + mc_name + " uuid=" + mc_id,
+                evidence="api_check", tier=2,
+                data={"class": "account", "platform": "minecraft",
+                      "value": mc_name, "uuid": mc_id},
+            ))
+    except Exception:
+        pass
+
+    # 4. PSNProfiles (keyless! — trophy level, games, real PSN data)
     try:
         psn_resp = await client.get(
             "https://psnprofiles.com/" + handle,
@@ -161,23 +166,29 @@ async def gaming_intel(client: Client, seed: str) -> ModuleResult:
         )
         if psn_resp.status_code == 200:
             html = psn_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
-            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,200})"', html)
-            psn_title = og_title_m.group(1).strip() if og_title_m else ""
-            psn_desc = og_desc_m.group(1).strip() if og_desc_m else ""
+            title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            og_title = title_m.group(1).strip() if title_m else ""
 
-            if handle.lower() in psn_title.lower():
+            if og_title and "PSN" in og_title and "PSNProfiles" in og_title:
+                # Format: "{handle} PSN Profile – PSNProfiles.com" or with level/trophies
+                psn_name = og_title.replace("PSN Profile", "").replace("– PSNProfiles.com", "").strip().rstrip("-").strip()
+                # Look for trophy level in page
+                lvl_m = re.search(r'Level.*?(\d+)', html[:2000], re.IGNORECASE)
+                level = lvl_m.group(1) if lvl_m else ""
+
                 findings.append(Finding(
-                    kind="account", source="gaming_intel",
-                    title="PSN: " + psn_title[:60],
+                    kind="signal", source="gaming_intel",
+                    title="PlayStation Network: @" + psn_name
+                          + (" (Level " + level + ")" if level else ""),
                     url="https://psnprofiles.com/" + handle,
-                    snippet="PSN: " + psn_title + " | " + psn_desc[:60],
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "playstation"},
+                    snippet="PSNProfiles: psn_id=" + psn_name
+                            + (" trophy_level=" + level if level else ""),
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "psn", "value": handle},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="gaming_intel: no gaming platform data for: @" + handle)
+        return ModuleResult(error="gaming_intel: no gaming data for @" + handle)
     return ModuleResult(findings=findings)
