@@ -113,6 +113,8 @@ ARM_DOMAIN = {
     "vimeo_profile": "personal",
     "flickr_profile": "personal",
     "strava_lookup": "personal",
+    "chess_profiles": "personal",
+    "glassdoor_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -223,6 +225,8 @@ YIELD_PRIOR = {
     "vimeo_profile": 0.60,         # Vimeo: creator name, location, bio, website
     "flickr_profile": 0.65,        # Flickr: real name, location, timezone, bio
     "strava_lookup": 0.70,         # Strava: real name, location, club memberships (location signal)
+    "chess_profiles": 0.65,        # Chess.com + Lichess: real name, location, country, Twitch link
+    "glassdoor_intel": 0.70,       # Clearbit + LinkedIn + Crunchbase: company domain, HQ, industry
 }
 
 DEFAULT_PRIOR = 0.35
