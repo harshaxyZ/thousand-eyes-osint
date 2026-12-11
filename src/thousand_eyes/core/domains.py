@@ -83,6 +83,7 @@ ARM_DOMAIN = {
     "crt_email": "personal",
     "youtube_deep": "social",
     "instagram_osint": "social",
+    "tiktok_deep": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -163,6 +164,7 @@ YIELD_PRIOR = {
     "crt_email": 0.70,            # CT logs: email SAN extraction, subdomain enumeration
     "youtube_deep": 0.70,         # YouTube channel deep: bio, links, email, subscriber count
     "instagram_osint": 0.75,      # Instagram: full name, bio, website, business email, user ID
+    "tiktok_deep": 0.65,          # TikTok: nickname, bio, region, bio link, user ID
 }
 
 DEFAULT_PRIOR = 0.35
