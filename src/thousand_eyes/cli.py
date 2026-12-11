@@ -86,8 +86,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--full", action="store_true", help="verbose grouped report instead of the clean summary")
     p.add_argument("--dossier", action="store_true",
                    help="the 12-section structured person autopsy (confirmed facts only, silent where unproven)")
-    p.add_argument("--engine", default="classic", choices=("classic", "v2"),
-                   help="which engine runs the investigation (v2 is the graph-driven one)")
+    # v2 is the default: it is the engine with the graph, the four lanes and the estimate,
+    # and on the same address and budget it prints what classic prints. Classic stays
+    # available for one more release so a surprising result can be compared against it.
+    p.add_argument("--engine", default="v2", choices=("classic", "v2"),
+                   help="which engine runs the investigation (v2 is the graph-driven one, "
+                        "and the default; classic is kept for comparison")
     p.add_argument("--no-banner", action="store_true")
     p.add_argument("--no-ghost", action="store_true")
     p.add_argument("--quiet", action="store_true")
@@ -107,7 +111,7 @@ async def _run_dossier(args, seed: str, budget: float) -> int:
     import json as _json
 
     from .dossier_model import render_text, save as save_dossier
-    if getattr(args, "engine", "classic") == "v2":
+    if getattr(args, "engine", "v2") == "v2":
         from .core.run import investigate as run_email
     else:
         from .pipeline import run_email

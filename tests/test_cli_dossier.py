@@ -24,7 +24,7 @@ def test_the_scripted_command_runs_the_pipeline_not_the_old_scan(monkeypatch, tm
         return _fake_dossier()
 
     monkeypatch.setattr(pipeline, "run_email", fake_run_email)
-    args = SimpleNamespace(budget=30.0, quick=False, deep=False, dossier=True,
+    args = SimpleNamespace(engine="classic", budget=30.0, quick=False, deep=False, dossier=True,
                            save_dir=str(tmp_path), json_path="", include_adult=False)
     rc = asyncio.run(cli._run(args, "asha@example.com", "email"))
     out = capsys.readouterr().out
@@ -44,7 +44,7 @@ def test_a_bare_address_takes_the_dossier_path(monkeypatch, capsys):
         return _fake_dossier()
 
     monkeypatch.setattr(pipeline, "run_email", fake_run_email)
-    args = SimpleNamespace(budget=None, quick=False, deep=False, dossier=False,
+    args = SimpleNamespace(engine="classic", budget=None, quick=False, deep=False, dossier=False,
                            save_dir="", json_path="", include_adult=False)
     rc = asyncio.run(cli._run(args, "asha@example.com", "email"))
     out = capsys.readouterr().out
@@ -78,7 +78,7 @@ def test_the_interface_and_the_command_ask_for_the_same_run(monkeypatch):
 
     asyncio.run(runner.resolve("asha@example.com", P()))
 
-    args = SimpleNamespace(budget=None, quick=False, deep=False, dossier=False,
+    args = SimpleNamespace(engine="classic", budget=None, quick=False, deep=False, dossier=False,
                            save_dir="", json_path="", include_adult=False)
     asyncio.run(cli._run(args, "asha@example.com", "email"))
 

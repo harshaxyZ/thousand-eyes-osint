@@ -120,7 +120,8 @@ def _evidence_for(finding, module: str, seed_type: str) -> Evidence:
                     email_keyed=keyed)
 
 
-async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=None) -> Dossier:
+async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=None,
+                      include_adult: bool = False, deep: bool = False) -> Dossier:
     """Run the whole investigation and return the dossier the old pipeline would print."""
     emit = emit or on_progress or (lambda *a, **k: None)
     email = (email or "").strip()
@@ -142,7 +143,8 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
 
     async with Client(timeout=12.0) as client:
         ctx = WorkerContext(client=client, ledger=inv.claims, graph=legacy,
-                            deadline=b.started_at + b.seconds, emit=emit)
+                            deadline=b.started_at + b.seconds, emit=emit,
+                            include_adult=bool(include_adult))
         seed = inv.add("email", email, why="the seed", confidence=0.95)
         local = _handle_from_email(email)
         guess = inv.add("handle", local, why="email local part", parent=seed.label,

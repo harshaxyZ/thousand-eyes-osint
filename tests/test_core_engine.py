@@ -176,11 +176,14 @@ def test_a_measured_dead_arm_starts_below_a_productive_one():
     assert prior("maigret") < prior("user_scanner")
 
 
-def test_the_cli_offers_the_new_engine_and_keeps_the_old_one():
+def test_the_cli_runs_the_new_engine_by_default_and_keeps_the_old_one():
     from thousand_eyes.cli import build_parser
     a = build_parser().parse_args(["someone@example.com", "--engine", "v2"])
     assert a.engine == "v2"
-    assert build_parser().parse_args(["someone@example.com"]).engine == "classic"
+    # the graph engine is what he gets when he just runs the tool
+    assert build_parser().parse_args(["someone@example.com"]).engine == "v2"
+    assert build_parser().parse_args(
+        ["someone@example.com", "--engine", "classic"]).engine == "classic"
 
 
 def test_a_spent_budget_starts_no_new_job():
