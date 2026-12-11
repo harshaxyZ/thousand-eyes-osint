@@ -318,10 +318,10 @@ def render_text(d: "Dossier") -> str:
         out.append("gaps (a source that refused, never a negative): %d" % len(gaps))
         for g in gaps:
             out.append("   " + g)
-    # LLM summary: plain-English interpretation of what a stranger can find
+    # LLM summary + impact analysis
     if not d.is_empty():
         try:
-            from .llm import summarise_dossier
+            from .llm import summarise_dossier, analyse_impact
             body = "\n".join(out[3:])  # skip header + counts
             summary = summarise_dossier(body)
             if summary and len(summary.strip()) > 10:
@@ -330,6 +330,16 @@ def render_text(d: "Dossier") -> str:
                 out.append("AI SUMMARY (LLM-generated interpretation, not evidence)")
                 out.append("")
                 for line in summary.strip().splitlines():
+                    out.append("  " + line)
+                out.append("─" * 70)
+            # Hacker-view impact analysis
+            impact = analyse_impact(body)
+            if impact and len(impact.strip()) > 10:
+                out.append("")
+                out.append("─" * 70)
+                out.append("AI IMPACT ANALYSIS (what an attacker sees — not evidence)")
+                out.append("")
+                for line in impact.strip().splitlines():
                     out.append("  " + line)
                 out.append("─" * 70)
         except Exception:

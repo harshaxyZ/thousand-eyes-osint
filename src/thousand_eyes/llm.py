@@ -239,6 +239,79 @@ def summarise_dossier(dossier_text: str) -> str | None:
 
 
 # ---------------------------------------------------------------------------
+# 4. Bio analysis — extract structured fields from free-text bio
+# ---------------------------------------------------------------------------
+
+def analyse_bio(bio: str, platform: str = "") -> dict:
+    """Extract structured fields from a profile bio using LLM.
+
+    Returns a dict with any of: location, occupation, employer, education,
+    tech_stack, url (personal website). Empty dict if nothing found or no key.
+    """
+    if not bio or len(bio) < 10:
+        return {}
+
+    ctx = f"Profile bio from {platform or 'unknown platform'}:\n---\n{bio[:800]}\n---"
+    prompt = (
+        "Extract structured facts from this bio. Return JSON only:\n"
+        '{"location": "city/country or null", '
+        '"occupation": "job title or null", '
+        '"employer": "company name or null", '
+        '"education": "university or null", '
+        '"tech_stack": ["list", "of", "technologies"] or [], '
+        '"url": "personal website URL or null"}\n'
+        "Return null for fields not present. Only the JSON object, no other text."
+    )
+
+    raw = _call(prompt, ctx, max_tokens=200)
+    if not raw:
+        return {}
+
+    try:
+        m = re.search(r"\{.*\}", raw, re.DOTALL)
+        if not m:
+            return {}
+        d = json.loads(m.group())
+        out = {}
+        for key in ("location", "occupation", "employer", "education", "url"):
+            v = d.get(key)
+            if v and str(v).lower() not in ("null", "none", ""):
+                out[key] = str(v).strip()
+        tech = d.get("tech_stack") or []
+        if isinstance(tech, list) and tech:
+            out["tech_stack"] = [str(t) for t in tech[:8] if t]
+        return out
+    except Exception:
+        return {}
+
+
+# ---------------------------------------------------------------------------
+# 5. Impact analysis — contextual hacker-view impact for a dossier
+# ---------------------------------------------------------------------------
+
+def analyse_impact(dossier_text: str) -> str | None:
+    """Generate a hacker-perspective impact analysis of the dossier.
+
+    Returns 3-5 bullet points of what an attacker could do with this data.
+    Useful for the self-audit impact section.
+    """
+    if not dossier_text or len(dossier_text) < 100:
+        return None
+
+    ctx = "Dossier (evidence):\n" + dossier_text[:2500]
+    prompt = (
+        "From an attacker's perspective, what are the top 3-5 specific risks "
+        "this public data creates? Focus on: account takeover vectors, "
+        "phishing anchor points, password-reset vulnerabilities, real-world "
+        "privacy risks, and exposed credential indicators.\n"
+        "Output as a markdown bullet list (- point). Be specific — name the "
+        "platform and the exact risk, not generic advice. Max 5 bullets."
+    )
+
+    return _call(prompt, ctx, max_tokens=400)
+
+
+# ---------------------------------------------------------------------------
 # Usage report
 # ---------------------------------------------------------------------------
 

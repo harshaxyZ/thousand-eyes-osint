@@ -212,6 +212,41 @@ async def instagram(client: Client, handle: str) -> ModuleResult:
                            url=img, snippet="profile image for " + h, tier=3,
                            data={"class": "image", "value": img}))
 
+    # LLM bio analysis — extracts location, occupation, employer, tech from bio text
+    bio_text_for_llm = re.sub(r"[\d,.]+[KkMm]?\s*(Followers|Following|Posts)[,\s\-—]*", "", desc).strip()
+    if bio_text_for_llm and len(bio_text_for_llm) > 10:
+        try:
+            from ..llm import analyse_bio
+            extracted = analyse_bio(bio_text_for_llm, "Instagram")
+            for field, value in extracted.items():
+                if field == "tech_stack" and isinstance(value, list):
+                    for tech in value[:5]:
+                        out.append(Finding(kind="signal", source="instagram",
+                            title="Instagram bio tech: " + tech, url=url,
+                            snippet="LLM-extracted from bio: " + bio_text_for_llm[:80],
+                            evidence="body_named", tier=3,
+                            data={"class": "metric", "value": tech, "field": "tech_stack"}))
+                elif field in ("location",):
+                    out.append(Finding(kind="signal", source="instagram",
+                        title="Instagram bio location: " + str(value), url=url,
+                        snippet="LLM-extracted from bio: " + bio_text_for_llm[:80],
+                        evidence="body_named", tier=2,
+                        data={"class": "geo", "value": str(value)}))
+                elif field in ("occupation", "employer", "education"):
+                    out.append(Finding(kind="signal", source="instagram",
+                        title="Instagram bio " + field + ": " + str(value), url=url,
+                        snippet="LLM-extracted from bio: " + bio_text_for_llm[:80],
+                        evidence="body_named", tier=2,
+                        data={"class": "record", "value": str(value), "field": field}))
+                elif field == "url" and str(value).startswith("http"):
+                    out.append(Finding(kind="signal", source="instagram",
+                        title="Instagram bio URL: " + str(value), url=str(value),
+                        snippet="website_url from Instagram bio",
+                        evidence="body_named", tier=2,
+                        data={"class": "webmention", "value": "Homepage " + str(value)}))
+        except Exception:
+            pass
+
     acct = _account("Instagram", h, url, "instagram")
     out.insert(0, acct)
     return ModuleResult(findings=out)
