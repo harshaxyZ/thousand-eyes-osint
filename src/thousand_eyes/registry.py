@@ -121,6 +121,9 @@ def _load():
     from .modules.discord_lookup import discord_lookup
     from .modules.telegram_advanced import telegram_advanced
     from .modules.domain_advanced import domain_advanced
+    from .modules.vimeo_profile import vimeo_profile
+    from .modules.flickr_profile import flickr_profile
+    from .modules.strava_lookup import strava_lookup
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -232,6 +235,9 @@ def _load():
         ModuleSpec("discord_lookup", ("handle",), discord_lookup, "account", weight=2),
         ModuleSpec("telegram_advanced", ("handle",), telegram_advanced, "signal", weight=2),
         ModuleSpec("domain_advanced", ("domain",), domain_advanced, "signal", weight=2),
+        ModuleSpec("vimeo_profile", ("handle",), vimeo_profile, "account", weight=2),
+        ModuleSpec("flickr_profile", ("handle",), flickr_profile, "account", weight=2),
+        ModuleSpec("strava_lookup", ("handle",), strava_lookup, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

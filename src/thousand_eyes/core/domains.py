@@ -110,6 +110,9 @@ ARM_DOMAIN = {
     "discord_lookup": "social",
     "telegram_advanced": "social",
     "domain_advanced": "work",
+    "vimeo_profile": "personal",
+    "flickr_profile": "personal",
+    "strava_lookup": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -217,6 +220,9 @@ YIELD_PRIOR = {
     "discord_lookup": 0.65,        # Discord: vanity invite, server name, Disboard lookup
     "telegram_advanced": 0.70,     # Telegram: enhanced channel stats, TGStat, bot detection
     "domain_advanced": 0.80,       # Domain: BuiltWith tech, Wayback first seen, email harvest
+    "vimeo_profile": 0.60,         # Vimeo: creator name, location, bio, website
+    "flickr_profile": 0.65,        # Flickr: real name, location, timezone, bio
+    "strava_lookup": 0.70,         # Strava: real name, location, club memberships (location signal)
 }
 
 DEFAULT_PRIOR = 0.35
