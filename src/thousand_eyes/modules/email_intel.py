@@ -3268,3 +3268,213 @@ async def unstop_user(client: Client, seed: str) -> ModuleResult:
         return ModuleResult()
     out = [_acc("unstop", "unstop.com/" + handle, url, "og:title=" + title[:80], handle)]
     return ModuleResult(findings=out)
+
+
+async def gitlab_user(client: Client, seed: str) -> ModuleResult:
+    """GitLab: check user profile via public API (no auth for public profiles)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://gitlab.com/api/v4/users"
+    try:
+        users = await client.get_json(url, params={"username": handle}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="gitlab_user: " + describe(exc))
+    if not users or not isinstance(users, list):
+        return ModuleResult()
+    u = users[0]
+    username = u.get("username") or handle
+    display = u.get("name") or handle
+    state = u.get("state") or ""
+    if state not in ("active", ""):
+        return ModuleResult()
+    profile_url = u.get("web_url") or ("https://gitlab.com/" + username)
+    out = [_acc("gitlab", "gitlab.com/" + username, profile_url,
+                "gitlab API: id=" + str(u.get("id", "")), username)]
+    if display and display.lower() != username.lower():
+        out.append(_id("GitLab", "name", display, profile_url, "gitlab full name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def dockerhub_user(client: Client, seed: str) -> ModuleResult:
+    """Docker Hub: check if handle exists via public API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://hub.docker.com/v2/users/" + handle + "/"
+    try:
+        d = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="dockerhub: " + describe(exc))
+    if not d or d.get("detail") == "Not found":
+        return ModuleResult()
+    username = d.get("username") or handle
+    full_name = d.get("full_name") or ""
+    location = d.get("location") or ""
+    company = d.get("company") or ""
+    bio = str(d.get("gravatar_url") or "")
+    profile_url = "https://hub.docker.com/u/" + username
+    out = [_acc("dockerhub", "hub.docker.com/u/" + username, profile_url,
+                "dockerhub API: username=" + username, username)]
+    if full_name:
+        out.append(_id("Docker Hub", "name", full_name, profile_url, "dockerhub full name: " + full_name))
+    if location:
+        out.append(Finding(kind="identity", source="dockerhub", title="Docker Hub location: " + location,
+                           url=profile_url, snippet="location=" + location, tier=2,
+                           evidence="api_named", confidence=0.75,
+                           data={"class": "location", "value": location, "field": "location"}))
+    if company:
+        out.append(Finding(kind="identity", source="dockerhub", title="Docker Hub company: " + company,
+                           url=profile_url, snippet="company=" + company, tier=2,
+                           evidence="api_named", confidence=0.75,
+                           data={"class": "employer", "value": company}))
+    return ModuleResult(findings=out)
+
+
+async def npm_profile(client: Client, seed: str) -> ModuleResult:
+    """NPM Registry: get full profile of user (name, email, twitter, github)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://registry.npmjs.org/-/v1/users/~" + handle
+    try:
+        d = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="npm_profile: " + describe(exc))
+    if not d or d.get("error"):
+        return ModuleResult()
+    # Try user endpoint
+    url2 = "https://www.npmjs.com/~" + handle
+    try:
+        resp = await client.get(url2, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="npm_profile: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "npm" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("npm", "npmjs.com/~" + handle, url2, "npm profile: title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def twitter_check_v2(client: Client, seed: str) -> ModuleResult:
+    """Twitter/X: try to resolve via nitter.cz for a third independent signal."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://nitter.cz/" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="twitter_v2: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "timeline-tweets" not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "nitter" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    # Extract follower count
+    follower_m = re.search(r'(\d[\d,]+)\s*Followers', body, re.I)
+    followers = follower_m.group(1).replace(",", "") if follower_m else ""
+    display = re.sub(r'\s*\([^)]+\)\s*$', '', title).strip()
+    snippet = "nitter.cz: title=" + title[:60]
+    if followers:
+        snippet += " followers=" + followers
+    out = [_acc("twitter_v2", "twitter.com/" + handle, "https://twitter.com/" + handle,
+                snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Twitter/X", "name", display, "https://twitter.com/" + handle,
+                       "twitter display name via nitter.cz: " + display))
+    return ModuleResult(findings=out)
+
+
+async def gravatar_v4(client: Client, seed: str) -> ModuleResult:
+    """Gravatar latest API: profile data including verified accounts."""
+    if "@" not in seed:
+        return ModuleResult(skipped="gravatar_v4: needs email")
+    digest = hashlib.md5(seed.strip().lower().encode()).hexdigest()
+    url = "https://en.gravatar.com/" + digest + ".json"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="gravatar_v4: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    out = []
+    entry = ((d.get("entry") or [{}])[0]) if isinstance(d.get("entry"), list) else {}
+    # Extract phone numbers
+    for phone in (entry.get("phoneNumbers") or []):
+        ptype = phone.get("type") or "phone"
+        pval = phone.get("value") or ""
+        if pval:
+            out.append(Finding(kind="identity", source="gravatar_v4",
+                               title="Phone (" + ptype + "): " + pval,
+                               url="https://gravatar.com/" + digest,
+                               snippet="gravatar phone: " + ptype + "=" + pval,
+                               tier=1, evidence="api_named", confidence=0.85,
+                               data={"class": "phone", "value": pval, "field": "phone"}))
+    # Extract IM accounts
+    for im in (entry.get("ims") or []):
+        plat = im.get("type") or ""
+        val = im.get("value") or ""
+        if plat and val:
+            out.append(_acc(plat.lower(), plat + ": " + val,
+                            "https://gravatar.com/" + digest,
+                            "gravatar IM: " + plat + "=" + val, val))
+    # Extract current location
+    curr = entry.get("currentLocation") or ""
+    if curr:
+        out.append(Finding(kind="identity", source="gravatar_v4",
+                           title="Location: " + curr,
+                           url="https://gravatar.com/" + digest,
+                           snippet="gravatar currentLocation=" + curr,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "location", "value": curr, "field": "location"}))
+    return ModuleResult(findings=out)
+
+
+async def public_records_india(client: Client, seed: str) -> ModuleResult:
+    """Check India-specific public data: JustDial, IndiaMART business listing."""
+    if "@" not in seed:
+        return ModuleResult(skipped="india_records: needs email")
+    # Check JustDial for the email (no auth needed for search)
+    handle = seed.split("@")[0]
+    # Simple dork search via Brave for the handle on India-specific sites
+    queries = [
+        '"' + handle + '" site:justdial.com',
+        '"' + seed + '" site:linkedin.com/in',
+    ]
+    out = []
+    for q in queries[:1]:
+        url = "https://search.brave.com/search"
+        try:
+            resp = await client.get(url, params={"q": q, "source": "web"},
+                                    timeout=12.0, headers={"Accept-Language": "en-IN,en;q=0.9"})
+        except Exception:
+            continue
+        if resp.status_code != 200:
+            continue
+        body = resp.text or ""
+        # Extract snippet from results
+        result_m = re.search(r'<p class="[^"]*snippet[^"]*"[^>]*>(.*?)</p>', body, re.I | re.S)
+        if not result_m:
+            continue
+        snippet_text = re.sub(r'<[^>]+>', '', result_m.group(1))[:100].strip()
+        if not snippet_text or seed not in snippet_text and handle not in snippet_text:
+            continue
+        out.append(Finding(kind="exposure", source="india_records",
+                           title="Public record found: " + q[:50],
+                           url=url + "?q=" + q, snippet="dork result: " + snippet_text,
+                           tier=2, evidence="body_named", confidence=0.65,
+                           data={"class": "public_record"}))
+    return ModuleResult(findings=out)

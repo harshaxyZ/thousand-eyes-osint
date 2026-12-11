@@ -61,7 +61,8 @@ def _load():
         youtube_channel, github_pages, hunter_io, intelius_dob,
         perplexity_people, google_cache_dork, notion_user, coursera_user,
         udemy_user, tryhackme_user, hackthebox_user, exercism_user,
-        scaler_user, unstop_user,
+        scaler_user, unstop_user, gitlab_user, dockerhub_user, npm_profile,
+        twitter_check_v2, gravatar_v4, public_records_india,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -175,6 +176,12 @@ def _load():
         ModuleSpec("exercism", ("email", "handle"), exercism_user, "account"),
         ModuleSpec("scaler", ("email", "handle"), scaler_user, "account"),
         ModuleSpec("unstop", ("email", "handle"), unstop_user, "account"),
+        ModuleSpec("gitlab_api", ("email", "handle"), gitlab_user, "account"),
+        ModuleSpec("dockerhub_api", ("email", "handle"), dockerhub_user, "account"),
+        ModuleSpec("npm_profile", ("email", "handle"), npm_profile, "account"),
+        ModuleSpec("twitter_v2", ("email", "handle"), twitter_check_v2, "account"),
+        ModuleSpec("gravatar_v4", ("email",), gravatar_v4, "identity"),
+        ModuleSpec("india_records", ("email",), public_records_india, "exposure"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

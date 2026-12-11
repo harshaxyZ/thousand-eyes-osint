@@ -40,7 +40,8 @@ NETWORK = {
     "sourcehut", "gitea", "lichess", "lichess_api", "medium_api",
     "keybase", "keybase_api", "peerlist", "contra", "daily_dev",
     "tryhackme", "hackthebox", "exercism", "scaler", "unstop",
-    "coursera", "udemy", "notion",
+    "coursera", "udemy", "notion", "gitlab", "gitlab_api",
+    "dockerhub", "dockerhub_api", "npm_profile",
 }
 GAMING = {
     "steam", "steam_vanity", "xbox", "playstation", "nintendo", "battlenet",
