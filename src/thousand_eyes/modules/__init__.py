@@ -132,3 +132,5 @@ tumblr_user = _email_intel.tumblr_user
 github_search_email = _email_intel.github_search_email
 hashnode_user = _email_intel.hashnode_user
 medium_user = _email_intel.medium_user
+leetcode_user = _email_intel.leetcode_user
+codechef_user = _email_intel.codechef_user

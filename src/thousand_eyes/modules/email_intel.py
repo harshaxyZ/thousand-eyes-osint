@@ -779,6 +779,69 @@ async def twitter_user(client: Client, seed: str) -> ModuleResult:
     return ModuleResult(findings=out)
 
 
+async def leetcode_user(client: Client, seed: str) -> ModuleResult:
+    """LeetCode: check if handle profile exists (very popular with CS students)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # LeetCode GraphQL API - public, no auth needed for public profiles
+    url = "https://leetcode.com/graphql"
+    query = {"query": "query { matchedUser(username: \"" + handle + "\") { username realName ranking } }"}
+    try:
+        resp = await client.get(url, method="POST", json_body=query, timeout=12.0,
+                                headers={"Content-Type": "application/json",
+                                         "Referer": "https://leetcode.com"})
+    except Exception as exc:
+        return ModuleResult(error="leetcode: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    user = (d.get("data") or {}).get("matchedUser")
+    if not user:
+        return ModuleResult()
+    name = user.get("username") or handle
+    real_name = user.get("realName") or ""
+    ranking = user.get("ranking") or 0
+    profile_url = "https://leetcode.com/" + name + "/"
+    out = [_acc("leetcode", "leetcode.com/" + name, profile_url,
+                "leetcode graphql confirmed username: " + name, handle)]
+    if real_name and real_name.lower() not in (name.lower(), handle.lower()):
+        out.append(_id("LeetCode", "name", real_name, profile_url,
+                       "leetcode real name: " + real_name))
+    return ModuleResult(findings=out)
+
+
+async def codechef_user(client: Client, seed: str) -> ModuleResult:
+    """CodeChef: check if handle profile exists (popular in India)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.codechef.com/users/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="codechef: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # CodeChef profile has og:title: "CodeChef | username - username"
+    # or the user-info__username div
+    m = re.search(r'<h1[^>]*class="[^"]*user-name[^"]*"[^>]*>([^<]+)<', body, re.I)
+    if not m:
+        m = re.search(r'"username":\s*"(' + re.escape(handle) + r'")', body, re.I)
+        if not m:
+            m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "codechef" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    return ModuleResult(findings=[
+        _acc("codechef", "codechef.com/users/" + handle, url,
+             "codechef profile confirmed: " + title[:80], handle)])
+
+
 async def hashnode_user(client: Client, seed: str) -> ModuleResult:
     """Hashnode: check if handle has a blog (popular with Indian devs)."""
     handle = seed.split("@")[0] if "@" in seed else seed
