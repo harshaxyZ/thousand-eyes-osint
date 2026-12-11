@@ -79,6 +79,8 @@ ARM_DOMAIN = {
     "social_links": "social",
     "telegram_channel": "social",
     "appstore_lookup": "work",
+    "wayback_email": "personal",
+    "crt_email": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -155,6 +157,8 @@ YIELD_PRIOR = {
     "social_links": 0.80,         # Social link pivot: scrape website → extract all social handles
     "telegram_channel": 0.65,     # Telegram channel/group: name, bio, links, email, post count
     "appstore_lookup": 0.55,      # App Store/Google Play: developer name, website, apps
+    "wayback_email": 0.65,        # Wayback Machine: historical archives of email/username mentions
+    "crt_email": 0.70,            # CT logs: email SAN extraction, subdomain enumeration
 }
 
 DEFAULT_PRIOR = 0.35
