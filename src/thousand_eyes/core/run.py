@@ -59,7 +59,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker"]
-DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget"]
+DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url"]

@@ -60,6 +60,7 @@ def _load():
     from .modules.telegram_search import telegram_deep_search
     from .modules.pypi_npm import pypi_npm_search
     from .modules.specialist_platforms import specialist_sweep
+    from .modules.dns_recon import dns_recon
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -111,6 +112,7 @@ def _load():
         ModuleSpec("telegram_deep", ("handle",), telegram_deep_search, "account", weight=2),
         ModuleSpec("pypi_npm", ("handle", "email"), pypi_npm_search, "account", weight=2),
         ModuleSpec("specialist", ("handle",), specialist_sweep, "account", weight=5),
+        ModuleSpec("dns_recon", ("domain",), dns_recon, "signal", weight=1),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
