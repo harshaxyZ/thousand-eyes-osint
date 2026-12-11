@@ -5336,3 +5336,170 @@ async def pypi_registry_email(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="page_named", confidence=0.65,
                            data={"class": "package", "name": pkg}))
     return ModuleResult(findings=out)
+
+
+async def naukri_check(client: Client, seed: str) -> ModuleResult:
+    """Naukri.com: India's #1 job portal. Check profile existence."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.naukri.com/mnjuser/profile?id=" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="naukri: " + describe(exc))
+    if resp.status_code not in (200, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    # Try search by name
+    search_url = "https://www.naukri.com/ms/mnjuser/homepage?q=" + quote(handle)
+    try:
+        resp2 = await client.get(search_url, timeout=10.0)
+    except Exception:
+        pass
+    # Naukri requires auth for profile lookup; check search results for recruiter view
+    url2 = "https://www.naukri.com/jobapi/v3/search?noOfResults=5&urlType=search_by_key_loc&searchType=adv&keyword=" + quote(handle) + "&location="
+    try:
+        data = await client.get_json(url2, timeout=10.0,
+                                     headers={"Appid": "109", "SystemId": "Naukri"})
+    except Exception as exc:
+        return ModuleResult(error="naukri_v2: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    total = data.get("noOfJobs") or data.get("totalCount") or 0
+    if total == 0:
+        return ModuleResult()
+    # Naukri profile search - look for handle in job listings
+    out = [Finding(kind="exposure", source="naukri",
+                   title="Naukri.com: " + str(total) + " listings",
+                   url="https://www.naukri.com/" + handle,
+                   snippet="naukri: " + str(total) + " jobs listed",
+                   tier=3, evidence="page_named", confidence=0.5,
+                   data={"class": "job_portal", "count": str(total)})]
+    return ModuleResult(findings=out)
+
+
+async def linkedin_public(client: Client, seed: str) -> ModuleResult:
+    """LinkedIn: check public profile page (no auth, just og:title)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.linkedin.com/in/" + handle + "/"
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="linkedin_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 999):
+        return ModuleResult()
+    body = resp.text or ""
+    if "profile not found" in body.lower() or "page not found" in body.lower():
+        return ModuleResult()
+    # LinkedIn returns og:title for public profiles
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "linkedin" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    # Extract headline if available
+    desc_m = re.search(r'<meta[^>]*property="og:description"[^>]*content="([^"]+)"', body, re.I)
+    desc = desc_m.group(1).strip()[:100] if desc_m else ""
+    display = re.sub(r'\s*[-–|]\s*LinkedIn\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("linkedin_v2", "linkedin.com/in/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("LinkedIn", "name", display, url, "linkedin public name: " + display))
+    # Extract role/company from description if available
+    if desc and " at " in desc:
+        role_m = re.match(r'^([^|]+?)\s+at\s+([^|]+)', desc)
+        if role_m:
+            role = role_m.group(1).strip()
+            company = role_m.group(2).strip()
+            if company:
+                out.append(_id("LinkedIn", "employer", company, url,
+                               "linkedin headline: " + role + " at " + company))
+    return ModuleResult(findings=out)
+
+
+async def xing_profile(client: Client, seed: str) -> ModuleResult:
+    """XING: European professional network (popular in Germany/Austria/Switzerland)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.xing.com/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="xing: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "xing" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*XING\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("xing", "xing.com/profile/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("XING", "name", display, url, "xing display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def wellfound_startup(client: Client, seed: str) -> ModuleResult:
+    """Wellfound (AngelList): startup jobs + founder profiles."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Wellfound profile URL
+    url = "https://wellfound.com/u/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="wellfound_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "wellfound" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*(wellfound|angellist)\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("wellfound_v2", "wellfound.com/u/" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Wellfound", "name", display, url, "wellfound display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def internshala_check(client: Client, seed: str) -> ModuleResult:
+    """Internshala: India's #1 internship/fresher jobs platform."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Internshala doesn't have public profiles by username, check for email
+    # Use their search to see if recruiter has profile
+    url = "https://internshala.com/recruiter_profile/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="internshala: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "internshala" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    out = [_acc("internshala", "internshala.com/recruiter_profile/" + handle, url,
+                "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)

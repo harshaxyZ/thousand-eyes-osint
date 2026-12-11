@@ -78,6 +78,8 @@ def _load():
         quora_profile, reddit_karma, stackexchange_network,
         telegram_username, github_email_search, gravatar_check_all,
         npm_registry_email, pypi_registry_email,
+        naukri_check, linkedin_public, xing_profile,
+        wellfound_startup, internshala_check,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -251,6 +253,11 @@ def _load():
         ModuleSpec("gravatar_v5", ("email",), gravatar_check_all, "account"),
         ModuleSpec("npm_registry", ("email",), npm_registry_email, "exposure"),
         ModuleSpec("pypi_registry", ("email", "handle"), pypi_registry_email, "exposure"),
+        ModuleSpec("naukri", ("email", "handle"), naukri_check, "account"),
+        ModuleSpec("linkedin_v2", ("email", "handle"), linkedin_public, "account"),
+        ModuleSpec("xing", ("email", "handle"), xing_profile, "account"),
+        ModuleSpec("wellfound_v2", ("email", "handle"), wellfound_startup, "account"),
+        ModuleSpec("internshala", ("email", "handle"), internshala_check, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
