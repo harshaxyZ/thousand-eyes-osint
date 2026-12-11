@@ -512,8 +512,61 @@ async def pinterest_user(client: Client, seed: str) -> ModuleResult:
     return ModuleResult()
 
 
+async def linktree_user(client: Client, seed: str) -> ModuleResult:
+    """Linktree: check if handle has a Linktree page (reveals linked socials)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://linktr.ee/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="linktree: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Linktree profile has og:title with username and may have og:description
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        m = re.search(r'<meta[^>]*name="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    # Filter out "Linktree. Make your link do more" or similar generic titles
+    if not title or "make your link" in title.lower() or title.lower() == "linktree":
+        return ModuleResult()
+    # Extract linked URLs from the page
+    out = [_acc("linktree", "linktr.ee/" + handle, url, "og:title=" + title, handle)]
+    desc = re.search(r'<meta[^>]*property="og:description"[^>]*content="([^"]+)"', body, re.I)
+    if desc:
+        out[0].snippet += " desc=" + desc.group(1)[:60]
+    # Extract display name if different from handle
+    if title.lower() != handle.lower():
+        out.append(_id("Linktree", "name", title, url, "linktree display name: " + title))
+    return ModuleResult(findings=out)
+
+
+async def beacons_user(client: Client, seed: str) -> ModuleResult:
+    """Beacons.ai: check if handle has a page (like linktree)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://beacons.ai/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="beacons: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "beacons" in title.lower() or len(title) < 3:
+        return ModuleResult()
+    return ModuleResult(findings=[
+        _acc("beacons", "beacons.ai/" + handle, url, "og:title=" + title, handle)])
+
+
 async def wikipedia_person(client: Client, seed: str) -> ModuleResult:
-    """Wikipedia: search for a person with the email's display name heuristic."""
+    """Wikipedia: search for a person with the email display name heuristic."""
     handle = seed.split("@")[0] if "@" in seed else seed
     # Try handle as a potential page name
     api = "https://en.wikipedia.org/w/api.php"

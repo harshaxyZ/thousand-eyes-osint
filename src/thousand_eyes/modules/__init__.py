@@ -120,3 +120,5 @@ cashapp_user = _email_intel.cashapp_user
 tiktok_user = _email_intel.tiktok_user
 pinterest_user = _email_intel.pinterest_user
 handle_metadata = _email_intel.handle_metadata
+linktree_user = _email_intel.linktree_user
+beacons_user = _email_intel.beacons_user
