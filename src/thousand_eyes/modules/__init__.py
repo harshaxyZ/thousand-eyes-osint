@@ -250,3 +250,6 @@ github_repos_check = _email_intel.github_repos_check
 discord_server_check = _email_intel.discord_server_check
 twitter_intent_v3 = _email_intel.twitter_intent_v3
 github_full_profile = _email_intel.github_full_profile
+leetcode_graphql = _email_intel.leetcode_graphql
+codechef_api = _email_intel.codechef_api
+hackerrank_api = _email_intel.hackerrank_api

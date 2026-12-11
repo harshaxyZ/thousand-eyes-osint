@@ -4435,3 +4435,164 @@ async def github_full_profile(client: Client, seed: str) -> ModuleResult:
                            evidence="api_named", confidence=0.75,
                            data={"class": "bio", "value": bio}))
     return ModuleResult(findings=out)
+
+
+async def leetcode_graphql(client: Client, seed: str) -> ModuleResult:
+    """LeetCode v2: GraphQL API for detailed stats (solved, rank, real name)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://leetcode.com/graphql/"
+    gql = {
+        "query": """query getUserProfile($username: String!) {
+            matchedUser(username: $username) {
+                username
+                profile {
+                    realName
+                    ranking
+                    countryName
+                    company
+                    school
+                    aboutMe
+                }
+                submitStats { acSubmissionNum { difficulty count } }
+            }
+        }""",
+        "variables": {"username": handle}
+    }
+    try:
+        d = await client.get_json(url, method="POST", json_body=gql, timeout=12.0, cache=False)
+    except Exception as exc:
+        return ModuleResult(error="leetcode_gql: " + describe(exc))
+    if not d:
+        return ModuleResult()
+    user = (d.get("data") or {}).get("matchedUser")
+    if not user:
+        return ModuleResult()
+    out = []
+    username = user.get("username") or handle
+    profile = user.get("profile") or {}
+    real_name = profile.get("realName") or ""
+    ranking = profile.get("ranking") or 0
+    country = profile.get("countryName") or ""
+    company = profile.get("company") or ""
+    school = profile.get("school") or ""
+    about = str(profile.get("aboutMe") or "")[:100]
+    profile_url = "https://leetcode.com/" + username + "/"
+    out.append(_acc("leetcode_v2", "leetcode.com/" + username, profile_url,
+                    "leetcode GQL: ranking=" + str(ranking), username))
+    if real_name:
+        out.append(_id("LeetCode", "name", real_name, profile_url,
+                       "leetcode real name: " + real_name))
+    if country:
+        out.append(Finding(kind="identity", source="leetcode_gql",
+                           title="LeetCode country: " + country,
+                           url=profile_url, snippet="country=" + country,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "location", "value": country, "field": "country"}))
+    if company:
+        out.append(Finding(kind="identity", source="leetcode_gql",
+                           title="LeetCode company: " + company,
+                           url=profile_url, snippet="company=" + company,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "employer", "value": company}))
+    if school:
+        out.append(Finding(kind="identity", source="leetcode_gql",
+                           title="School: " + school,
+                           url=profile_url, snippet="school=" + school,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "employer", "value": school, "field": "school"}))
+    if about and len(about) > 5:
+        out.append(Finding(kind="exposure", source="leetcode_gql", title="LeetCode about me",
+                           url=profile_url, snippet="about=" + about, tier=2,
+                           evidence="api_named", confidence=0.75,
+                           data={"class": "bio", "value": about}))
+    return ModuleResult(findings=out)
+
+
+async def codechef_api(client: Client, seed: str) -> ModuleResult:
+    """CodeChef v2: API endpoint for profile data with real name and country."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.codechef.com/users/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="codechef_v2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    # Extract from meta tags
+    name_m = re.search(r'"name"\s*:\s*"([^"]+)"', body)
+    country_m = re.search(r'"countryName"\s*:\s*"([^"]+)"', body)
+    stars_m = re.search(r'"rating"\s*:\s*(\d+)', body)
+    og_title = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    display = ""
+    if og_title:
+        display = re.sub(r'\s*[-–|]\s*codechef\s*.*$', '', og_title.group(1), flags=re.I).strip()
+    out = []
+    profile_url = "https://www.codechef.com/users/" + handle
+    out.append(_acc("codechef_v2", "codechef.com/users/" + handle, profile_url,
+                    "codechef profile: " + (display or handle)[:50], handle))
+    real_name = name_m.group(1) if name_m else display
+    if real_name and real_name.lower() != handle.lower():
+        out.append(_id("CodeChef", "name", real_name, profile_url,
+                       "codechef real name: " + real_name))
+    if country_m:
+        out.append(Finding(kind="identity", source="codechef_v2",
+                           title="CodeChef country: " + country_m.group(1),
+                           url=profile_url, snippet="country=" + country_m.group(1),
+                           tier=2, evidence="body_named", confidence=0.75,
+                           data={"class": "location", "value": country_m.group(1),
+                                 "field": "country"}))
+    return ModuleResult(findings=out)
+
+
+async def hackerrank_api(client: Client, seed: str) -> ModuleResult:
+    """HackerRank v2: extra API endpoint for public profile data."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.hackerrank.com/rest/hackers/" + handle + "/profile"
+    try:
+        d = await client.get_json(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="hackerrank_v2: " + describe(exc))
+    if not d or d.get("model") is None:
+        return ModuleResult()
+    model = d.get("model") or {}
+    if not model:
+        return ModuleResult()
+    display = model.get("name") or model.get("username") or handle
+    username = model.get("username") or handle
+    country = model.get("country") or ""
+    linkedin = model.get("linkedin_url") or ""
+    website = model.get("website") or ""
+    school = model.get("school") or ""
+    profile_url = "https://www.hackerrank.com/" + username
+    out = [_acc("hackerrank_v2", "hackerrank.com/" + username, profile_url,
+                "hackerrank API: name=" + display, username)]
+    if display and display.lower() != username.lower():
+        out.append(_id("HackerRank", "name", display, profile_url,
+                       "hackerrank real name: " + display))
+    if country:
+        out.append(Finding(kind="identity", source="hackerrank_v2",
+                           title="HackerRank country: " + country,
+                           url=profile_url, snippet="country=" + country,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "location", "value": country, "field": "country"}))
+    if linkedin and linkedin.startswith("http"):
+        out.append(_acc("linkedin_hr", "linkedin.com linked", linkedin,
+                        "hackerrank links linkedin: " + linkedin, handle))
+    if website and website.startswith("http"):
+        out.append(Finding(kind="exposure", source="hackerrank_v2",
+                           title="HackerRank website: " + website[:50],
+                           url=website, snippet="hackerrank profile links: " + website,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "website", "value": website}))
+    if school:
+        out.append(Finding(kind="identity", source="hackerrank_v2",
+                           title="School: " + school[:50],
+                           url=profile_url, snippet="school=" + school,
+                           tier=2, evidence="api_named", confidence=0.75,
+                           data={"class": "employer", "value": school, "field": "school"}))
+    return ModuleResult(findings=out)

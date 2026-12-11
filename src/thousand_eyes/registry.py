@@ -70,6 +70,7 @@ def _load():
         stackoverflow_teams, gfg_user, interviewbit_user, codingninjas_user,
         iiitd_profile, tcs_ion, practo_check, github_orgs, github_repos_check,
         discord_server_check, twitter_intent_v3, github_full_profile,
+        leetcode_graphql, codechef_api, hackerrank_api,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -218,6 +219,9 @@ def _load():
         ModuleSpec("discord_disboard", ("email", "handle"), discord_server_check, "account"),
         ModuleSpec("twitter_v3", ("email", "handle"), twitter_intent_v3, "exposure"),
         ModuleSpec("github_v2", ("email", "handle"), github_full_profile, "account"),
+        ModuleSpec("leetcode_gql", ("email", "handle"), leetcode_graphql, "account"),
+        ModuleSpec("codechef_v2", ("email", "handle"), codechef_api, "account"),
+        ModuleSpec("hackerrank_v2", ("email", "handle"), hackerrank_api, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
