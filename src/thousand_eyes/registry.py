@@ -91,6 +91,7 @@ def _load():
         internet_archive, keybase_full, gravatar_avatar_check,
         foursquare_tips, tripadvisor_member,
         huggingface_api, wakatime_check, devto_full, codesandbox_user,
+        hashnode_api, twitter_intent_check, github_events, gitlab_api_full,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -300,6 +301,10 @@ def _load():
         ModuleSpec("wakatime_v2", ("email", "handle"), wakatime_check, "account"),
         ModuleSpec("devto_v2", ("email", "handle"), devto_full, "account"),
         ModuleSpec("codesandbox_v2", ("email", "handle"), codesandbox_user, "account"),
+        ModuleSpec("hashnode_gql_v2", ("email", "handle"), hashnode_api, "account"),
+        ModuleSpec("twitter_v6", ("email", "handle"), twitter_intent_check, "account"),
+        ModuleSpec("github_events", ("email", "handle"), github_events, "exposure"),
+        ModuleSpec("gitlab_v2", ("email", "handle"), gitlab_api_full, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

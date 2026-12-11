@@ -312,3 +312,7 @@ huggingface_api = _email_intel.huggingface_api
 wakatime_check = _email_intel.wakatime_check
 devto_full = _email_intel.devto_full
 codesandbox_user = _email_intel.codesandbox_user
+hashnode_api = _email_intel.hashnode_api
+twitter_intent_check = _email_intel.twitter_intent_check
+github_events = _email_intel.github_events
+gitlab_api_full = _email_intel.gitlab_api_full

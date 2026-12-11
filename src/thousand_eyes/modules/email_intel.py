@@ -6523,3 +6523,168 @@ async def codesandbox_user(client: Client, seed: str) -> ModuleResult:
         return ModuleResult()
     out = [_acc("codesandbox", "codesandbox.io/u/" + handle, url, "og:title=" + title[:60], handle)]
     return ModuleResult(findings=out)
+
+
+async def hashnode_api(client: Client, seed: str) -> ModuleResult:
+    """Hashnode: developer blog platform via public GraphQL API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    gql = {
+        "query": "query { user(username: \"%s\") { name bio location username publication { domain } } }" % handle
+    }
+    url = "https://api.hashnode.com/"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     method="POST", json_body=gql,
+                                     headers={"Content-Type": "application/json"})
+    except Exception as exc:
+        return ModuleResult(error="hashnode_api: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    user = data.get("data", {}).get("user") or {}
+    if not user:
+        return ModuleResult()
+    display = user.get("name") or ""
+    bio = user.get("bio") or ""
+    location = user.get("location") or ""
+    username = user.get("username") or handle
+    domain = (user.get("publication") or {}).get("domain") or ""
+    profile_url = "https://hashnode.com/@" + username
+    if not display and not bio:
+        return ModuleResult()
+    snippet = "hashnode_gql: name=" + display[:30]
+    if location:
+        snippet += " loc=" + location[:25]
+    out = [_acc("hashnode_gql", "hashnode.com/@" + username, profile_url, snippet, handle)]
+    if display:
+        out.append(_id("Hashnode", "name", display, profile_url, "hashnode.name: " + display))
+    if location:
+        out.append(_id("Hashnode", "location", location, profile_url, "hashnode.location: " + location))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="hashnode_gql", title="Hashnode bio",
+                           url=profile_url, snippet="bio=" + bio[:100],
+                           tier=2, evidence="api_named", confidence=0.9,
+                           data={"class": "bio", "value": bio[:200]}))
+    if domain:
+        out.append(Finding(kind="exposure", source="hashnode_gql",
+                           title="Hashnode custom domain: " + domain,
+                           url="https://" + domain,
+                           snippet="hashnode custom domain: " + domain,
+                           tier=2, evidence="api_named", confidence=0.85,
+                           data={"class": "website", "value": "https://" + domain}))
+    return ModuleResult(findings=out)
+
+
+async def twitter_intent_check(client: Client, seed: str) -> ModuleResult:
+    """Twitter: check profile via intent/user endpoint (reliable existence test)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Twitter intent endpoint reveals profile existence
+    url = "https://twitter.com/intent/user"
+    try:
+        resp = await client.get(url, timeout=8.0,
+                                params={"screen_name": handle})
+    except Exception as exc:
+        return ModuleResult(error="twitter_v6: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code not in (200, 302):
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:200].lower():
+        return ModuleResult()
+    # Look for display name
+    name_m = re.search(r'<title>\s*Follow\s+([^<|]+?)\s+(?:\(|on Twitter|on X)', body, re.I)
+    if not name_m:
+        return ModuleResult()
+    display = name_m.group(1).strip()
+    out = [_acc("twitter_v6", "twitter.com/" + handle,
+                "https://twitter.com/" + handle,
+                "twitter intent: name=" + display[:30], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Twitter/X", "name", display, "https://twitter.com/" + handle,
+                       "twitter intent name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def github_events(client: Client, seed: str) -> ModuleResult:
+    """GitHub: check recent events/activity (reveals active repositories)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://api.github.com/users/" + handle + "/events/public"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"per_page": "10"},
+                                     headers={"Accept": "application/vnd.github.v3+json"})
+    except Exception as exc:
+        return ModuleResult(error="github_events: " + describe(exc))
+    if not data or not isinstance(data, list):
+        return ModuleResult()
+    if len(data) == 0:
+        return ModuleResult()
+    # Collect repo names
+    repos = set()
+    for evt in data[:10]:
+        repo = evt.get("repo") or {}
+        rname = repo.get("name") or ""
+        if rname:
+            repos.add(rname)
+    if not repos:
+        return ModuleResult()
+    snippet = "github events: " + str(len(data)) + " recent events repos=" + ",".join(list(repos)[:3])
+    out = [Finding(kind="exposure", source="github_events",
+                   title="GitHub public activity: " + str(len(data)) + " events",
+                   url="https://github.com/" + handle,
+                   snippet=snippet, tier=3, evidence="api_named", confidence=0.85,
+                   data={"class": "activity", "repos": list(repos)[:5]})]
+    return ModuleResult(findings=out)
+
+
+async def gitlab_api_full(client: Client, seed: str) -> ModuleResult:
+    """GitLab: full public API profile (name, company, location, bio)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://gitlab.com/api/v4/users"
+    try:
+        data = await client.get_json(url, timeout=10.0,
+                                     params={"username": handle})
+    except Exception as exc:
+        return ModuleResult(error="gitlab_v2: " + describe(exc))
+    if not data or not isinstance(data, list):
+        return ModuleResult()
+    if len(data) == 0:
+        return ModuleResult()
+    user = data[0]
+    display = user.get("name") or ""
+    username = user.get("username") or handle
+    bio = user.get("bio") or ""
+    org = user.get("organization") or ""
+    location = user.get("location") or ""
+    website = user.get("website_url") or ""
+    linkedin = user.get("linkedin") or ""
+    twitter = user.get("twitter") or ""
+    profile_url = user.get("web_url") or ("https://gitlab.com/" + username)
+    if not display:
+        return ModuleResult()
+    snippet = "gitlab: name=" + display[:30]
+    if org:
+        snippet += " org=" + org[:25]
+    out = [_acc("gitlab_v2", "gitlab.com/" + username, profile_url, snippet, handle)]
+    if display:
+        out.append(_id("GitLab", "name", display, profile_url, "gitlab.name: " + display))
+    if org:
+        out.append(_id("GitLab", "employer", org, profile_url, "gitlab.organization: " + org))
+    if location:
+        out.append(_id("GitLab", "location", location, profile_url, "gitlab.location: " + location))
+    if twitter:
+        out.append(_acc("twitter_gitlab", "twitter.com/" + twitter,
+                        "https://twitter.com/" + twitter,
+                        "gitlab.twitter: " + twitter, twitter))
+    if linkedin and linkedin.startswith("http"):
+        out.append(Finding(kind="exposure", source="gitlab_v2",
+                           title="GitLab LinkedIn", url=linkedin,
+                           snippet="gitlab.linkedin: " + linkedin, tier=2,
+                           evidence="api_named", confidence=0.9,
+                           data={"class": "social", "platform": "linkedin", "value": linkedin}))
+    if bio and len(bio) > 10:
+        out.append(Finding(kind="exposure", source="gitlab_v2", title="GitLab bio",
+                           url=profile_url, snippet="bio=" + bio[:100],
+                           tier=2, evidence="api_named", confidence=0.9,
+                           data={"class": "bio", "value": bio[:200]}))
+    return ModuleResult(findings=out)
