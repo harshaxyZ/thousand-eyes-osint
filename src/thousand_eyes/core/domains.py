@@ -238,6 +238,18 @@ ARM_DOMAIN = {
     "dating_deep": "personal",
     "telegram_deep2": "social",
     "domain_history": "work",
+    "llm_enrichment": "personal",
+    "people_intel": "personal",
+    "instagram_deep2": "social",
+    "tiktok_deep2": "social",
+    "email_domain_intel": "personal",
+    "osint_dorker": "personal",
+    "github_social_intel": "work",
+    "twitter_social_intel": "social",
+    "reddit_social_intel": "social",
+    "linkedin_deep": "work",
+    "github_email_extractor": "work",
+    "domain_pivot": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -474,6 +486,19 @@ YIELD_PRIOR = {
     "dating_deep": 0.50,           # OKCupid public profiles, POF — low yield by design
     "telegram_deep2": 0.80,        # t.me preview, TGStat analytics, Telemetr.io
     "domain_history": 0.80,        # HackerTarget WHOIS, Wayback first crawl, ICANN RDAP
+    "llm_enrichment": 0.90,        # Groq LLM bio parsing + regex fallback; always extracts facts
+    "people_intel": 0.70,          # Wikipedia/Wikidata, OpenSanctions PEPs, Companies House UK, SEC
+    "instagram_deep2": 0.80,       # Instagram og:title fullname, bio links, Social Blade
+    "tiktok_deep2": 0.80,          # TikTok oEmbed name (keyless!), og:title, bio links
+    "email_domain_intel": 0.85,    # Clearbit company, Gravatar hash, ProtonMail PGP, OpenPGP
+    "osint_dorker": 0.75,          # Brave Search dorks: email/name/handle → LinkedIn/GitHub pivots
+    "github_social_intel": 0.80,   # GPG key emails(!), org memberships, event timezone analysis
+    "twitter_social_intel": 0.80,  # oEmbed display name, Nitter bio/location/website
+    "phone_deep": 0.70,            # E.164 country lookup, CallerID carrier, TruePeopleSearch (US)
+    "reddit_social_intel": 0.80,   # Reddit user API: account age, subreddit activity, timezone
+    "linkedin_deep": 0.75,         # LinkedIn og:title: full name + job title + company
+    "github_email_extractor": 0.90, # GitHub PushEvent commit emails — REAL emails from git history!
+    "domain_pivot": 0.85,          # DNS MX provider, crt.sh subdomains, SPF TXT analysis
 }
 
 DEFAULT_PRIOR = 0.35

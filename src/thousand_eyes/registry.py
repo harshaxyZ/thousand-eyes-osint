@@ -244,6 +244,18 @@ def _load():
     from .modules.dating_deep import dating_deep
     from .modules.telegram_deep2 import telegram_deep2
     from .modules.domain_history import domain_history
+    from .modules.llm_enrichment import llm_enrichment
+    from .modules.people_intel import people_intel
+    from .modules.instagram_deep2 import instagram_deep2
+    from .modules.tiktok_deep2 import tiktok_deep2
+    from .modules.email_domain_intel import email_domain_intel
+    from .modules.osint_dorker import osint_dorker
+    from .modules.github_social_intel import github_social_intel
+    from .modules.twitter_social_intel import twitter_social_intel
+    from .modules.reddit_social_intel import reddit_social_intel
+    from .modules.linkedin_deep import linkedin_deep
+    from .modules.github_email_extractor import github_email_extractor
+    from .modules.domain_pivot import domain_pivot
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -476,6 +488,18 @@ def _load():
         ModuleSpec("dating_deep", ("handle",), dating_deep, "account", weight=2),
         ModuleSpec("telegram_deep2", ("handle",), telegram_deep2, "account", weight=2),
         ModuleSpec("domain_history", ("domain",), domain_history, "signal", weight=2),
+        ModuleSpec("llm_enrichment", ("handle", "email", "name"), llm_enrichment, "signal", weight=1),
+        ModuleSpec("people_intel", ("name",), people_intel, "identity", weight=2),
+        ModuleSpec("instagram_deep2", ("handle",), instagram_deep2, "account", weight=2),
+        ModuleSpec("tiktok_deep2", ("handle",), tiktok_deep2, "account", weight=2),
+        ModuleSpec("email_domain_intel", ("email", "domain"), email_domain_intel, "signal", weight=2),
+        ModuleSpec("osint_dorker", ("handle", "email", "name", "domain"), osint_dorker, "signal", weight=2),
+        ModuleSpec("github_social_intel", ("handle",), github_social_intel, "identity", weight=2),
+        ModuleSpec("twitter_social_intel", ("handle",), twitter_social_intel, "account", weight=2),
+        ModuleSpec("reddit_social_intel", ("handle",), reddit_social_intel, "account", weight=2),
+        ModuleSpec("linkedin_deep", ("handle",), linkedin_deep, "account", weight=2),
+        ModuleSpec("github_email_extractor", ("handle",), github_email_extractor, "identity", weight=2),
+        ModuleSpec("domain_pivot", ("domain",), domain_pivot, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
