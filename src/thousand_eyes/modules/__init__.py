@@ -228,3 +228,7 @@ vercel_user = _email_intel.vercel_user
 netlify_user = _email_intel.netlify_user
 render_user = _email_intel.render_user
 hashnode_v2 = _email_intel.hashnode_v2
+replit_profile = _email_intel.replit_profile
+codeforces_contest = _email_intel.codeforces_contest
+atcoder_user = _email_intel.atcoder_user
+opengraph_check = _email_intel.opengraph_check

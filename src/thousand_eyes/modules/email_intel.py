@@ -3669,3 +3669,171 @@ async def hashnode_v2(client: Client, seed: str) -> ModuleResult:
                            tier=2, evidence="api_named", confidence=0.75,
                            data={"class": "bio", "value": bio}))
     return ModuleResult(findings=out)
+
+
+async def replit_profile(client: Client, seed: str) -> ModuleResult:
+    """Replit: check user profile via public API (returns real name, bio, followers)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://replit.com/data/repls/@" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="replit_profile: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    # Try the public user endpoint
+    url2 = "https://replit.com/api/v0/users/search?query=" + handle
+    try:
+        d = await client.get_json(url2, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="replit_profile2: " + describe(exc))
+    if not d or not isinstance(d, list):
+        # Fall back to direct page parse
+        try:
+            page_resp = await client.get("https://replit.com/@" + handle, timeout=10.0)
+        except Exception:
+            return ModuleResult()
+        if page_resp.status_code != 200:
+            return ModuleResult()
+        body = page_resp.text or ""
+        m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+        if not m:
+            return ModuleResult()
+        title = m.group(1).strip()
+        if not title or "replit" in title.lower() and len(title) < 10:
+            return ModuleResult()
+        profile_url = "https://replit.com/@" + handle
+        out = [_acc("replit_v2", "replit.com/@" + handle, profile_url,
+                    "og:title=" + title[:60], handle)]
+        return ModuleResult(findings=out)
+    for u in d[:1]:
+        username = u.get("username") or handle
+        display = u.get("displayName") or u.get("name") or username
+        profile_url = "https://replit.com/@" + username
+        out = [_acc("replit_v2", "replit.com/@" + username, profile_url,
+                    "replit API: username=" + username, username)]
+        if display and display.lower() != username.lower():
+            out.append(_id("Replit", "name", display, profile_url, "replit display name: " + display))
+        return ModuleResult(findings=out)
+    return ModuleResult()
+
+
+async def codeforces_contest(client: Client, seed: str) -> ModuleResult:
+    """Codeforces: extra handle check via standings - confirms active competitive programmer."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://codeforces.com/api/user.info"
+    try:
+        d = await client.get_json(url, params={"handles": handle}, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="codeforces_v2: " + describe(exc))
+    if not d or d.get("status") != "OK":
+        return ModuleResult()
+    result = (d.get("result") or [{}])[0]
+    if not result:
+        return ModuleResult()
+    out = []
+    username = result.get("handle") or handle
+    fname = result.get("firstName") or ""
+    lname = result.get("lastName") or ""
+    real_name = (fname + " " + lname).strip()
+    country = result.get("country") or ""
+    city = result.get("city") or ""
+    org = result.get("organization") or ""
+    rating = result.get("rating") or 0
+    rank = result.get("rank") or ""
+    profile_url = "https://codeforces.com/profile/" + username
+    snippet = "codeforces API: rating=" + str(rating) + " rank=" + rank
+    out.append(_acc("codeforces_v2", "codeforces.com/profile/" + username, profile_url,
+                    snippet, username))
+    if real_name:
+        out.append(_id("Codeforces", "name", real_name, profile_url,
+                       "codeforces real name: " + real_name))
+    if country:
+        location = country + (", " + city if city else "")
+        out.append(Finding(kind="identity", source="codeforces_v2",
+                           title="Codeforces location: " + location,
+                           url=profile_url, snippet="country=" + country + " city=" + city,
+                           tier=2, evidence="api_named", confidence=0.8,
+                           data={"class": "location", "value": location, "field": "location"}))
+    if org:
+        out.append(Finding(kind="identity", source="codeforces_v2",
+                           title="Codeforces organization: " + org,
+                           url=profile_url, snippet="organization=" + org,
+                           tier=2, evidence="api_named", confidence=0.75,
+                           data={"class": "employer", "value": org}))
+    return ModuleResult(findings=out)
+
+
+async def atcoder_user(client: Client, seed: str) -> ModuleResult:
+    """AtCoder: Japanese competitive programming platform (global community)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://atcoder.jp/users/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="atcoder: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:500].lower():
+        return ModuleResult()
+    # Extract user data from the page
+    m = re.search(r'<title>([^<]+)</title>', body, re.I)
+    title = m.group(1).strip() if m else handle
+    if "atcoder" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    # Extract country
+    country_m = re.search(r'<td[^>]*>\s*Country\s*</td>\s*<td[^>]*>([^<]+)</td>', body, re.I)
+    country = country_m.group(1).strip() if country_m else ""
+    out = [_acc("atcoder", "atcoder.jp/users/" + handle, url,
+                "atcoder page: title=" + title[:60], handle)]
+    if country:
+        out.append(Finding(kind="identity", source="atcoder",
+                           title="AtCoder country: " + country,
+                           url=url, snippet="country=" + country, tier=2,
+                           evidence="body_named", confidence=0.7,
+                           data={"class": "location", "value": country, "field": "country"}))
+    return ModuleResult(findings=out)
+
+
+async def opengraph_check(client: Client, seed: str) -> ModuleResult:
+    """Check if seed email domain has a website with linked social profiles (OG tags)."""
+    if "@" not in seed:
+        return ModuleResult(skipped="opengraph: needs email")
+    domain = seed.split("@")[1]
+    # Skip common email providers
+    free_providers = {"gmail.com", "yahoo.com", "hotmail.com", "outlook.com",
+                      "protonmail.com", "tutanota.com", "icloud.com"}
+    if domain.lower() in free_providers:
+        return ModuleResult()
+    url = "https://" + domain
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception:
+        return ModuleResult()
+    if resp.status_code not in (200, 304):
+        return ModuleResult()
+    body = resp.text or ""
+    out = []
+    # Look for social media links in the domain's website
+    social_patterns = [
+        (r'href="https?://(?:www\.)?twitter\.com/([^"/?]+)"', "twitter"),
+        (r'href="https?://(?:www\.)?linkedin\.com/in/([^"/?]+)"', "linkedin"),
+        (r'href="https?://(?:www\.)?github\.com/([^"/?]+)"', "github"),
+        (r'href="https?://(?:www\.)?instagram\.com/([^"/?]+)"', "instagram"),
+        (r'href="https?://(?:www\.)?facebook\.com/([^"/?]+)"', "facebook"),
+    ]
+    for pattern, platform in social_patterns:
+        m = re.search(pattern, body, re.I)
+        if m:
+            platform_handle = m.group(1).strip("/")
+            if len(platform_handle) > 1 and len(platform_handle) < 40:
+                plat_url = "https://" + platform + ".com/" + platform_handle
+                out.append(_acc(platform + "_domain", platform + ": " + platform_handle,
+                                plat_url, "domain " + domain + " links to " + platform + ": " + platform_handle,
+                                platform_handle))
+    return ModuleResult(findings=out)

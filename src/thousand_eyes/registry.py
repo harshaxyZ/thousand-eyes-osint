@@ -64,7 +64,8 @@ def _load():
         scaler_user, unstop_user, gitlab_user, dockerhub_user, npm_profile,
         twitter_check_v2, gravatar_v4, public_records_india, gitbook_user,
         lottiefiles_user, figma_user, vercel_user, netlify_user,
-        render_user, hashnode_v2,
+        render_user, hashnode_v2, replit_profile, codeforces_contest,
+        atcoder_user, opengraph_check,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -191,6 +192,10 @@ def _load():
         ModuleSpec("netlify", ("email", "handle"), netlify_user, "exposure"),
         ModuleSpec("render", ("email", "handle"), render_user, "exposure"),
         ModuleSpec("hashnode_gql", ("email", "handle"), hashnode_v2, "account"),
+        ModuleSpec("replit_v2", ("email", "handle"), replit_profile, "account"),
+        ModuleSpec("codeforces_v2", ("email", "handle"), codeforces_contest, "account"),
+        ModuleSpec("atcoder", ("email", "handle"), atcoder_user, "account"),
+        ModuleSpec("opengraph", ("email",), opengraph_check, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
