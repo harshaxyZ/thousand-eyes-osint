@@ -54,7 +54,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "social_analyzer", "maigret",
                "linkedin_deep", "reddit_deep", "spotify_deep",
                "github_orgs", "github_repos_stats",
-               "wayback", "github_social_graph", "reddit_activity",
+               "wayback_profile", "github_social_graph", "reddit_activity",
                "paste_search", "nexfil", "osrf", "deep_dorks", "data_broker",
                "github_search", "telegram_deep", "pypi_npm", "specialist",
                "bio_fingerprint", "news_dorks", "github_extended", "stackoverflow_deep",
