@@ -45,7 +45,7 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "xposedornot_analytics", "leakcheck", "recovery_probe", "paste_search",
               "socialscan", "deep_dorks", "data_broker", "github_search", "pypi_npm",
               "news_dorks", "whois_pivot", "gmail_osint", "paste_intel",
-              "username_permutation", "breach_timeline"]
+              "username_permutation", "breach_timeline", "gravatar_osint"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -67,7 +67,7 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
              "whois_pivot", "username_permutation", "corporate_intel", "academic_search"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
-               "corporate_intel"]
+               "corporate_intel", "social_links"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url"]

@@ -86,6 +86,8 @@ def _load():
     from .modules.leetcode_profile import leetcode_profile
     from .modules.gaming_deep import gaming_deep
     from .modules.academic_search import academic_search
+    from .modules.gravatar_osint import gravatar_osint
+    from .modules.social_links import social_links
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -162,6 +164,8 @@ def _load():
         ModuleSpec("leetcode_profile", ("handle",), leetcode_profile, "account", weight=2),
         ModuleSpec("gaming_deep", ("handle",), gaming_deep, "account", weight=2),
         ModuleSpec("academic_search", ("handle", "name"), academic_search, "account", weight=2),
+        ModuleSpec("gravatar_osint", ("email",), gravatar_osint, "identity", weight=2),
+        ModuleSpec("social_links", ("domain", "url"), social_links, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

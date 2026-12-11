@@ -75,6 +75,8 @@ ARM_DOMAIN = {
     "leetcode_profile": "social",
     "gaming_deep": "social",
     "academic_search": "work",
+    "gravatar_osint": "biodata",
+    "social_links": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -147,6 +149,8 @@ YIELD_PRIOR = {
     "leetcode_profile": 0.65,     # LeetCode: real name, company, school, country + Codeforces, CodeChef
     "gaming_deep": 0.60,          # Gaming deep: Roblox, Xbox, Steam extended, Epic Games
     "academic_search": 0.60,      # Academic search: Semantic Scholar, arXiv, ResearchGate
+    "gravatar_osint": 0.90,       # Gravatar: email → avatar, real name, linked accounts, bio
+    "social_links": 0.80,         # Social link pivot: scrape website → extract all social handles
 }
 
 DEFAULT_PRIOR = 0.35
