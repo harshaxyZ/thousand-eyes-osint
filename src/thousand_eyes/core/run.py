@@ -79,7 +79,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "sports_identity", "tryhackme_htb",
                "wellfound_profile", "github_org_intel",
                "mastodon_deep", "huggingface_deep", "github_pages_intel",
-               "peerlist_profile"]
+               "peerlist_profile", "pinterest_deep", "roblox_gaming"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",

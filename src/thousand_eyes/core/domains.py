@@ -127,6 +127,8 @@ ARM_DOMAIN = {
     "internet_archive_deep": "personal",
     "peerlist_profile": "work",
     "email_intel_advanced": "personal",
+    "pinterest_deep": "personal",
+    "roblox_gaming": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -251,6 +253,8 @@ YIELD_PRIOR = {
     "internet_archive_deep": 0.60, # Archive.org: CDX mentions, text search, TV captions
     "peerlist_profile": 0.80,      # Peerlist: name, company, tech stack, explicit social links + read.cv experience history
     "email_intel_advanced": 0.90,  # Email: name extraction, disposable check, Gravatar hash, HIBP domain
+    "pinterest_deep": 0.70,        # Pinterest: full_name, bio, verified website (tier=1), location, boards
+    "roblox_gaming": 0.65,         # Roblox: profile ID + bio (email mining) + itch.io dev profile
 }
 
 DEFAULT_PRIOR = 0.35
