@@ -163,6 +163,10 @@ ARM_DOMAIN = {
     "email_header_intel": "personal",
     "dating_platforms": "personal",
     "professional_networks": "work",
+    "cloud_storage_intel": "social",
+    "cv_resume_intel": "work",
+    "ip_geolocation": "personal",
+    "handle_cross_check": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -323,6 +327,10 @@ YIELD_PRIOR = {
     "email_header_intel": 0.70,    # Email pattern generation + Gravatar hash verification
     "dating_platforms": 0.55,      # OkCupid (keyless!): age, location, education; POF; Badoo
     "professional_networks": 0.75, # Crunchbase person: name, employer, education, Twitter; Xing
+    "cloud_storage_intel": 0.70,   # JSFiddle, CodeSandbox (GitHub link!), Trello name, Notion profile
+    "cv_resume_intel": 0.85,       # JSON Resume registry (email, phone, full work history!), VisualCV
+    "ip_geolocation": 0.85,        # ip-api.com: country+city+ISP+type(residential/mobile/datacenter)
+    "handle_cross_check": 0.75,    # 20-platform parallel presence check (Behance, Kaggle, Codeforces, etc.)
 }
 
 DEFAULT_PRIOR = 0.35

@@ -174,6 +174,10 @@ def _load():
     from .modules.email_header_intel import email_header_intel
     from .modules.dating_platforms import dating_platforms
     from .modules.professional_networks import professional_networks
+    from .modules.cloud_storage_intel import cloud_storage_intel
+    from .modules.cv_resume_intel import cv_resume_intel
+    from .modules.ip_geolocation import ip_geolocation
+    from .modules.handle_cross_check import handle_cross_check
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -338,6 +342,10 @@ def _load():
         ModuleSpec("email_header_intel", ("name",), email_header_intel, "identity", weight=2),
         ModuleSpec("dating_platforms", ("handle",), dating_platforms, "account", weight=2),
         ModuleSpec("professional_networks", ("handle",), professional_networks, "account", weight=2),
+        ModuleSpec("cloud_storage_intel", ("handle",), cloud_storage_intel, "account", weight=2),
+        ModuleSpec("cv_resume_intel", ("handle",), cv_resume_intel, "identity", weight=2),
+        ModuleSpec("ip_geolocation", ("ip",), ip_geolocation, "identity", weight=2),
+        ModuleSpec("handle_cross_check", ("handle",), handle_cross_check, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
@@ -356,7 +364,7 @@ def _load():
         ModuleSpec("hackertarget", ("domain",), hackertarget, "signal"),
         ModuleSpec("wayback", ("domain", "handle", "email"), wayback, "exposure"),
         ModuleSpec("ahmia", ("email", "handle"), ahmia, "exposure"),
-        ModuleSpec("naver", ("email", "handle", "domain", "name"), naver, "exposure", weight=2),
+        ModuleSpec("naver", ("email", "handle", "domain", "name"), naver, "exposure", weight=5),
         ModuleSpec("brave", ("email", "handle", "domain", "name"), brave, "exposure", weight=2),
         ModuleSpec("yandex_reverse", ("image",), yandex_reverse, "exposure", weight=3),
         ModuleSpec("brave_dorks", ("email", "handle"), brave_dorks, "exposure", weight=3),
