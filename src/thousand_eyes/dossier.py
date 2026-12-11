@@ -26,13 +26,14 @@ SOCIAL = {
 }
 NETWORK = {
     "linkedin", "github", "gitlab", "codeberg", "bitbucket", "stackoverflow",
-    "stackoverflow_direct", "stackexchange", "npm", "pypi", "huggingface",
-    "huggingface_direct", "devto", "keybase", "orcid", "hackernews", "medium",
-    "hashnode", "itch.io", "steam", "chess.com", "lichess", "replit",
-    "replit_direct", "leetcode", "codeforces", "hackerrank", "hackerearth",
-    "codechef", "topcoder", "kaggle", "kaggle_direct", "dockerhub", "packagist",
-    "crates.io", "rubygems", "producthunt", "wakatime", "codepen",
-    "codepen_direct", "codesandbox", "xda_forums", "xda",
+    "stackoverflow_direct", "stackexchange", "npm", "npm_email", "pypi",
+    "pypi_email", "huggingface", "huggingface_direct", "devto", "keybase",
+    "orcid", "hackernews", "medium", "hashnode", "itch.io", "steam",
+    "chess.com", "lichess", "replit", "replit_direct", "leetcode", "codeforces",
+    "hackerrank", "hackerearth", "codechef", "topcoder", "kaggle", "kaggle_direct",
+    "dockerhub", "packagist", "crates.io", "rubygems", "producthunt", "wakatime",
+    "codepen", "codepen_direct", "codesandbox", "xda_forums", "xda",
+    "wellfound", "crunchbase", "foursquare",
 }
 GAMING = {
     "steam", "xbox", "playstation", "nintendo", "battlenet", "epicgames",
@@ -46,7 +47,7 @@ CREATIVE = {
     "bandcamp_direct", "spotify", "spotify_username", "last.fm", "lastfm",
     "mixcloud", "audiomack", "reverbnation", "vimeo", "strava", "goodreads",
     "substack", "substack_direct", "ko-fi", "ko_fi", "patreon", "patreon_direct",
-    "gumroad", "gumroad_direct", "letterboxd", "instructables",
+    "gumroad", "gumroad_direct", "letterboxd", "instructables", "wattpad", "mix",
 }
 
 

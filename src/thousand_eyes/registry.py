@@ -49,6 +49,8 @@ def _load():
         artstation_user, bandcamp_user, substack_user, ko_fi_user,
         patreon_user, gumroad_user, codepen_user, codesandbox_user,
         xda_user, instructables_user, letterboxd_user,
+        wattpad_user, mix_user, angel_co_user, crunchbase_person,
+        foursquare_user, gravatar_extended2, npm_email, pypi_email,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -112,6 +114,14 @@ def _load():
         ModuleSpec("xda_forums", ("email", "handle"), xda_user, "account"),
         ModuleSpec("instructables", ("email", "handle"), instructables_user, "account"),
         ModuleSpec("letterboxd", ("email", "handle"), letterboxd_user, "account"),
+        ModuleSpec("wattpad", ("email", "handle"), wattpad_user, "account"),
+        ModuleSpec("mix", ("email", "handle"), mix_user, "account"),
+        ModuleSpec("wellfound", ("email", "handle"), angel_co_user, "account"),
+        ModuleSpec("crunchbase", ("email", "handle"), crunchbase_person, "account"),
+        ModuleSpec("foursquare", ("email", "handle"), foursquare_user, "account"),
+        ModuleSpec("gravatar_v3", ("email",), gravatar_extended2, "identity"),
+        ModuleSpec("npm_email", ("email",), npm_email, "account"),
+        ModuleSpec("pypi_email", ("email",), pypi_email, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

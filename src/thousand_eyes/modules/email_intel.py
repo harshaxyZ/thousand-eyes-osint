@@ -1801,3 +1801,236 @@ async def letterboxd_user(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("Letterboxd", "name", display, url, "letterboxd display name: " + display))
     return ModuleResult(findings=out)
+
+
+async def wattpad_user(client: Client, seed: str) -> ModuleResult:
+    """Wattpad: check if handle profile exists (popular for fanfiction, huge in India)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.wattpad.com/user/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="wattpad: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "wattpad" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*wattpad\s*$', '', title, flags=re.I).strip()
+    out = [_acc("wattpad", "wattpad.com/user/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Wattpad", "name", display, url, "wattpad display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def mix_user(client: Client, seed: str) -> ModuleResult:
+    """Mix.com (formerly StumbleUpon): check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://mix.com/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="mix: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if handle.lower() not in body.lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "mix" == title.lower():
+        return ModuleResult()
+    out = [_acc("mix", "mix.com/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def angel_co_user(client: Client, seed: str) -> ModuleResult:
+    """AngelList/Wellfound: check if handle startup profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://wellfound.com/u/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="angelco: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "wellfound" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*wellfound\s*$', '', title, flags=re.I).strip()
+    out = [_acc("wellfound", "wellfound.com/u/" + handle, url, "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Wellfound", "name", display, url, "wellfound display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def crunchbase_person(client: Client, seed: str) -> ModuleResult:
+    """Crunchbase: check if handle person profile exists (startup ecosystem)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.crunchbase.com/person/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="crunchbase: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "crunchbase" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–]\s*crunchbase\s*$', '', title, flags=re.I).strip()
+    out = [_acc("crunchbase", "crunchbase.com/person/" + handle, url,
+                "og:title=" + title[:80], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Crunchbase", "name", display, url, "crunchbase person name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def foursquare_user(client: Client, seed: str) -> ModuleResult:
+    """Foursquare: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://foursquare.com/" + handle
+    try:
+        resp = await client.get(url, timeout=10.0)
+    except Exception as exc:
+        return ModuleResult(error="foursquare: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "foursquare" in title.lower() and len(title) < 15:
+        return ModuleResult()
+    out = [_acc("foursquare", "foursquare.com/" + handle, url, "og:title=" + title[:80], handle)]
+    return ModuleResult(findings=out)
+
+
+async def gravatar_extended2(client: Client, seed: str) -> ModuleResult:
+    """Gravatar v3 extended profile: fetch full JSON profile with accounts list."""
+    if "@" not in seed:
+        return ModuleResult(skipped="gravatar_ext2: needs email")
+    handle = seed.split("@")[0]
+    digest = hashlib.md5(seed.strip().lower().encode()).hexdigest()
+    url = "https://gravatar.com/" + digest + ".json"
+    try:
+        resp = await client.get(url, timeout=12.0,
+                                headers={"Accept": "application/json"})
+    except Exception as exc:
+        return ModuleResult(error="gravatar_ext2: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    out = []
+    entry = ((d.get("entry") or [{}])[0]) if isinstance(d.get("entry"), list) else {}
+    # Extract all linked accounts
+    for acc in (entry.get("accounts") or []):
+        plat = acc.get("shortname") or acc.get("domain") or ""
+        u = acc.get("url") or acc.get("profileUrl") or ""
+        if u.startswith("http") and plat:
+            out.append(_acc(plat.lower(), plat + ": " + (acc.get("username") or handle),
+                            u, "gravatar linked account: " + plat, acc.get("username") or ""))
+    # Extract URLs
+    for url_entry in (entry.get("urls") or []):
+        u = url_entry.get("value") or ""
+        title = url_entry.get("title") or ""
+        if u.startswith("http"):
+            out.append(Finding(kind="exposure", source="gravatar_v3",
+                               title="Linked URL: " + title[:40], url=u,
+                               snippet="gravatar profile linked URL: " + title,
+                               tier=2, evidence="body_named", confidence=0.8,
+                               data={"class": "url", "value": u}))
+    return ModuleResult(findings=out)
+
+
+async def npm_email(client: Client, seed: str) -> ModuleResult:
+    """NPM: search for packages by email address (finds developer profiles)."""
+    if "@" not in seed:
+        return ModuleResult(skipped="npm_email: needs email")
+    # npm search API is public
+    url = "https://registry.npmjs.org/-/v1/search"
+    try:
+        resp = await client.get(url, params={"text": "maintainer:" + seed.split("@")[0],
+                                             "size": "5"}, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="npm_email: " + describe(exc))
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    out = []
+    for item in (d.get("objects") or [])[:3]:
+        pkg = (item.get("package") or {})
+        name = pkg.get("name") or ""
+        pkg_url = pkg.get("links", {}).get("npm") or ("https://npmjs.com/package/" + name)
+        if name:
+            out.append(Finding(kind="account", source="npm_email",
+                               title="npm package: " + name,
+                               url=pkg_url, snippet="npm package maintained by " + seed.split("@")[0],
+                               tier=2, evidence="body_named", confidence=0.8,
+                               data={"platform": "npm", "handle": seed.split("@")[0],
+                                     "package": name}))
+    return ModuleResult(findings=out)
+
+
+async def pypi_email(client: Client, seed: str) -> ModuleResult:
+    """PyPI: check if email is associated with packages via search API."""
+    if "@" not in seed:
+        return ModuleResult(skipped="pypi_email: needs email")
+    handle = seed.split("@")[0]
+    url = "https://pypi.org/pypi/" + handle + "/json"
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="pypi_email: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    try:
+        d = resp.json()
+    except Exception:
+        return ModuleResult()
+    info = d.get("info") or {}
+    pkg_name = info.get("name") or handle
+    author = info.get("author") or info.get("author_email") or ""
+    # Confirm the email matches
+    if seed.lower() not in str(info.get("author_email") or "").lower():
+        return ModuleResult()
+    pkg_url = "https://pypi.org/project/" + pkg_name + "/"
+    out = [_acc("pypi", "pypi.org/project/" + pkg_name, pkg_url,
+                "pypi package author email matches: " + pkg_name, handle)]
+    if author and author.lower() != handle.lower():
+        out.append(_id("PyPI", "name", author, pkg_url, "pypi author name: " + author))
+    return ModuleResult(findings=out)
