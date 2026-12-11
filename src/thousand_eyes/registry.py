@@ -130,6 +130,8 @@ def _load():
     from .modules.music_platforms import music_platforms
     from .modules.sports_identity import sports_identity
     from .modules.tryhackme_htb import tryhackme_htb
+    from .modules.wellfound_profile import wellfound_profile
+    from .modules.github_org_intel import github_org_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -250,6 +252,8 @@ def _load():
         ModuleSpec("music_platforms", ("handle",), music_platforms, "account", weight=2),
         ModuleSpec("sports_identity", ("handle",), sports_identity, "identity", weight=2),
         ModuleSpec("tryhackme_htb", ("handle",), tryhackme_htb, "account", weight=2),
+        ModuleSpec("wellfound_profile", ("handle",), wellfound_profile, "account", weight=2),
+        ModuleSpec("github_org_intel", ("handle",), github_org_intel, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

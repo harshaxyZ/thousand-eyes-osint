@@ -119,6 +119,8 @@ ARM_DOMAIN = {
     "music_platforms": "personal",
     "sports_identity": "personal",
     "tryhackme_htb": "work",
+    "wellfound_profile": "work",
+    "github_org_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -235,6 +237,8 @@ YIELD_PRIOR = {
     "music_platforms": 0.65,       # SoundCloud + Bandcamp + Last.fm: name, location, country
     "sports_identity": 0.60,       # Peloton + AllTrails: name, location, Instagram/Twitter links
     "tryhackme_htb": 0.70,         # TryHackMe + HackTheBox: country, team (employer), badges
+    "wellfound_profile": 0.80,     # Wellfound: startup founder name, headline, employer, GH/LI/TW
+    "github_org_intel": 0.80,      # GitHub org: org name, location, email, public members, user orgs
 }
 
 DEFAULT_PRIOR = 0.35
