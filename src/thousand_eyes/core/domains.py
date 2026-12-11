@@ -291,6 +291,16 @@ ARM_DOMAIN = {
     "github_deep2": "work",
     "instagram_deep3": "social",
     "twitter_deep2": "social",
+    "name_intel": "personal",
+    "deepweb_intel": "biodata",
+    "photo_intel": "social",
+    "corporate_intel2": "work",
+    "wayback_deep": "social",
+    "github_code_search": "biodata",
+    "email_dns_intel": "work",
+    "tiktok_deep3": "social",
+    "reddit_deep2": "social",
+    "linkedin_deep2": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -581,6 +591,16 @@ YIELD_PRIOR = {
     "github_deep2": 0.85,          # GitHub SSH key comment (email!), gist mining
     "instagram_deep3": 0.80,       # Picuki viewer (full name!), IG og:title, mobile UA
     "twitter_deep2": 0.75,         # SocialBlade creation date, Mastodon federated search
+    "name_intel": 0.80,            # GitHub name search, OpenCorporates officer (director!), Wikipedia
+    "deepweb_intel": 0.70,         # Grep.app code search (email in repos!), Internet Archive
+    "photo_intel": 0.80,           # Twitter user ID from avatar URL (permanent!), Instagram CDN
+    "corporate_intel2": 0.75,      # Companies House UK officers (DOB!), EDGAR email search
+    "wayback_deep": 0.80,          # Wayback CDX: account first-seen dates, historical URLs
+    "github_code_search": 0.75,    # GitHub code search: email in public repos!
+    "email_dns_intel": 0.85,       # DMARC rua= reporting email (!), SPF provider, MX host
+    "tiktok_deep3": 0.70,          # TikTok og: tags (nickname, followers, bio email!)
+    "reddit_deep2": 0.80,          # Reddit about.json (creation date!), trophies (veteran year!)
+    "linkedin_deep2": 0.70,        # LinkedIn og:title (full name + job title!), company info
 }
 
 DEFAULT_PRIOR = 0.35

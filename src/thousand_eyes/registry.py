@@ -297,6 +297,16 @@ def _load():
     from .modules.github_deep2 import github_deep2
     from .modules.instagram_deep3 import instagram_deep3
     from .modules.twitter_deep2 import twitter_deep2
+    from .modules.name_intel import name_intel
+    from .modules.deepweb_intel import deepweb_intel
+    from .modules.photo_intel import photo_intel
+    from .modules.corporate_intel2 import corporate_intel2
+    from .modules.wayback_deep import wayback_deep
+    from .modules.github_code_search import github_code_search
+    from .modules.email_dns_intel import email_dns_intel
+    from .modules.tiktok_deep3 import tiktok_deep3
+    from .modules.reddit_deep2 import reddit_deep2
+    from .modules.linkedin_deep2 import linkedin_deep2
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -582,6 +592,16 @@ def _load():
         ModuleSpec("github_deep2", ("handle",), github_deep2, "signal", weight=2),
         ModuleSpec("instagram_deep3", ("handle",), instagram_deep3, "account", weight=2),
         ModuleSpec("twitter_deep2", ("handle",), twitter_deep2, "account", weight=2),
+        ModuleSpec("name_intel", ("name",), name_intel, "identity", weight=3),
+        ModuleSpec("deepweb_intel", ("email",), deepweb_intel, "exposure", weight=2),
+        ModuleSpec("photo_intel", ("handle",), photo_intel, "identity", weight=2),
+        ModuleSpec("corporate_intel2", ("email",), corporate_intel2, "identity", weight=2),
+        ModuleSpec("wayback_deep", ("handle",), wayback_deep, "account", weight=2),
+        ModuleSpec("github_code_search", ("email",), github_code_search, "exposure", weight=2),
+        ModuleSpec("email_dns_intel", ("email",), email_dns_intel, "identity", weight=2),
+        ModuleSpec("tiktok_deep3", ("handle",), tiktok_deep3, "account", weight=2),
+        ModuleSpec("reddit_deep2", ("handle",), reddit_deep2, "account", weight=2),
+        ModuleSpec("linkedin_deep2", ("handle",), linkedin_deep2, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

@@ -53,7 +53,9 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "email_account_intel", "image_intel", "email_header_deep",
               "breach_intel_deep", "llm_enrichment", "email_domain_intel",
               "osint_dorker", "email_permutation_intel", "paste_deep",
-              "email_intel_deep", "email_provider_intel"]
+              "email_intel_deep", "email_provider_intel",
+              "deepweb_intel", "corporate_intel2",
+              "github_code_search", "email_dns_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -126,7 +128,10 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "portfolio_intel", "osint_aggregator",
                "location_intel", "advertising_intel",
                "groq_deep_enrichment", "github_deep2",
-               "instagram_deep3", "twitter_deep2"]
+               "instagram_deep3", "twitter_deep2",
+               "photo_intel", "wayback_deep",
+               "tiktok_deep3", "reddit_deep2",
+               "linkedin_deep2"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",
@@ -139,7 +144,7 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "image_search", "corporate_registry", "geo_intel", "email_deep",
              "workplace_intel", "academic_deep", "journalist_intel",
              "people_intel", "llm_enrichment",
-             "people_search_deep", "academic_intel"]
+             "people_search_deep", "academic_intel", "name_intel"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",
