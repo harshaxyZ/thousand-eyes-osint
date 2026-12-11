@@ -121,6 +121,8 @@ ARM_DOMAIN = {
     "tryhackme_htb": "work",
     "wellfound_profile": "work",
     "github_org_intel": "work",
+    "mastodon_deep": "social",
+    "huggingface_deep": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -239,6 +241,8 @@ YIELD_PRIOR = {
     "tryhackme_htb": 0.70,         # TryHackMe + HackTheBox: country, team (employer), badges
     "wellfound_profile": 0.80,     # Wellfound: startup founder name, headline, employer, GH/LI/TW
     "github_org_intel": 0.80,      # GitHub org: org name, location, email, public members, user orgs
+    "mastodon_deep": 0.75,         # Mastodon: 10 instances, fields (email/website/employer verified!)
+    "huggingface_deep": 0.85,      # HuggingFace: fullname, company, Twitter/GitHub links, orgs
 }
 
 DEFAULT_PRIOR = 0.35

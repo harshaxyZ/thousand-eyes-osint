@@ -76,7 +76,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "vimeo_profile", "flickr_profile", "strava_lookup",
                "chess_profiles", "design_platforms", "music_platforms",
                "sports_identity", "tryhackme_htb",
-               "wellfound_profile", "github_org_intel"]
+               "wellfound_profile", "github_org_intel",
+               "mastodon_deep", "huggingface_deep"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",

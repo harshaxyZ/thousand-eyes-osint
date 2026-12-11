@@ -132,6 +132,8 @@ def _load():
     from .modules.tryhackme_htb import tryhackme_htb
     from .modules.wellfound_profile import wellfound_profile
     from .modules.github_org_intel import github_org_intel
+    from .modules.mastodon_deep import mastodon_deep
+    from .modules.huggingface_deep import huggingface_deep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -254,6 +256,8 @@ def _load():
         ModuleSpec("tryhackme_htb", ("handle",), tryhackme_htb, "account", weight=2),
         ModuleSpec("wellfound_profile", ("handle",), wellfound_profile, "account", weight=2),
         ModuleSpec("github_org_intel", ("handle",), github_org_intel, "signal", weight=2),
+        ModuleSpec("mastodon_deep", ("handle",), mastodon_deep, "account", weight=2),
+        ModuleSpec("huggingface_deep", ("handle",), huggingface_deep, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
