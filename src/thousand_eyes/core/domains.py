@@ -115,6 +115,8 @@ ARM_DOMAIN = {
     "strava_lookup": "personal",
     "chess_profiles": "personal",
     "glassdoor_intel": "work",
+    "design_platforms": "personal",
+    "music_platforms": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -227,6 +229,8 @@ YIELD_PRIOR = {
     "strava_lookup": 0.70,         # Strava: real name, location, club memberships (location signal)
     "chess_profiles": 0.65,        # Chess.com + Lichess: real name, location, country, Twitch link
     "glassdoor_intel": 0.70,       # Clearbit + LinkedIn + Crunchbase: company domain, HQ, industry
+    "design_platforms": 0.65,      # Behance + Dribbble: name, location, company, occupation, website
+    "music_platforms": 0.65,       # SoundCloud + Bandcamp + Last.fm: name, location, country
 }
 
 DEFAULT_PRIOR = 0.35

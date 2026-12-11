@@ -126,6 +126,8 @@ def _load():
     from .modules.strava_lookup import strava_lookup
     from .modules.chess_profiles import chess_profiles
     from .modules.glassdoor_intel import glassdoor_intel
+    from .modules.design_platforms import design_platforms
+    from .modules.music_platforms import music_platforms
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -242,6 +244,8 @@ def _load():
         ModuleSpec("strava_lookup", ("handle",), strava_lookup, "identity", weight=2),
         ModuleSpec("chess_profiles", ("handle",), chess_profiles, "account", weight=2),
         ModuleSpec("glassdoor_intel", ("name",), glassdoor_intel, "signal", weight=2),
+        ModuleSpec("design_platforms", ("handle",), design_platforms, "account", weight=2),
+        ModuleSpec("music_platforms", ("handle",), music_platforms, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
