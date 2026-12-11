@@ -38,6 +38,7 @@ def _load():
         protonmail_check, pastebin_user, roblox_user, archive_org, telegram_username,
         cashapp_user, tiktok_user, pinterest_user, handle_metadata,
         linktree_user, beacons_user, instagram_user, youtube_user,
+        snapchat_user, discord_lookup, twitter_user,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -60,6 +61,9 @@ def _load():
         ModuleSpec("beacons", ("email", "handle"), beacons_user, "account"),
         ModuleSpec("instagram", ("email", "handle"), instagram_user, "account"),
         ModuleSpec("youtube", ("email", "handle"), youtube_user, "account"),
+        ModuleSpec("snapchat", ("email", "handle"), snapchat_user, "account"),
+        ModuleSpec("discord", ("email", "handle"), discord_lookup, "account"),
+        ModuleSpec("twitter_direct", ("email", "handle"), twitter_user, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),

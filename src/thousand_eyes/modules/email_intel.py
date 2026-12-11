@@ -636,6 +636,93 @@ async def beacons_user(client: Client, seed: str) -> ModuleResult:
         _acc("beacons", "beacons.ai/" + handle, url, "og:title=" + title, handle)])
 
 
+async def snapchat_user(client: Client, seed: str) -> ModuleResult:
+    """Snapchat: check if handle profile exists."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.snapchat.com/add/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="snapchat: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Snapchat profile pages have og:title: "Display Name | Snapchat"
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "snapchat" in title.lower() and "|" not in title:
+        return ModuleResult()
+    # Remove " | Snapchat" suffix
+    display = re.sub(r'\s*\|\s*snapchat$', '', title, flags=re.I).strip()
+    if not display or display.lower() == "snapchat":
+        return ModuleResult()
+    out = [_acc("snapchat", "snapchat.com/add/" + handle, url, "og:title=" + title[:80], handle)]
+    if display.lower() != handle.lower():
+        out.append(_id("Snapchat", "name", display, url, "snapchat display name: " + display))
+    return ModuleResult(findings=out)
+
+
+async def discord_lookup(client: Client, seed: str) -> ModuleResult:
+    """Discord: check for handle via unofficial lookup (Disboard profile)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Disboard lists Discord server owners/members by tag - unofficial but keyless
+    url = "https://disboard.org/profile/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="discord: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "disboard" in title.lower() or title == handle:
+        return ModuleResult()
+    return ModuleResult(findings=[
+        _acc("discord", "disboard.org: " + handle, url, "og:title=" + title[:80], handle)])
+
+
+async def twitter_user(client: Client, seed: str) -> ModuleResult:
+    """Twitter/X: check if handle profile exists via nitter instance."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Try public nitter instance as Twitter requires login for direct access
+    url = "https://nitter.poast.org/" + handle
+    try:
+        resp = await client.get(url, timeout=12.0)
+    except Exception as exc:
+        return ModuleResult(error="twitter: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    # Nitter profile page has og:title: "Display Name (@handle) on Nitter"
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "nitter" in title.lower() and "@" not in title:
+        return ModuleResult()
+    # Extract display name from "Display Name (@handle) / Nitter" format
+    display = re.match(r"^(.+?)\s*\(@", title)
+    out = [_acc("twitter", "twitter.com/" + handle, "https://twitter.com/" + handle,
+                "nitter confirmed: " + title[:80], handle)]
+    if display:
+        name = display.group(1).strip()
+        if name and name.lower() != handle.lower():
+            out.append(_id("Twitter/X", "name", name, "https://twitter.com/" + handle,
+                           "twitter display name: " + name))
+    return ModuleResult(findings=out)
+
+
 async def wikipedia_person(client: Client, seed: str) -> ModuleResult:
     """Wikipedia: search for a person with the email display name heuristic."""
     handle = seed.split("@")[0] if "@" in seed else seed

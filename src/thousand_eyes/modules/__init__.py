@@ -124,3 +124,6 @@ linktree_user = _email_intel.linktree_user
 beacons_user = _email_intel.beacons_user
 instagram_user = _email_intel.instagram_user
 youtube_user = _email_intel.youtube_user
+snapchat_user = _email_intel.snapchat_user
+discord_lookup = _email_intel.discord_lookup
+twitter_user = _email_intel.twitter_user
