@@ -622,7 +622,7 @@ async def twitch_profile(client: Client, handle: str) -> ModuleResult:
 
 
 async def pinterest_profile(client: Client, handle: str) -> ModuleResult:
-    """Pinterest public profile via OG tags."""
+    """Pinterest public profile via OG tags + undocumented v3 API."""
     h = handle.lstrip("@").split("?")[0].split("/")[0]
     if not h:
         return ModuleResult(skipped="pinterest: no handle")
@@ -647,6 +647,49 @@ async def pinterest_profile(client: Client, handle: str) -> ModuleResult:
                               'og:title="' + title[:100] + '"'))
     if desc and len(desc) > 10:
         out.append(_identity("pinterest", url, "bio", _clean(desc), "Pinterest bio"))
+
+    # Try the v3 user resource for structured data (follower count, website, location)
+    try:
+        api_url = "https://www.pinterest.com/resource/UserResource/get/"
+        api_resp = await client.get(api_url,
+            params={"source_url": "/" + h + "/",
+                    "data": '{"options":{"username":"' + h + '"},"context":{}}'},
+            headers={"User-Agent": "Mozilla/5.0",
+                     "X-Requested-With": "XMLHttpRequest"},
+            timeout=8.0)
+        if api_resp.status_code == 200:
+            import json as _json
+            try:
+                api_data = _json.loads(api_resp.text)
+                u = ((api_data.get("resource_response") or {}).get("data") or {})
+                full_name = u.get("full_name") or ""
+                website = u.get("website_url") or ""
+                location = u.get("location") or ""
+                follower_count = u.get("follower_count")
+                if full_name and full_name.lower() != h.lower():
+                    out.append(_identity("pinterest", url, "name", full_name,
+                                        "Pinterest API full_name"))
+                if location:
+                    out.append(_identity("pinterest", url, "geo", location,
+                                        "Pinterest API location"))
+                if website and website.startswith("http"):
+                    out.append(Finding(
+                        kind="signal", source="pinterest_profile", title="Pinterest website link",
+                        url=website, snippet="website_url in Pinterest profile",
+                        evidence="profile_page", tier=2,
+                        data={"class": "webmention", "value": "Homepage " + website}))
+                if follower_count is not None:
+                    out.append(Finding(
+                        kind="signal", source="pinterest_profile",
+                        title="Pinterest followers: " + str(follower_count),
+                        url=url, snippet="follower_count from Pinterest API",
+                        evidence="profile_page", tier=3,
+                        data={"class": "metric", "value": "followers:" + str(follower_count),
+                              "field": "history"}))
+            except Exception:
+                pass
+    except Exception:
+        pass
 
     acct = _account("Pinterest", h, url, "pinterest_profile")
     out.insert(0, acct)

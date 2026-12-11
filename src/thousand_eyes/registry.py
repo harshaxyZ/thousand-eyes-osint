@@ -54,6 +54,8 @@ def _load():
     from .modules.socialscan_arm import socialscan_email
     from .modules.osrf_sweep import osrf_sweep
     from .modules.deep_dorks import deep_dorks
+    from .modules.email_hunter import email_hunter
+    from .modules.data_broker import data_broker_check
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -99,6 +101,8 @@ def _load():
         ModuleSpec("socialscan", ("email",), socialscan_email, "account", weight=5),
         ModuleSpec("osrf", ("handle",), osrf_sweep, "account", weight=5),
         ModuleSpec("deep_dorks", ("email", "handle"), deep_dorks, "exposure", weight=5),
+        ModuleSpec("email_hunter", ("name",), email_hunter, "identity", weight=2),
+        ModuleSpec("data_broker", ("email", "name", "handle"), data_broker_check, "exposure", weight=5),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

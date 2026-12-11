@@ -43,7 +43,7 @@ from .scheduler import Job, Scheduler
 EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "mail_posture", "emailrep", "holehe", "hudsonrock", "xposedornot",
               "xposedornot_analytics", "leakcheck", "recovery_probe", "paste_search",
-              "socialscan", "deep_dorks"]
+              "socialscan", "deep_dorks", "data_broker"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -54,10 +54,10 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "linkedin_deep", "reddit_deep", "spotify_deep",
                "github_orgs", "github_repos_stats",
                "wayback", "github_social_graph", "reddit_activity",
-               "paste_search", "nexfil", "osrf", "deep_dorks"]
+               "paste_search", "nexfil", "osrf", "deep_dorks", "data_broker"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
-             "mastodon_search", "bluesky_name", "brave"]
+             "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
@@ -82,7 +82,8 @@ RENDER_AT = 230.0
 SLICE_OF = {"user_scanner": float("inf"), "holehe": float("inf"),
             "social_analyzer": float("inf"), "maigret": float("inf"),
             "nexfil": float("inf"), "socialscan": float("inf"),
-            "osrf": float("inf"), "deep_dorks": float("inf")}
+            "osrf": float("inf"), "deep_dorks": float("inf"),
+            "data_broker": float("inf")}
 DORK_SLICE = 25.0
 HEAVY_SLICE = 45.0
 # The constants above are sized for the 82s clock the engine was measured on. A longer
@@ -408,7 +409,10 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             from urllib.parse import urlsplit
             try:
                 p = urlsplit(url.strip())
-                host = (p.hostname or "").lower().lstrip("www.")
+                raw_host = (p.hostname or "").lower()
+                # strip any subdomain prefix (www, in, m, etc.) → use last two labels
+                parts = raw_host.split(".")
+                host = ".".join(parts[-2:]) if len(parts) >= 2 else raw_host
                 platform = _SOCIAL_HOSTS.get(host, "")
                 if not platform:
                     return "", ""
