@@ -205,12 +205,16 @@ DORKS = [
     '"{s}" site:linkedin.com',
     '"{s}" site:twitter.com',
     '"{s}" site:instagram.com',
+    '"{s}" site:github.com',
     # personal info dorks
     '"{s}" phone OR mobile OR "contact"',
     '"{s}" "date of birth" OR "born" OR "dob"',
     '"{s}" location OR address OR city',
     '"{s}" resume OR CV OR portfolio',
     '"{s}" "about me"',
+    # India-specific
+    '"{s}" site:naukri.com OR site:shine.com',
+    '"{s}" college OR university OR student',
 ]
 
 
