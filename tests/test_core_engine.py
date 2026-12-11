@@ -695,3 +695,60 @@ def test_the_scheduler_reports_each_job_finishing():
     asyncio.run(main())
     assert ("arm", "start") in events
     assert ("arm", "done") in events
+
+
+# -- an archived profile is a date the person cannot edit -------------------
+
+def test_the_earliest_capture_wins_and_the_header_is_not_a_capture():
+    from thousand_eyes.modules.wayback_profile import first_capture
+
+    rows = [["timestamp", "original"],
+            ["20140804021806", "https://github.com/x"],
+            ["20130718044710", "https://github.com/x"],
+            ["not-a-date", "https://github.com/x"]]
+    assert first_capture(rows) == ("20130718044710", "https://github.com/x")
+    assert first_capture([]) == ("", "")
+
+
+def test_a_capture_becomes_a_date_and_a_snapshot_url_a_reader_can_open():
+    from thousand_eyes.modules.wayback_profile import as_date, snapshot_url
+
+    assert as_date("20130718044710") == "2013-07-18"
+    assert snapshot_url("20130718044710", "https://github.com/x") == \
+        "https://web.archive.org/web/20130718044710/https://github.com/x"
+
+
+class _Resp:
+    def __init__(self, payload, status=200):
+        self._payload = payload
+        self.status_code = status
+
+    def json(self):
+        return self._payload
+
+
+class _Client:
+    def __init__(self, payload):
+        self.payload = payload
+
+    async def get(self, url, params=None, timeout=None):
+        return _Resp(self.payload)
+
+
+def test_an_archived_profile_prints_a_history_line_and_an_unarchived_one_prints_nothing():
+    from thousand_eyes.modules.wayback_profile import history
+    from thousand_eyes.workers.mapping import ingest
+
+    rows = [["timestamp", "original"], ["20130718044710", "https://github.com/seeduser"]]
+    ctx, led = _ctx_with_ledger()
+    res = asyncio.run(history(_Client(rows), "https://github.com/seeduser"))
+    ingest(ctx, "seeduser", "wayback", res, seed_type="email")
+    hist = [c for c in led.claims("history") if "archived" in c.value]
+    assert hist and hist[0].proved is True          # the profile is tied to the address
+    assert hist[0].urls()[0].startswith("https://web.archive.org/web/")
+
+    ctx2, led2 = _ctx_with_ledger()
+    empty = asyncio.run(history(_Client([]), "https://github.com/nobody"))
+    ingest(ctx2, "nobody", "wayback", empty, seed_type="email")
+    assert [c for c in led2.claims("history") if "archived" in c.value] == []
+    assert empty.checked == 1                        # answered, and the answer is nothing

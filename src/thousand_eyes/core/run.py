@@ -33,6 +33,7 @@ from ..workers import WorkerContext, ingest, run_specs, specs_for
 from ..workers.mapping import handle_of, platform_of
 from ..workers.pagefields import attach as attach_page_fields
 from ..workers.profiles import enrich as enrich_profiles
+from ..modules.wayback_profile import history as wayback_history
 from ..workers.verify import keyed_avatars, verify_findings
 from .budget import Budget
 from .domains import LEAD_DISCOUNT, domain_of, may_expand, prior
@@ -297,6 +298,15 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                     child.add(kind, value, Evidence(source="profiles", url=url,
                                                     snippet="published on " + node.value,
                                                     email_keyed=False))
+                if node.value.lower() in ctx.email_keyed_handles:
+                    # The profile is the person's own page, so its archive inherits that
+                    # attribution: the earliest capture is a date about this account.
+                    try:
+                        hist = await wayback_history(ctx.client,
+                                                     "https://github.com/" + node.value)
+                        ingest(ctx, node.value, "wayback", hist, seed_type="email")
+                    except Exception as exc:
+                        emit("wayback", node.value, type(exc).__name__)
                 emit("profiles", node.value, str(n) + " field claims")
                 return int(n or 0)
             sched.add(Job(node=node.label, arm="profiles", run=job, score=0.8, domain="personal"))
