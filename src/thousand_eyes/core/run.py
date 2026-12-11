@@ -136,7 +136,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "jobboard_intel", "rss_intel",
                "volunteer_intel", "crypto_intel",
                "academic_network_intel", "data_broker_deep",
-               "art_platform_intel", "travel_intel"]
+               "art_platform_intel", "travel_intel",
+               "music_platform_intel", "devops_intel",
+               "influencer_intel", "fediverse_intel"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",

@@ -322,6 +322,10 @@ def _load():
     from .modules.data_broker_deep import data_broker_deep
     from .modules.art_platform_intel import art_platform_intel
     from .modules.travel_intel import travel_intel
+    from .modules.music_platform_intel import music_platform_intel
+    from .modules.devops_intel import devops_intel
+    from .modules.influencer_intel import influencer_intel
+    from .modules.fediverse_intel import fediverse_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -632,6 +636,10 @@ def _load():
         ModuleSpec("data_broker_deep", ("handle",), data_broker_deep, "identity", weight=2),
         ModuleSpec("art_platform_intel", ("handle",), art_platform_intel, "identity", weight=2),
         ModuleSpec("travel_intel", ("handle",), travel_intel, "identity", weight=2),
+        ModuleSpec("music_platform_intel", ("handle",), music_platform_intel, "identity", weight=2),
+        ModuleSpec("devops_intel", ("handle",), devops_intel, "identity", weight=2),
+        ModuleSpec("influencer_intel", ("handle",), influencer_intel, "account", weight=2),
+        ModuleSpec("fediverse_intel", ("handle",), fediverse_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

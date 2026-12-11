@@ -316,6 +316,10 @@ ARM_DOMAIN = {
     "data_broker_deep": "personal",
     "art_platform_intel": "social",
     "travel_intel": "personal",
+    "music_platform_intel": "social",
+    "devops_intel": "work",
+    "influencer_intel": "social",
+    "fediverse_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -631,6 +635,10 @@ YIELD_PRIOR = {
     "data_broker_deep": 0.65,      # PeekYou API (linked accounts + name!), og: fallback
     "art_platform_intel": 0.70,    # ArtStation JSON (name + country + job!), DeviantArt real name, Redbubble
     "travel_intel": 0.60,          # Nomad List JSON (name + current city!), 500px (name + location!), Flickr
+    "music_platform_intel": 0.70,  # Mixcloud API (name + country + city + bio!), Bandcamp, Genius
+    "devops_intel": 0.85,          # Docker Hub (name + location + company!), Crates.io (name!), Hex.pm (email!)
+    "influencer_intel": 0.65,      # Ninjalitics Instagram analytics (keyless!), Collabstr (real name!)
+    "fediverse_intel": 0.75,       # Mastodon API (display name + bio + verified links + email!), Pixelfed
 }
 
 DEFAULT_PRIOR = 0.35
