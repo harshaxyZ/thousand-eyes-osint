@@ -82,7 +82,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "peerlist_profile", "pinterest_deep", "roblox_gaming",
                "telegram_username_search", "image_dorks", "cashapp_venmo",
                "github_contributions", "social_follower_intel",
-               "substack_ghost", "replit_codepen", "artstation_deviantart"]
+               "substack_ghost", "replit_codepen", "artstation_deviantart",
+               "linktree_bio", "calendly_intel", "kick_odysee", "freecodecamp_credly"]
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
              "mastodon_search", "bluesky_name", "brave", "email_hunter", "data_broker",

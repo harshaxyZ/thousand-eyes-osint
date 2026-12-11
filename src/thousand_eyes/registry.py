@@ -153,6 +153,10 @@ def _load():
     from .modules.substack_ghost import substack_ghost
     from .modules.replit_codepen import replit_codepen
     from .modules.artstation_deviantart import artstation_deviantart
+    from .modules.linktree_bio import linktree_bio
+    from .modules.calendly_intel import calendly_intel
+    from .modules.kick_odysee import kick_odysee
+    from .modules.freecodecamp_credly import freecodecamp_credly
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -296,6 +300,10 @@ def _load():
         ModuleSpec("substack_ghost", ("handle",), substack_ghost, "account", weight=2),
         ModuleSpec("replit_codepen", ("handle",), replit_codepen, "account", weight=2),
         ModuleSpec("artstation_deviantart", ("handle",), artstation_deviantart, "account", weight=2),
+        ModuleSpec("linktree_bio", ("handle",), linktree_bio, "signal", weight=2),
+        ModuleSpec("calendly_intel", ("handle",), calendly_intel, "identity", weight=2),
+        ModuleSpec("kick_odysee", ("handle",), kick_odysee, "account", weight=2),
+        ModuleSpec("freecodecamp_credly", ("handle",), freecodecamp_credly, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

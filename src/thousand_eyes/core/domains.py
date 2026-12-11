@@ -142,6 +142,10 @@ ARM_DOMAIN = {
     "substack_ghost": "social",
     "replit_codepen": "work",
     "artstation_deviantart": "social",
+    "linktree_bio": "personal",
+    "calendly_intel": "work",
+    "kick_odysee": "social",
+    "freecodecamp_credly": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -281,6 +285,10 @@ YIELD_PRIOR = {
     "substack_ghost": 0.75,        # Substack public profile API + newsletter + Hashnode GraphQL
     "replit_codepen": 0.70,        # Replit (fullName, org, school, Twitter, GitHub) + CodePen + Glitch
     "artstation_deviantart": 0.80, # ArtStation quick.json (name, headline, employer!), DeviantArt
+    "linktree_bio": 0.90,          # Linktree API + Beacons + About.me: all platforms → wildfire pivot
+    "calendly_intel": 0.80,        # Calendly title "Name | Job at Company" + timezone (geo!); Cal.com API
+    "kick_odysee": 0.70,           # Kick.com JSON (name, bio, all social links); Odysee; Rumble
+    "freecodecamp_credly": 0.70,   # fCC public API (name, GitHub link, certs) + Credly badge timeline
 }
 
 DEFAULT_PRIOR = 0.35
