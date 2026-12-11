@@ -560,7 +560,7 @@ def print_dossier(result, console=None) -> None:
     the reader sees only confirmed, linked facts."""
     from .dossier import build
     links = _want_links()
-    d = build(result)
+    d = d_preview  # already built above in the header block
     st = result.stats
 
     def out(line: str = "", style: str = "") -> None:
@@ -571,6 +571,9 @@ def print_dossier(result, console=None) -> None:
             print(line)
 
     # ── header ───────────────────────────────────────────────────────────
+    from .dossier import build as _dos_build
+    d_preview = _dos_build(result)
+
     total_findings = len(result.findings)
     total_accts = sum(1 for f in result.findings if f.kind == "account" and f.confidence >= 0.6)
     total_breach = sum(1 for f in result.findings if f.kind == "breach")
@@ -578,15 +581,28 @@ def print_dossier(result, console=None) -> None:
     elapsed = st.get("elapsed", 0)
     ghost = result.ghost.get("findings", 0)
 
+    # Quick identity summary from dossier
+    names_q = d_preview.get("name") or []
+    geos_q  = d_preview.get("geo") or []
+    dob_q   = d_preview.get("dob") or []
+    phones_q = d_preview.get("phone") or []
+
     out()
     out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "bold magenta")
-    out("  THOUSAND EYES  ·  SELF-AUDIT DOSSIER", "bold magenta")
+    out("  THOUSAND EYES  ·  SELF-AUDIT DOSSIER                            v19", "bold magenta")
     out("  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "bold magenta")
+    out()
     out("  target   : " + _seed_label(result) + "  (" + result.seed_type + ")", "bold white")
-    out("  scan     : %ds · %d sites probed · %d modules · ghost decoy: %d subtracted" % (
+    out("  scan     : %ds · %d sites probed · %d modules · %d decoy findings removed" % (
         elapsed, sites_checked, st.get("modules", 0), ghost), "dim")
-    out("  findings : %d total · %d accounts confirmed · %d breaches" % (
-        total_findings, total_accts, total_breach), "bold cyan")
+    out()
+    out("  ─── IDENTITY QUICK SUMMARY " + "─" * 43, "dim cyan")
+    out("  name      : " + (names_q[0][0].split("  [")[0][:55] if names_q else "not confirmed"), "bold white" if names_q else "dim")
+    out("  dob       : " + (dob_q[0][0][:55] if dob_q else "not found"), "bold white" if dob_q else "dim")
+    out("  phone     : " + (phones_q[0][0][:55] if phones_q else "not found"), "bold white" if phones_q else "dim")
+    out("  location  : " + (geos_q[0][0].split("  [")[0][:55] if geos_q else "not found"), "bold white" if geos_q else "dim")
+    out("  accounts  : %d confirmed across all platforms" % total_accts, "bold cyan" if total_accts else "dim")
+    out("  breaches  : %d credential leak records found" % total_breach, "bold red" if total_breach else "dim")
     out("  ─" + "─" * 68, "dim")
 
     shown_sections = 0
