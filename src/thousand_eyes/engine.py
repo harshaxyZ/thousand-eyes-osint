@@ -265,9 +265,12 @@ class Engine:
 
                             heavy_coros = [_run_heavy(spec) for spec in heavy]
                             raw = await asyncio.gather(*heavy_coros, return_exceptions=True)
-                            for item in raw:
-                                if isinstance(item, tuple) and len(item) == 3:
-                                    spec, hres, hel = item
+                            for item, spec in zip(raw, heavy):
+                                if isinstance(item, Exception):
+                                    result.failures.append((spec.name, str(item)))
+                                    tracker.update(spec.name + " · ERROR: " + str(item)[:60])
+                                elif isinstance(item, tuple) and len(item) == 3:
+                                    _, hres, hel = item
                                     heavy_results.append((spec, hres, hel))
                                     tracker.update(spec.name + " · "
                                                    + str(len(hres.findings)) + " found")
