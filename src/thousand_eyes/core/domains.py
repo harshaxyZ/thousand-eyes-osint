@@ -65,6 +65,7 @@ ARM_DOMAIN = {
     "paste_intel": "biodata",
     "activity_clock": "personal",
     "username_permutation": "personal",
+    "breach_timeline": "biodata",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -127,6 +128,7 @@ YIELD_PRIOR = {
     "paste_intel": 0.65,         # Paste site search: psbdmp.ws, GitHub code, IntelX free
     "activity_clock": 0.60,      # Activity clock: timezone + behavior from Reddit/GitHub timestamps
     "username_permutation": 0.80, # Username permutation: generate handle candidates from email/name
+    "breach_timeline": 0.70,      # Breach timeline: BreachDirectory, HIBP domain, BreachCheck
 }
 
 DEFAULT_PRIOR = 0.35
