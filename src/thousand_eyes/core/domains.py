@@ -50,6 +50,7 @@ ARM_DOMAIN = {
     "pypi_npm": "work",
     "specialist": "social",
     "dns_recon": "personal",
+    "bio_fingerprint": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -97,6 +98,7 @@ YIELD_PRIOR = {
     "pypi_npm": 0.50,       # PyPI/npm packages reveal real name, email, homepage
     "specialist": 0.40,     # 29 specialist platforms: Codeforces, LeetCode, Strava, etc.
     "dns_recon": 0.80,      # DNS recon: MX/TXT/NS records reveal email provider + services
+    "bio_fingerprint": 0.60,  # bio text cross-platform fingerprinting
 }
 
 DEFAULT_PRIOR = 0.35

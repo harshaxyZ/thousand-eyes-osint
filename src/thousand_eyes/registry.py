@@ -61,6 +61,7 @@ def _load():
     from .modules.pypi_npm import pypi_npm_search
     from .modules.specialist_platforms import specialist_sweep
     from .modules.dns_recon import dns_recon
+    from .modules.bio_fingerprint import bio_fingerprint
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -113,6 +114,7 @@ def _load():
         ModuleSpec("pypi_npm", ("handle", "email"), pypi_npm_search, "account", weight=2),
         ModuleSpec("specialist", ("handle",), specialist_sweep, "account", weight=5),
         ModuleSpec("dns_recon", ("domain",), dns_recon, "signal", weight=1),
+        ModuleSpec("bio_fingerprint", ("handle",), bio_fingerprint, "exposure", weight=5),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
