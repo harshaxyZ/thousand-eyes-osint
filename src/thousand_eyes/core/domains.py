@@ -86,6 +86,8 @@ ARM_DOMAIN = {
     "tiktok_deep": "social",
     "linkedin_public": "work",
     "email_pattern_gen": "work",
+    "spotify_artist": "social",
+    "pinterest_deep": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -169,6 +171,8 @@ YIELD_PRIOR = {
     "tiktok_deep": 0.65,          # TikTok: nickname, bio, region, bio link, user ID
     "linkedin_public": 0.80,      # LinkedIn public: name, title, company, location, education
     "email_pattern_gen": 0.70,    # Email pattern generator: name + domain → corporate email candidates
+    "spotify_artist": 0.60,       # Last.fm/SoundCloud/Bandcamp: real name, country, music presence
+    "pinterest_deep": 0.70,       # Pinterest: full name, bio, website, location, verification status
 }
 
 DEFAULT_PRIOR = 0.35

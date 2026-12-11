@@ -97,6 +97,8 @@ def _load():
     from .modules.tiktok_deep import tiktok_deep
     from .modules.linkedin_public import linkedin_public
     from .modules.email_pattern_gen import email_pattern_gen
+    from .modules.spotify_artist import spotify_artist
+    from .modules.pinterest_deep import pinterest_deep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -184,6 +186,8 @@ def _load():
         ModuleSpec("tiktok_deep", ("handle",), tiktok_deep, "account", weight=2),
         ModuleSpec("linkedin_public", ("handle",), linkedin_public, "account", weight=2),
         ModuleSpec("email_pattern_gen", ("name",), email_pattern_gen, "identity", weight=1),
+        ModuleSpec("spotify_artist", ("handle",), spotify_artist, "account", weight=2),
+        ModuleSpec("pinterest_deep", ("handle",), pinterest_deep, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
