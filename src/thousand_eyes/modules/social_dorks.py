@@ -22,11 +22,22 @@ from .search_arm import serp_rows
 
 # platform -> (query host, a predicate on the path)
 PLATFORMS = (
-    ("linkedin", "linkedin.com", lambda p: p.lower().startswith("/in/")),
-    ("instagram", "instagram.com", lambda p: len([x for x in p.split("/") if x]) == 1),
-    ("x", "x.com", lambda p: len([x for x in p.split("/") if x]) == 1),
-    ("facebook", "facebook.com", lambda p: len([x for x in p.split("/") if x]) == 1),
-    ("snapchat", "snapchat.com", lambda p: p.lower().startswith("/@")),
+    ("linkedin",    "linkedin.com",      lambda p: p.lower().startswith("/in/")),
+    ("instagram",   "instagram.com",     lambda p: len([x for x in p.split("/") if x]) == 1),
+    ("x",           "x.com",             lambda p: len([x for x in p.split("/") if x]) == 1),
+    ("facebook",    "facebook.com",      lambda p: len([x for x in p.split("/") if x]) == 1),
+    ("snapchat",    "snapchat.com",      lambda p: p.lower().startswith("/@")),
+    ("pinterest",   "pinterest.com",     lambda p: len([x for x in p.split("/") if x]) == 1),
+    ("tiktok",      "tiktok.com",        lambda p: p.lower().startswith("/@")),
+    ("reddit",      "reddit.com",        lambda p: "/u/" in p.lower() or "/user/" in p.lower()),
+    ("github",      "github.com",        lambda p: len([x for x in p.split("/") if x]) == 1),
+    ("gitlab",      "gitlab.com",        lambda p: len([x for x in p.split("/") if x]) == 1),
+    ("medium",      "medium.com",        lambda p: p.lower().startswith("/@")),
+    ("twitch",      "twitch.tv",         lambda p: len([x for x in p.split("/") if x]) == 1),
+    ("youtube",     "youtube.com",       lambda p: "/channel/" in p or "/@" in p),
+    ("steam",       "steamcommunity.com",lambda p: "/id/" in p.lower()),
+    ("flickr",      "flickr.com",        lambda p: "/people/" in p.lower()),
+    ("tumblr",      "tumblr.com",        lambda p: len([x for x in p.split("/") if x]) == 1),
 )
 
 # paths that exist on every platform and belong to nobody
@@ -66,7 +77,7 @@ async def social_dorks(client: Client, seed: str) -> ModuleResult:
     out, errors, seen = [], [], set()
     # Bounded like every other arm: five searches at a search engine's pace is a wait, and
     # a module that outlives its grant is worse than one that reports what it got.
-    stop = time.monotonic() + 18.0
+    stop = time.monotonic() + 45.0  # 16 platforms, ~2.8s each at search engine pace
     for platform, host, shape in PLATFORMS:
         if time.monotonic() >= stop:
             errors.append("budget spent before " + platform)

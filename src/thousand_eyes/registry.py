@@ -52,6 +52,7 @@ def _load():
     from .modules.paste_search import paste_search
     from .modules.nexfil_sweep import nexfil_sweep
     from .modules.socialscan_arm import socialscan_email
+    from .modules.osrf_sweep import osrf_sweep
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -95,6 +96,7 @@ def _load():
         ModuleSpec("paste_search", ("email", "handle"), paste_search, "breach", weight=2),
         ModuleSpec("nexfil", ("handle",), nexfil_sweep, "account", weight=5),
         ModuleSpec("socialscan", ("email",), socialscan_email, "account", weight=5),
+        ModuleSpec("osrf", ("handle",), osrf_sweep, "account", weight=5),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

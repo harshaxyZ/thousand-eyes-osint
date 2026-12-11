@@ -41,6 +41,7 @@ ARM_DOMAIN = {
     "truecaller": "personal",
     "paste_search": "biodata",
     "nexfil": "social", "socialscan": "biodata",
+    "osrf": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -79,6 +80,7 @@ YIELD_PRIOR = {
     "wayback": 0.55, "github_social_graph": 0.60, "reddit_activity": 0.65,
     "paste_search": 0.50,
     "nexfil": 0.40, "socialscan": 0.65,
+    "osrf": 0.35,   # 167 niche platforms; some dead but unique reach
 }
 
 DEFAULT_PRIOR = 0.35
