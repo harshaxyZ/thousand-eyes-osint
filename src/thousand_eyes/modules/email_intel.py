@@ -7006,3 +7006,154 @@ async def snap_check(client: Client, seed: str) -> ModuleResult:
     if display and display.lower() != handle.lower():
         out.append(_id("Snapchat", "name", display, url, "snapchat display: " + display))
     return ModuleResult(findings=out)
+
+
+async def mastodon_webfinger(client: Client, seed: str) -> ModuleResult:
+    """Mastodon: WebFinger protocol lookup for federated identity."""
+    if "@" not in seed:
+        return ModuleResult(skipped="mastodon_wf: needs email")
+    # For Mastodon, the email-like format user@instance.social works
+    # Try popular instances
+    local = seed.split("@")[0]
+    for instance in ("mastodon.social", "fosstodon.org", "hachyderm.io", "infosec.exchange"):
+        wf_url = "https://" + instance + "/.well-known/webfinger"
+        try:
+            resp = await client.get(wf_url, timeout=6.0,
+                                    params={"resource": "acct:" + local + "@" + instance})
+        except Exception:
+            continue
+        if resp.status_code != 200:
+            continue
+        try:
+            data = resp.json()
+        except Exception:
+            continue
+        subject = data.get("subject") or ""
+        if not subject:
+            continue
+        # Found on this instance
+        profile_url = "https://" + instance + "/@" + local
+        out = [_acc("mastodon_wf", "@" + local + "@" + instance, profile_url,
+                    "mastodon webfinger: " + subject, local)]
+        return ModuleResult(findings=out)
+    return ModuleResult()
+
+
+async def bluesky_api(client: Client, seed: str) -> ModuleResult:
+    """BlueSky: check user via AT Protocol public API."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    # Bluesky handle can be handle.bsky.social
+    bsky_handle = handle + ".bsky.social"
+    url = "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile"
+    try:
+        data = await client.get_json(url, timeout=8.0,
+                                     params={"actor": bsky_handle})
+    except Exception as exc:
+        return ModuleResult(error="bsky_api: " + describe(exc))
+    if not data:
+        return ModuleResult()
+    if data.get("error"):
+        # Try direct handle
+        try:
+            data = await client.get_json(url, timeout=8.0,
+                                         params={"actor": handle})
+        except Exception:
+            return ModuleResult()
+    if not data or data.get("error"):
+        return ModuleResult()
+    display = data.get("displayName") or ""
+    description = data.get("description") or ""
+    username = data.get("handle") or bsky_handle
+    followers = data.get("followersCount") or 0
+    following = data.get("followsCount") or 0
+    profile_url = "https://bsky.app/profile/" + username
+    if not display and followers == 0:
+        return ModuleResult()
+    snippet = "bsky: followers=" + str(followers) + " handle=" + username
+    out = [_acc("bsky_api", "bsky.app/profile/" + username, profile_url, snippet, handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("BlueSky", "name", display, profile_url, "bsky displayName: " + display))
+    if description and len(description) > 10:
+        out.append(Finding(kind="exposure", source="bsky_api", title="BlueSky bio",
+                           url=profile_url, snippet="bio=" + description[:100],
+                           tier=2, evidence="api_named", confidence=0.9,
+                           data={"class": "bio", "value": description[:200]}))
+    return ModuleResult(findings=out)
+
+
+async def threads_check(client: Client, seed: str) -> ModuleResult:
+    """Threads (Instagram): check Threads profile (@handle)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://www.threads.net/@" + handle
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="threads: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title or "threads" in title.lower() and len(title) < 10:
+        return ModuleResult()
+    display = re.sub(r'\s*[-–|]\s*threads\s*.*$', '', title, flags=re.I).strip()
+    out = [_acc("threads", "threads.net/@" + handle, url, "og:title=" + title[:60], handle)]
+    if display and display.lower() != handle.lower():
+        out.append(_id("Threads", "name", display, url, "threads display: " + display))
+    return ModuleResult(findings=out)
+
+
+async def beehiiv_newsletter(client: Client, seed: str) -> ModuleResult:
+    """Beehiiv: newsletter platform (growing alternative to Substack)."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".beehiiv.com/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="beehiiv: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("beehiiv", handle + ".beehiiv.com", url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)
+
+
+async def ghost_blog(client: Client, seed: str) -> ModuleResult:
+    """Ghost blog: check if handle has a Ghost.io hosted blog."""
+    handle = seed.split("@")[0] if "@" in seed else seed
+    url = "https://" + handle + ".ghost.io/"
+    try:
+        resp = await client.get(url, timeout=8.0)
+    except Exception as exc:
+        return ModuleResult(error="ghost_blog: " + describe(exc))
+    if resp.status_code == 404:
+        return ModuleResult()
+    if resp.status_code != 200:
+        return ModuleResult()
+    body = resp.text or ""
+    if "not found" in body[:300].lower():
+        return ModuleResult()
+    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+    if not m:
+        return ModuleResult()
+    title = m.group(1).strip()
+    if not title:
+        return ModuleResult()
+    out = [_acc("ghost_blog", handle + ".ghost.io", url, "og:title=" + title[:60], handle)]
+    return ModuleResult(findings=out)

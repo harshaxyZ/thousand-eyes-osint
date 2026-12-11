@@ -96,6 +96,8 @@ def _load():
         soundcloud_api,
         twitter_nitter_check, facebook_username, tiktok_user_check,
         youtube_at_handle, snap_check,
+        mastodon_webfinger, bluesky_api, threads_check,
+        beehiiv_newsletter, ghost_blog,
     )
     return [
         ModuleSpec("user_scanner", ("email",), user_scanner, "account", weight=5),
@@ -319,6 +321,11 @@ def _load():
         ModuleSpec("tiktok_v2", ("email", "handle"), tiktok_user_check, "account"),
         ModuleSpec("youtube_at", ("email", "handle"), youtube_at_handle, "account"),
         ModuleSpec("snapchat_v2", ("email", "handle"), snap_check, "account"),
+        ModuleSpec("mastodon_wf", ("email",), mastodon_webfinger, "account"),
+        ModuleSpec("bsky_api", ("email", "handle"), bluesky_api, "account"),
+        ModuleSpec("threads", ("email", "handle"), threads_check, "account"),
+        ModuleSpec("beehiiv", ("email", "handle"), beehiiv_newsletter, "account"),
+        ModuleSpec("ghost_blog", ("email", "handle"), ghost_blog, "account"),
         ModuleSpec("pgp", ("email",), pgp_keys, "key"),
         ModuleSpec("keyserver", ("email",), ubuntu_keyserver, "key"),
         ModuleSpec("mail_posture", ("email", "domain"), mail_posture, "signal"),
