@@ -747,36 +747,41 @@ async def discord_lookup(client: Client, seed: str) -> ModuleResult:
 
 
 async def twitter_user(client: Client, seed: str) -> ModuleResult:
-    """Twitter/X: check if handle profile exists via nitter instance."""
+    """Twitter/X: check if handle profile exists via nitter instances."""
     handle = seed.split("@")[0] if "@" in seed else seed
-    # Try public nitter instance as Twitter requires login for direct access
-    url = "https://nitter.poast.org/" + handle
-    try:
-        resp = await client.get(url, timeout=12.0)
-    except Exception as exc:
-        return ModuleResult(error="twitter: " + describe(exc))
-    if resp.status_code == 404:
-        return ModuleResult()
-    if resp.status_code != 200:
-        return ModuleResult()
-    body = resp.text or ""
-    # Nitter profile page has og:title: "Display Name (@handle) on Nitter"
-    m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
-    if not m:
-        return ModuleResult()
-    title = m.group(1).strip()
-    if not title or "nitter" in title.lower() and "@" not in title:
-        return ModuleResult()
-    # Extract display name from "Display Name (@handle) / Nitter" format
-    display = re.match(r"^(.+?)\s*\(@", title)
-    out = [_acc("twitter", "twitter.com/" + handle, "https://twitter.com/" + handle,
-                "nitter confirmed: " + title[:80], handle)]
-    if display:
-        name = display.group(1).strip()
-        if name and name.lower() != handle.lower():
-            out.append(_id("Twitter/X", "name", name, "https://twitter.com/" + handle,
-                           "twitter display name: " + name))
-    return ModuleResult(findings=out)
+    # Try multiple public nitter instances (they go up and down)
+    nitter_hosts = [
+        "https://nitter.poast.org/",
+        "https://nitter.privacydev.net/",
+        "https://nitter.cz/",
+    ]
+    for base in nitter_hosts:
+        url = base + handle
+        try:
+            resp = await client.get(url, timeout=10.0)
+        except Exception:
+            continue
+        if resp.status_code == 404:
+            return ModuleResult()
+        if resp.status_code != 200:
+            continue
+        body = resp.text or ""
+        m = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]+)"', body, re.I)
+        if not m:
+            continue
+        title = m.group(1).strip()
+        if not title or ("nitter" in title.lower() and "@" not in title):
+            continue
+        display = re.match(r"^(.+?)\s*\(@", title)
+        out = [_acc("twitter", "twitter.com/" + handle, "https://twitter.com/" + handle,
+                    "nitter confirmed: " + title[:80], handle)]
+        if display:
+            name = display.group(1).strip()
+            if name and name.lower() != handle.lower():
+                out.append(_id("Twitter/X", "name", name, "https://twitter.com/" + handle,
+                               "twitter display name: " + name))
+        return ModuleResult(findings=out)
+    return ModuleResult()
 
 
 async def stackoverflow_user(client: Client, seed: str) -> ModuleResult:
