@@ -1080,7 +1080,19 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                "infoworld_intel",
                "ieee_spectrum_intel",
                "science_daily_intel",
-               "new_scientist_intel"]
+               "new_scientist_intel",
+               # --- book_author_intel.py: 13 book/author/fiction platform arms ---
+               "goodreads_deep_intel", "librarything_intel", "leafmarks_intel",
+               "wattpad_deep_intel", "royal_road_intel", "fanfiction_net_intel",
+               "archiveofourown_intel", "inkitt_intel", "tapas_intel",
+               "webtoons_intel", "amazon_author_intel", "smashwords_intel",
+               "draft2digital_intel",
+               # --- legal_professional_intel.py: 15 legal/court/professional licensing arms ---
+               "avvo_intel", "martindale_intel", "findlaw_intel",
+               "justia_intel", "law_com_intel", "above_law_intel",
+               "lexology_intel", "courtlistener_intel", "recap_intel",
+               "casetext_intel", "patent_full_intel", "trademark_intel",
+               "open_secrets_pac_intel", "npi_intel", "license_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

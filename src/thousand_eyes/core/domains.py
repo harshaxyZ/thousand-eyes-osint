@@ -2042,6 +2042,22 @@ ARM_DOMAIN = {
     "product_hunt_deep_intel": "work",
     "indie_hackers_intel": "work",
     "betalist_intel": "work",
+    # --- legal_professional_intel.py: 15 legal/court/professional licensing arms ---
+    "avvo_intel": "work",
+    "martindale_intel": "work",
+    "findlaw_intel": "work",
+    "justia_intel": "work",
+    "law_com_intel": "work",
+    "above_law_intel": "work",
+    "lexology_intel": "work",
+    "courtlistener_intel": "work",
+    "recap_intel": "work",
+    "casetext_intel": "work",
+    "patent_full_intel": "work",
+    "trademark_intel": "work",
+    "open_secrets_pac_intel": "work",
+    "npi_intel": "work",
+    "license_intel": "work",
     # --- podcast_media_intel.py: 15 podcast/video/audio media arms ---
     "spreaker_intel": "social",
     "captivate_intel": "social",
@@ -2057,6 +2073,22 @@ ARM_DOMAIN = {
     "amazon_author_intel": "social",
     "smashwords_intel": "social",
     "draft2digital_intel": "social",
+    # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
+    "idealist_intel": "personal",
+    "volunteermatch_intel": "personal",
+    "globalgiving_intel": "personal",
+    "crowdrise_intel": "personal",
+    "justgiving_intel": "personal",
+    "virgin_money_giving_intel": "personal",
+    "razoo_intel": "personal",
+    "rally_intel": "personal",
+    "causes_intel": "personal",
+    "actblue_intel": "personal",
+    "fundly_intel": "personal",
+    "mightycause_intel": "personal",
+    "charity_navigator_intel": "personal",
+    "guidestar_intel": "personal",
+    "causeiq_intel": "personal",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4160,6 +4192,22 @@ YIELD_PRIOR = {
     "product_hunt_deep_intel": 0.68, # Product Hunt maker og:title
     "indie_hackers_intel": 0.70,     # Indie Hackers founder og:title
     "betalist_intel": 0.60,          # BetaList startup founder og:title
+    # --- legal_professional_intel.py: 15 legal/court/professional licensing arms ---
+    "avvo_intel": 0.68,             # Avvo lawyer profile og:title
+    "martindale_intel": 0.65,       # Martindale-Hubbell lawyer search og:title
+    "findlaw_intel": 0.65,          # FindLaw attorney directory og:title
+    "justia_intel": 0.67,           # Justia lawyer profile og:title
+    "law_com_intel": 0.65,          # Law.com author profile og:title
+    "above_law_intel": 0.63,        # Above the Law contributor og:title
+    "lexology_intel": 0.65,         # Lexology author og:title
+    "courtlistener_intel": 0.60,    # CourtListener PACER search og:title
+    "recap_intel": 0.58,            # RECAP docket search og:title
+    "casetext_intel": 0.58,         # Casetext legal research og:title
+    "patent_full_intel": 0.70,      # Google Patents inventor JSON cluster
+    "trademark_intel": 0.65,        # USPTO TSDR trademark og:title
+    "open_secrets_pac_intel": 0.65, # OpenSecrets donor/PAC og:title
+    "npi_intel": 0.70,              # NPI Registry physician JSON result_count+name
+    "license_intel": 0.55,          # License.gov WA professional license og:title
     # --- podcast_media_intel.py: 15 podcast/video/audio media arms ---
     "anchor_fm_intel": 0.60,         # Anchor.fm/Spotify podcast host og:title
     "buzzsprout_intel": 0.60,        # Buzzsprout podcast host og:title

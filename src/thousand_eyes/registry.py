@@ -1117,6 +1117,14 @@ def _load():
         zhihu_cn_intel, bilibili_space_intel, douyin_user_intel,
         vtuber_wiki_intel, twitter_ja_intel, line_at_intel,
     )
+    # --- book_author_intel.py: 13 book/author/fiction platform arms ---
+    from .modules.book_author_intel import (
+        goodreads_deep_intel, librarything_intel, leafmarks_intel,
+        wattpad_deep_intel, royal_road_intel, fanfiction_net_intel,
+        archiveofourown_intel, inkitt_intel, tapas_intel,
+        webtoons_intel, amazon_author_intel, smashwords_intel,
+        draft2digital_intel,
+    )
     # --- professional_niche_intel.py: 15 niche professional networking arms ---
     from .modules.professional_niche_intel import (
         xing_intel, viadeo_intel, alignable_deep_intel,
@@ -1125,6 +1133,14 @@ def _load():
         dzone_intel, infoq_intel, techrepublic_intel,
         smashing_magazine_intel, css_tricks_intel, uxdesign_intel,
         product_hunt_deep_intel, indie_hackers_intel, betalist_intel,
+    )
+    # --- legal_professional_intel.py: 15 legal/court/professional licensing arms ---
+    from .modules.legal_professional_intel import (
+        avvo_intel, martindale_intel, findlaw_intel,
+        justia_intel, law_com_intel, above_law_intel,
+        lexology_intel, courtlistener_intel, recap_intel,
+        casetext_intel, patent_full_intel, trademark_intel,
+        open_secrets_pac_intel, npi_intel, license_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2705,6 +2721,20 @@ def _load():
         ModuleSpec("product_hunt_deep_intel", ("handle",), product_hunt_deep_intel, "account", weight=1),
         ModuleSpec("indie_hackers_intel", ("handle",), indie_hackers_intel, "account", weight=1),
         ModuleSpec("betalist_intel", ("handle",), betalist_intel, "account", weight=1),
+        # --- book_author_intel.py: 13 book/author/fiction platform arms ---
+        ModuleSpec("goodreads_deep_intel", ("handle",), goodreads_deep_intel, "account", weight=2),
+        ModuleSpec("librarything_intel", ("handle",), librarything_intel, "account", weight=2),
+        ModuleSpec("leafmarks_intel", ("handle",), leafmarks_intel, "account", weight=1),
+        ModuleSpec("wattpad_deep_intel", ("handle",), wattpad_deep_intel, "account", weight=2),
+        ModuleSpec("royal_road_intel", ("handle",), royal_road_intel, "account", weight=1),
+        ModuleSpec("fanfiction_net_intel", ("handle",), fanfiction_net_intel, "account", weight=1),
+        ModuleSpec("archiveofourown_intel", ("handle",), archiveofourown_intel, "account", weight=2),
+        ModuleSpec("inkitt_intel", ("handle",), inkitt_intel, "account", weight=1),
+        ModuleSpec("tapas_intel", ("handle",), tapas_intel, "account", weight=1),
+        ModuleSpec("webtoons_intel", ("handle",), webtoons_intel, "account", weight=1),
+        ModuleSpec("amazon_author_intel", ("handle",), amazon_author_intel, "account", weight=2),
+        ModuleSpec("smashwords_intel", ("handle",), smashwords_intel, "account", weight=1),
+        ModuleSpec("draft2digital_intel", ("handle",), draft2digital_intel, "account", weight=1),
     ]
 
 
