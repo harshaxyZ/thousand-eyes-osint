@@ -1,8 +1,8 @@
-"""Writing and publishing platform arms.
+"""Writing and publishing platform intelligence — 15 arms.
 
-Covers long-form writing communities, book tracking, literary platforms.
+Covers blogging platforms, newsletter tools, and content-writing communities
+where creators publish under a consistent handle.
 """
-
 from __future__ import annotations
 
 import re
@@ -21,213 +21,374 @@ def _og(html: str) -> str:
     m = re.search(
         r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
         r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
-        html, re.I
+        html,
+        re.I,
     )
     return (m.group(1) or m.group(2) or "").strip() if m else ""
 
 
-def _strip(title: str, *suffixes) -> str:
+def _strip(title: str, *suffixes: str) -> str:
     for suf in suffixes:
         title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
     return title
 
 
+# ---------------------------------------------------------------------------
+# 1. medium_deep_intel
+# ---------------------------------------------------------------------------
 async def medium_deep_intel(client: Client, seed: str) -> ModuleResult:
-    """Medium writing profile — deep metadata extraction."""
     h = _h(seed)
     url = f"https://medium.com/@{h}"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
     title = _strip(_og(r.text), " – Medium", " - Medium")
-    if not title or title.lower() in ("medium", ""):
+    if not title:
         return ModuleResult()
-    # Try to find bio/description
-    desc_m = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']{20,})["\']', r.text, re.I)
-    snippet = f"Medium writer: {title}"
-    if desc_m:
-        snippet += f" — {desc_m.group(1)[:120]}"
+    snippet = f"Medium: {title} (@{h})"
     return ModuleResult(findings=[Finding(
         kind="account", source="medium_deep_intel",
-        title=f"Medium: @{h}",
-        url=url,
-        snippet=snippet,
+        title=f"Medium: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "medium", "value": h,
-              "url": url, "display_name": title,
-              "real_name": title if " " in title else ""},
+        data={"class": "account", "platform": "medium", "value": h, "url": url,
+              "display_name": h, "real_name": title},
     )])
 
 
-async def wattpad_intel(client: Client, seed: str) -> ModuleResult:
-    """Wattpad fiction writing community profile."""
+# ---------------------------------------------------------------------------
+# 2. substack_deep_intel
+# ---------------------------------------------------------------------------
+async def substack_deep_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.wattpad.com/user/{h}"
+    url = f"https://{h}.substack.com"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), " - Wattpad", " | Wattpad")
-    if not title or title.lower() in ("wattpad", ""):
+    title = _strip(_og(r.text), " | Substack", " - Substack")
+    if not title:
         return ModuleResult()
+    snippet = f"Substack: {title} ({h}.substack.com)"
     return ModuleResult(findings=[Finding(
-        kind="account", source="wattpad_intel",
-        title=f"Wattpad: {h}",
-        url=url,
-        snippet=f"Wattpad fiction writer: {title}",
+        kind="account", source="substack_deep_intel",
+        title=f"Substack: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "wattpad", "value": h,
-              "url": url, "display_name": title},
+        data={"class": "account", "platform": "substack", "value": h, "url": url,
+              "display_name": h},
     )])
 
 
-async def fanfiction_net_intel(client: Client, seed: str) -> ModuleResult:
-    """FanFiction.Net author profile."""
+# ---------------------------------------------------------------------------
+# 3. ghost_intel
+# ---------------------------------------------------------------------------
+async def ghost_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.fanfiction.net/u/{h}"
+    url = f"https://{h}.ghost.io"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), " | FanFiction", " - FanFiction.Net")
-    if not title or title.lower() in ("fanfiction", ""):
+    title = _strip(_og(r.text), " - Ghost", " | Ghost")
+    if not title:
         return ModuleResult()
+    snippet = f"Ghost blog: {title} ({h}.ghost.io)"
     return ModuleResult(findings=[Finding(
-        kind="account", source="fanfiction_net_intel",
-        title=f"FanFiction.Net: {h}",
-        url=url,
-        snippet=f"FanFiction.Net author profile: {title}",
+        kind="account", source="ghost_intel",
+        title=f"Ghost: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "fanfiction_net", "value": h,
-              "url": url, "display_name": title},
+        data={"class": "account", "platform": "ghost", "value": h, "url": url},
     )])
 
 
-async def ao3_intel(client: Client, seed: str) -> ModuleResult:
-    """Archive of Our Own (AO3) fan fiction author profile."""
+# ---------------------------------------------------------------------------
+# 4. wordpress_deep_intel
+# ---------------------------------------------------------------------------
+async def wordpress_deep_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://archiveofourown.org/users/{h}/profile"
+    url = f"https://{h}.wordpress.com"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Archive of Our Own", " - AO3")
-    if not title or title.lower() in ("ao3", "archive of our own", ""):
+    title = _strip(_og(r.text), " | WordPress.com", " – WordPress.com")
+    if not title:
         return ModuleResult()
+    snippet = f"WordPress.com: {title} ({h}.wordpress.com)"
     return ModuleResult(findings=[Finding(
-        kind="account", source="ao3_intel",
-        title=f"AO3: {h}",
-        url=url,
-        snippet=f"Archive of Our Own author: {title}",
+        kind="account", source="wordpress_deep_intel",
+        title=f"WordPress.com: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "ao3", "value": h,
-              "url": url, "display_name": title},
+        data={"class": "account", "platform": "wordpress_com", "value": h, "url": url},
     )])
 
 
-async def scribblehub_intel(client: Client, seed: str) -> ModuleResult:
-    """ScribbleHub web fiction author profile."""
+# ---------------------------------------------------------------------------
+# 5. typepad_intel
+# ---------------------------------------------------------------------------
+async def typepad_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.scribblehub.com/profile/{h}/"
+    url = f"https://{h}.typepad.com"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), " | ScribbleHub", " - ScribbleHub")
-    if not title or title.lower() in ("scribblehub", ""):
+    title = _strip(_og(r.text), " - Typepad", " | TypePad")
+    if not title:
         return ModuleResult()
+    snippet = f"TypePad: {title} ({h}.typepad.com)"
     return ModuleResult(findings=[Finding(
-        kind="account", source="scribblehub_intel",
-        title=f"ScribbleHub: {h}",
-        url=url,
-        snippet=f"ScribbleHub fiction author: {title}",
+        kind="account", source="typepad_intel",
+        title=f"TypePad: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "scribblehub", "value": h,
-              "url": url, "display_name": title},
+        data={"class": "account", "platform": "typepad", "value": h, "url": url},
     )])
 
 
-async def royal_road_intel(client: Client, seed: str) -> ModuleResult:
-    """Royal Road web fiction platform author profile."""
+# ---------------------------------------------------------------------------
+# 6. blogger_deep_intel
+# ---------------------------------------------------------------------------
+async def blogger_deep_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.royalroad.com/profile/{h}"
+    url = f"https://www.blogger.com/profile/{h}"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Royal Road", " - Royal Road")
-    if not title or title.lower() in ("royal road", ""):
+    title = _strip(_og(r.text), " - Blogger", " | Blogger")
+    if not title:
         return ModuleResult()
+    snippet = f"Blogger: {title}"
     return ModuleResult(findings=[Finding(
-        kind="account", source="royal_road_intel",
-        title=f"RoyalRoad: {h}",
-        url=url,
-        snippet=f"Royal Road fiction author: {title}",
+        kind="account", source="blogger_deep_intel",
+        title=f"Blogger: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "royal_road", "value": h,
-              "url": url, "display_name": title},
+        data={"class": "account", "platform": "blogger", "value": h, "url": url},
     )])
 
 
-async def goodreads_deep_intel(client: Client, seed: str) -> ModuleResult:
-    """Goodreads book reader profile — deeper extraction."""
+# ---------------------------------------------------------------------------
+# 7. write_as_intel
+# ---------------------------------------------------------------------------
+async def write_as_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.goodreads.com/user/show/{h}"
+    url = f"https://write.as/{h}"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), " (Goodreads Author)", " | Goodreads")
-    if not title or title.lower() in ("goodreads", ""):
-        return ModuleResult()
-    # Try to get books read count
-    count_m = re.search(r'(\d+)\s*books?\s+read', r.text, re.I)
-    snippet = f"Goodreads reader: {title}"
-    if count_m:
-        snippet += f" — {count_m.group(1)} books read"
+    title = _strip(_og(r.text), " — Write.as", " - Write.as")
+    if not title:
+        title = h
+    snippet = f"Write.as: {title} (@{h})"
     return ModuleResult(findings=[Finding(
-        kind="account", source="goodreads_deep_intel",
-        title=f"Goodreads: {h}",
-        url=url,
-        snippet=snippet,
+        kind="account", source="write_as_intel",
+        title=f"Write.as: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "goodreads", "value": h,
-              "url": url, "display_name": title,
-              "real_name": title if " " in title else ""},
+        data={"class": "account", "platform": "write_as", "value": h, "url": url},
     )])
 
 
-async def librarything_intel(client: Client, seed: str) -> ModuleResult:
-    """LibraryThing book cataloging profile."""
+# ---------------------------------------------------------------------------
+# 8. dev_to_deep_intel  — JSON API
+# ---------------------------------------------------------------------------
+async def dev_to_deep_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.librarything.com/profile/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    r = await client.get(
+        f"https://dev.to/api/users/by_username?url={h}",
+        headers={"Accept": "application/json"},
+    )
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), "'s Library | LibraryThing", " | LibraryThing")
-    if not title or title.lower() in ("librarything", ""):
-        return ModuleResult()
+    d = r.json() or {}
+    name = d.get("name") or h
+    username = d.get("username") or h
+    bio = d.get("summary") or ""
+    location = d.get("location") or ""
+    github_username = d.get("github_username") or ""
+    twitter_username = d.get("twitter_username") or ""
+    website = d.get("website_url") or ""
+    joined = d.get("joined_at") or ""
+    url = f"https://dev.to/{username}"
+    snippet = f"DEV.to: {name} (@{username})"
+    if location:
+        snippet += f" — {location}"
+    if bio:
+        snippet += f" / {bio[:60]}"
+    socials = [
+        s for s in [
+            f"GitHub: {github_username}" if github_username else "",
+            f"Twitter: @{twitter_username}" if twitter_username else "",
+        ]
+        if s
+    ]
+    if socials:
+        snippet += f" [{', '.join(socials)}]"
+    leads = []
+    if github_username:
+        from ..models import Lead
+        leads.append(Lead(kind="handle", value=github_username, source="dev_to_deep_intel"))
     return ModuleResult(findings=[Finding(
-        kind="account", source="librarything_intel",
-        title=f"LibraryThing: {h}",
-        url=url,
-        snippet=f"LibraryThing book catalog: {title}",
+        kind="account", source="dev_to_deep_intel",
+        title=f"DEV.to: {name}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "librarything", "value": h,
-              "url": url, "display_name": title},
+        data={"class": "account", "platform": "dev_to", "value": h,
+              "url": url, "display_name": username, "real_name": name,
+              "github": github_username, "twitter": twitter_username,
+              "location": location, "website": website},
+    )], leads=leads)
+
+
+# ---------------------------------------------------------------------------
+# 9. hashnode_intel
+# ---------------------------------------------------------------------------
+async def hashnode_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://hashnode.com/@{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Hashnode", " - Hashnode")
+    if not title:
+        return ModuleResult()
+    snippet = f"Hashnode: {title} (@{h})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="hashnode_intel",
+        title=f"Hashnode: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "hashnode", "value": h, "url": url},
     )])
 
 
-async def bookwyrm_intel(client: Client, seed: str) -> ModuleResult:
-    """BookWyrm federated book community profile."""
+# ---------------------------------------------------------------------------
+# 10. beehiiv_intel
+# ---------------------------------------------------------------------------
+async def beehiiv_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://bookwyrm.social/user/{h}"
+    url = f"https://www.beehiiv.com/p/{h}"
     r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    if r.status_code != 200:
         return ModuleResult()
-    title = _strip(_og(r.text), " on BookWyrm", " | BookWyrm")
-    if not title or title.lower() in ("bookwyrm", ""):
+    title = _strip(_og(r.text), " | beehiiv", " - beehiiv")
+    if not title:
         return ModuleResult()
+    snippet = f"Beehiiv: {title}"
     return ModuleResult(findings=[Finding(
-        kind="account", source="bookwyrm_intel",
-        title=f"BookWyrm: {h}",
-        url=url,
-        snippet=f"BookWyrm federated book community: {title}",
+        kind="account", source="beehiiv_intel",
+        title=f"Beehiiv: {title}",
+        url=url, snippet=snippet,
         evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "bookwyrm", "value": h,
-              "url": url, "display_name": title},
+        data={"class": "account", "platform": "beehiiv", "value": h, "url": url},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 11. mirror_xyz_intel
+# ---------------------------------------------------------------------------
+async def mirror_xyz_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://mirror.xyz/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " — Mirror", " - Mirror")
+    if not title:
+        return ModuleResult()
+    snippet = f"Mirror.xyz: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="mirror_xyz_intel",
+        title=f"Mirror.xyz: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "mirror_xyz", "value": h, "url": url},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 12. paragraph_xyz_intel
+# ---------------------------------------------------------------------------
+async def paragraph_xyz_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://paragraph.xyz/@{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Paragraph", " - Paragraph")
+    if not title:
+        return ModuleResult()
+    snippet = f"Paragraph.xyz: {title} (@{h})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="paragraph_xyz_intel",
+        title=f"Paragraph.xyz: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "paragraph_xyz", "value": h, "url": url},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 13. readable_intel
+# ---------------------------------------------------------------------------
+async def readable_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://readable.com/blog/{h}/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Readable", " - Readable")
+    if not title:
+        return ModuleResult()
+    snippet = f"Readable: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="readable_intel",
+        title=f"Readable: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "readable", "value": h, "url": url},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 14. vocal_media_intel
+# ---------------------------------------------------------------------------
+async def vocal_media_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://vocal.media/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Vocal", " - Vocal")
+    if not title:
+        return ModuleResult()
+    snippet = f"Vocal.media: {title} (@{h})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="vocal_media_intel",
+        title=f"Vocal.media: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "vocal_media", "value": h, "url": url},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 15. buttondown_intel
+# ---------------------------------------------------------------------------
+async def buttondown_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://buttondown.email/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Buttondown", " - Buttondown")
+    if not title:
+        return ModuleResult()
+    snippet = f"Buttondown: {title} (buttondown.email/{h})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="buttondown_intel",
+        title=f"Buttondown: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "buttondown", "value": h, "url": url},
     )])

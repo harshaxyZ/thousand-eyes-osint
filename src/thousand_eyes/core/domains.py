@@ -2831,6 +2831,14 @@ YIELD_PRIOR = {
     "stackblitz_intel": 0.60, "gitpod_intel": 0.60,
     "railway_intel": 0.60, "supabase_intel": 0.60,
     "planetscale_intel": 0.55,
+    # photography_visual_intel.py
+    "flickr_intel": 0.65, "pixabay_intel": 0.60,
+    "unsplash_deep_intel": 0.70, "pexels_intel": 0.60,
+    "shutterstock_intel": 0.60, "fivehundredpx_intel": 0.65,
+    "viewbug_intel": 0.55, "smugmug_intel": 0.65,
+    "behance_deep_intel": 0.70, "dribbble_deep_intel": 0.70,
+    "artstation_deep_intel": 0.70, "deviantart_deep_intel": 0.65,
+    "canva_intel": 0.60, "figma_intel": 0.65,
     # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
     "wayback_machine_intel": 0.65,     # Wayback Machine CDX API: snapshot count + earliest/latest URL
     "wayback_snapshots_intel": 0.65,   # Wayback CDX: last 5 snapshots with timestamps
@@ -3071,6 +3079,54 @@ YIELD_PRIOR = {
     "volunteer_world_intel": 0.60,       # Volunteer World: volunteer profile og:title
     "workaway_intel": 0.60,              # Workaway: volunteer travel profile og:title
     "worldpackers_intel": 0.60,          # Worldpackers: volunteer profile og:title
+    # --- crypto_blockchain_intel.py ---
+    "etherscan_intel": 0.65,             # Etherscan: Ethereum tx count via JSON API
+    "bscscan_intel": 0.65,              # BscScan: BNB Chain tx count via JSON API
+    "polygonscan_intel": 0.65,          # PolygonScan: Polygon tx count via JSON API
+    "debank_intel": 0.65,               # DeBank: DeFi portfolio balance via JSON API
+    "zerion_intel": 0.65,               # Zerion: wallet portfolio via JSON API
+    "opensea_intel": 0.70,              # OpenSea: NFT profile JSON API w/ username+bio+socials
+    "nftgo_intel": 0.65,                # NFTGo: NFT count via JSON API
+    "magic_eden_intel": 0.65,           # Magic Eden: Solana wallet activities via JSON API
+    "solana_explorer_intel": 0.65,      # Solana: wallet balance via RPC JSON API
+    "bitcoin_explorer_intel": 0.70,     # blockchain.info: Bitcoin tx count + balance
+    "coinbase_profile_intel": 0.60,     # Coinbase: profile og:title
+    "binance_profile_intel": 0.60,      # Binance: profile og:title
+    "crypto_com_intel": 0.60,           # Crypto.com: profile og:title
+    "kraken_intel": 0.60,               # Kraken: profile og:title
+    "coingecko_portfolio_intel": 0.60,  # CoinGecko: portfolio og:title
+    # --- stock_trading_intel.py ---
+    "robinhood_intel": 0.60,            # Robinhood: profile og:title
+    "etoro_intel": 0.70,                # eToro: trader JSON API w/ copiers + gain
+    "tradingview_intel": 0.65,          # TradingView: profile og:title
+    "stocktwits_intel": 0.70,           # StockTwits: JSON API w/ followers + watchlist
+    "seeking_alpha_intel": 0.60,        # Seeking Alpha: contributor profile og:title
+    "motley_fool_intel": 0.60,          # Motley Fool: author profile og:title
+    "zacks_intel": 0.60,                # Zacks: research profile og:title
+    "finviz_intel": 0.60,               # FinViz: portfolio user og:title
+    "m1_finance_intel": 0.60,           # M1 Finance: profile og:title
+    "wealthsimple_intel": 0.60,         # Wealthsimple: profile og:title
+    "betterment_intel": 0.60,           # Betterment: profile og:title
+    "fundrise_intel": 0.60,             # Fundrise: investor profile og:title
+    "angel_investing_intel": 0.65,      # AngelList: investor profile og:title
+    "carta_intel": 0.60,                # Carta: equity profile og:title
+    "sharesies_intel": 0.60,            # Sharesies: investor profile og:title
+    # --- job_career_intel.py ---
+    "linkedin_deep_intel": 0.65,        # LinkedIn: og:title name + headline
+    "glassdoor_intel_new": 0.65,        # Glassdoor: member profile og:title
+    "indeed_intel": 0.65,               # Indeed: resume profile og:title
+    "monster_intel": 0.60,              # Monster: profile og:title
+    "ziprecruiter_intel": 0.60,         # ZipRecruiter: candidate profile og:title
+    "wellfound_intel": 0.65,            # Wellfound: talent profile og:title
+    "hired_intel": 0.65,                # Hired: candidate profile og:title
+    "toptal_intel": 0.65,               # Toptal: freelancer profile og:title
+    "upwork_intel": 0.65,               # Upwork: freelancer profile og:title
+    "fiverr_deep_intel": 0.65,          # Fiverr: gig seller profile og:title
+    "freelancer_intel": 0.65,           # Freelancer.com: profile og:title
+    "guru_intel": 0.60,                 # Guru: freelance profile og:title
+    "people_per_hour_intel": 0.60,      # PeoplePerHour: freelancer profile og:title
+    "workmarket_intel": 0.60,           # WorkMarket: contractor profile og:title
+    "designs_99_intel": 0.60,           # 99designs: designer profile og:title
 }
 
 DEFAULT_PRIOR = 0.35

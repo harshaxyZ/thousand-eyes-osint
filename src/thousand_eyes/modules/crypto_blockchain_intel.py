@@ -273,9 +273,10 @@ async def solana_explorer_intel(client: Client, seed: str) -> ModuleResult:
     # Solana addresses are base58, 32-44 chars
     if not re.match(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$", h):
         return ModuleResult()
-    r = await client.post(
+    r = await client.get(
         "https://api.mainnet-beta.solana.com",
-        json={"jsonrpc": "2.0", "id": 1, "method": "getBalance", "params": [h]},
+        json_body={"jsonrpc": "2.0", "id": 1, "method": "getBalance", "params": [h]},
+        method="POST",
         headers={**_UA, "Content-Type": "application/json"},
     )
     if r.status_code != 200:

@@ -669,6 +669,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "jsfiddle_intel", "codesandbox_intel",
                "stackblitz_intel", "gitpod_intel",
                "railway_intel", "supabase_intel", "planetscale_intel",
+               # photography_visual_intel.py
+               "flickr_intel", "pixabay_intel", "unsplash_deep_intel",
+               "pexels_intel", "shutterstock_intel", "fivehundredpx_intel",
+               "viewbug_intel", "smugmug_intel", "behance_deep_intel",
+               "dribbble_deep_intel", "artstation_deep_intel",
+               "deviantart_deep_intel", "canva_intel", "figma_intel",
                # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
                "wayback_machine_intel", "wayback_snapshots_intel", "archive_today_intel",
                "cachedview_intel", "timetravel_mementos_intel", "googlecache_intel",
@@ -769,7 +775,26 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "opencollective_intel", "donorbox_intel", "fundrize_intel",
                "charity_navigator_intel", "give_org_intel",
                "globalgiving_deep_intel", "benevity_intel",
-               "volunteer_world_intel", "workaway_intel", "worldpackers_intel"]
+               "volunteer_world_intel", "workaway_intel", "worldpackers_intel",
+               # --- crypto_blockchain_intel.py: 15 arms ---
+               "etherscan_intel", "bscscan_intel", "polygonscan_intel",
+               "debank_intel", "zerion_intel", "opensea_intel",
+               "nftgo_intel", "magic_eden_intel", "solana_explorer_intel",
+               "bitcoin_explorer_intel", "coinbase_profile_intel",
+               "binance_profile_intel", "crypto_com_intel",
+               "kraken_intel", "coingecko_portfolio_intel",
+               # --- stock_trading_intel.py: 15 arms ---
+               "robinhood_intel", "etoro_intel", "tradingview_intel",
+               "stocktwits_intel", "seeking_alpha_intel", "motley_fool_intel",
+               "zacks_intel", "finviz_intel", "m1_finance_intel",
+               "wealthsimple_intel", "betterment_intel", "fundrise_intel",
+               "angel_investing_intel", "carta_intel", "sharesies_intel",
+               # --- job_career_intel.py: 15 arms ---
+               "linkedin_deep_intel", "glassdoor_intel_new", "indeed_intel",
+               "monster_intel", "ziprecruiter_intel", "wellfound_intel",
+               "hired_intel", "toptal_intel", "upwork_intel",
+               "fiverr_deep_intel", "freelancer_intel", "guru_intel",
+               "people_per_hour_intel", "workmarket_intel", "designs_99_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
