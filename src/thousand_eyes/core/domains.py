@@ -1725,6 +1725,7 @@ ARM_DOMAIN = {
     "vera_intel": "personal",
     "wink_intel": "personal",
     "particle_intel": "personal",
+    "domain_intel": "personal", "news_mention_intel": "personal",
     # digital nomad / remote work / freelancing
     "nomadlist_intel": "personal", "remote_ok_intel": "work",
     "toptal_deep_intel": "work", "malt_intel": "work",
@@ -3788,6 +3789,8 @@ YIELD_PRIOR = {
     "alignable_intel": 0.50,             # Alignable small business
     "proofhub_intel": 0.45,              # ProofHub project management
     "superpeer_intel": 0.60,             # Superpeer creator coaching
+    "domain_intel": 0.50,                # Domain-based identity intel
+    "news_mention_intel": 0.50,          # News mention tracking
 }
 
 DEFAULT_PRIOR = 0.35
