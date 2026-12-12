@@ -48,191 +48,225 @@ def _make(source, platform, h, url, title, evidence="profile_page"):
 
 
 async def vsco_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    r = await client.get(f"https://vsco.co/{h}", headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        r = await client.get(f"https://vsco.co/{h}", headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | VSCO", " - VSCO")
+        if not title or title.lower() in ("vsco", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("vsco_intel", "vsco", h, f"https://vsco.co/{h}", title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | VSCO", " - VSCO")
-    if not title or title.lower() in ("vsco", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("vsco_intel", "vsco", h, f"https://vsco.co/{h}", title)])
-
 
 async def deviantart_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.deviantart.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://www.deviantart.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " on DeviantArt", " | DeviantArt")
+        if not title or title.lower() in ("deviantart", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("deviantart_intel", "deviantart", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " on DeviantArt", " | DeviantArt")
-    if not title or title.lower() in ("deviantart", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("deviantart_intel", "deviantart", h, url, title)])
-
 
 async def artstation_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.artstation.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://www.artstation.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " - ArtStation", " | ArtStation")
+        if not title or title.lower() in ("artstation", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("artstation_intel", "artstation", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " - ArtStation", " | ArtStation")
-    if not title or title.lower() in ("artstation", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("artstation_intel", "artstation", h, url, title)])
-
 
 async def behance_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.behance.net/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://www.behance.net/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " on Behance", " | Behance")
+        if not title or title.lower() in ("behance", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("behance_intel", "behance", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " on Behance", " | Behance")
-    if not title or title.lower() in ("behance", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("behance_intel", "behance", h, url, title)])
-
 
 async def dribbble_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://dribbble.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://dribbble.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " - Dribbble", " on Dribbble")
+        if not title or title.lower() in ("dribbble", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("dribbble_intel", "dribbble", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " - Dribbble", " on Dribbble")
-    if not title or title.lower() in ("dribbble", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("dribbble_intel", "dribbble", h, url, title)])
-
 
 async def redbubble_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.redbubble.com/people/{h}/explore"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://www.redbubble.com/people/{h}/explore"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), "'s Artist Shop | Redbubble", " | Redbubble")
+        if not title or title.lower() in ("redbubble", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("redbubble_intel", "redbubble", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), "'s Artist Shop | Redbubble", " | Redbubble")
-    if not title or title.lower() in ("redbubble", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("redbubble_intel", "redbubble", h, url, title)])
-
 
 async def patreon_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.patreon.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://www.patreon.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Patreon", " creating ", " are creating ")
+        if not title or title.lower() in ("patreon", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("patreon_intel", "patreon", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Patreon", " creating ", " are creating ")
-    if not title or title.lower() in ("patreon", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("patreon_intel", "patreon", h, url, title)])
-
 
 async def ko_fi_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://ko-fi.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://ko-fi.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Ko-fi", "Support  on Ko-fi!")
+        if not title or title.lower() in ("ko-fi", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("ko_fi_intel", "ko_fi", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Ko-fi", "Support  on Ko-fi!")
-    if not title or title.lower() in ("ko-fi", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("ko_fi_intel", "ko_fi", h, url, title)])
-
 
 async def gumroad_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://gumroad.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://gumroad.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " - Gumroad", " | Gumroad")
+        if not title or title.lower() in ("gumroad", "discover"):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("gumroad_intel", "gumroad", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " - Gumroad", " | Gumroad")
-    if not title or title.lower() in ("gumroad", "discover"):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("gumroad_intel", "gumroad", h, url, title)])
-
 
 async def soundcloud_deep_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://soundcloud.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://soundcloud.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Free Listening on SoundCloud", " on SoundCloud")
+        if not title or title.lower() in ("soundcloud", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("soundcloud_deep_intel", "soundcloud", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Free Listening on SoundCloud", " on SoundCloud")
-    if not title or title.lower() in ("soundcloud", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("soundcloud_deep_intel", "soundcloud", h, url, title)])
-
 
 async def bandlab_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.bandlab.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://www.bandlab.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " - BandLab", " | BandLab")
+        if not title or title.lower() in ("bandlab", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("bandlab_intel", "bandlab", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " - BandLab", " | BandLab")
-    if not title or title.lower() in ("bandlab", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("bandlab_intel", "bandlab", h, url, title)])
-
 
 async def musescore_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://musescore.com/user/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://musescore.com/user/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | MuseScore.com", " on MuseScore")
+        if not title or title.lower() in ("musescore", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("musescore_intel", "musescore", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | MuseScore.com", " on MuseScore")
-    if not title or title.lower() in ("musescore", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("musescore_intel", "musescore", h, url, title)])
-
 
 async def substack_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.substack.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.substack.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Substack", " - Substack")
+        if not title or title.lower() in ("substack", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("substack_intel", "substack", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Substack", " - Substack")
-    if not title or title.lower() in ("substack", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("substack_intel", "substack", h, url, title)])
-
 
 async def ghost_blog_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.ghost.io"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.ghost.io"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " - Ghost", " | Ghost")
+        if not title or title.lower() in ("ghost", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("ghost_blog_intel", "ghost_blog", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " - Ghost", " | Ghost")
-    if not title or title.lower() in ("ghost", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("ghost_blog_intel", "ghost_blog", h, url, title)])
-
 
 async def linktree_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://linktr.ee/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://linktr.ee/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Linktree", " - Linktree")
+        if not title or title.lower() in ("linktree", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("linktree_intel", "linktree", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Linktree", " - Linktree")
-    if not title or title.lower() in ("linktree", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("linktree_intel", "linktree", h, url, title)])
-
 
 async def carrd_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.carrd.co"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.carrd.co"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " — Carrd", " - Carrd")
+        if not title or title.lower() in ("carrd", ""):
+            return ModuleResult()
+        return ModuleResult(findings=[_make("carrd_intel", "carrd", h, url, title)])
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " — Carrd", " - Carrd")
-    if not title or title.lower() in ("carrd", ""):
-        return ModuleResult()
-    return ModuleResult(findings=[_make("carrd_intel", "carrd", h, url, title)])
+

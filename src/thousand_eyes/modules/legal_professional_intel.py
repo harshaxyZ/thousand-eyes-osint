@@ -37,28 +37,32 @@ def _strip(title: str, *suffixes: str) -> str:
 # 1. avvo_intel
 # ---------------------------------------------------------------------------
 async def avvo_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.avvo.com/attorneys/{h}.html"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    title = _strip(_og(r.text), " - Avvo")
-    if not title:
-        return ModuleResult()
-    snippet = f"Avvo: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="avvo_intel",
-        title=f"Avvo: {title}",
-        url=url, snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "avvo", "value": h, "url": url,
-              "display_name": title},
-    )])
+    try:
+        h = _h(seed)
+        url = f"https://www.avvo.com/attorneys/{h}.html"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        title = _strip(_og(r.text), " - Avvo")
+        if not title:
+            return ModuleResult()
+        snippet = f"Avvo: {title}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="avvo_intel",
+            title=f"Avvo: {title}",
+            url=url, snippet=snippet,
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "avvo", "value": h, "url": url,
+                  "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 2. martindale_intel
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 2. martindale_intel
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def martindale_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.martindale.com/attorney-search.cfm?search={h}"
@@ -85,6 +89,7 @@ async def martindale_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 3. findlaw_intel
 # ---------------------------------------------------------------------------
+
 async def findlaw_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://lawyers.findlaw.com/{h}"
@@ -111,6 +116,7 @@ async def findlaw_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 4. justia_intel
 # ---------------------------------------------------------------------------
+
 async def justia_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://lawyers.justia.com/{h}/"
@@ -137,6 +143,7 @@ async def justia_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 5. law_com_intel
 # ---------------------------------------------------------------------------
+
 async def law_com_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.law.com/author/profile/{h}/"
@@ -163,6 +170,7 @@ async def law_com_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 6. above_law_intel
 # ---------------------------------------------------------------------------
+
 async def above_law_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://abovethelaw.com/author/{h}/"
@@ -189,6 +197,7 @@ async def above_law_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 7. lexology_intel
 # ---------------------------------------------------------------------------
+
 async def lexology_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.lexology.com/contributors/{h}"
@@ -215,6 +224,7 @@ async def lexology_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 8. courtlistener_intel
 # ---------------------------------------------------------------------------
+
 async def courtlistener_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.courtlistener.com/?q={h}&type=p"
@@ -240,6 +250,7 @@ async def courtlistener_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 9. recap_intel
 # ---------------------------------------------------------------------------
+
 async def recap_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.courtlistener.com/docket/?q={h}"
@@ -265,6 +276,7 @@ async def recap_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 10. casetext_intel
 # ---------------------------------------------------------------------------
+
 async def casetext_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://casetext.com/search#query={h}"
@@ -290,6 +302,7 @@ async def casetext_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 11. patent_full_intel  — Google Patents JSON
 # ---------------------------------------------------------------------------
+
 async def patent_full_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://patents.google.com/xhr/query?url=inventor%3D{h}&exp=&download=false"
@@ -323,6 +336,7 @@ async def patent_full_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 12. trademark_intel
 # ---------------------------------------------------------------------------
+
 async def trademark_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://tsdr.uspto.gov/#caseNumber={h}&caseType=US_APPLICATION&searchType=statusSearch"
@@ -348,6 +362,7 @@ async def trademark_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 13. open_secrets_pac_intel
 # ---------------------------------------------------------------------------
+
 async def open_secrets_pac_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.opensecrets.org/donor-lookup/results?name={h}"
@@ -373,6 +388,7 @@ async def open_secrets_pac_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 14. npi_intel  — NPI Registry JSON
 # ---------------------------------------------------------------------------
+
 async def npi_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://npiregistry.cms.hhs.gov/api/?number={h}&version=2.1"
@@ -415,6 +431,7 @@ async def npi_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 15. license_intel
 # ---------------------------------------------------------------------------
+
 async def license_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://lic.oha.wa.gov/pls/licc/f?p=100:5:0::NO::P5_NAMELAST:{h}"
@@ -435,3 +452,4 @@ async def license_intel(client: Client, seed: str) -> ModuleResult:
         evidence="profile_page", tier=2,
         data={"class": "account", "platform": "license_gov", "value": h, "url": url},
     )])
+

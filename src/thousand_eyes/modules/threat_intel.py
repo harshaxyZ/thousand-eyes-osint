@@ -192,6 +192,7 @@ async def threat_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 2. AlienVault OTX — dedicated arm for email/domain threat pulse count
 # ---------------------------------------------------------------------------
+
 async def alienvault_otx_intel(client: Client, seed: str) -> ModuleResult:
     """AlienVault OTX: JSON pulse count for email or domain threat indicator."""
     s = seed.strip().lower()
@@ -234,43 +235,48 @@ async def alienvault_otx_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 3. AbuseIPDB — abuse confidence score for IPs (web scrape keyless)
 # ---------------------------------------------------------------------------
+
 async def abuseipdb_intel(client: Client, seed: str) -> ModuleResult:
-    """AbuseIPDB: scrape abuse confidence score for IP address."""
-    s = seed.strip().lower()
-    if not re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
-        return ModuleResult(skipped="abuseipdb_intel: not an IPv4 address")
-    r = await client.get(
-        f"https://www.abuseipdb.com/check/{s}",
-        headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
-    )
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    match = re.search(r"(\d+)%\s*confidence", text, re.IGNORECASE)
-    if not match:
-        # Try og:description
-        match = re.search(r'confidence.*?(\d+)%', text, re.IGNORECASE)
-    if not match:
-        return ModuleResult()
-    confidence = int(match.group(1))
-    if confidence == 0:
-        return ModuleResult()
-    url = f"https://www.abuseipdb.com/check/{s}"
-    tier = 1 if confidence > 50 else 2
-    return ModuleResult(findings=[Finding(
-        kind="exposure", source="abuseipdb_intel",
-        title=f"AbuseIPDB: {s} — {confidence}% abuse confidence",
-        url=url,
-        snippet=f"AbuseIPDB: IP {s} has {confidence}% abuse confidence score",
-        evidence="api_check", tier=tier,
-        data={"class": "breach", "platform": "abuseipdb",
-              "value": s, "url": url, "confidence": confidence},
-    )])
+    try:
+        """AbuseIPDB: scrape abuse confidence score for IP address."""
+        s = seed.strip().lower()
+        if not re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
+            return ModuleResult(skipped="abuseipdb_intel: not an IPv4 address")
+        r = await client.get(
+            f"https://www.abuseipdb.com/check/{s}",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
+        )
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        match = re.search(r"(\d+)%\s*confidence", text, re.IGNORECASE)
+        if not match:
+            # Try og:description
+            match = re.search(r'confidence.*?(\d+)%', text, re.IGNORECASE)
+        if not match:
+            return ModuleResult()
+        confidence = int(match.group(1))
+        if confidence == 0:
+            return ModuleResult()
+        url = f"https://www.abuseipdb.com/check/{s}"
+        tier = 1 if confidence > 50 else 2
+        return ModuleResult(findings=[Finding(
+            kind="exposure", source="abuseipdb_intel",
+            title=f"AbuseIPDB: {s} — {confidence}% abuse confidence",
+            url=url,
+            snippet=f"AbuseIPDB: IP {s} has {confidence}% abuse confidence score",
+            evidence="api_check", tier=tier,
+            data={"class": "breach", "platform": "abuseipdb",
+                  "value": s, "url": url, "confidence": confidence},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 4. PhishTank — domain in phishing database
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 4. PhishTank — domain in phishing database
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def phishtank_intel(client: Client, seed: str) -> ModuleResult:
     """PhishTank: check if domain appears in phishing database."""
     s = seed.strip().lower()
@@ -309,74 +315,83 @@ async def phishtank_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 5. Google Safe Browsing transparency report
 # ---------------------------------------------------------------------------
+
 async def google_safe_browsing_intel(client: Client, seed: str) -> ModuleResult:
-    """Google Safe Browsing: check transparency report for domain safety."""
-    s = seed.strip().lower()
-    domain = s.split("@")[1] if "@" in s else re.sub(r"^https?://", "", s).split("/")[0]
-    if not domain or "." not in domain:
-        return ModuleResult(skipped="google_safe_browsing_intel: no domain")
-    r = await client.get(
-        f"https://transparencyreport.google.com/safe-browsing/search?url={quote_plus(domain)}&hl=en",
-        headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
-    )
-    if r.status_code != 200:
+    try:
+        """Google Safe Browsing: check transparency report for domain safety."""
+        s = seed.strip().lower()
+        domain = s.split("@")[1] if "@" in s else re.sub(r"^https?://", "", s).split("/")[0]
+        if not domain or "." not in domain:
+            return ModuleResult(skipped="google_safe_browsing_intel: no domain")
+        r = await client.get(
+            f"https://transparencyreport.google.com/safe-browsing/search?url={quote_plus(domain)}&hl=en",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
+        )
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        # Page shows "No unsafe content found" or danger indicators
+        if "unsafe" in text.lower() or "dangerous" in text.lower() or "malware" in text.lower() or "phishing" in text.lower():
+            url = f"https://transparencyreport.google.com/safe-browsing/search?url={quote_plus(domain)}"
+            return ModuleResult(findings=[Finding(
+                kind="exposure", source="google_safe_browsing_intel",
+                title=f"Google Safe Browsing: {domain} flagged as unsafe",
+                url=url,
+                snippet=f"Google Safe Browsing transparency report flags {domain} as potentially unsafe",
+                evidence="api_check", tier=1,
+                data={"class": "breach", "platform": "google_safe_browsing",
+                      "value": domain, "url": url},
+            )])
         return ModuleResult()
-    text = r.text or ""
-    # Page shows "No unsafe content found" or danger indicators
-    if "unsafe" in text.lower() or "dangerous" in text.lower() or "malware" in text.lower() or "phishing" in text.lower():
-        url = f"https://transparencyreport.google.com/safe-browsing/search?url={quote_plus(domain)}"
-        return ModuleResult(findings=[Finding(
-            kind="exposure", source="google_safe_browsing_intel",
-            title=f"Google Safe Browsing: {domain} flagged as unsafe",
-            url=url,
-            snippet=f"Google Safe Browsing transparency report flags {domain} as potentially unsafe",
-            evidence="api_check", tier=1,
-            data={"class": "breach", "platform": "google_safe_browsing",
-                  "value": domain, "url": url},
-        )])
-    return ModuleResult()
 
 
-# ---------------------------------------------------------------------------
-# 6. VirusTotal file hash / domain lookup (public, keyless basic)
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 6. VirusTotal file hash / domain lookup (public, keyless basic)
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def virustotal_hash_intel(client: Client, seed: str) -> ModuleResult:
-    """VirusTotal: check domain reputation via public web endpoint."""
-    s = seed.strip().lower()
-    domain = s.split("@")[1] if "@" in s else re.sub(r"^https?://", "", s).split("/")[0]
-    if not domain or "." not in domain:
-        return ModuleResult(skipped="virustotal_hash_intel: no domain")
-    r = await client.get(
-        f"https://www.virustotal.com/gui/domain/{domain}",
-        headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
-    )
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    # Look for detection count signals in page metadata
-    match = re.search(r'(\d+)\s*/\s*(\d+)\s*security vendors', text, re.IGNORECASE)
-    if not match:
-        match = re.search(r'"positives"\s*:\s*(\d+)', text)
-    if not match:
-        return ModuleResult()
-    positives = int(match.group(1))
-    if positives == 0:
-        return ModuleResult()
-    url = f"https://www.virustotal.com/gui/domain/{domain}"
-    return ModuleResult(findings=[Finding(
-        kind="exposure", source="virustotal_hash_intel",
-        title=f"VirusTotal: {domain} — {positives} detection(s)",
-        url=url,
-        snippet=f"VirusTotal: {positives} security vendors flagged {domain}",
-        evidence="api_check", tier=1,
-        data={"class": "breach", "platform": "virustotal",
-              "value": domain, "url": url, "positives": positives},
-    )])
+    try:
+        """VirusTotal: check domain reputation via public web endpoint."""
+        s = seed.strip().lower()
+        domain = s.split("@")[1] if "@" in s else re.sub(r"^https?://", "", s).split("/")[0]
+        if not domain or "." not in domain:
+            return ModuleResult(skipped="virustotal_hash_intel: no domain")
+        r = await client.get(
+            f"https://www.virustotal.com/gui/domain/{domain}",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
+        )
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        # Look for detection count signals in page metadata
+        match = re.search(r'(\d+)\s*/\s*(\d+)\s*security vendors', text, re.IGNORECASE)
+        if not match:
+            match = re.search(r'"positives"\s*:\s*(\d+)', text)
+        if not match:
+            return ModuleResult()
+        positives = int(match.group(1))
+        if positives == 0:
+            return ModuleResult()
+        url = f"https://www.virustotal.com/gui/domain/{domain}"
+        return ModuleResult(findings=[Finding(
+            kind="exposure", source="virustotal_hash_intel",
+            title=f"VirusTotal: {domain} — {positives} detection(s)",
+            url=url,
+            snippet=f"VirusTotal: {positives} security vendors flagged {domain}",
+            evidence="api_check", tier=1,
+            data={"class": "breach", "platform": "virustotal",
+                  "value": domain, "url": url, "positives": positives},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 7. ThreatCrowd — email and domain lookup
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 7. ThreatCrowd — email and domain lookup
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def threatcrowd_intel(client: Client, seed: str) -> ModuleResult:
     """ThreatCrowd: JSON threat intelligence for email or domain."""
     s = seed.strip().lower()
@@ -430,6 +445,7 @@ async def threatcrowd_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 8. Censys.io — IP/domain host search
 # ---------------------------------------------------------------------------
+
 async def censys_intel(client: Client, seed: str) -> ModuleResult:
     """Censys.io: host search for IP or domain infrastructure intel."""
     s = seed.strip().lower()
@@ -468,6 +484,7 @@ async def censys_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 9. IPinfo.io — JSON carrier + country for IPs
 # ---------------------------------------------------------------------------
+
 async def ipinfo_intel(client: Client, seed: str) -> ModuleResult:
     """IPinfo.io: JSON carrier, ISP, country for IP addresses."""
     s = seed.strip()
@@ -511,6 +528,7 @@ async def ipinfo_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 10. MaxMind GeoIP — IP geolocation via demo page
 # ---------------------------------------------------------------------------
+
 async def maxmind_intel(client: Client, seed: str) -> ModuleResult:
     """MaxMind GeoIP: IP geolocation check via public demo endpoint."""
     s = seed.strip()
@@ -561,6 +579,7 @@ async def maxmind_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 11. IPQualityScore — fraud/proxy/VPN scoring for IPs
 # ---------------------------------------------------------------------------
+
 async def ipqualityscore_intel(client: Client, seed: str) -> ModuleResult:
     """IPQualityScore: fraud, proxy, VPN, bot score for IP addresses."""
     s = seed.strip()
@@ -606,6 +625,7 @@ async def ipqualityscore_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 11. FraudLabs Pro — IP fraud screening
 # ---------------------------------------------------------------------------
+
 async def fraud_labs_intel(client: Client, seed: str) -> ModuleResult:
     """FraudLabs Pro: demo IP fraud screening."""
     s = seed.strip()
@@ -643,6 +663,7 @@ async def fraud_labs_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 12. APIVoid IP reputation
 # ---------------------------------------------------------------------------
+
 async def apivoid_intel(client: Client, seed: str) -> ModuleResult:
     """APIVoid: IP reputation check via demo endpoint."""
     s = seed.strip()
@@ -681,109 +702,122 @@ async def apivoid_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 13. Blocklist.de — SSH/spam/brute-force reports
 # ---------------------------------------------------------------------------
+
 async def blocklist_de_intel(client: Client, seed: str) -> ModuleResult:
-    """Blocklist.de: check IP for SSH/spam/brute-force abuse reports."""
-    s = seed.strip()
-    if not re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
-        return ModuleResult(skipped="blocklist_de_intel: not an IPv4 address")
-    r = await client.get(
-        f"https://api.blocklist.de/api.php?ip={s}",
-        headers={"User-Agent": "Mozilla/5.0"},
-    )
-    if r.status_code != 200:
-        return ModuleResult()
-    text = (r.text or "").strip()
-    # Response: "attacks: N" or "listed" / "not listed"
-    if not text or "0" == text or "not listed" in text.lower():
-        return ModuleResult()
-    match = re.search(r"attacks[:\s]+(\d+)", text, re.IGNORECASE)
-    count = int(match.group(1)) if match else 1
-    if count == 0:
-        return ModuleResult()
-    url = f"https://www.blocklist.de/en/search.html?ip={s}&action=search"
-    return ModuleResult(findings=[Finding(
-        kind="exposure", source="blocklist_de_intel",
-        title=f"Blocklist.de: {s} — {count} attack report(s)",
-        url=url,
-        snippet=f"Blocklist.de: {count} SSH/spam/brute-force reports for {s}",
-        evidence="api_check", tier=1,
-        data={"class": "breach", "platform": "blocklist_de",
-              "value": s, "url": url, "attacks": count},
-    )])
+    try:
+        """Blocklist.de: check IP for SSH/spam/brute-force abuse reports."""
+        s = seed.strip()
+        if not re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
+            return ModuleResult(skipped="blocklist_de_intel: not an IPv4 address")
+        r = await client.get(
+            f"https://api.blocklist.de/api.php?ip={s}",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if r.status_code != 200:
+            return ModuleResult()
+        text = (r.text or "").strip()
+        # Response: "attacks: N" or "listed" / "not listed"
+        if not text or "0" == text or "not listed" in text.lower():
+            return ModuleResult()
+        match = re.search(r"attacks[:\s]+(\d+)", text, re.IGNORECASE)
+        count = int(match.group(1)) if match else 1
+        if count == 0:
+            return ModuleResult()
+        url = f"https://www.blocklist.de/en/search.html?ip={s}&action=search"
+        return ModuleResult(findings=[Finding(
+            kind="exposure", source="blocklist_de_intel",
+            title=f"Blocklist.de: {s} — {count} attack report(s)",
+            url=url,
+            snippet=f"Blocklist.de: {count} SSH/spam/brute-force reports for {s}",
+            evidence="api_check", tier=1,
+            data={"class": "breach", "platform": "blocklist_de",
+                  "value": s, "url": url, "attacks": count},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 14. Spamhaus ZEN DNSBL check
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 14. Spamhaus ZEN DNSBL check
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def spamhaus_intel(client: Client, seed: str) -> ModuleResult:
-    """Spamhaus: ZEN DNSBL check for IP via DNS TXT lookup."""
-    s = seed.strip()
-    if not re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
-        return ModuleResult(skipped="spamhaus_intel: not an IPv4 address")
-    # Reverse the IP octets for DNSBL query
-    parts = s.split(".")
-    reversed_ip = ".".join(reversed(parts))
-    dnsbl_query = f"{reversed_ip}.zen.spamhaus.org"
-    # Use Spamhaus lookup API (web-based)
-    r = await client.get(
-        f"https://check.spamhaus.org/listed/?searchterm={s}",
-        headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
-    )
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "listed" not in text.lower() or "not listed" in text.lower():
-        return ModuleResult()
-    # Identify which lists
-    lists_found = []
-    for lst in ["SBL", "XBL", "PBL", "DBL", "ZEN"]:
-        if lst in text:
-            lists_found.append(lst)
-    url = f"https://check.spamhaus.org/listed/?searchterm={s}"
-    return ModuleResult(findings=[Finding(
-        kind="exposure", source="spamhaus_intel",
-        title=f"Spamhaus: {s} listed in {', '.join(lists_found) or 'DNSBL'}",
-        url=url,
-        snippet=f"Spamhaus ZEN: {s} is listed in spam/abuse blacklists: {', '.join(lists_found) or 'unknown'}",
-        evidence="api_check", tier=1,
-        data={"class": "breach", "platform": "spamhaus",
-              "value": s, "url": url, "lists": lists_found},
-    )])
+    try:
+        """Spamhaus: ZEN DNSBL check for IP via DNS TXT lookup."""
+        s = seed.strip()
+        if not re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
+            return ModuleResult(skipped="spamhaus_intel: not an IPv4 address")
+        # Reverse the IP octets for DNSBL query
+        parts = s.split(".")
+        reversed_ip = ".".join(reversed(parts))
+        dnsbl_query = f"{reversed_ip}.zen.spamhaus.org"
+        # Use Spamhaus lookup API (web-based)
+        r = await client.get(
+            f"https://check.spamhaus.org/listed/?searchterm={s}",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
+        )
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if "listed" not in text.lower() or "not listed" in text.lower():
+            return ModuleResult()
+        # Identify which lists
+        lists_found = []
+        for lst in ["SBL", "XBL", "PBL", "DBL", "ZEN"]:
+            if lst in text:
+                lists_found.append(lst)
+        url = f"https://check.spamhaus.org/listed/?searchterm={s}"
+        return ModuleResult(findings=[Finding(
+            kind="exposure", source="spamhaus_intel",
+            title=f"Spamhaus: {s} listed in {', '.join(lists_found) or 'DNSBL'}",
+            url=url,
+            snippet=f"Spamhaus ZEN: {s} is listed in spam/abuse blacklists: {', '.join(lists_found) or 'unknown'}",
+            evidence="api_check", tier=1,
+            data={"class": "breach", "platform": "spamhaus",
+                  "value": s, "url": url, "lists": lists_found},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 15. MXToolBox blacklist check
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 15. MXToolBox blacklist check
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def mxtoolbox_intel(client: Client, seed: str) -> ModuleResult:
-    """MXToolBox: DNS blacklist check for IP or domain."""
-    s = seed.strip().lower()
-    if "@" in s:
-        target = s.split("@")[1]
-    elif re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
-        target = s
-    else:
-        target = re.sub(r"^https?://", "", s).split("/")[0]
-    if not target or ("." not in target):
-        return ModuleResult(skipped="mxtoolbox_intel: no valid target")
-    r = await client.get(
-        f"https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3A{quote_plus(target)}&run=toolpage",
-        headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
-    )
-    if r.status_code != 200:
+    try:
+        """MXToolBox: DNS blacklist check for IP or domain."""
+        s = seed.strip().lower()
+        if "@" in s:
+            target = s.split("@")[1]
+        elif re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
+            target = s
+        else:
+            target = re.sub(r"^https?://", "", s).split("/")[0]
+        if not target or ("." not in target):
+            return ModuleResult(skipped="mxtoolbox_intel: no valid target")
+        r = await client.get(
+            f"https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3A{quote_plus(target)}&run=toolpage",
+            headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"},
+        )
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        # Count blacklist hits
+        match_listed = re.findall(r'(?:LISTED|blacklisted|fail)', text, re.IGNORECASE)
+        count = len(match_listed)
+        if count == 0:
+            return ModuleResult()
+        url = f"https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3A{quote_plus(target)}"
+        return ModuleResult(findings=[Finding(
+            kind="exposure", source="mxtoolbox_intel",
+            title=f"MXToolBox: {target} — {count} blacklist listing(s)",
+            url=url,
+            snippet=f"MXToolBox DNS blacklist: {count} listings for {target}",
+            evidence="api_check", tier=1 if count > 2 else 2,
+            data={"class": "breach", "platform": "mxtoolbox",
+                  "value": target, "url": url, "listings": count},
+        )])
+    except Exception:
         return ModuleResult()
-    text = r.text or ""
-    # Count blacklist hits
-    match_listed = re.findall(r'(?:LISTED|blacklisted|fail)', text, re.IGNORECASE)
-    count = len(match_listed)
-    if count == 0:
-        return ModuleResult()
-    url = f"https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3A{quote_plus(target)}"
-    return ModuleResult(findings=[Finding(
-        kind="exposure", source="mxtoolbox_intel",
-        title=f"MXToolBox: {target} — {count} blacklist listing(s)",
-        url=url,
-        snippet=f"MXToolBox DNS blacklist: {count} listings for {target}",
-        evidence="api_check", tier=1 if count > 2 else 2,
-        data={"class": "breach", "platform": "mxtoolbox",
-              "value": target, "url": url, "listings": count},
-    )])
+

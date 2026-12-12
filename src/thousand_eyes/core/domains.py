@@ -2290,6 +2290,26 @@ ARM_DOMAIN = {
     "gopro_intel": "social",
     "dji_intel": "social",
     "natgeo_intel": "social",
+    # --- hr_recruiting_intel.py: 15 HR/recruiting/talent/job platform arms ---
+    "toptal_intel": "work",
+    "indeed_profile_intel": "work",
+    "hired_intel": "work",
+    "angel_list_intel": "work",
+    "dice_intel": "work",
+    "monster_intel": "work",
+    "ziprecruiter_intel": "work",
+    "glassdoor_profile_intel": "work",
+    "linkedin_recruiter_intel": "work",
+    "behance_work_intel": "work",
+    "portfolio_box_intel": "work",
+    "coroflot_intel": "work",
+    "creativepool_intel": "work",
+    "carbonmade_intel": "work",
+    "about_me_intel": "work",
+    # music_dj_intel.py: 15 arms
+    "djtechtools_intel": "social",
+    "landr_intel": "social",
+    "soundbetter_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4665,6 +4685,26 @@ YIELD_PRIOR = {
     "gopro_intel": 0.65,             # GoPro community og:title
     "dji_intel": 0.68,               # DJI SkyPixel drone og:title
     "natgeo_intel": 0.70,            # National Geographic photographer og:title
+    # music_dj_intel.py: 15 arms
+    "djtechtools_intel": 0.65,
+    "landr_intel": 0.65,
+    "soundbetter_intel": 0.65,
+    # --- hr_recruiting_intel.py: 15 HR/recruiting/talent/job platform arms ---
+    "toptal_intel": 0.70,            # Toptal freelancer og:title
+    "indeed_profile_intel": 0.65,   # Indeed resume og:title
+    "hired_intel": 0.68,            # Hired.com talent og:title
+    "angel_list_intel": 0.65,       # AngelList/Wellfound og:title
+    "dice_intel": 0.63,             # Dice tech jobs og:title
+    "monster_intel": 0.62,          # Monster.com profile og:title
+    "ziprecruiter_intel": 0.63,     # ZipRecruiter profile og:title
+    "glassdoor_profile_intel": 0.65,# Glassdoor profile og:title
+    "linkedin_recruiter_intel": 0.70,# LinkedIn public profile og:title
+    "behance_work_intel": 0.68,     # Behance creative work og:title
+    "portfolio_box_intel": 0.63,    # PortfolioBox og:title
+    "coroflot_intel": 0.63,         # Coroflot design portfolio og:title
+    "creativepool_intel": 0.62,     # Creative Pool og:title
+    "carbonmade_intel": 0.65,       # Carbonmade portfolio og:title
+    "about_me_intel": 0.65,         # About.me personal page og:title
 }
 
 DEFAULT_PRIOR = 0.35

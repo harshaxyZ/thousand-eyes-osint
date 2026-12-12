@@ -39,59 +39,67 @@ def _strip(title: str, *suffixes: str) -> str:
 # 1. eBay seller profile
 # ---------------------------------------------------------------------------
 async def ebay_intel(client: Client, seed: str) -> ModuleResult:
-    """eBay seller profile: https://www.ebay.com/usr/{handle}"""
-    h = _h(seed)
-    url = f"https://www.ebay.com/usr/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    # Look for feedback count as existence signal
-    feedback_m = re.search(r'(\d[\d,]+)\s*(?:feedback|ratings?)', r.text, re.I)
-    title = _strip(_og(r.text), " | eBay", " - eBay")
-    if not title and not feedback_m:
-        return ModuleResult()
-    display = title or h
-    snippet = f"eBay seller: {display}"
-    if feedback_m:
-        snippet += f" [{feedback_m.group(1)} feedback]"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="ebay_intel",
-        title=f"eBay: {h}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "ebay", "value": h, "url": url,
-              "display_name": display,
-              "feedback_count": feedback_m.group(1) if feedback_m else ""},
-    )])
+    try:
+        """eBay seller profile: https://www.ebay.com/usr/{handle}"""
+        h = _h(seed)
+        url = f"https://www.ebay.com/usr/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        # Look for feedback count as existence signal
+        feedback_m = re.search(r'(\d[\d,]+)\s*(?:feedback|ratings?)', r.text, re.I)
+        title = _strip(_og(r.text), " | eBay", " - eBay")
+        if not title and not feedback_m:
+            return ModuleResult()
+        display = title or h
+        snippet = f"eBay seller: {display}"
+        if feedback_m:
+            snippet += f" [{feedback_m.group(1)} feedback]"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="ebay_intel",
+            title=f"eBay: {h}",
+            url=url,
+            snippet=snippet,
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "ebay", "value": h, "url": url,
+                  "display_name": display,
+                  "feedback_count": feedback_m.group(1) if feedback_m else ""},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 2. Amazon Seller
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 2. Amazon Seller
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def amazon_seller_intel(client: Client, seed: str) -> ModuleResult:
-    """Amazon marketplace seller: https://www.amazon.com/sp?seller={handle}"""
-    h = _h(seed)
-    url = f"https://www.amazon.com/sp?seller={h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Amazon", " - Amazon")
-    if not title or h not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="amazon_seller_intel",
-        title=f"Amazon Seller: {h}",
-        url=url,
-        snippet=f"Amazon marketplace seller: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "amazon_seller", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Amazon marketplace seller: https://www.amazon.com/sp?seller={handle}"""
+        h = _h(seed)
+        url = f"https://www.amazon.com/sp?seller={h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Amazon", " - Amazon")
+        if not title or h not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="amazon_seller_intel",
+            title=f"Amazon Seller: {h}",
+            url=url,
+            snippet=f"Amazon marketplace seller: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "amazon_seller", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 3. Etsy
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 3. Etsy
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def etsy_intel(client: Client, seed: str) -> ModuleResult:
     """Etsy shop/member: https://www.etsy.com/shop/{handle} and /people/{handle}"""
     h = _h(seed)
@@ -116,167 +124,196 @@ async def etsy_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 4. Depop
 # ---------------------------------------------------------------------------
+
 async def depop_intel(client: Client, seed: str) -> ModuleResult:
-    """Depop seller profile: https://www.depop.com/{handle}/"""
-    h = _h(seed)
-    url = f"https://www.depop.com/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Depop", " - Depop")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="depop_intel",
-        title=f"Depop: {h}",
-        url=url,
-        snippet=f"Depop seller: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "depop", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Depop seller profile: https://www.depop.com/{handle}/"""
+        h = _h(seed)
+        url = f"https://www.depop.com/{h}/"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Depop", " - Depop")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="depop_intel",
+            title=f"Depop: {h}",
+            url=url,
+            snippet=f"Depop seller: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "depop", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 5. Poshmark
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 5. Poshmark
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def poshmark_intel(client: Client, seed: str) -> ModuleResult:
-    """Poshmark closet: https://poshmark.com/closet/{handle}"""
-    h = _h(seed)
-    url = f"https://poshmark.com/closet/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Poshmark", " - Poshmark")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="poshmark_intel",
-        title=f"Poshmark: {h}",
-        url=url,
-        snippet=f"Poshmark closet: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "poshmark", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Poshmark closet: https://poshmark.com/closet/{handle}"""
+        h = _h(seed)
+        url = f"https://poshmark.com/closet/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Poshmark", " - Poshmark")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="poshmark_intel",
+            title=f"Poshmark: {h}",
+            url=url,
+            snippet=f"Poshmark closet: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "poshmark", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 6. Mercari
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 6. Mercari
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def mercari_intel(client: Client, seed: str) -> ModuleResult:
-    """Mercari seller: https://www.mercari.com/u/{handle}/"""
-    h = _h(seed)
-    url = f"https://www.mercari.com/u/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Mercari", " - Mercari")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="mercari_intel",
-        title=f"Mercari: {h}",
-        url=url,
-        snippet=f"Mercari seller profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "mercari", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Mercari seller: https://www.mercari.com/u/{handle}/"""
+        h = _h(seed)
+        url = f"https://www.mercari.com/u/{h}/"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Mercari", " - Mercari")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="mercari_intel",
+            title=f"Mercari: {h}",
+            url=url,
+            snippet=f"Mercari seller profile: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "mercari", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 7. Vinted
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 7. Vinted
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def vinted_intel(client: Client, seed: str) -> ModuleResult:
-    """Vinted member: https://www.vinted.com/member/{handle}"""
-    h = _h(seed)
-    url = f"https://www.vinted.com/member/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Vinted", " - Vinted")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="vinted_intel",
-        title=f"Vinted: {h}",
-        url=url,
-        snippet=f"Vinted member profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "vinted", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Vinted member: https://www.vinted.com/member/{handle}"""
+        h = _h(seed)
+        url = f"https://www.vinted.com/member/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Vinted", " - Vinted")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="vinted_intel",
+            title=f"Vinted: {h}",
+            url=url,
+            snippet=f"Vinted member profile: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "vinted", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 8. Grailed
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 8. Grailed
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def grailed_intel(client: Client, seed: str) -> ModuleResult:
-    """Grailed menswear marketplace: https://www.grailed.com/{handle}"""
-    h = _h(seed)
-    url = f"https://www.grailed.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Grailed", " - Grailed")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="grailed_intel",
-        title=f"Grailed: {h}",
-        url=url,
-        snippet=f"Grailed seller profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "grailed", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Grailed menswear marketplace: https://www.grailed.com/{handle}"""
+        h = _h(seed)
+        url = f"https://www.grailed.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Grailed", " - Grailed")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="grailed_intel",
+            title=f"Grailed: {h}",
+            url=url,
+            snippet=f"Grailed seller profile: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "grailed", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 9. StockX
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 9. StockX
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def stockx_intel(client: Client, seed: str) -> ModuleResult:
-    """StockX seller profile: https://stockx.com/profile/{handle}/selling"""
-    h = _h(seed)
-    url = f"https://stockx.com/profile/{h}/selling"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | StockX", " - StockX")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="stockx_intel",
-        title=f"StockX: {h}",
-        url=url,
-        snippet=f"StockX seller: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "stockx", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """StockX seller profile: https://stockx.com/profile/{handle}/selling"""
+        h = _h(seed)
+        url = f"https://stockx.com/profile/{h}/selling"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | StockX", " - StockX")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="stockx_intel",
+            title=f"StockX: {h}",
+            url=url,
+            snippet=f"StockX seller: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "stockx", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 10. Gumtree
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 10. Gumtree
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def gumtree_intel(client: Client, seed: str) -> ModuleResult:
-    """Gumtree seller profile: https://www.gumtree.com/profile/{handle}"""
-    h = _h(seed)
-    url = f"https://www.gumtree.com/profile/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Gumtree", " - Gumtree")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="gumtree_intel",
-        title=f"Gumtree: {h}",
-        url=url,
-        snippet=f"Gumtree seller profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "gumtree", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Gumtree seller profile: https://www.gumtree.com/profile/{handle}"""
+        h = _h(seed)
+        url = f"https://www.gumtree.com/profile/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Gumtree", " - Gumtree")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="gumtree_intel",
+            title=f"Gumtree: {h}",
+            url=url,
+            snippet=f"Gumtree seller profile: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "gumtree", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 11. OLX
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 11. OLX
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def olx_intel(client: Client, seed: str) -> ModuleResult:
     """OLX marketplace profile: https://www.olx.in/profile/{handle}/"""
     h = _h(seed)
@@ -301,29 +338,34 @@ async def olx_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 12. Flipkart Seller
 # ---------------------------------------------------------------------------
+
 async def flipkart_seller_intel(client: Client, seed: str) -> ModuleResult:
-    """Flipkart seller profile: https://www.flipkart.com/seller?pid={handle}"""
-    h = _h(seed)
-    url = f"https://www.flipkart.com/seller?pid={h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Flipkart", " - Flipkart")
-    if not title or h not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="flipkart_seller_intel",
-        title=f"Flipkart Seller: {h}",
-        url=url,
-        snippet=f"Flipkart seller profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "flipkart_seller", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Flipkart seller profile: https://www.flipkart.com/seller?pid={handle}"""
+        h = _h(seed)
+        url = f"https://www.flipkart.com/seller?pid={h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Flipkart", " - Flipkart")
+        if not title or h not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="flipkart_seller_intel",
+            title=f"Flipkart Seller: {h}",
+            url=url,
+            snippet=f"Flipkart seller profile: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "flipkart_seller", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 13. Shopee
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 13. Shopee
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def shopee_intel(client: Client, seed: str) -> ModuleResult:
     """Shopee seller: https://shopee.sg/{handle} and shopee.com/{handle}"""
     h = _h(seed)
@@ -348,6 +390,7 @@ async def shopee_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 14. Lazada
 # ---------------------------------------------------------------------------
+
 async def lazada_intel(client: Client, seed: str) -> ModuleResult:
     """Lazada seller: https://www.lazada.sg/shop/{handle}/ or lazada.com.my/shop/"""
     h = _h(seed)
@@ -376,22 +419,27 @@ async def lazada_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 15. Craigslist (username search)
 # ---------------------------------------------------------------------------
+
 async def craigslist_intel(client: Client, seed: str) -> ModuleResult:
-    """Craigslist username search: https://accounts.craigslist.org/login/home/{handle}"""
-    h = _h(seed)
-    url = f"https://www.craigslist.org/about/scammer/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        """Craigslist username search: https://accounts.craigslist.org/login/home/{handle}"""
+        h = _h(seed)
+        url = f"https://www.craigslist.org/about/scammer/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        # Craigslist doesn't have public profile pages, so look for name in page
+        title = _strip(_og(r.text), " - craigslist", " | craigslist")
+        if not title or h not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="craigslist_intel",
+            title=f"Craigslist: {h}",
+            url=url,
+            snippet=f"Craigslist username found: {title}",
+            evidence="profile_page", tier=2,
+            data={"class": "account", "platform": "craigslist", "value": h, "url": url},
+        )])
+    except Exception:
         return ModuleResult()
-    # Craigslist doesn't have public profile pages, so look for name in page
-    title = _strip(_og(r.text), " - craigslist", " | craigslist")
-    if not title or h not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="craigslist_intel",
-        title=f"Craigslist: {h}",
-        url=url,
-        snippet=f"Craigslist username found: {title}",
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "craigslist", "value": h, "url": url},
-    )])
+

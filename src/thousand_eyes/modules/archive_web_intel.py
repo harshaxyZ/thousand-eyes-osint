@@ -80,6 +80,7 @@ async def wayback_machine_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 2. wayback_snapshots_intel — CDX API (snapshot count + first year)
 # ---------------------------------------------------------------------------
+
 async def wayback_snapshots_intel(client: Client, seed: str) -> ModuleResult:
     """Wayback Machine CDX API: snapshot count and earliest year for a URL/domain."""
     h = _h(seed)
@@ -128,65 +129,74 @@ async def wayback_snapshots_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 3. archive_today_intel — Archive.today / archive.ph presence check
 # ---------------------------------------------------------------------------
+
 async def archive_today_intel(client: Client, seed: str) -> ModuleResult:
-    """Archive.today: check if a URL/domain has been saved to archive.ph."""
-    h = _h(seed)
-    if not (h.startswith("http") or "." in h):
-        return ModuleResult(skipped="archive_today_intel: not a URL/domain")
-    url = h if h.startswith("http") else f"https://{h}"
-    check_url = f"https://archive.ph/{url}"
-    r = await client.get(check_url, headers=_UA)
-    if r.status_code not in (200, 302):
-        return ModuleResult()
-    text = r.text or ""
-    if "No results" in text or "not archived" in text.lower():
-        return ModuleResult()
-    # Look for timestamp markers in the archive.ph response
-    m = re.search(r'(\d{4} \w+ \d+)', text)
-    year_hint = m.group(1) if m else ""
-    snippet = f"Archive.today: {url}"
-    if year_hint:
-        snippet += f" — archived {year_hint}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="archive_today_intel",
-        title=f"Archive.today: {h[:60]}",
-        url=check_url,
-        snippet=snippet,
-        evidence="web_archive", tier=3,
-        data={"class": "domain", "platform": "archive_today", "value": url},
-    )])
+    try:
+        """Archive.today: check if a URL/domain has been saved to archive.ph."""
+        h = _h(seed)
+        if not (h.startswith("http") or "." in h):
+            return ModuleResult(skipped="archive_today_intel: not a URL/domain")
+        url = h if h.startswith("http") else f"https://{h}"
+        check_url = f"https://archive.ph/{url}"
+        r = await client.get(check_url, headers=_UA)
+        if r.status_code not in (200, 302):
+            return ModuleResult()
+        text = r.text or ""
+        if "No results" in text or "not archived" in text.lower():
+            return ModuleResult()
+        # Look for timestamp markers in the archive.ph response
+        m = re.search(r'(\d{4} \w+ \d+)', text)
+        year_hint = m.group(1) if m else ""
+        snippet = f"Archive.today: {url}"
+        if year_hint:
+            snippet += f" — archived {year_hint}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="archive_today_intel",
+            title=f"Archive.today: {h[:60]}",
+            url=check_url,
+            snippet=snippet,
+            evidence="web_archive", tier=3,
+            data={"class": "domain", "platform": "archive_today", "value": url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 4. cachedview_intel — Google Cache link for a URL
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 4. cachedview_intel — Google Cache link for a URL
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def cachedview_intel(client: Client, seed: str) -> ModuleResult:
-    """Google Cache: construct cache link for a URL/domain."""
-    h = _h(seed)
-    if not (h.startswith("http") or "." in h):
-        return ModuleResult(skipped="cachedview_intel: not a URL/domain")
-    url = h if h.startswith("http") else f"https://{h}"
-    cache_url = f"https://webcache.googleusercontent.com/search?q=cache:{url}"
-    r = await client.get(cache_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if len(text) < 500 or "not in Google's cache" in text.lower():
-        return ModuleResult()
-    snippet = f"Google Cache: {url} — cached copy available"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="cachedview_intel",
-        title=f"Google Cache: {h[:60]}",
-        url=cache_url,
-        snippet=snippet,
-        evidence="web_cache", tier=3,
-        data={"class": "domain", "platform": "google_cache", "value": url},
-    )])
+    try:
+        """Google Cache: construct cache link for a URL/domain."""
+        h = _h(seed)
+        if not (h.startswith("http") or "." in h):
+            return ModuleResult(skipped="cachedview_intel: not a URL/domain")
+        url = h if h.startswith("http") else f"https://{h}"
+        cache_url = f"https://webcache.googleusercontent.com/search?q=cache:{url}"
+        r = await client.get(cache_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if len(text) < 500 or "not in Google's cache" in text.lower():
+            return ModuleResult()
+        snippet = f"Google Cache: {url} — cached copy available"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="cachedview_intel",
+            title=f"Google Cache: {h[:60]}",
+            url=cache_url,
+            snippet=snippet,
+            evidence="web_cache", tier=3,
+            data={"class": "domain", "platform": "google_cache", "value": url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 5. timetravel_mementos_intel — TimeTravel.mementoweb.org
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 5. timetravel_mementos_intel — TimeTravel.mementoweb.org
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def timetravel_mementos_intel(client: Client, seed: str) -> ModuleResult:
     """TimeTravel (mementoweb.org): how many archives have captured a URL."""
     h = _h(seed)
@@ -226,6 +236,7 @@ async def timetravel_mementos_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 6. googlecache_intel — Google cache search link (search engine check)
 # ---------------------------------------------------------------------------
+
 async def googlecache_intel(client: Client, seed: str) -> ModuleResult:
     """Google Cache search: check if Google indexes/caches a domain via search."""
     h = _h(seed)
@@ -247,41 +258,46 @@ async def googlecache_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 7. archive_org_account_intel — Internet Archive user account
 # ---------------------------------------------------------------------------
+
 async def archive_org_account_intel(client: Client, seed: str) -> ModuleResult:
-    """Internet Archive user account: check for a public profile."""
-    h = _h(seed)
-    if not h or " " in h:
-        return ModuleResult(skipped="archive_org_account_intel: need handle")
-    profile_url = f"https://archive.org/details/@{h}"
-    r = await client.get(profile_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "Page Not Found" in text or "does not exist" in text.lower():
-        return ModuleResult()
-    title = _og(text)
-    if not title:
-        m = re.search(r'<title>([^<]+)</title>', text, re.I)
-        title = m.group(1).strip() if m else f"Internet Archive: @{h}"
-    title = _strip(title, " : Free Download, Borrow, and Streaming : Internet Archive",
-                   " : Internet Archive")
-    if not title or len(title) < 3:
-        title = f"Internet Archive: @{h}"
-    snippet = f"Internet Archive account: archive.org/@{h}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="archive_org_account_intel",
-        title=title,
-        url=profile_url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "handle", "platform": "internet_archive", "value": h,
-              "url": profile_url},
-    )])
+    try:
+        """Internet Archive user account: check for a public profile."""
+        h = _h(seed)
+        if not h or " " in h:
+            return ModuleResult(skipped="archive_org_account_intel: need handle")
+        profile_url = f"https://archive.org/details/@{h}"
+        r = await client.get(profile_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if "Page Not Found" in text or "does not exist" in text.lower():
+            return ModuleResult()
+        title = _og(text)
+        if not title:
+            m = re.search(r'<title>([^<]+)</title>', text, re.I)
+            title = m.group(1).strip() if m else f"Internet Archive: @{h}"
+        title = _strip(title, " : Free Download, Borrow, and Streaming : Internet Archive",
+                       " : Internet Archive")
+        if not title or len(title) < 3:
+            title = f"Internet Archive: @{h}"
+        snippet = f"Internet Archive account: archive.org/@{h}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="archive_org_account_intel",
+            title=title,
+            url=profile_url,
+            snippet=snippet,
+            evidence="profile_page", tier=2,
+            data={"class": "handle", "platform": "internet_archive", "value": h,
+                  "url": profile_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 8. opencorporates_intel — OpenCorporates company search (JSON API)
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 8. opencorporates_intel — OpenCorporates company search (JSON API)
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def opencorporates_intel(client: Client, seed: str) -> ModuleResult:
     """OpenCorporates: search company registry for a name or domain."""
     h = _h(seed)
@@ -329,147 +345,164 @@ async def opencorporates_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 9. northdata_intel — NorthData business registry
 # ---------------------------------------------------------------------------
+
 async def northdata_intel(client: Client, seed: str) -> ModuleResult:
-    """NorthData: European company data search for a name."""
-    h = _h(seed)
-    name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
-    if len(name) < 3:
-        return ModuleResult(skipped="northdata_intel: name too short")
-    search_url = f"https://www.northdata.com/{name}"
-    r = await client.get(search_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "not found" in text.lower() or len(text) < 500:
-        return ModuleResult()
-    title = _og(text)
-    if not title:
-        m = re.search(r'<title>([^<]+)</title>', text, re.I)
-        title = m.group(1).strip() if m else f"NorthData: {name}"
-    title = _strip(title, " - NorthData", " | NorthData")
-    if not title or len(title) < 3:
-        title = f"NorthData: {name}"
-    snippet = f"NorthData business registry: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="northdata_intel",
-        title=title,
-        url=search_url,
-        snippet=snippet,
-        evidence="company_registry", tier=3,
-        data={"class": "name", "platform": "northdata", "value": name, "url": search_url},
-    )])
+    try:
+        """NorthData: European company data search for a name."""
+        h = _h(seed)
+        name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
+        if len(name) < 3:
+            return ModuleResult(skipped="northdata_intel: name too short")
+        search_url = f"https://www.northdata.com/{name}"
+        r = await client.get(search_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if "not found" in text.lower() or len(text) < 500:
+            return ModuleResult()
+        title = _og(text)
+        if not title:
+            m = re.search(r'<title>([^<]+)</title>', text, re.I)
+            title = m.group(1).strip() if m else f"NorthData: {name}"
+        title = _strip(title, " - NorthData", " | NorthData")
+        if not title or len(title) < 3:
+            title = f"NorthData: {name}"
+        snippet = f"NorthData business registry: {title}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="northdata_intel",
+            title=title,
+            url=search_url,
+            snippet=snippet,
+            evidence="company_registry", tier=3,
+            data={"class": "name", "platform": "northdata", "value": name, "url": search_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 10. corpwatch_intel — CorpWatch corporate registry
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 10. corpwatch_intel — CorpWatch corporate registry
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def corpwatch_intel(client: Client, seed: str) -> ModuleResult:
-    """CorpWatch: search corporate registry for SEC filings and connections."""
-    h = _h(seed)
-    name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
-    if len(name) < 3:
-        return ModuleResult(skipped="corpwatch_intel: name too short")
-    search_url = f"https://www.corpwatch.org/cgi-bin/cw.cgi?action=search&company_name={name}"
-    r = await client.get(search_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if len(text) < 200 or "No results" in text:
-        return ModuleResult()
-    # Look for company links in results
-    m = re.search(r'<a[^>]+href=["\']([^"\']+cw_id[^"\']+)["\'][^>]*>([^<]+)</a>', text, re.I)
-    if not m:
-        return ModuleResult()
-    link = m.group(1)
-    if not link.startswith("http"):
-        link = "https://www.corpwatch.org" + link
-    co_name = m.group(2).strip()
-    snippet = f"CorpWatch: {co_name} — SEC corporate filings"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="corpwatch_intel",
-        title=co_name,
-        url=link,
-        snippet=snippet,
-        evidence="company_registry", tier=3,
-        data={"class": "name", "platform": "corpwatch", "value": co_name, "url": link},
-    )])
+    try:
+        """CorpWatch: search corporate registry for SEC filings and connections."""
+        h = _h(seed)
+        name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
+        if len(name) < 3:
+            return ModuleResult(skipped="corpwatch_intel: name too short")
+        search_url = f"https://www.corpwatch.org/cgi-bin/cw.cgi?action=search&company_name={name}"
+        r = await client.get(search_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if len(text) < 200 or "No results" in text:
+            return ModuleResult()
+        # Look for company links in results
+        m = re.search(r'<a[^>]+href=["\']([^"\']+cw_id[^"\']+)["\'][^>]*>([^<]+)</a>', text, re.I)
+        if not m:
+            return ModuleResult()
+        link = m.group(1)
+        if not link.startswith("http"):
+            link = "https://www.corpwatch.org" + link
+        co_name = m.group(2).strip()
+        snippet = f"CorpWatch: {co_name} — SEC corporate filings"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="corpwatch_intel",
+            title=co_name,
+            url=link,
+            snippet=snippet,
+            evidence="company_registry", tier=3,
+            data={"class": "name", "platform": "corpwatch", "value": co_name, "url": link},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 11. bbb_intel — Better Business Bureau profile
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 11. bbb_intel — Better Business Bureau profile
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def bbb_intel(client: Client, seed: str) -> ModuleResult:
-    """BBB: Better Business Bureau business profile search."""
-    h = _h(seed)
-    name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
-    if len(name) < 3:
-        return ModuleResult(skipped="bbb_intel: name too short")
-    search_url = f"https://www.bbb.org/search?find_text={name}"
-    r = await client.get(search_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    # Look for business result links
-    m = re.search(r'href=["\'](/us/[^"\']+/profile/[^"\']+)["\']', text, re.I)
-    if not m:
-        return ModuleResult()
-    biz_url = "https://www.bbb.org" + m.group(1)
-    # Find name from result
-    nm = re.search(r'<h3[^>]*>([^<]+)</h3>', text, re.I)
-    biz_name = nm.group(1).strip() if nm else name
-    snippet = f"BBB profile: {biz_name}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="bbb_intel",
-        title=biz_name,
-        url=biz_url,
-        snippet=snippet,
-        evidence="business_directory", tier=3,
-        data={"class": "name", "platform": "bbb", "value": biz_name, "url": biz_url},
-    )])
+    try:
+        """BBB: Better Business Bureau business profile search."""
+        h = _h(seed)
+        name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
+        if len(name) < 3:
+            return ModuleResult(skipped="bbb_intel: name too short")
+        search_url = f"https://www.bbb.org/search?find_text={name}"
+        r = await client.get(search_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        # Look for business result links
+        m = re.search(r'href=["\'](/us/[^"\']+/profile/[^"\']+)["\']', text, re.I)
+        if not m:
+            return ModuleResult()
+        biz_url = "https://www.bbb.org" + m.group(1)
+        # Find name from result
+        nm = re.search(r'<h3[^>]*>([^<]+)</h3>', text, re.I)
+        biz_name = nm.group(1).strip() if nm else name
+        snippet = f"BBB profile: {biz_name}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="bbb_intel",
+            title=biz_name,
+            url=biz_url,
+            snippet=snippet,
+            evidence="business_directory", tier=3,
+            data={"class": "name", "platform": "bbb", "value": biz_name, "url": biz_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 12. yelp_biz_intel — Yelp business listing
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 12. yelp_biz_intel — Yelp business listing
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def yelp_biz_intel(client: Client, seed: str) -> ModuleResult:
-    """Yelp: check for a business listing by name/handle."""
-    h = _h(seed)
-    name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('_', '-')
-    if len(name) < 3:
-        return ModuleResult(skipped="yelp_biz_intel: name too short")
-    biz_url = f"https://www.yelp.com/biz/{name}"
-    r = await client.get(biz_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "Page Not Found" in text or "business-not-found" in text:
-        return ModuleResult()
-    title = _og(text)
-    if not title:
-        m = re.search(r'<title>([^<]+)</title>', text, re.I)
-        title = m.group(1).strip() if m else f"Yelp: {name}"
-    title = _strip(title, " - Yelp", " | Yelp")
-    if not title or len(title) < 3:
-        title = f"Yelp: {name}"
-    # Rating
-    rm = re.search(r'"ratingValue"\s*:\s*"?([\d.]+)"?', text)
-    rating = rm.group(1) if rm else ""
-    snippet = f"Yelp business: {title}"
-    if rating:
-        snippet += f" — {rating}★"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="yelp_biz_intel",
-        title=title,
-        url=biz_url,
-        snippet=snippet,
-        evidence="business_directory", tier=2,
-        data={"class": "name", "platform": "yelp_biz", "value": name, "url": biz_url},
-    )])
+    try:
+        """Yelp: check for a business listing by name/handle."""
+        h = _h(seed)
+        name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('_', '-')
+        if len(name) < 3:
+            return ModuleResult(skipped="yelp_biz_intel: name too short")
+        biz_url = f"https://www.yelp.com/biz/{name}"
+        r = await client.get(biz_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if "Page Not Found" in text or "business-not-found" in text:
+            return ModuleResult()
+        title = _og(text)
+        if not title:
+            m = re.search(r'<title>([^<]+)</title>', text, re.I)
+            title = m.group(1).strip() if m else f"Yelp: {name}"
+        title = _strip(title, " - Yelp", " | Yelp")
+        if not title or len(title) < 3:
+            title = f"Yelp: {name}"
+        # Rating
+        rm = re.search(r'"ratingValue"\s*:\s*"?([\d.]+)"?', text)
+        rating = rm.group(1) if rm else ""
+        snippet = f"Yelp business: {title}"
+        if rating:
+            snippet += f" — {rating}★"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="yelp_biz_intel",
+            title=title,
+            url=biz_url,
+            snippet=snippet,
+            evidence="business_directory", tier=2,
+            data={"class": "name", "platform": "yelp_biz", "value": name, "url": biz_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 13. google_my_business_intel — Google My Business profile search
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 13. google_my_business_intel — Google My Business profile search
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def google_my_business_intel(client: Client, seed: str) -> ModuleResult:
     """Google My Business: search link for business profile lookup."""
     h = _h(seed)
@@ -492,63 +525,72 @@ async def google_my_business_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 14. foursquare_venue_intel — Foursquare venue
 # ---------------------------------------------------------------------------
+
 async def foursquare_venue_intel(client: Client, seed: str) -> ModuleResult:
-    """Foursquare: check for a venue/place listing."""
-    h = _h(seed)
-    name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('_', '-')
-    if len(name) < 3:
-        return ModuleResult(skipped="foursquare_venue_intel: name too short")
-    # Try venue search via Foursquare web
-    venue_url = f"https://foursquare.com/v/{name}"
-    r = await client.get(venue_url, headers=_UA)
-    if r.status_code == 200:
-        text = r.text or ""
-        if "Page Not Found" not in text and len(text) > 500:
-            title = _og(text) or f"Foursquare: {name}"
-            title = _strip(title, " - Foursquare", " | Foursquare")
-            snippet = f"Foursquare venue: {title}"
-            return ModuleResult(findings=[Finding(
-                kind="account", source="foursquare_venue_intel",
-                title=title,
-                url=venue_url,
-                snippet=snippet,
-                evidence="business_directory", tier=3,
-                data={"class": "name", "platform": "foursquare", "value": name,
-                      "url": venue_url},
-            )])
-    return ModuleResult()
+    try:
+        """Foursquare: check for a venue/place listing."""
+        h = _h(seed)
+        name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('_', '-')
+        if len(name) < 3:
+            return ModuleResult(skipped="foursquare_venue_intel: name too short")
+        # Try venue search via Foursquare web
+        venue_url = f"https://foursquare.com/v/{name}"
+        r = await client.get(venue_url, headers=_UA)
+        if r.status_code == 200:
+            text = r.text or ""
+            if "Page Not Found" not in text and len(text) > 500:
+                title = _og(text) or f"Foursquare: {name}"
+                title = _strip(title, " - Foursquare", " | Foursquare")
+                snippet = f"Foursquare venue: {title}"
+                return ModuleResult(findings=[Finding(
+                    kind="account", source="foursquare_venue_intel",
+                    title=title,
+                    url=venue_url,
+                    snippet=snippet,
+                    evidence="business_directory", tier=3,
+                    data={"class": "name", "platform": "foursquare", "value": name,
+                          "url": venue_url},
+                )])
+        return ModuleResult()
 
 
-# ---------------------------------------------------------------------------
-# 15. tripadvisor_biz_intel — TripAdvisor business search
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 15. tripadvisor_biz_intel — TripAdvisor business search
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def tripadvisor_biz_intel(client: Client, seed: str) -> ModuleResult:
-    """TripAdvisor: search for a business/venue listing."""
-    h = _h(seed)
-    name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
-    if len(name) < 3:
-        return ModuleResult(skipped="tripadvisor_biz_intel: name too short")
-    search_url = f"https://www.tripadvisor.com/Search?q={name}"
-    r = await client.get(search_url, headers=_UA)
-    if r.status_code != 200:
+    try:
+        """TripAdvisor: search for a business/venue listing."""
+        h = _h(seed)
+        name = re.sub(r'\.(com|net|org|io|co|app|dev)$', '', h).replace('-', ' ').replace('_', ' ')
+        if len(name) < 3:
+            return ModuleResult(skipped="tripadvisor_biz_intel: name too short")
+        search_url = f"https://www.tripadvisor.com/Search?q={name}"
+        r = await client.get(search_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        # Look for venue URL in results
+        m = re.search(r'href=["\']/(Hotel_Review|Restaurant_Review|Attraction_Review)[^"\']+["\']',
+                      text, re.I)
+        if not m:
+            return ModuleResult()
+        # Extract result title
+        nm = re.search(r'"name"\s*:\s*"([^"]+)"', text)
+        biz_name = nm.group(1).strip() if nm else name
+        biz_url = f"https://www.tripadvisor.com" + m.group(0).split('"')[1]
+        snippet = f"TripAdvisor: {biz_name}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="tripadvisor_biz_intel",
+            title=biz_name,
+            url=biz_url,
+            snippet=snippet,
+            evidence="business_directory", tier=3,
+            data={"class": "name", "platform": "tripadvisor_biz", "value": biz_name,
+                  "url": biz_url},
+        )])
+    except Exception:
         return ModuleResult()
-    text = r.text or ""
-    # Look for venue URL in results
-    m = re.search(r'href=["\']/(Hotel_Review|Restaurant_Review|Attraction_Review)[^"\']+["\']',
-                  text, re.I)
-    if not m:
-        return ModuleResult()
-    # Extract result title
-    nm = re.search(r'"name"\s*:\s*"([^"]+)"', text)
-    biz_name = nm.group(1).strip() if nm else name
-    biz_url = f"https://www.tripadvisor.com" + m.group(0).split('"')[1]
-    snippet = f"TripAdvisor: {biz_name}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="tripadvisor_biz_intel",
-        title=biz_name,
-        url=biz_url,
-        snippet=snippet,
-        evidence="business_directory", tier=3,
-        data={"class": "name", "platform": "tripadvisor_biz", "value": biz_name,
-              "url": biz_url},
-    )])
+

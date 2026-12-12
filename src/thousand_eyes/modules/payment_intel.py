@@ -39,166 +39,194 @@ def _strip(title: str, *suffixes: str) -> str:
 # 1. Patreon
 # ---------------------------------------------------------------------------
 async def patreon_intel(client: Client, seed: str) -> ModuleResult:
-    """Patreon creator: https://www.patreon.com/{handle}"""
-    h = _h(seed)
-    url = f"https://www.patreon.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Patreon", " - Patreon", " creating ", " are creating ")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="patreon_intel",
-        title=f"Patreon: {h}",
-        url=url,
-        snippet=f"Patreon creator page: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "patreon", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Patreon creator: https://www.patreon.com/{handle}"""
+        h = _h(seed)
+        url = f"https://www.patreon.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Patreon", " - Patreon", " creating ", " are creating ")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="patreon_intel",
+            title=f"Patreon: {h}",
+            url=url,
+            snippet=f"Patreon creator page: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "patreon", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 2. Buy Me a Coffee
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 2. Buy Me a Coffee
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def buymeacoffee_intel(client: Client, seed: str) -> ModuleResult:
-    """Buy Me a Coffee: https://www.buymeacoffee.com/{handle}"""
-    h = _h(seed)
-    url = f"https://www.buymeacoffee.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Buy Me a Coffee", " - Buy Me a Coffee")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="buymeacoffee_intel",
-        title=f"Buy Me a Coffee: {h}",
-        url=url,
-        snippet=f"Buy Me a Coffee creator: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "buymeacoffee", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Buy Me a Coffee: https://www.buymeacoffee.com/{handle}"""
+        h = _h(seed)
+        url = f"https://www.buymeacoffee.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Buy Me a Coffee", " - Buy Me a Coffee")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="buymeacoffee_intel",
+            title=f"Buy Me a Coffee: {h}",
+            url=url,
+            snippet=f"Buy Me a Coffee creator: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "buymeacoffee", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 3. Ko-fi
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 3. Ko-fi
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def kofi_intel(client: Client, seed: str) -> ModuleResult:
-    """Ko-fi creator: https://ko-fi.com/{handle}"""
-    h = _h(seed)
-    url = f"https://ko-fi.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Ko-fi", " - Ko-fi", "Support ", " on Ko-fi!")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="kofi_intel",
-        title=f"Ko-fi: {h}",
-        url=url,
-        snippet=f"Ko-fi creator page: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "kofi", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Ko-fi creator: https://ko-fi.com/{handle}"""
+        h = _h(seed)
+        url = f"https://ko-fi.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Ko-fi", " - Ko-fi", "Support ", " on Ko-fi!")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="kofi_intel",
+            title=f"Ko-fi: {h}",
+            url=url,
+            snippet=f"Ko-fi creator page: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "kofi", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 4. GoFundMe
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 4. GoFundMe
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def gofundme_intel(client: Client, seed: str) -> ModuleResult:
-    """GoFundMe organizer: https://www.gofundme.com/f/{handle}"""
-    h = _h(seed)
-    url = f"https://www.gofundme.com/f/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | GoFundMe", " - GoFundMe")
-    if not title:
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="gofundme_intel",
-        title=f"GoFundMe: {h}",
-        url=url,
-        snippet=f"GoFundMe campaign: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "gofundme", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """GoFundMe organizer: https://www.gofundme.com/f/{handle}"""
+        h = _h(seed)
+        url = f"https://www.gofundme.com/f/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | GoFundMe", " - GoFundMe")
+        if not title:
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="gofundme_intel",
+            title=f"GoFundMe: {h}",
+            url=url,
+            snippet=f"GoFundMe campaign: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "gofundme", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 5. Streamlabs
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 5. Streamlabs
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def streamlabs_intel(client: Client, seed: str) -> ModuleResult:
-    """Streamlabs tip page: https://streamlabs.com/{handle}"""
-    h = _h(seed)
-    url = f"https://streamlabs.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Streamlabs", " - Streamlabs")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="streamlabs_intel",
-        title=f"Streamlabs: {h}",
-        url=url,
-        snippet=f"Streamlabs tip page: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "streamlabs", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Streamlabs tip page: https://streamlabs.com/{handle}"""
+        h = _h(seed)
+        url = f"https://streamlabs.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Streamlabs", " - Streamlabs")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="streamlabs_intel",
+            title=f"Streamlabs: {h}",
+            url=url,
+            snippet=f"Streamlabs tip page: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "streamlabs", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 6. Throne (wishlist)
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 6. Throne (wishlist)
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def throne_intel(client: Client, seed: str) -> ModuleResult:
-    """Throne wishlist: https://throne.com/{handle}"""
-    h = _h(seed)
-    url = f"https://throne.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "'s Throne", " | Throne", " - Throne")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="throne_intel",
-        title=f"Throne: {h}",
-        url=url,
-        snippet=f"Throne wishlist: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "throne", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Throne wishlist: https://throne.com/{handle}"""
+        h = _h(seed)
+        url = f"https://throne.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), "'s Throne", " | Throne", " - Throne")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="throne_intel",
+            title=f"Throne: {h}",
+            url=url,
+            snippet=f"Throne wishlist: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "throne", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 7. Boosty (Russian Patreon)
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 7. Boosty (Russian Patreon)
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def boosty_intel(client: Client, seed: str) -> ModuleResult:
-    """Boosty creator (Russian Patreon): https://boosty.to/{handle}"""
-    h = _h(seed)
-    url = f"https://boosty.to/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Boosty", " - Boosty")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="boosty_intel",
-        title=f"Boosty: {h}",
-        url=url,
-        snippet=f"Boosty creator page: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "boosty", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Boosty creator (Russian Patreon): https://boosty.to/{handle}"""
+        h = _h(seed)
+        url = f"https://boosty.to/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Boosty", " - Boosty")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="boosty_intel",
+            title=f"Boosty: {h}",
+            url=url,
+            snippet=f"Boosty creator page: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "boosty", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 8. SubscribeStar
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 8. SubscribeStar
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def subscribestar_intel(client: Client, seed: str) -> ModuleResult:
     """SubscribeStar creator: https://www.subscribestar.adult/{handle}"""
     h = _h(seed)
@@ -226,45 +254,54 @@ async def subscribestar_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 9. Fanbox (Japanese creator platform)
 # ---------------------------------------------------------------------------
+
 async def fanbox_intel(client: Client, seed: str) -> ModuleResult:
-    """Pixiv Fanbox creator: https://www.fanbox.cc/@{handle}"""
-    h = _h(seed)
-    url = f"https://www.fanbox.cc/@{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | FANBOX", " - FANBOX", " | fanbox.cc", " - fanbox.cc")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="fanbox_intel",
-        title=f"Fanbox: {h}",
-        url=url,
-        snippet=f"Pixiv Fanbox creator: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "fanbox", "value": h, "url": url, "display_name": title},
-    )])
+    try:
+        """Pixiv Fanbox creator: https://www.fanbox.cc/@{handle}"""
+        h = _h(seed)
+        url = f"https://www.fanbox.cc/@{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _strip(_og(r.text), " | FANBOX", " - FANBOX", " | fanbox.cc", " - fanbox.cc")
+        if not title or h not in title.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="fanbox_intel",
+            title=f"Fanbox: {h}",
+            url=url,
+            snippet=f"Pixiv Fanbox creator: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "fanbox", "value": h, "url": url, "display_name": title},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 10. Benevity (corporate giving platform)
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 10. Benevity (corporate giving platform)
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def benevity_intel(client: Client, seed: str) -> ModuleResult:
-    """Benevity charity search: https://benevity.com/charity-search?q={handle}"""
-    h = _h(seed)
-    url = f"https://www.benevity.com/charity-search?q={h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        """Benevity charity search: https://benevity.com/charity-search?q={handle}"""
+        h = _h(seed)
+        url = f"https://www.benevity.com/charity-search?q={h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        # Benevity is a SPA, check for handle name in raw page
+        if h not in r.text.lower():
+            return ModuleResult()
+        title = _strip(_og(r.text), " | Benevity", " - Benevity")
+        return ModuleResult(findings=[Finding(
+            kind="account", source="benevity_intel",
+            title=f"Benevity: {h}",
+            url=url,
+            snippet=f"Benevity corporate giving: {title or h}",
+            evidence="profile_page", tier=2,
+            data={"class": "account", "platform": "benevity", "value": h, "url": url},
+        )])
+    except Exception:
         return ModuleResult()
-    # Benevity is a SPA, check for handle name in raw page
-    if h not in r.text.lower():
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Benevity", " - Benevity")
-    return ModuleResult(findings=[Finding(
-        kind="account", source="benevity_intel",
-        title=f"Benevity: {h}",
-        url=url,
-        snippet=f"Benevity corporate giving: {title or h}",
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "benevity", "value": h, "url": url},
-    )])
+

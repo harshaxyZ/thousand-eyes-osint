@@ -1154,7 +1154,14 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "fivehundredpx_intel", "flickr_deep_intel", "smugmug_intel",
                 "zenfolio_intel", "photo_net_intel", "onex_intel", "gurushots_intel",
                 "lomography_intel", "dpreview_intel", "photographytalk_intel",
-                "digitalrev_intel", "pixelz_intel", "gopro_intel", "dji_intel", "natgeo_intel"]
+                "digitalrev_intel", "pixelz_intel", "gopro_intel", "dji_intel", "natgeo_intel",
+                # --- music_dj_intel ---
+                "djtechtools_intel", "splice_intel", "landr_intel", "soundbetter_intel",
+                # --- hr_recruiting_intel.py: 15 HR/recruiting/talent/job platform arms ---
+                "toptal_intel", "indeed_profile_intel", "hired_intel", "angel_list_intel",
+                "dice_intel", "monster_intel", "ziprecruiter_intel", "glassdoor_profile_intel",
+                "linkedin_recruiter_intel", "behance_work_intel", "portfolio_box_intel",
+                "coroflot_intel", "creativepool_intel", "carbonmade_intel", "about_me_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

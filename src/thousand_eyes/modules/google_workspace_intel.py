@@ -91,96 +91,105 @@ async def google_plus_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 2. google_scholar_intel — Google Scholar author
 # ---------------------------------------------------------------------------
+
 async def google_scholar_intel(client: Client, seed: str) -> ModuleResult:
-    """Google Scholar: search for author profile by name or handle."""
-    h = _h(seed)
-    # Convert handle to search query (underscores/dashes → spaces)
-    name = h.replace('_', ' ').replace('-', ' ').replace('.', ' ')
-    if not name or len(name) < 3:
-        return ModuleResult(skipped="google_scholar_intel: name too short")
-    search_url = f"https://scholar.google.com/scholar?q={name.replace(' ', '+')}"
-    r = await client.get(search_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    # Look for user profile links in results
-    m = re.search(r'/citations\?user=([A-Za-z0-9_-]+)', text)
-    if not m:
-        return ModuleResult()
-    user_id = m.group(1)
-    profile_url = f"https://scholar.google.com/citations?user={user_id}"
-    # Fetch profile for name/affiliation
-    r2 = await client.get(profile_url, headers=_UA)
-    if r2.status_code != 200:
-        return ModuleResult()
-    text2 = r2.text or ""
-    nm = re.search(r'<div[^>]+id=["\']gsc_prf_in["\'][^>]*>([^<]+)</div>', text2, re.I)
-    aff = re.search(r'<div[^>]+class=["\']gsc_prf_il["\'][^>]*>([^<]+)</div>', text2, re.I)
-    scholar_name = nm.group(1).strip() if nm else name
-    affiliation = aff.group(1).strip() if aff else ""
-    snippet = f"Google Scholar: {scholar_name}"
-    if affiliation:
-        snippet += f" — {affiliation}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="google_scholar_intel",
-        title=scholar_name,
-        url=profile_url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "handle", "platform": "google_scholar", "value": user_id,
-              "url": profile_url},
-    )])
+    try:
+        """Google Scholar: search for author profile by name or handle."""
+        h = _h(seed)
+        # Convert handle to search query (underscores/dashes → spaces)
+        name = h.replace('_', ' ').replace('-', ' ').replace('.', ' ')
+        if not name or len(name) < 3:
+            return ModuleResult(skipped="google_scholar_intel: name too short")
+        search_url = f"https://scholar.google.com/scholar?q={name.replace(' ', '+')}"
+        r = await client.get(search_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        # Look for user profile links in results
+        m = re.search(r'/citations\?user=([A-Za-z0-9_-]+)', text)
+        if not m:
+            return ModuleResult()
+        user_id = m.group(1)
+        profile_url = f"https://scholar.google.com/citations?user={user_id}"
+        # Fetch profile for name/affiliation
+        r2 = await client.get(profile_url, headers=_UA)
+        if r2.status_code != 200:
+            return ModuleResult()
+        text2 = r2.text or ""
+        nm = re.search(r'<div[^>]+id=["\']gsc_prf_in["\'][^>]*>([^<]+)</div>', text2, re.I)
+        aff = re.search(r'<div[^>]+class=["\']gsc_prf_il["\'][^>]*>([^<]+)</div>', text2, re.I)
+        scholar_name = nm.group(1).strip() if nm else name
+        affiliation = aff.group(1).strip() if aff else ""
+        snippet = f"Google Scholar: {scholar_name}"
+        if affiliation:
+            snippet += f" — {affiliation}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="google_scholar_intel",
+            title=scholar_name,
+            url=profile_url,
+            snippet=snippet,
+            evidence="profile_page", tier=2,
+            data={"class": "handle", "platform": "google_scholar", "value": user_id,
+                  "url": profile_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 3. youtube_channel_intel — YouTube channel subscriber count
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 3. youtube_channel_intel — YouTube channel subscriber count
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def youtube_channel_intel(client: Client, seed: str) -> ModuleResult:
-    """YouTube channel: og:description for subscriber count and channel info."""
-    h = _h(seed)
-    if not h or " " in h:
-        return ModuleResult(skipped="youtube_channel_intel: need handle")
-    channel_url = f"https://www.youtube.com/@{h}"
-    r = await client.get(channel_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "not found" in text.lower() or '"error"' in text:
-        return ModuleResult()
-    title = _og(text)
-    if not title:
-        m = re.search(r'<title>([^<]+)</title>', text, re.I)
-        title = m.group(1).strip() if m else f"YouTube: {h}"
-    title = _strip(title, " - YouTube", " | YouTube")
-    # og:description often has subscriber count
-    desc_m = re.search(
-        r'<meta[^>]+(?:property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']'
-        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:description["\'])',
-        text, re.I,
-    )
-    desc = (desc_m.group(1) or desc_m.group(2) or "").strip() if desc_m else ""
-    # Subscriber count
-    sub_m = re.search(r'([\d,.]+[KMB]?)\s+subscribers?', desc, re.I)
-    subs = sub_m.group(1) if sub_m else ""
-    snippet = f"YouTube channel: {title}"
-    if subs:
-        snippet += f" — {subs} subscribers"
-    elif desc:
-        snippet += f" — {desc[:80]}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="youtube_channel_intel",
-        title=title,
-        url=channel_url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "handle", "platform": "youtube_channel", "value": h,
-              "url": channel_url},
-    )])
+    try:
+        """YouTube channel: og:description for subscriber count and channel info."""
+        h = _h(seed)
+        if not h or " " in h:
+            return ModuleResult(skipped="youtube_channel_intel: need handle")
+        channel_url = f"https://www.youtube.com/@{h}"
+        r = await client.get(channel_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if "not found" in text.lower() or '"error"' in text:
+            return ModuleResult()
+        title = _og(text)
+        if not title:
+            m = re.search(r'<title>([^<]+)</title>', text, re.I)
+            title = m.group(1).strip() if m else f"YouTube: {h}"
+        title = _strip(title, " - YouTube", " | YouTube")
+        # og:description often has subscriber count
+        desc_m = re.search(
+            r'<meta[^>]+(?:property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']'
+            r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:description["\'])',
+            text, re.I,
+        )
+        desc = (desc_m.group(1) or desc_m.group(2) or "").strip() if desc_m else ""
+        # Subscriber count
+        sub_m = re.search(r'([\d,.]+[KMB]?)\s+subscribers?', desc, re.I)
+        subs = sub_m.group(1) if sub_m else ""
+        snippet = f"YouTube channel: {title}"
+        if subs:
+            snippet += f" — {subs} subscribers"
+        elif desc:
+            snippet += f" — {desc[:80]}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="youtube_channel_intel",
+            title=title,
+            url=channel_url,
+            snippet=snippet,
+            evidence="profile_page", tier=2,
+            data={"class": "handle", "platform": "youtube_channel", "value": h,
+                  "url": channel_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 4. google_maps_intel — Google Maps reviewer / Local Guide
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 4. google_maps_intel — Google Maps reviewer / Local Guide
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def google_maps_intel(client: Client, seed: str) -> ModuleResult:
     """Google Maps: search for Local Guide / reviewer activity by name."""
     h = _h(seed)
@@ -202,76 +211,85 @@ async def google_maps_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 5. google_play_deep — Google Play app developer profile
 # ---------------------------------------------------------------------------
+
 async def google_play_deep(client: Client, seed: str) -> ModuleResult:
-    """Google Play: search for apps published by a developer username."""
-    h = _h(seed)
-    if not h:
-        return ModuleResult(skipped="google_play_deep: need handle")
-    dev_url = f"https://play.google.com/store/apps/developer?id={h}"
-    r = await client.get(dev_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "not found" in text.lower() or len(text) < 300:
-        return ModuleResult()
-    title = _og(text) or f"Google Play: {h}"
-    title = _strip(title, " - Apps on Google Play", " | Google Play")
-    if not title or len(title) < 3:
-        title = f"Google Play: {h}"
-    # App count
-    m = re.search(r'(\d+)\s+apps?', text, re.I)
-    count = m.group(1) if m else ""
-    snippet = f"Google Play developer: {title}"
-    if count:
-        snippet += f" — {count} apps published"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="google_play_deep",
-        title=title,
-        url=dev_url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "handle", "platform": "google_play", "value": h, "url": dev_url},
-    )])
+    try:
+        """Google Play: search for apps published by a developer username."""
+        h = _h(seed)
+        if not h:
+            return ModuleResult(skipped="google_play_deep: need handle")
+        dev_url = f"https://play.google.com/store/apps/developer?id={h}"
+        r = await client.get(dev_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if "not found" in text.lower() or len(text) < 300:
+            return ModuleResult()
+        title = _og(text) or f"Google Play: {h}"
+        title = _strip(title, " - Apps on Google Play", " | Google Play")
+        if not title or len(title) < 3:
+            title = f"Google Play: {h}"
+        # App count
+        m = re.search(r'(\d+)\s+apps?', text, re.I)
+        count = m.group(1) if m else ""
+        snippet = f"Google Play developer: {title}"
+        if count:
+            snippet += f" — {count} apps published"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="google_play_deep",
+            title=title,
+            url=dev_url,
+            snippet=snippet,
+            evidence="profile_page", tier=2,
+            data={"class": "handle", "platform": "google_play", "value": h, "url": dev_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 6. gmail_check_intel — Gmail address existence check
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 6. gmail_check_intel — Gmail address existence check
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def gmail_check_intel(client: Client, seed: str) -> ModuleResult:
-    """Gmail: check if a Gmail address has a public Google account via recovery API."""
-    h = _h(seed)
-    if not h:
-        return ModuleResult(skipped="gmail_check_intel: need handle")
-    # Use Google's credential type endpoint (public)
-    email = h if "@" in seed else f"{h}@gmail.com"
-    url = (
-        "https://accounts.google.com/_/lookup/accountlookup?continue=https://accounts.google.com"
-        f"&Email={email}&hl=en"
-    )
-    r = await client.get(url, headers=_UA)
-    if r.status_code not in (200, 302):
-        return ModuleResult()
-    text = r.text or ""
-    # If redirected to password page, account exists
-    exists = "password" in text.lower() or "signin" in text.lower()
-    if not exists:
-        return ModuleResult()
-    snippet = f"Gmail: {email} — Google account appears to exist"
-    profile_url = f"https://www.google.com/search?q={email}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="gmail_check_intel",
-        title=f"Gmail: {email}",
-        url=profile_url,
-        snippet=snippet,
-        evidence="account_check", tier=2,
-        data={"class": "handle", "platform": "gmail", "value": email,
-              "url": profile_url},
-    )])
+    try:
+        """Gmail: check if a Gmail address has a public Google account via recovery API."""
+        h = _h(seed)
+        if not h:
+            return ModuleResult(skipped="gmail_check_intel: need handle")
+        # Use Google's credential type endpoint (public)
+        email = h if "@" in seed else f"{h}@gmail.com"
+        url = (
+            "https://accounts.google.com/_/lookup/accountlookup?continue=https://accounts.google.com"
+            f"&Email={email}&hl=en"
+        )
+        r = await client.get(url, headers=_UA)
+        if r.status_code not in (200, 302):
+            return ModuleResult()
+        text = r.text or ""
+        # If redirected to password page, account exists
+        exists = "password" in text.lower() or "signin" in text.lower()
+        if not exists:
+            return ModuleResult()
+        snippet = f"Gmail: {email} — Google account appears to exist"
+        profile_url = f"https://www.google.com/search?q={email}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="gmail_check_intel",
+            title=f"Gmail: {email}",
+            url=profile_url,
+            snippet=snippet,
+            evidence="account_check", tier=2,
+            data={"class": "handle", "platform": "gmail", "value": email,
+                  "url": profile_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 7. google_calendar_intel — Google Calendar public embed
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 7. google_calendar_intel — Google Calendar public embed
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def google_calendar_intel(client: Client, seed: str) -> ModuleResult:
     """Google Calendar: check/link for public calendar by email."""
     h = _h(seed)
@@ -294,124 +312,137 @@ async def google_calendar_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 8. google_sites_intel — Google Sites profile
 # ---------------------------------------------------------------------------
+
 async def google_sites_intel(client: Client, seed: str) -> ModuleResult:
-    """Google Sites: check for a public site by username."""
-    h = _h(seed)
-    if not h or " " in h:
-        return ModuleResult(skipped="google_sites_intel: need handle")
-    site_url = f"https://sites.google.com/view/{h}"
-    r = await client.get(site_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "Page Not Found" in text or "not found" in text.lower():
-        return ModuleResult()
-    title = _og(text)
-    if not title:
-        m = re.search(r'<title>([^<]+)</title>', text, re.I)
-        title = m.group(1).strip() if m else f"Google Sites: {h}"
-    title = _strip(title, " - Google Sites", " | Sites")
-    if not title or len(title) < 3:
-        title = f"Google Sites: {h}"
-    snippet = f"Google Sites: public site at sites.google.com/view/{h}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="google_sites_intel",
-        title=title,
-        url=site_url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "handle", "platform": "google_sites", "value": h,
-              "url": site_url},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 9. blogger_intel — Blogger / blogspot profile
-# ---------------------------------------------------------------------------
-async def blogger_intel(client: Client, seed: str) -> ModuleResult:
-    """Blogger: check for blogspot subdomain and Blogger profile by handle."""
-    h = _h(seed)
-    if not h or " " in h:
-        return ModuleResult(skipped="blogger_intel: need handle")
-    blog_url = f"https://{h}.blogspot.com"
-    r = await client.get(blog_url, headers=_UA)
-    if r.status_code == 200:
+    try:
+        """Google Sites: check for a public site by username."""
+        h = _h(seed)
+        if not h or " " in h:
+            return ModuleResult(skipped="google_sites_intel: need handle")
+        site_url = f"https://sites.google.com/view/{h}"
+        r = await client.get(site_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
         text = r.text or ""
-        if len(text) > 500 and "blogspot" in text.lower():
-            title = _og(text)
-            if not title:
-                m = re.search(r'<title>([^<]+)</title>', text, re.I)
-                title = m.group(1).strip() if m else f"Blogger: {h}"
-            title = _strip(title, " - Blogger", " | Blogger")
-            if not title or len(title) < 3:
-                title = f"Blogger: {h}"
-            snippet = f"Blogger blog: {title} at {h}.blogspot.com"
-            return ModuleResult(findings=[Finding(
-                kind="account", source="blogger_intel",
-                title=title,
-                url=blog_url,
-                snippet=snippet,
-                evidence="profile_page", tier=2,
-                data={"class": "handle", "platform": "blogger", "value": h,
-                      "url": blog_url},
-            )])
-    # Try Blogger profile ID search
-    profile_url = f"https://www.blogger.com/profile/{h}"
-    r2 = await client.get(profile_url, headers=_UA)
-    if r2.status_code != 200:
-        return ModuleResult()
-    text2 = r2.text or ""
-    if "not found" in text2.lower() or len(text2) < 300:
-        return ModuleResult()
-    title = _og(text2) or f"Blogger: {h}"
-    snippet = f"Blogger profile: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="blogger_intel",
-        title=title,
-        url=profile_url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "handle", "platform": "blogger", "value": h, "url": profile_url},
-    )])
+        if "Page Not Found" in text or "not found" in text.lower():
+            return ModuleResult()
+        title = _og(text)
+        if not title:
+            m = re.search(r'<title>([^<]+)</title>', text, re.I)
+            title = m.group(1).strip() if m else f"Google Sites: {h}"
+        title = _strip(title, " - Google Sites", " | Sites")
+        if not title or len(title) < 3:
+            title = f"Google Sites: {h}"
+        snippet = f"Google Sites: public site at sites.google.com/view/{h}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="google_sites_intel",
+            title=title,
+            url=site_url,
+            snippet=snippet,
+            evidence="profile_page", tier=2,
+            data={"class": "handle", "platform": "google_sites", "value": h,
+                  "url": site_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 10. google_groups_intel — Google Groups
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 9. blogger_intel — Blogger / blogspot profile
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
+async def blogger_intel(client: Client, seed: str) -> ModuleResult:
+    try:
+        """Blogger: check for blogspot subdomain and Blogger profile by handle."""
+        h = _h(seed)
+        if not h or " " in h:
+            return ModuleResult(skipped="blogger_intel: need handle")
+        blog_url = f"https://{h}.blogspot.com"
+        r = await client.get(blog_url, headers=_UA)
+        if r.status_code == 200:
+            text = r.text or ""
+            if len(text) > 500 and "blogspot" in text.lower():
+                title = _og(text)
+                if not title:
+                    m = re.search(r'<title>([^<]+)</title>', text, re.I)
+                    title = m.group(1).strip() if m else f"Blogger: {h}"
+                title = _strip(title, " - Blogger", " | Blogger")
+                if not title or len(title) < 3:
+                    title = f"Blogger: {h}"
+                snippet = f"Blogger blog: {title} at {h}.blogspot.com"
+                return ModuleResult(findings=[Finding(
+                    kind="account", source="blogger_intel",
+                    title=title,
+                    url=blog_url,
+                    snippet=snippet,
+                    evidence="profile_page", tier=2,
+                    data={"class": "handle", "platform": "blogger", "value": h,
+                          "url": blog_url},
+                )])
+        # Try Blogger profile ID search
+        profile_url = f"https://www.blogger.com/profile/{h}"
+        r2 = await client.get(profile_url, headers=_UA)
+        if r2.status_code != 200:
+            return ModuleResult()
+        text2 = r2.text or ""
+        if "not found" in text2.lower() or len(text2) < 300:
+            return ModuleResult()
+        title = _og(text2) or f"Blogger: {h}"
+        snippet = f"Blogger profile: {title}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="blogger_intel",
+            title=title,
+            url=profile_url,
+            snippet=snippet,
+            evidence="profile_page", tier=2,
+            data={"class": "handle", "platform": "blogger", "value": h, "url": profile_url},
+        )])
+
+
+    # ---------------------------------------------------------------------------
+    # 10. google_groups_intel — Google Groups
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def google_groups_intel(client: Client, seed: str) -> ModuleResult:
-    """Google Groups: check for a group matching the handle."""
-    h = _h(seed)
-    if not h or " " in h:
-        return ModuleResult(skipped="google_groups_intel: need handle")
-    group_url = f"https://groups.google.com/u/0/g/{h}"
-    r = await client.get(group_url, headers=_UA)
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    if "not found" in text.lower() or len(text) < 300:
-        return ModuleResult()
-    title = _og(text)
-    if not title:
-        m = re.search(r'<title>([^<]+)</title>', text, re.I)
-        title = m.group(1).strip() if m else f"Google Groups: {h}"
-    title = _strip(title, " - Google Groups", " | Google Groups")
-    if not title or len(title) < 3:
-        title = f"Google Groups: {h}"
-    snippet = f"Google Groups: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="google_groups_intel",
-        title=title,
-        url=group_url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "handle", "platform": "google_groups", "value": h,
-              "url": group_url},
-    )])
+    try:
+        """Google Groups: check for a group matching the handle."""
+        h = _h(seed)
+        if not h or " " in h:
+            return ModuleResult(skipped="google_groups_intel: need handle")
+        group_url = f"https://groups.google.com/u/0/g/{h}"
+        r = await client.get(group_url, headers=_UA)
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        if "not found" in text.lower() or len(text) < 300:
+            return ModuleResult()
+        title = _og(text)
+        if not title:
+            m = re.search(r'<title>([^<]+)</title>', text, re.I)
+            title = m.group(1).strip() if m else f"Google Groups: {h}"
+        title = _strip(title, " - Google Groups", " | Google Groups")
+        if not title or len(title) < 3:
+            title = f"Google Groups: {h}"
+        snippet = f"Google Groups: {title}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="google_groups_intel",
+            title=title,
+            url=group_url,
+            snippet=snippet,
+            evidence="profile_page", tier=2,
+            data={"class": "handle", "platform": "google_groups", "value": h,
+                  "url": group_url},
+        )])
 
 
-# ---------------------------------------------------------------------------
-# 11. picasa_intel — Picasa / Google Photos archive
-# ---------------------------------------------------------------------------
+    # ---------------------------------------------------------------------------
+    # 11. picasa_intel — Picasa / Google Photos archive
+    # ---------------------------------------------------------------------------
+    except Exception:
+        return ModuleResult()
+
 async def picasa_intel(client: Client, seed: str) -> ModuleResult:
     """Picasa/Google Photos archive: search Wayback for old Picasa web albums."""
     h = _h(seed)
@@ -453,6 +484,7 @@ async def picasa_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 12. google_classroom_intel — Google Classroom public
 # ---------------------------------------------------------------------------
+
 async def google_classroom_intel(client: Client, seed: str) -> ModuleResult:
     """Google Classroom: search for educator profile by name/handle."""
     h = _h(seed)
@@ -476,6 +508,7 @@ async def google_classroom_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 13. google_meet_intel — Google Meet profile reference
 # ---------------------------------------------------------------------------
+
 async def google_meet_intel(client: Client, seed: str) -> ModuleResult:
     """Google Meet: search for public meeting links and scheduled events by user."""
     h = _h(seed)
@@ -498,6 +531,7 @@ async def google_meet_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 14. google_drive_intel — Google Drive shared folders
 # ---------------------------------------------------------------------------
+
 async def google_drive_intel(client: Client, seed: str) -> ModuleResult:
     """Google Drive: search for publicly shared files and folders by username."""
     h = _h(seed)
@@ -519,6 +553,7 @@ async def google_drive_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 15. google_myactivity_intel — Google My Activity reference
 # ---------------------------------------------------------------------------
+
 async def google_myactivity_intel(client: Client, seed: str) -> ModuleResult:
     """Google My Activity: provide reference link (requires auth but useful for self-audit)."""
     h = _h(seed)
@@ -541,3 +576,4 @@ async def google_myactivity_intel(client: Client, seed: str) -> ModuleResult:
         data={"class": "handle", "platform": "google_myactivity", "value": email,
               "url": myactivity_url},
     )])
+

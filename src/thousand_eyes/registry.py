@@ -929,9 +929,9 @@ def _load():
     )
     # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
     from .modules.pet_animal_intel import (
-        petfinder_intel, dogster_intel, catster_intel, purina_intel, vetstreet_intel,
-        petmd_intel, iheartcats_intel, iheartdogs_intel, barkpost_intel, rover_intel,
-        wag_intel, birdwatchingdaily_intel, xeno_canto_intel, ebird_intel, inaturalist_deep_intel,
+        petfinder_intel, adoptapet_intel, rescue_time_intel, dogster_intel, catster_intel,
+        rover_intel, wagwalking_intel, bringfido_intel, pawshake_intel, petco_intel,
+        petsmart_intel, iheartdogs_intel, thedodo_intel, bored_panda_pets_intel, chewy_intel,
     )
     # --- fitness_sport_tracking_intel.py: 15 fitness/sport arms ---
     from .modules.fitness_sport_tracking_intel import (
@@ -2410,20 +2410,20 @@ def _load():
         ModuleSpec("kitchn_intel", ("handle",), kitchn_intel, "account", weight=1),
         # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
         ModuleSpec("petfinder_intel", ("handle",), petfinder_intel, "account", weight=2),
+        ModuleSpec("adoptapet_intel", ("handle",), adoptapet_intel, "account", weight=2),
+        ModuleSpec("rescue_time_intel", ("handle",), rescue_time_intel, "account", weight=1),
         ModuleSpec("dogster_intel", ("handle",), dogster_intel, "account", weight=2),
         ModuleSpec("catster_intel", ("handle",), catster_intel, "account", weight=2),
-        ModuleSpec("purina_intel", ("handle",), purina_intel, "account", weight=2),
-        ModuleSpec("vetstreet_intel", ("handle",), vetstreet_intel, "account", weight=2),
-        ModuleSpec("petmd_intel", ("handle",), petmd_intel, "account", weight=2),
-        ModuleSpec("iheartcats_intel", ("handle",), iheartcats_intel, "account", weight=2),
-        ModuleSpec("iheartdogs_intel", ("handle",), iheartdogs_intel, "account", weight=2),
-        ModuleSpec("barkpost_intel", ("handle",), barkpost_intel, "account", weight=2),
         ModuleSpec("rover_intel", ("handle",), rover_intel, "account", weight=2),
-        ModuleSpec("wag_intel", ("handle",), wag_intel, "account", weight=2),
-        ModuleSpec("birdwatchingdaily_intel", ("handle",), birdwatchingdaily_intel, "account", weight=2),
-        ModuleSpec("xeno_canto_intel", ("handle",), xeno_canto_intel, "account", weight=2),
-        ModuleSpec("ebird_intel", ("handle",), ebird_intel, "account", weight=2),
-        ModuleSpec("inaturalist_deep_intel", ("handle",), inaturalist_deep_intel, "account", weight=1),
+        ModuleSpec("wagwalking_intel", ("handle",), wagwalking_intel, "account", weight=2),
+        ModuleSpec("bringfido_intel", ("handle",), bringfido_intel, "account", weight=2),
+        ModuleSpec("pawshake_intel", ("handle",), pawshake_intel, "account", weight=1),
+        ModuleSpec("petco_intel", ("handle",), petco_intel, "account", weight=1),
+        ModuleSpec("petsmart_intel", ("handle",), petsmart_intel, "account", weight=1),
+        ModuleSpec("iheartdogs_intel", ("handle",), iheartdogs_intel, "account", weight=2),
+        ModuleSpec("thedodo_intel", ("handle",), thedodo_intel, "account", weight=1),
+        ModuleSpec("bored_panda_pets_intel", ("handle",), bored_panda_pets_intel, "account", weight=1),
+        ModuleSpec("chewy_intel", ("handle",), chewy_intel, "account", weight=1),
         # --- fitness_sport_tracking_intel.py: 15 fitness/sport tracking arms ---
         ModuleSpec("runkeeper_intel", ("handle",), runkeeper_intel, "account", weight=1),
         ModuleSpec("mapmyfitness_intel", ("handle",), mapmyfitness_intel, "account", weight=1),
@@ -2933,6 +2933,22 @@ def _load():
         ModuleSpec("mapmyfitness_intel", ("handle",), mapmyfitness_intel, "account", weight=1),
         ModuleSpec("strava_intel_deep", ("handle",), strava_intel_deep, "account", weight=1),
         # --- professional_niche_intel.py: 15 niche professional networking arms ---
+# music_dj_intel
+        ModuleSpec("discogs_deep_intel", ("handle",), discogs_deep_intel, "account", weight=2),
+        ModuleSpec("rateyourmusic_intel", ("handle",), rateyourmusic_intel, "account", weight=2),
+        ModuleSpec("soundcloud_deep_intel", ("handle",), soundcloud_deep_intel, "account", weight=2),
+        ModuleSpec("bandcamp_deep_intel", ("handle",), bandcamp_deep_intel, "account", weight=2),
+        ModuleSpec("last_fm_deep_intel", ("handle",), last_fm_deep_intel, "account", weight=2),
+        ModuleSpec("mixcloud_intel", ("handle",), mixcloud_intel, "account", weight=2),
+        ModuleSpec("audiomack_intel", ("handle",), audiomack_intel, "account", weight=2),
+        ModuleSpec("reverbnation_intel", ("handle",), reverbnation_intel, "account", weight=2),
+        ModuleSpec("djtechtools_intel", ("handle",), djtechtools_intel, "account", weight=2),
+        ModuleSpec("resident_advisor_intel", ("handle",), resident_advisor_intel, "account", weight=2),
+        ModuleSpec("traxsource_intel", ("handle",), traxsource_intel, "account", weight=2),
+        ModuleSpec("beatport_intel", ("handle",), beatport_intel, "account", weight=2),
+        ModuleSpec("splice_intel", ("handle",), splice_intel, "account", weight=2),
+        ModuleSpec("landr_intel", ("handle",), landr_intel, "account", weight=2),
+        ModuleSpec("soundbetter_intel", ("handle",), soundbetter_intel, "account", weight=2),
         ModuleSpec("xing_intel", ("handle",), xing_intel, "account", weight=1),
         ModuleSpec("viadeo_intel", ("handle",), viadeo_intel, "account", weight=1),
         ModuleSpec("alignable_deep_intel", ("handle",), alignable_deep_intel, "account", weight=1),
@@ -3130,7 +3146,7 @@ def _load():
         ModuleSpec("critical_role_intel", ("handle",), critical_role_intel, "account", weight=1),
         ModuleSpec("nerdist_intel", ("handle",), nerdist_intel, "account", weight=1),
         # --- video_creator_intel.py: 15 video creator/YouTube/streaming arms ---
-        ModuleSpec("youtube_deep_intel", ("handle",), youtube_deep_intel, "account", weight=2),
+        # youtube_deep_intel already registered above from youtube_deep_intel.py
         ModuleSpec("vimeo_creator_intel", ("handle",), vimeo_creator_intel, "account", weight=2),
         ModuleSpec("dailymotion_deep_intel", ("handle",), dailymotion_deep_intel, "account", weight=2),
         ModuleSpec("streamlabs_intel", ("handle",), streamlabs_intel, "account", weight=1),

@@ -74,6 +74,7 @@ async def dehashed_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 2. LeakCheck.io (keyless public API)
 # ---------------------------------------------------------------------------
+
 async def leakcheck_intel(client: Client, seed: str) -> ModuleResult:
     """LeakCheck.io: keyless public API — returns breach count for email."""
     h = seed.strip().lower()
@@ -110,6 +111,7 @@ async def leakcheck_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 3. SpyCloud enriched stats
 # ---------------------------------------------------------------------------
+
 async def spycloud_intel(client: Client, seed: str) -> ModuleResult:
     """SpyCloud: check enriched-stats endpoint for breach count."""
     h = seed.strip().lower()
@@ -143,6 +145,7 @@ async def spycloud_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 4. Hashes.org account lookup
 # ---------------------------------------------------------------------------
+
 async def hashes_org_intel(client: Client, seed: str) -> ModuleResult:
     """Hashes.org: account existence check for email."""
     h = seed.strip().lower()
@@ -176,48 +179,53 @@ async def hashes_org_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 5. BreachCompilation mention search
 # ---------------------------------------------------------------------------
+
 async def breachcompilation_intel(client: Client, seed: str) -> ModuleResult:
-    """BreachCompilation: search public breach compilation mentions."""
-    h = seed.strip().lower()
-    if "@" not in h:
-        return ModuleResult(skipped="breachcompilation_intel: not an email")
-    # Public search aggregator that indexes BreachCompilation
-    r = await client.get(
-        f"https://breachdirectory.org/?func=auto&term={quote_plus(h)}",
-        headers=_UA,
-    )
-    if r.status_code != 200:
-        return ModuleResult()
-    text = r.text or ""
-    # Look for breach count signals
-    match = re.search(r"(\d+)\s+(?:result|breach|record|hit|match)", text, re.IGNORECASE)
-    if not match:
-        # Check for simple "found" indicator
-        if "found" not in text.lower() and "breach" not in text.lower():
+    try:
+        """BreachCompilation: search public breach compilation mentions."""
+        h = seed.strip().lower()
+        if "@" not in h:
+            return ModuleResult(skipped="breachcompilation_intel: not an email")
+        # Public search aggregator that indexes BreachCompilation
+        r = await client.get(
+            f"https://breachdirectory.org/?func=auto&term={quote_plus(h)}",
+            headers=_UA,
+        )
+        if r.status_code != 200:
             return ModuleResult()
-        count = 1
-    else:
-        try:
-            count = int(match.group(1))
-        except ValueError:
+        text = r.text or ""
+        # Look for breach count signals
+        match = re.search(r"(\d+)\s+(?:result|breach|record|hit|match)", text, re.IGNORECASE)
+        if not match:
+            # Check for simple "found" indicator
+            if "found" not in text.lower() and "breach" not in text.lower():
+                return ModuleResult()
             count = 1
-    if count == 0:
+        else:
+            try:
+                count = int(match.group(1))
+            except ValueError:
+                count = 1
+        if count == 0:
+            return ModuleResult()
+        url = f"https://breachdirectory.org/?func=auto&term={quote_plus(h)}"
+        return ModuleResult(findings=[Finding(
+            kind="breach", source="breachcompilation_intel",
+            title=f"BreachCompilation: {h} found in breach data",
+            url=url,
+            snippet=f"BreachCompilation mention: {count} records for {h}",
+            evidence="breach_db", tier=1,
+            data={"class": "breach", "platform": "breachcompilation",
+                  "value": h, "url": url, "count": count},
+        )])
+
+
+    # ---------------------------------------------------------------------------
+    # 6. IntelX public search
+    # ---------------------------------------------------------------------------
+    except Exception:
         return ModuleResult()
-    url = f"https://breachdirectory.org/?func=auto&term={quote_plus(h)}"
-    return ModuleResult(findings=[Finding(
-        kind="breach", source="breachcompilation_intel",
-        title=f"BreachCompilation: {h} found in breach data",
-        url=url,
-        snippet=f"BreachCompilation mention: {count} records for {h}",
-        evidence="breach_db", tier=1,
-        data={"class": "breach", "platform": "breachcompilation",
-              "value": h, "url": url, "count": count},
-    )])
 
-
-# ---------------------------------------------------------------------------
-# 6. IntelX public search
-# ---------------------------------------------------------------------------
 async def intelx_intel(client: Client, seed: str) -> ModuleResult:
     """IntelX: public intelligence search for breach and leak exposure."""
     h = seed.strip().lower()
@@ -261,6 +269,7 @@ async def intelx_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 7. Leak-Lookup
 # ---------------------------------------------------------------------------
+
 async def leak_lookup_intel(client: Client, seed: str) -> ModuleResult:
     """Leak-Lookup: public API search for email credential exposure."""
     h = seed.strip().lower()
@@ -307,6 +316,7 @@ async def leak_lookup_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 8. WeLeakInfo-style check
 # ---------------------------------------------------------------------------
+
 async def weleakinfo_intel(client: Client, seed: str) -> ModuleResult:
     """WeLeakInfo-style: check public breach lookup for email."""
     h = seed.strip().lower()
@@ -343,6 +353,7 @@ async def weleakinfo_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 9. Snusbase JSON API
 # ---------------------------------------------------------------------------
+
 async def snusbase_intel(client: Client, seed: str) -> ModuleResult:
     """Snusbase: JSON API search for email breach exposure."""
     h = seed.strip().lower()
@@ -382,6 +393,7 @@ async def snusbase_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 10. Hashibi breach lookup
 # ---------------------------------------------------------------------------
+
 async def hashibi_intel(client: Client, seed: str) -> ModuleResult:
     """Hashibi.com: breach lookup API for email."""
     h = seed.strip().lower()
@@ -416,6 +428,7 @@ async def hashibi_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 11. BreachDirectory public API
 # ---------------------------------------------------------------------------
+
 async def breach_directory_intel(client: Client, seed: str) -> ModuleResult:
     """BreachDirectory: public API for email/username breach lookup."""
     h = seed.strip().lower()
@@ -454,6 +467,7 @@ async def breach_directory_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 12. GhostProject breach search
 # ---------------------------------------------------------------------------
+
 async def ghostproject_intel(client: Client, seed: str) -> ModuleResult:
     """GhostProject: breach search API for email."""
     h = seed.strip().lower()
@@ -497,6 +511,7 @@ async def ghostproject_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 13. h8mail-style aggregated check
 # ---------------------------------------------------------------------------
+
 async def h8mail_intel(client: Client, seed: str) -> ModuleResult:
     """h8mail-style: aggregated breach check via public XposedOrNot + LeakCheck."""
     h = seed.strip().lower()
@@ -567,43 +582,48 @@ async def h8mail_intel(client: Client, seed: str) -> ModuleResult:
 # ---------------------------------------------------------------------------
 # 14. DataBreaches.net news mentions
 # ---------------------------------------------------------------------------
+
 async def databreach_intel(client: Client, seed: str) -> ModuleResult:
-    """DataBreaches.net: search news mentions for breach coverage."""
-    h = seed.strip().lower()
-    # Works for domain, company name, or handle — extract domain if email
-    query = h.split("@")[1] if "@" in h else h
-    r = await client.get(
-        f"https://www.databreaches.net/?s={quote_plus(query)}",
-        headers=_UA,
-    )
-    if r.status_code != 200:
+    try:
+        """DataBreaches.net: search news mentions for breach coverage."""
+        h = seed.strip().lower()
+        # Works for domain, company name, or handle — extract domain if email
+        query = h.split("@")[1] if "@" in h else h
+        r = await client.get(
+            f"https://www.databreaches.net/?s={quote_plus(query)}",
+            headers=_UA,
+        )
+        if r.status_code != 200:
+            return ModuleResult()
+        text = r.text or ""
+        # Count number of article results
+        matches = re.findall(r'<article\s', text, re.IGNORECASE)
+        count = len(matches)
+        if count == 0:
+            # Check for any results at all
+            if "no results" in text.lower() or "nothing found" in text.lower():
+                return ModuleResult()
+            if query.lower() not in text.lower():
+                return ModuleResult()
+            count = 1
+        url = f"https://www.databreaches.net/?s={quote_plus(query)}"
+        return ModuleResult(findings=[Finding(
+            kind="breach", source="databreach_intel",
+            title=f"DataBreaches.net: {query} — {count} news article(s)",
+            url=url,
+            snippet=f"DataBreaches.net: {count} news reports mentioning {query}",
+            evidence="news_mention", tier=2,
+            data={"class": "breach", "platform": "databreaches_net",
+                  "value": query, "url": url, "count": count},
+        )])
+
+
+    # ---------------------------------------------------------------------------
+    # 15. LeakIX infrastructure leaks
+    # ---------------------------------------------------------------------------
+    except Exception:
         return ModuleResult()
-    text = r.text or ""
-    # Count number of article results
-    matches = re.findall(r'<article\s', text, re.IGNORECASE)
-    count = len(matches)
-    if count == 0:
-        # Check for any results at all
-        if "no results" in text.lower() or "nothing found" in text.lower():
-            return ModuleResult()
-        if query.lower() not in text.lower():
-            return ModuleResult()
-        count = 1
-    url = f"https://www.databreaches.net/?s={quote_plus(query)}"
-    return ModuleResult(findings=[Finding(
-        kind="breach", source="databreach_intel",
-        title=f"DataBreaches.net: {query} — {count} news article(s)",
-        url=url,
-        snippet=f"DataBreaches.net: {count} news reports mentioning {query}",
-        evidence="news_mention", tier=2,
-        data={"class": "breach", "platform": "databreaches_net",
-              "value": query, "url": url, "count": count},
-    )])
 
-
-# ---------------------------------------------------------------------------
-# 15. LeakIX infrastructure leaks
-# ---------------------------------------------------------------------------
 async def leakix_intel(client: Client, seed: str) -> ModuleResult:
     """LeakIX: search infrastructure leaks for domain or email."""
     h = seed.strip().lower()
@@ -638,3 +658,4 @@ async def leakix_intel(client: Client, seed: str) -> ModuleResult:
         data={"class": "breach", "platform": "leakix",
               "value": query, "url": url, "count": total},
     )])
+

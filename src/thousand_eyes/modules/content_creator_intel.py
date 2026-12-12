@@ -51,210 +51,229 @@ async def creator_economy_intel(client: Client, seed: str) -> ModuleResult:
         ))
     return ModuleResult(findings=findings) if findings else ModuleResult()
 
-
 async def gumroad_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://gumroad.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://gumroad.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        title = _strip(title, " | Gumroad", " - Gumroad")
+        if not title:
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="gumroad_intel",
+            title=f"Gumroad: {h}",
+            url=url,
+            snippet=f"Gumroad creator: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "gumroad", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    title = _strip(title, " | Gumroad", " - Gumroad")
-    if not title:
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="gumroad_intel",
-        title=f"Gumroad: {h}",
-        url=url,
-        snippet=f"Gumroad creator: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "gumroad", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def stan_store_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://stan.store/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://stan.store/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        title = _strip(title, " | Stan Store", " - Stan Store", " | Stan")
+        if not title:
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="stan_store_intel",
+            title=f"Stan Store: {h}",
+            url=url,
+            snippet=f"Stan Store creator: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "stan_store", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    title = _strip(title, " | Stan Store", " - Stan Store", " | Stan")
-    if not title:
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="stan_store_intel",
-        title=f"Stan Store: {h}",
-        url=url,
-        snippet=f"Stan Store creator: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "stan_store", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def fourthwall_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.fourthwall.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.fourthwall.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        if not title or "fourthwall" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="fourthwall_intel",
+            title=f"Fourthwall: {h}",
+            url=url,
+            snippet=f"Fourthwall creator store: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "fourthwall", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    if not title or "fourthwall" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="fourthwall_intel",
-        title=f"Fourthwall: {h}",
-        url=url,
-        snippet=f"Fourthwall creator store: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "fourthwall", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def whop_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://whop.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://whop.com/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        title = _strip(title, " | Whop", " - Whop")
+        if not title:
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="whop_intel",
+            title=f"Whop: {h}",
+            url=url,
+            snippet=f"Whop creator marketplace: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "whop", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    title = _strip(title, " | Whop", " - Whop")
-    if not title:
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="whop_intel",
-        title=f"Whop: {h}",
-        url=url,
-        snippet=f"Whop creator marketplace: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "whop", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def circle_so_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://circle.so/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://circle.so/{h}"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        title = _strip(title, " | Circle", " - Circle")
+        if not title:
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="circle_so_intel",
+            title=f"Circle.so: {h}",
+            url=url,
+            snippet=f"Circle community: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "circle_so", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    title = _strip(title, " | Circle", " - Circle")
-    if not title:
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="circle_so_intel",
-        title=f"Circle.so: {h}",
-        url=url,
-        snippet=f"Circle community: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "circle_so", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def kajabi_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.kajabi.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.kajabi.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        if not title or "kajabi" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="kajabi_intel",
+            title=f"Kajabi: {h}",
+            url=url,
+            snippet=f"Kajabi course creator: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "kajabi", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    if not title or "kajabi" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="kajabi_intel",
-        title=f"Kajabi: {h}",
-        url=url,
-        snippet=f"Kajabi course creator: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "kajabi", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def teachable_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.teachable.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.teachable.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        if not title or "teachable" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="teachable_intel",
+            title=f"Teachable: {h}",
+            url=url,
+            snippet=f"Teachable course creator: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "teachable", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    if not title or "teachable" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="teachable_intel",
-        title=f"Teachable: {h}",
-        url=url,
-        snippet=f"Teachable course creator: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "teachable", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def thinkific_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.thinkific.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.thinkific.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        if not title or "thinkific" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="thinkific_intel",
+            title=f"Thinkific: {h}",
+            url=url,
+            snippet=f"Thinkific course creator: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "thinkific", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    if not title or "thinkific" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="thinkific_intel",
-        title=f"Thinkific: {h}",
-        url=url,
-        snippet=f"Thinkific course creator: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "thinkific", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def podia_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.podia.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.podia.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        if not title or "podia" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="podia_intel",
+            title=f"Podia: {h}",
+            url=url,
+            snippet=f"Podia creator site: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "podia", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    if not title or "podia" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="podia_intel",
-        title=f"Podia: {h}",
-        url=url,
-        snippet=f"Podia creator site: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "podia", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def mighty_networks_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.mn.co"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.mn.co"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        if not title or ("mighty" not in r.text.lower() and "mn.co" not in r.text.lower()):
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="mighty_networks_intel",
+            title=f"Mighty Networks: {h}",
+            url=url,
+            snippet=f"Mighty Networks community: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "mighty_networks", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    if not title or ("mighty" not in r.text.lower() and "mn.co" not in r.text.lower()):
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="mighty_networks_intel",
-        title=f"Mighty Networks: {h}",
-        url=url,
-        snippet=f"Mighty Networks community: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "mighty_networks", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def discourse_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
@@ -281,64 +300,71 @@ async def discourse_intel(client: Client, seed: str) -> ModuleResult:
               "url": profile_url, "display_name": name},
     )])
 
-
 async def substack_deep_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.substack.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.substack.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        title = _strip(title, " | Substack", " - Substack")
+        if not title or "substack" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="substack_deep_intel",
+            title=f"Substack (deep): {h}",
+            url=url,
+            snippet=f"Substack newsletter: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "substack", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    title = _strip(title, " | Substack", " - Substack")
-    if not title or "substack" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="substack_deep_intel",
-        title=f"Substack (deep): {h}",
-        url=url,
-        snippet=f"Substack newsletter: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "substack", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def ghost_deep_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.ghost.io"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.ghost.io"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        if not title or "ghost" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="ghost_deep_intel",
+            title=f"Ghost (deep): {h}",
+            url=url,
+            snippet=f"Ghost blog/newsletter: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "ghost", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    if not title or "ghost" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="ghost_deep_intel",
-        title=f"Ghost (deep): {h}",
-        url=url,
-        snippet=f"Ghost blog/newsletter: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "ghost", "value": h,
-              "url": url, "display_name": title},
-    )])
-
 
 async def beehiiv_deep_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://{h}.beehiiv.com"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        h = _h(seed)
+        url = f"https://{h}.beehiiv.com"
+        r = await client.get(url, headers=_UA)
+        if r.status_code != 200 or len(r.text) < 500:
+            return ModuleResult()
+        title = _og(r.text)
+        title = _strip(title, " | beehiiv", " - beehiiv")
+        if not title or "beehiiv" not in r.text.lower():
+            return ModuleResult()
+        return ModuleResult(findings=[Finding(
+            kind="account", source="beehiiv_deep_intel",
+            title=f"Beehiiv (deep): {h}",
+            url=url,
+            snippet=f"Beehiiv newsletter: {title}",
+            evidence="profile_page", tier=1,
+            data={"class": "account", "platform": "beehiiv", "value": h,
+                  "url": url, "display_name": title},
+        )])
+    except Exception:
         return ModuleResult()
-    title = _og(r.text)
-    title = _strip(title, " | beehiiv", " - beehiiv")
-    if not title or "beehiiv" not in r.text.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="beehiiv_deep_intel",
-        title=f"Beehiiv (deep): {h}",
-        url=url,
-        snippet=f"Beehiiv newsletter: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "beehiiv", "value": h,
-              "url": url, "display_name": title},
-    )])
+
