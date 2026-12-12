@@ -516,6 +516,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Image search intel (image_search_intel.py)
                "google_images_intel", "tineye_intel", "yandex_images_intel",
                "bing_images_intel", "google_lens_intel", "pimeyes_intel",
+               # Network privacy intel (network_privacy_intel.py)
+               "ipapi_intel", "proxycheck_intel", "tor_exit_intel",
+               "cloudflare_radar_intel", "greynoise_intel", "ipwhois_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",
@@ -599,7 +602,25 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "society6_intel", "deviantart_maker_intel", "artsy_intel",
                "artstation_maker_intel", "behance_deep_maker_intel",
                "dribbble_maker_intel", "creativefabrica_intel",
-               "cricut_intel", "silhouette_intel"]
+               "cricut_intel", "silhouette_intel",
+               # --- twitter_x_deep_intel.py: 15 arms ---
+               "twitter_username_check", "twitter_id_lookup", "x_profile_deep",
+               "nitter_intel", "twstalker_intel", "tweetbeaver_intel",
+               "twitonomy_intel", "socialblade_twitter", "botometer_intel",
+               "tweepdiff_intel", "truthsocial_intel", "parler_intel",
+               "mastodon_intel", "gab_intel", "mewe_intel",
+               # --- instagram_tiktok_deep.py: 15 arms ---
+               "instagram_web_intel", "instagram_stories_intel", "tiktok_web_intel",
+               "tiktok_bio_intel", "snapchat_public_intel", "vsco_intel",
+               "BeReal_intel", "instagram_reel_intel", "threads_intel",
+               "likee_intel", "triller_intel", "byte_intel",
+               "clubhouse_intel", "twitter_spaces_intel", "audiospace_intel",
+               # --- reddit_community_intel.py: 15 arms ---
+               "reddit_user_deep", "reddit_subreddit_intel", "reddit_post_history",
+               "lemmy_instance_intel", "kbin_intel", "beehaw_intel",
+               "voat_intel", "saidit_intel", "ruqqus_intel",
+               "aether_intel", "tildes_deep_intel", "lobsters_deep_intel",
+               "hackernews_user_intel", "barnacl_es_intel", "dev_to_deep"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
