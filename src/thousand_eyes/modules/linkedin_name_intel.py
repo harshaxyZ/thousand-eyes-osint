@@ -39,9 +39,13 @@ async def linkedin_name_intel(client: Client, seed: str) -> ModuleResult:
                 # LinkedIn og:title: "Name - Job Title - Company | LinkedIn"
                 og_title_m = re.search(
                     r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']',
+                    html, re.IGNORECASE) or re.search(
+                    r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']',
                     html, re.IGNORECASE)
                 og_desc_m = re.search(
                     r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']',
+                    html, re.IGNORECASE) or re.search(
+                    r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:description["\']',
                     html, re.IGNORECASE)
 
                 real_name = ""
@@ -92,6 +96,7 @@ async def linkedin_name_intel(client: Client, seed: str) -> ModuleResult:
                     if company:
                         snippet_parts.append(f"company={company}")
 
+                    # Primary identity finding — full combined record
                     findings.append(Finding(
                         kind="identity", source="linkedin_name_intel",
                         title=f"LinkedIn: {handle} → {real_name}" +
@@ -103,6 +108,31 @@ async def linkedin_name_intel(client: Client, seed: str) -> ModuleResult:
                               "value": handle, "real_name": real_name,
                               "job_title": job_title, "company": company},
                     ))
+
+                    # Separate finding for job title so it shows in name extraction output
+                    if job_title:
+                        findings.append(Finding(
+                            kind="identity", source="linkedin_name_intel",
+                            title=f"LinkedIn job title: {job_title}",
+                            url=url,
+                            snippet=f"LinkedIn @{handle} job title: {job_title}",
+                            evidence="page_check", tier=1,
+                            data={"class": "occupation", "platform": "linkedin",
+                                  "value": job_title},
+                        ))
+
+                    # Separate finding for employer/company
+                    if company:
+                        findings.append(Finding(
+                            kind="identity", source="linkedin_name_intel",
+                            title=f"LinkedIn employer: {company}",
+                            url=url,
+                            snippet=f"LinkedIn @{handle} employer: {company}",
+                            evidence="page_check", tier=1,
+                            data={"class": "employer", "platform": "linkedin",
+                                  "value": company},
+                        ))
+
                     break  # Got data, don't try the other URL
         except Exception:
             continue

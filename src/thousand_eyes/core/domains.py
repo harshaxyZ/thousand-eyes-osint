@@ -638,6 +638,7 @@ ARM_DOMAIN = {
     "matrix_fediverse_intel": "social",
     "wattpad_bookshelf_intel": "social",
     "job_history_intel": "work",
+    "username_intelligence": "personal",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays

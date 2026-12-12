@@ -254,7 +254,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "replit_intel", "huggingface_intel", "opensea_web3_intel", "peerlist_intel",
                "matrix_fediverse_intel", "wattpad_bookshelf_intel",
                "academic_research_intel", "job_history_intel",
-               "llm_profile_scraper"]
+               "llm_profile_scraper",
+               "username_intelligence"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

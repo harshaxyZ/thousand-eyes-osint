@@ -54,10 +54,10 @@ async def xon_breach_detail(client: Client, seed: str) -> ModuleResult:
                         all_critical.extend(critical)
 
                     findings.append(Finding(
-                        kind="exposure", source="xon_breach_detail",
+                        kind="breach", source="xon_breach_detail",
                         title=f"DATA BREACH: {breach_name}" +
                               (f" ({year})" if year else "") +
-                              f" — LEAKED: {', '.join(fields[:6])}",
+                              (f" ⚠ CRITICAL: {', '.join(critical[:3])}" if critical else ""),
                         url=f"https://xposedornot.com/xposed/#/xposed/{email}",
                         snippet=f"Breach {breach_name}: {email} exposed. "
                                 f"Fields: {', '.join(fields)}" +
@@ -65,12 +65,12 @@ async def xon_breach_detail(client: Client, seed: str) -> ModuleResult:
                         evidence="email_keyed", tier=1,
                         data={"class": "exposure", "breach": breach_name,
                               "year": year, "domain": domain,
-                              "data_classes": fields, "critical_fields": critical},
+                              "data_classes": str(fields), "critical_fields": critical},
                     ))
 
                 # Summary
                 findings.append(Finding(
-                    kind="exposure", source="xon_breach_detail",
+                    kind="breach", source="xon_breach_detail",
                     title=f"TOTAL BREACHES: {total} breaches — {email} is EXPOSED",
                     url=f"https://xposedornot.com/xposed/#/xposed/{email}",
                     snippet=f"Email {email} found in {total} data breach(es). " +

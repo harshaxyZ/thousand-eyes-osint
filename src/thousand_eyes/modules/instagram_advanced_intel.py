@@ -39,7 +39,7 @@ async def instagram_advanced_intel(client: Client, seed: str) -> ModuleResult:
                 profile_pic = user.get("profile_pic_url_hd", "")
                 post_count = user.get("edge_owner_to_timeline_media", {}).get("count", 0)
 
-                if full_name and not is_private:
+                if full_name:
                     snippet_parts = [f"name={full_name}",
                                      f"followers={followers:,}",
                                      f"following={following:,}"]
@@ -108,9 +108,13 @@ async def instagram_advanced_intel(client: Client, seed: str) -> ModuleResult:
             # Instagram og:title: "Name (@handle) • Instagram photos and videos"
             og_title_m = re.search(
                 r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']',
+                html, re.IGNORECASE) or re.search(
+                r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']',
                 html, re.IGNORECASE)
             og_desc_m = re.search(
                 r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']',
+                html, re.IGNORECASE) or re.search(
+                r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:description["\']',
                 html, re.IGNORECASE)
 
             real_name = ""
