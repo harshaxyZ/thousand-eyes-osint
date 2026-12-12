@@ -1235,6 +1235,35 @@ ARM_DOMAIN = {
     "stackblitz_intel": "work", "gitpod_intel": "work",
     "railway_intel": "work", "supabase_intel": "work",
     "planetscale_intel": "work",
+    # --- photography_visual_intel.py ---
+    "flickr_intel": "social", "pixabay_intel": "social",
+    "unsplash_deep_intel": "social", "pexels_intel": "social",
+    "shutterstock_intel": "work", "fivehundredpx_intel": "social",
+    "viewbug_intel": "social", "smugmug_intel": "social",
+    "behance_deep_intel": "work", "dribbble_deep_intel": "work",
+    "artstation_deep_intel": "work", "deviantart_deep_intel": "social",
+    "canva_intel": "work", "figma_intel": "work",
+    # --- indian_platforms_intel.py: 15 India-specific platform arms ---
+    "moj_intel": "social", "josh_intel": "social", "sharechat_intel": "social",
+    "koo_intel": "social", "naukri_intel": "work", "shine_intel": "work",
+    "acres_99_intel": "personal", "magicbricks_intel": "personal",
+    "flipkart_profile_intel": "social", "meesho_intel": "social",
+    "snapdeal_intel": "social", "zomato_profile_intel": "social",
+    "swiggy_intel": "social", "paytm_intel": "personal", "phonepe_intel": "personal",
+    # --- chinese_platforms_intel.py: 15 Chinese/Asian platform arms ---
+    "weibo_deep_intel": "social", "wechat_intel": "social", "bilibili_intel": "social",
+    "douyin_intel": "social", "zhihu_intel": "social", "tiktok_global_intel": "social",
+    "xhs_intel": "social", "kuaishou_intel": "social", "line_deep_intel": "social",
+    "kakao_intel": "social", "naver_blog_intel": "social", "naver_cafe_intel": "social",
+    "cyworld_intel": "social", "twitter_jp_intel": "social", "mixi_intel": "social",
+    # --- russian_platforms_intel.py: 15 Russian/Eastern European platform arms ---
+    "vk_deep_intel": "social", "ok_ru_deep_intel": "social",
+    "telegram_public_intel": "social", "yandex_map_intel": "personal",
+    "habr_intel": "work", "pikabu_intel": "social", "livejournal_intel": "social",
+    "myspace_russia_intel": "social", "mail_ru_intel": "social",
+    "zveronline_intel": "personal", "avito_intel": "personal",
+    "cian_intel": "personal", "hh_ru_intel": "work", "superjob_intel": "work",
+    "linkedin_russia_intel": "work",
     # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
     "wayback_machine_intel": "work",
     "wayback_snapshots_intel": "work",
@@ -1430,6 +1459,99 @@ ARM_DOMAIN = {
     "hh_ru_intel": "social",
     "superjob_intel": "social",
     "linkedin_russia_intel": "social",
+    # --- academic_research_intel.py: 12 new academic/research arms ---
+    "google_scholar_deep_intel": "work",
+    "semantic_scholar_deep_intel": "work",
+    "ssrn_intel": "work",
+    "pubmed_intel": "work",
+    "arxiv_intel": "work",
+    "orcid_deep_intel": "work",
+    "figshare_intel": "work",
+    "zenodo_intel": "work",
+    "loop_frontiers_intel": "work",
+    "publons_intel": "work",
+    "impactstory_intel": "work",
+    "dimensions_intel": "work",
+    # --- podcast_audio_intel.py: 15 individual podcast platform arms ---
+    "spotify_podcast_intel": "social",
+    "apple_podcasts_intel": "social",
+    "google_podcasts_intel": "social",
+    "anchor_fm_intel": "social",
+    "podchaser_intel": "social",
+    "podbean_intel": "social",
+    "simplecast_intel": "social",
+    "buzzsprout_intel": "social",
+    "transistorfm_intel": "social",
+    "castos_intel": "social",
+    "redcircle_intel": "social",
+    "player_fm_intel": "social",
+    "listen_notes_intel": "social",
+    "castbox_intel": "social",
+    "overcast_intel": "social",
+    # --- volunteering_charity_intel.py: 15 volunteering/charity arms ---
+    "justgiving_intel": "personal",
+    "crowdfunder_intel": "personal",
+    "gofundme_intel": "personal",
+    "kickstarter_deep_intel": "personal",
+    "indiegogo_intel": "personal",
+    "opencollective_intel": "personal",
+    "donorbox_intel": "personal",
+    "fundrize_intel": "personal",
+    "charity_navigator_intel": "personal",
+    "give_org_intel": "personal",
+    "globalgiving_deep_intel": "personal",
+    "benevity_intel": "personal",
+    "volunteer_world_intel": "personal",
+    "workaway_intel": "personal",
+    "worldpackers_intel": "personal",
+    # --- crypto_blockchain_intel.py: 15 arms ---
+    "etherscan_intel": "personal",
+    "bscscan_intel": "personal",
+    "polygonscan_intel": "personal",
+    "debank_intel": "personal",
+    "zerion_intel": "personal",
+    "opensea_intel": "personal",
+    "nftgo_intel": "personal",
+    "magic_eden_intel": "personal",
+    "solana_explorer_intel": "personal",
+    "bitcoin_explorer_intel": "personal",
+    "coinbase_profile_intel": "personal",
+    "binance_profile_intel": "personal",
+    "crypto_com_intel": "personal",
+    "kraken_intel": "personal",
+    "coingecko_portfolio_intel": "personal",
+    # --- stock_trading_intel.py: 15 arms ---
+    "robinhood_intel": "personal",
+    "etoro_intel": "personal",
+    "tradingview_intel": "personal",
+    "stocktwits_intel": "personal",
+    "seeking_alpha_intel": "personal",
+    "motley_fool_intel": "personal",
+    "zacks_intel": "personal",
+    "finviz_intel": "personal",
+    "m1_finance_intel": "personal",
+    "wealthsimple_intel": "personal",
+    "betterment_intel": "personal",
+    "fundrise_intel": "personal",
+    "angel_investing_intel": "personal",
+    "carta_intel": "work",
+    "sharesies_intel": "personal",
+    # --- job_career_intel.py: 15 arms ---
+    "linkedin_deep_intel": "work",
+    "glassdoor_intel_new": "work",
+    "indeed_intel": "work",
+    "monster_intel": "work",
+    "ziprecruiter_intel": "work",
+    "wellfound_intel": "work",
+    "hired_intel": "work",
+    "toptal_intel": "work",
+    "upwork_intel": "work",
+    "fiverr_deep_intel": "work",
+    "freelancer_intel": "work",
+    "guru_intel": "work",
+    "people_per_hour_intel": "work",
+    "workmarket_intel": "work",
+    "designs_99_intel": "work",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2904,6 +3026,51 @@ YIELD_PRIOR = {
     "hh_ru_intel": 0.60,        # HH.ru: og:title job profile
     "superjob_intel": 0.60,     # SuperJob: og:title job profile
     "linkedin_russia_intel": 0.60, # LinkedIn (CIS market): og:title + Cyrillic detection
+    # --- academic_research_intel.py: 12 new academic/research arms ---
+    "google_scholar_deep_intel": 0.65,  # Google Scholar: author profile + citation count + result count
+    "semantic_scholar_deep_intel": 0.65, # Semantic Scholar JSON API: paper count + citations + h-index
+    "ssrn_intel": 0.60,                  # SSRN social sciences: author publication page og:title
+    "pubmed_intel": 0.60,                # PubMed NCBI: author search result count extraction
+    "arxiv_intel": 0.60,                 # arXiv: author XML feed result count
+    "orcid_deep_intel": 0.65,            # ORCID JSON API: researcher real name + publication count
+    "figshare_intel": 0.60,              # Figshare JSON API: article count by user
+    "zenodo_intel": 0.60,                # Zenodo JSON API: repository record hit count
+    "loop_frontiers_intel": 0.60,        # Frontiers in Science Loop: researcher og:title
+    "publons_intel": 0.60,               # Publons/Web of Science: reviewer profile og:title
+    "impactstory_intel": 0.60,           # ImpactStory: academic impact metrics profile
+    "dimensions_intel": 0.60,            # Dimensions.ai: publication result count extraction
+    # --- podcast_audio_intel.py: 15 individual podcast platform arms ---
+    "spotify_podcast_intel": 0.60,       # Spotify podcast show og:title
+    "apple_podcasts_intel": 0.60,        # Apple Podcasts show og:title
+    "google_podcasts_intel": 0.55,       # Google Podcasts search og:title
+    "anchor_fm_intel": 0.60,             # Anchor.fm: podcast host real name + episode count
+    "podchaser_intel": 0.65,             # Podchaser: podcast creator real name og:title
+    "podbean_intel": 0.60,               # Podbean subdomain: podcast og:title
+    "simplecast_intel": 0.60,            # Simplecast subdomain: podcast og:title
+    "buzzsprout_intel": 0.60,            # Buzzsprout: podcast host og:title
+    "transistorfm_intel": 0.60,          # Transistor.fm: podcast og:title
+    "castos_intel": 0.55,                # Castos: podcast og:title
+    "redcircle_intel": 0.60,             # RedCircle: podcast show og:title
+    "player_fm_intel": 0.60,             # Player.fm: podcast + subscriber count
+    "listen_notes_intel": 0.55,          # Listen Notes: podcast search result count
+    "castbox_intel": 0.55,               # Castbox: podcast og:title
+    "overcast_intel": 0.60,              # Overcast: podcast og:title
+    # --- volunteering_charity_intel.py: 15 volunteering/charity arms ---
+    "justgiving_intel": 0.60,            # JustGiving: fundraiser name + amount raised
+    "crowdfunder_intel": 0.60,           # Crowdfunder UK: project og:title + amount
+    "gofundme_intel": 0.60,              # GoFundMe: organizer og:title
+    "kickstarter_deep_intel": 0.65,      # Kickstarter: creator real name + project count
+    "indiegogo_intel": 0.60,             # Indiegogo: individual profile og:title
+    "opencollective_intel": 0.65,        # Open Collective JSON API: collective name + contributors
+    "donorbox_intel": 0.60,              # DonorBox: charity donation page og:title
+    "fundrize_intel": 0.55,              # Funraise: charity og:title
+    "charity_navigator_intel": 0.55,     # Charity Navigator: charity search result count
+    "give_org_intel": 0.55,              # Give.org/BBB: charity review og:title
+    "globalgiving_deep_intel": 0.55,     # GlobalGiving: project search result count
+    "benevity_intel": 0.55,              # Benevity: corporate giving profile og:title
+    "volunteer_world_intel": 0.60,       # Volunteer World: volunteer profile og:title
+    "workaway_intel": 0.60,              # Workaway: volunteer travel profile og:title
+    "worldpackers_intel": 0.60,          # Worldpackers: volunteer profile og:title
 }
 
 DEFAULT_PRIOR = 0.35

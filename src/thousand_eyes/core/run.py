@@ -749,7 +749,27 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "yandex_map_intel", "habr_intel", "pikabu_intel", "livejournal_intel",
                "myspace_russia_intel", "mail_ru_intel", "zveronline_intel",
                "avito_intel", "cian_intel", "hh_ru_intel", "superjob_intel",
-               "linkedin_russia_intel"]
+               "linkedin_russia_intel",
+               # --- academic_research_intel.py: 12 new academic arms ---
+               "google_scholar_deep_intel", "semantic_scholar_deep_intel",
+               "ssrn_intel", "pubmed_intel", "arxiv_intel",
+               "orcid_deep_intel", "figshare_intel", "zenodo_intel",
+               "loop_frontiers_intel", "publons_intel",
+               "impactstory_intel", "dimensions_intel",
+               # --- podcast_audio_intel.py: 15 individual podcast arms ---
+               "spotify_podcast_intel", "apple_podcasts_intel",
+               "google_podcasts_intel", "anchor_fm_intel",
+               "podchaser_intel", "podbean_intel", "simplecast_intel",
+               "buzzsprout_intel", "transistorfm_intel", "castos_intel",
+               "redcircle_intel", "player_fm_intel", "listen_notes_intel",
+               "castbox_intel", "overcast_intel",
+               # --- volunteering_charity_intel.py: 15 volunteering/charity arms ---
+               "justgiving_intel", "crowdfunder_intel", "gofundme_intel",
+               "kickstarter_deep_intel", "indiegogo_intel",
+               "opencollective_intel", "donorbox_intel", "fundrize_intel",
+               "charity_navigator_intel", "give_org_intel",
+               "globalgiving_deep_intel", "benevity_intel",
+               "volunteer_world_intel", "workaway_intel", "worldpackers_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
