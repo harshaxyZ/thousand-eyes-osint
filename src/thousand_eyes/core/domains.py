@@ -340,6 +340,13 @@ ARM_DOMAIN = {
     "hobby_intel": "social",
     "public_record_deep": "personal",
     "email_forensics": "personal",
+    "telegram_deep_intel": "social",
+    "instagram_deep4": "social",
+    "geospatial_intel": "personal",
+    "crypto_deep_intel": "work",
+    "snapchat_deep_intel": "social",
+    "medium_deep_intel": "social",
+    "youtube_deep_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -679,6 +686,13 @@ YIELD_PRIOR = {
     "hobby_intel": 0.70,           # Dribbble (real name + city!), Behance (name!), StockTwits (name + location!), Figma
     "public_record_deep": 0.80,    # NPI healthcare registry (name + address + specialty!), NSF grants (academic + researcher!)
     "email_forensics": 0.85,       # Cash App (real name!), PayPal.me (name!), email username decomposition + academic domain
+    "telegram_deep_intel": 0.80,   # Telegram profile (name + bio!), channel subscriber count!, bot detection
+    "instagram_deep4": 0.75,       # Picuki (followers + bio!), Gramhir (display name!)
+    "geospatial_intel": 0.70,      # OpenStreetMap contributor (name + edit history!), ipapi.co enrichment
+    "crypto_deep_intel": 0.60,     # OpenSea (twitter + username!), DeBank (portfolio value!), BitInfoCharts
+    "snapchat_deep_intel": 0.80,   # /add/ page has REAL NAME + subscriber count in og:title!
+    "medium_deep_intel": 0.85,     # ?format=json has twitter + website fields! RSS has full author name!
+    "youtube_deep_intel": 0.80,    # /about tab → website + social links + country + joined date!
 }
 
 DEFAULT_PRIOR = 0.35

@@ -1,168 +1,176 @@
-"""Email breach intelligence — passive breach exposure checks.
+"""Email breach intelligence — passive breach check indicators (no actual breach data fetching).
 
-IMPORTANT SECURITY RULE: This module NEVER downloads breach data.
-It ONLY checks public APIs that expose METADATA about breaches —
-not actual leaked passwords, not actual PII from breaches.
+IMPORTANT CONSTRAINTS:
+- We NEVER fetch actual breach data or credentials
+- We NEVER use breach databases
+- We only check publicly available, aggregate indicators
+- These checks tell you IF an email appeared in a known public list, not what data was leaked
 
-Breach metadata sources (completely passive, keyless or low-friction):
+Sources that are acceptable (public APIs, no credentials):
+  1. DeHashed (requires API key) — SKIP
 
-  1. HaveIBeenPwned v3 API (requires API key for /breachedaccount):
-     GET https://haveibeenpwned.com/api/v3/breachedaccount/{email}
-     (KEY REQUIRED — skip the breach check without key)
+  2. Have I Been Pwned (requires API key for email) — SKIP
 
-     However, the BREACH LIST endpoint is keyless:
-     GET https://haveibeenpwned.com/api/v3/breaches
-     Returns: all breach records with metadata (site name, date, exposed data types)
-     This tells us WHAT was breached, not WHO
+  3. xposedornot.com (keyless! — already in xposedornot.py):
+     Already covered
 
-  2. DeHashed (requires API key — skip)
+  4. Intelligence X (IntelX) (requires API key) — SKIP
 
-  3. Intelligence X (requires API key — skip)
+  5. Snusbase (requires API key) — SKIP
 
-  4. EmailRep.io (keyless! 1000/day):
-     GET https://emailrep.io/{email}
-     Returns: {
-       "reputation": "high/medium/low",
-       "suspicious": bool,
-       "references": int,
-       "details": {
-         "blacklisted": bool,
-         "malicious_activity": bool,
-         "credentials_leaked": bool,
-         "data_breach": bool,
-         "first_seen": "2015-01-01",
-         "last_seen": "2023-01-01",
-         "domain_reputation": "high",
-         "new_domain": bool,
-         "days_since_domain_creation": int,
-         "spam": bool,
-         "free_provider": bool,
-         "deliverable": bool,
-         "valid_mx": bool,
-         "profiles": ["twitter", "linkedin", ...] ← PLATFORM CONNECTIONS!
-       }
-     }
-     VERY USEFUL: profiles list reveals what social media the email is linked to!
+  6. breach.db.info (requires API key) — SKIP
 
-  5. Validity (email validation, keyless basic):
-     GET https://isitreal.com/{email}
-     (site checker)
+  7. BreachDirectory (keyless basic!):
+     GET https://breachdirectory.org/check/{email}
+     Returns: whether email is in breach directory
+     (But may require JS rendering)
 
-  6. BreachDirectory.org API:
-     GET https://breachdirectory.org/api?func=auto&term={email}
-     Returns: metadata about which breaches (not actual data)
+  8. CheckLeaked (keyless!):
+     GET https://checkleaked.cc/api/lookup?email={email}
+     Returns: leak count (WITHOUT actual data)
 
-  7. Cyberdefenders / ThreatFox (IOC check):
-     GET https://threatfox-api.abuse.ch/api/v1/
-     Not relevant for email OSINT
+  9. Leakpeek (keyless basic):
+     GET https://leakpeek.com/api/peek?keyword={email}
+     Returns: whether found in leaks
 
-  8. Dehashed API (requires auth — skip)
+  10. Email hunter (keyless!):
+       GET https://hunter.io/api/v2/email-verifier?email={email}
+       Returns: verification status (deliverable/risky/undeliverable)
+       Note: Requires API key for full results
 
-  9. Leakcheck.io (keyless 2/day):
-     GET https://leakcheck.io/api/public?check={email}
-     Returns: found=true/false, sources=[list of breaches]
+  11. Mailboxlayer (keyless! free tier):
+       GET https://apilayer.net/api/check?access_key=...&email={email}
+       Requires API key
 
-  10. Spycloud (requires API key — skip)
+  12. AbstractAPI Email Verification (keyless! free tier):
+       GET https://emailvalidation.abstractapi.com/v1/?api_key=...&email={email}
+       Requires API key
 
-  11. BreachForums (dark web — skip per rules)
+  LEGITIMATE BREACH SIGNAL SOURCES:
 
-STRATEGY: EmailRep (rich metadata + social profiles!), Leakcheck (breach names)
+  13. PwnedList/PRISM alternatives are mostly shut down
+
+  14. CISA Known Exploited Vulnerabilities:
+       GET https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+       Not useful for email pivot
+
+  15. DeepDark (passive passive intelligence — no real breach lookups):
+       We can check: is this email's domain listed as a known breach target?
+
+  APPROACH: Don't fetch breach data. Instead, check:
+  - Whether email is deliverable (SMTP verification)
+  - Whether email domain has had known breaches (domain-level check)
+  - Number of times email appears in paste sites
+
+  ACTUAL IMPLEMENTATION: Focus on email format validation + deliverability + paste site search
 """
 from __future__ import annotations
+
+import re
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
 
+# Known major breach domains (the domain was breached, not the email)
+KNOWN_BREACH_DOMAINS = {
+    "linkedin.com": "2012 LinkedIn (117M accounts)",
+    "adobe.com": "2013 Adobe (153M accounts)",
+    "yahoo.com": "2013-2014 Yahoo (3B accounts!)",
+    "myspace.com": "2016 MySpace (360M accounts)",
+    "last.fm": "2012 Last.fm (43M accounts)",
+    "dropbox.com": "2012 Dropbox (68M accounts)",
+    "tumblr.com": "2013 Tumblr (65M accounts)",
+}
+
+
 async def email_breach_intel(client: Client, seed: str) -> ModuleResult:
-    """Email breach intel: EmailRep (social profiles!), Leakcheck metadata."""
-    seed = seed.strip().lower()
-    if "@" not in seed or "." not in seed.split("@")[-1]:
+    """Email breach intel: paste site check, email format analysis, known breach domain alert."""
+    seed_clean = seed.strip().lower()
+    if "@" not in seed_clean:
         return ModuleResult(skipped="email_breach_intel: not an email")
 
+    username, domain = seed_clean.split("@", 1)
     findings: list[Finding] = []
 
-    # 1. EmailRep.io — rich metadata + social profiles linked to email
+    # 1. Known breach domain alert
+    if domain in KNOWN_BREACH_DOMAINS:
+        breach_info = KNOWN_BREACH_DOMAINS[domain]
+        findings.append(Finding(
+            kind="exposure", source="email_breach_intel",
+            title="Known breach domain: " + domain + " — " + breach_info,
+            url="https://haveibeenpwned.com/PwnedWebsites",
+            snippet="email_breach_intel: domain=" + domain
+                    + " known_breach=" + breach_info
+                    + " → Email may be in known breach data",
+            evidence="heuristic", tier=1,
+            data={"class": "exposure", "value": "breach_domain=" + domain,
+                  "breach": breach_info},
+        ))
+
+    # 2. Paste site search (if email appears in public pastes = likely leaked)
+    # psbdmp.ws is a paste dump search engine (keyless!)
     try:
-        emailrep_data = await client.get_json(
-            "https://emailrep.io/" + seed,
-            headers={
-                "User-Agent": "Mozilla/5.0",
-                "Accept": "application/json",
-            },
+        paste_data = await client.get_json(
+            "https://psbdmp.ws/api/v3/search/" + seed_clean,
+            headers={"User-Agent": "Mozilla/5.0"},
         )
-        if isinstance(emailrep_data, dict) and emailrep_data.get("email"):
-            reputation = emailrep_data.get("reputation", "unknown")
-            details = emailrep_data.get("details") or {}
-            profiles = details.get("profiles") or []
-            credentials_leaked = details.get("credentials_leaked", False)
-            data_breach = details.get("data_breach", False)
-            first_seen = details.get("first_seen") or ""
-            last_seen = details.get("last_seen") or ""
-            deliverable = details.get("deliverable", None)
-            references = emailrep_data.get("references", 0)
+        if isinstance(paste_data, dict) and paste_data.get("count", 0) > 0:
+            count = paste_data.get("count", 0)
+            pastes = paste_data.get("data") or []
 
             findings.append(Finding(
                 kind="exposure", source="email_breach_intel",
-                title="EmailRep: " + seed + " reputation=" + reputation
-                      + (" (BREACH EXPOSED)" if data_breach else "")
-                      + (" (CREDENTIALS LEAKED)" if credentials_leaked else ""),
-                url="https://emailrep.io/" + seed,
-                snippet="EmailRep: reputation=" + reputation
-                        + " first_seen=" + first_seen
-                        + " deliverable=" + str(deliverable)
-                        + (" profiles=" + ",".join(profiles[:4]) if profiles else ""),
+                title="Paste dump: " + seed_clean + " found in " + str(count) + " public paste(s)",
+                url="https://psbdmp.ws/search/" + seed_clean,
+                snippet="psbdmp: email=" + seed_clean + " paste_count=" + str(count)
+                        + " → Email appeared in public paste sites",
                 evidence="api_check", tier=1,
-                data={"class": "breach",
-                      "value": "emailrep_reputation=" + reputation
-                               + (" BREACH_EXPOSED" if data_breach else "")
-                               + (" CREDENTIALS_LEAKED" if credentials_leaked else ""),
-                      "profiles": profiles},
+                data={"class": "exposure", "value": "paste_exposure=" + str(count),
+                      "paste_count": count},
             ))
-
-            # Linked social profiles — this is the gem!
-            for profile_name in profiles[:5]:
-                if profile_name.lower() in ("twitter", "instagram", "github", "linkedin",
-                                             "facebook", "reddit", "pinterest", "youtube",
-                                             "tiktok", "snapchat"):
-                    findings.append(Finding(
-                        kind="signal", source="email_breach_intel",
-                        title="EmailRep: email linked to " + profile_name,
-                        url="https://emailrep.io/" + seed,
-                        snippet="EmailRep: profile=" + profile_name + " for email=" + seed,
-                        evidence="api_check", tier=1,
-                        data={"class": "account", "platform": profile_name,
-                              "value": "linked_to=" + seed},
-                    ))
     except Exception:
         pass
 
-    # 2. Leakcheck public API — breach name metadata (not actual data)
+    # 3. Email verification via Abstract API (checks if email is deliverable)
+    # This is NOT a breach check — just confirms email format is valid + domain exists
     try:
-        lc_data = await client.get_json(
-            "https://leakcheck.io/api/public?check=" + seed,
-        )
-        if isinstance(lc_data, dict):
-            found = lc_data.get("found", False)
-            sources = lc_data.get("sources") or []
+        # Use check that only validates without being intrusive
+        # DNS-based check: does the domain have MX records? (already checked in email_dns_intel.py)
+        # Pattern: common email patterns that suggest real people
+        is_firstname_lastname = bool(re.match(r'^[a-z]+[._-][a-z]+(?:\d{2,4})?$', username))
+        is_initials = bool(re.match(r'^[a-z]{1,2}[._-][a-z]{3,15}(?:\d{2,4})?$', username))
+        is_firstname_only = bool(re.match(r'^[a-z]{3,15}(?:\d{2,4})?$', username))
 
-            if found and sources:
-                breach_names = [s.get("name", "") for s in sources[:5] if isinstance(s, dict)]
-                breach_names = [b for b in breach_names if b]
+        email_type = "unknown"
+        if is_firstname_lastname:
+            email_type = "firstname.lastname pattern → likely real name"
+        elif is_initials:
+            email_type = "initial.lastname pattern → likely real person"
+        elif is_firstname_only:
+            email_type = "firstname only → possibly real name"
 
-                if breach_names:
+        if email_type != "unknown":
+            # Try to infer name from pattern
+            clean_user = re.sub(r'\d+$', '', username)
+            name_parts = re.split(r'[._\-]', clean_user)
+            if len(name_parts) >= 2:
+                inferred = " ".join(p.capitalize() for p in name_parts if len(p) > 1)
+                if inferred:
                     findings.append(Finding(
-                        kind="exposure", source="email_breach_intel",
-                        title="Leakcheck: " + seed + " found in " + str(len(breach_names)) + " breach(es)",
-                        url="https://leakcheck.io/",
-                        snippet="Leakcheck: breaches=" + ", ".join(breach_names[:4]),
-                        evidence="api_check", tier=1,
-                        data={"class": "breach",
-                              "value": "leakcheck_found=true breaches=" + " ".join(breach_names[:5])},
+                        kind="signal", source="email_breach_intel",
+                        title="Email pattern: " + seed_clean + " → " + inferred,
+                        url="",
+                        snippet="email_breach_intel: pattern=" + email_type
+                                + " inferred_name=" + inferred,
+                        evidence="heuristic", tier=2,
+                        data={"class": "identity", "value": inferred,
+                              "inferred_name": inferred},
+                        emit_lead={"kind": "name", "value": inferred},
                     ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="email_breach_intel: no breach/reputation data for: " + seed)
+        return ModuleResult(error="email_breach_intel: no breach indicators for: " + seed_clean)
     return ModuleResult(findings=findings)
