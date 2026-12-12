@@ -2135,6 +2135,41 @@ YIELD_PRIOR = {
     "subscribestar_intel": 0.60,    # SubscribeStar creator
     "fanbox_intel": 0.60,           # Pixiv Fanbox creator
     "benevity_intel": 0.55,         # Benevity charity search
+    # --- Health & wellness arms (health_wellness_intel.py) ---
+    "strava_health_intel": 0.65,    # Strava fitness profile: real name + location
+    "fitbit_intel": 0.55,           # Fitbit community profile
+    "garmin_connect_intel": 0.60,   # Garmin Connect athlete profile
+    "myfitnesspal_deep_intel": 0.65, # MyFitnessPal public food diary + profile
+    "cronometer_deep_intel": 0.55,  # Cronometer food diary
+    "noom_intel": 0.50,             # Noom wellness community
+    "headspace_intel": 0.50,        # Headspace mindfulness community
+    "calm_intel": 0.50,             # Calm meditation community
+    "peloton_intel": 0.65,          # Peloton JSON API: real name + location
+    "zwift_intel": 0.60,            # Zwift virtual cycling athlete
+    "fitocracy_intel": 0.55,        # Fitocracy fitness community
+    "dailymile_intel": 0.60,        # DailyMile running community: real name
+    "sparkpeople_intel": 0.55,      # SparkPeople fitness/diet community
+    # --- Medical professional arms (medical_professional_intel.py) ---
+    "doximity_intel": 0.70,         # Doximity physician network: specialty + name
+    "healthgrades_intel": 0.65,     # Healthgrades doctor profile
+    "vitals_intel": 0.65,           # Vitals.com doctor profile
+    "ratemds_intel": 0.60,          # RateMDs doctor review profile
+    "practo_intel": 0.65,           # Practo India doctor directory
+    "zocdoc_intel": 0.65,           # ZocDoc appointment booking
+    "webmd_doctor_intel": 0.60,     # WebMD physician finder
+    "pubmed_researcher_intel": 0.70, # PubMed author E-utils API (JSON)
+    "orcid_deep_intel": 0.70,       # ORCID researcher JSON API + publication count
+    "researchgate_deep_intel": 0.65, # ResearchGate profile + paper count
+    "medical_professional_intel": 0.60, # Medical professional sweep
+    # --- Mental health arms (mental_health_intel.py) ---
+    "talkspace_intel": 0.65,        # Talkspace therapist directory
+    "betterhelp_intel": 0.60,       # BetterHelp therapist directory
+    "psychology_today_intel": 0.70, # Psychology Today therapist: real name + location
+    "sevencups_intel": 0.55,        # 7 Cups peer support community
+    "forums_mentalhealth_intel": 0.50, # MentalHealth.net forum member
+    "mind_org_intel": 0.50,         # Mind.org UK community
+    "reachout_intel": 0.55,         # ReachOut Australia community
+    "nami_community_intel": 0.50,   # NAMI mental health community
 }
 
 DEFAULT_PRIOR = 0.35
