@@ -73,6 +73,7 @@ class Finding:
     tier: int = 2
     ts: float = field(default_factory=time.time)
     status: int | None = None
+    emit_lead: dict | None = None
 
     def key(self) -> tuple:
         return (self.kind, (self.title or "").strip().lower(), (self.url or "").strip().lower())

@@ -56,7 +56,8 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "email_intel_deep", "email_provider_intel",
               "deepweb_intel", "corporate_intel2",
               "github_code_search", "email_dns_intel",
-              "email_account_intel", "email_forensics"]
+              "email_account_intel", "email_forensics",
+              "email_deep_pivot_intel", "exposure_aggregator_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -177,10 +178,6 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "startup_ecosystem_intel", "health_wellness_intel",
                "document_intel", "regional_platform_intel",
                "creator_economy_intel"]
-EMAIL_ARMS.append("email_deep_pivot_intel")
-DOMAIN_ARMS.append("domain_deep_intel")
-EMAIL_ARMS.append("exposure_aggregator_intel")
-IP_ARMS.append("ip_deep_intel")
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -211,7 +208,7 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
-IP_ARMS = ["ip_intel", "ip_geolocation", "internet_identity", "ip_intel_deep", "ip_intel_deep2", "iot_intel", "geospatial_intel"]
+IP_ARMS = ["ip_intel", "ip_geolocation", "internet_identity", "ip_intel_deep", "ip_intel_deep2", "iot_intel", "geospatial_intel", "ip_deep_intel"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
             "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel", "phone_carrier_intel", "phone_deep2", "phone_deep_intel"],
             "url": URL_ARMS, "ip": IP_ARMS}

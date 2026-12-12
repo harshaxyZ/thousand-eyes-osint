@@ -71,7 +71,7 @@ async def email_intel_advanced(client: Client, seed: str) -> ModuleResult:
             evidence="email_keyed", tier=2,
             data={"class": "name", "value": inferred_name},
         ))
-        findings[-1] = findings[-1]._replace(url="https://www.google.com/search?q=" + inferred_name.replace(" ", "+"))
+        findings[-1].url = "https://www.google.com/search?q=" + inferred_name.replace(" ", "+")
 
     # 2. Disposable email check
     is_disposable = domain in _DISPOSABLE_PROVIDERS
@@ -162,7 +162,7 @@ async def email_intel_advanced(client: Client, seed: str) -> ModuleResult:
             data={"class": "metric", "value": "confidence=" + str(confidence),
                   "field": "history"},
         ))
-        findings[-1] = findings[-1]._replace(url="https://haveibeenpwned.com/")
+        findings[-1].url = "https://haveibeenpwned.com/"
 
     if not findings:
         return ModuleResult(error="email_intel_advanced: no intelligence for " + email)
