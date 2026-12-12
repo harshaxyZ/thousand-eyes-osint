@@ -366,6 +366,10 @@ def _load():
     from .modules.food_intel import food_intel
     from .modules.ecommerce_intel import ecommerce_intel
     from .modules.education_intel import education_intel
+    from .modules.gov_records_intel import gov_records_intel
+    from .modules.domain_history_intel import domain_history_intel
+    from .modules.financial_intel import financial_intel
+    from .modules.healthcare_intel import healthcare_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -702,6 +706,10 @@ def _load():
         ModuleSpec("food_intel", ("handle",), food_intel, "identity", weight=2),
         ModuleSpec("ecommerce_intel", ("handle",), ecommerce_intel, "identity", weight=2),
         ModuleSpec("education_intel", ("handle",), education_intel, "identity", weight=2),
+        ModuleSpec("gov_records_intel", ("name", "handle"), gov_records_intel, "identity", weight=3),
+        ModuleSpec("domain_history_intel", ("domain",), domain_history_intel, "signal", weight=2),
+        ModuleSpec("financial_intel", ("handle",), financial_intel, "identity", weight=2),
+        ModuleSpec("healthcare_intel", ("name", "handle"), healthcare_intel, "identity", weight=3),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

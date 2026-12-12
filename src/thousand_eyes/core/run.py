@@ -153,7 +153,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "pinterest_deep_intel", "quora_intel", "photo_sharing_intel",
                "video_platform_intel", "music_streaming_intel", "sports_intel",
                "podcast_intel", "developer_identity_intel", "food_intel",
-               "ecommerce_intel", "education_intel"]
+               "ecommerce_intel", "education_intel", "gov_records_intel",
+               "financial_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -179,7 +180,7 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                "domain_pivot", "osint_dorker", "email_domain_intel",
                "wayback_intel", "tech_stack_intel", "domain_deep",
                "certificate_intel", "threat_intel", "domain_pivot2",
-               "domain_deep_intel", "iot_intel"]
+               "domain_deep_intel", "iot_intel", "domain_history_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

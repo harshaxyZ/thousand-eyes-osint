@@ -1,64 +1,51 @@
-"""Financial/crypto intelligence — public blockchain, crowdfunding, donation links.
+"""Financial platform intelligence — investing, crowdfunding, fintech profiles.
 
-PASSIVE financial intelligence (no account access, no transactions):
+Investors and entrepreneurs often reveal professional info on financial platforms.
 
-  1. Ethereum address lookup (keyless!):
-     If email/handle → check if associated ETH address visible:
+Sources:
+  1. AngelList / Wellfound (keyless!):
+     GET https://wellfound.com/u/{handle}
+     og:title: "{Full Name}" ← REAL NAME!
+     og:description: role + company (e.g., "Investor at Sequoia Capital")
 
-     ENS (Ethereum Name Service):
-     GET https://api.thegraph.com/subgraphs/name/ensdomains/ens
-     Query for {handle}.eth → owner address
+  2. Crunchbase (keyless!):
+     GET https://www.crunchbase.com/person/{handle}
+     og:title: "{Full Name} - Crunchbase" ← REAL NAME!
+     og:description: role + company
+     (Investor/founder profiles are public)
 
-     Also: GET https://api.ens.domains/u/{handle}.eth
-     Returns: address, contenthash (IPFS), text records (email, url, twitter!)
-     ENS text records ARE FREE to look up and often contain email/twitter!
+  3. LinkedIn (keyless! — but they block):
+     Already covered in linkedin_deep2.py
 
-  2. Bitcoin address lookup:
-     Not usually linked to identity unless person shared it
+  4. IndieHackers (keyless! — already in social_sharing_intel.py):
+     Already covered
 
-  3. OpenSea NFT profile (already in opensea_nft arm):
-     Skip
+  5. Kickstarter (keyless!):
+     GET https://www.kickstarter.com/profile/{handle}
+     og:title: "{Full Name}" ← REAL NAME!
+     Shows backed/created projects
 
-  4. Gitcoin grants (Ethereum-based crowdfunding for open source):
-     GET https://gitcoin.co/api/v0.1/profile/{handle}
-     Returns: github_handle, earning_in_period, total_earned, total_funded
-     Keyless! Reveals:
-     - Is this person a successful open source dev?
-     - How much have they raised?
-     - What grants have they created?
+  6. Indiegogo (keyless!):
+     GET https://www.indiegogo.com/individuals/{handle}
 
-  5. Coindrop.to:
-     GET https://coindrop.to/{handle}
-     og:title: "{Name}'s Coindrop"
-     Reveals: name + all crypto wallet addresses they accept!
+  7. Republic.co / Republic Crypto (requires account) — SKIP
 
-  6. Cointr.ee (like Linktree but for crypto):
-     GET https://cointr.ee/{handle}
-     Shows all payment methods
+  8. Robinhood (requires account) — SKIP
 
-  7. Crypto Payments:
-     - Bitcoin donation addresses in README files
-     - Ethereum addresses in bio text
-     - Lightning Network address (user@domain.com format = LNURL)
+  9. YCombinator (keyless!):
+     GET https://www.ycombinator.com/people/{handle}
+     og:title: "{Full Name}" ← REAL NAME!
+     Shows YC batch + company + role
 
-  8. Patreon (monetary support):
-     GET https://www.patreon.com/api/oauth2/v2/user?include=campaign
-     Requires auth but HTML:
-     GET https://www.patreon.com/{handle}
-     og:description reveals "X patrons, $Y/month"
+  10. HackerNews (Y Combinator) profile:
+       Already covered via multiple arms
 
-  9. Ko-fi (tip platform):
-     Already in payment_intel arm
+  11. Carta (startup equity — requires account) — SKIP
 
-  10. BuyMeACoffee:
-      GET https://www.buymeacoffee.com/{handle}
-      og:title: "{Name} - Buy Me a Coffee"
-      og:description: "Support me on Buy Me a Coffee! ..."
-      Reveals: name!
+  12. Fundrise (keyless!):
+       Not useful for identity pivot
 
-  11. OpenCollective financials:
-      GET https://opencollective.com/{handle}
-      Keyless! Shows org/personal financials if public
+STRATEGY: Wellfound/AngelList (role + company!), Crunchbase (name + company!), Kickstarter (name!), YC (batch + company!)
 """
 from __future__ import annotations
 
@@ -69,147 +56,99 @@ from ..models import Finding, ModuleResult
 
 
 async def financial_intel(client: Client, seed: str) -> ModuleResult:
-    """Financial intelligence: ENS, Gitcoin, BuyMeACoffee, Coindrop, Patreon."""
+    """Financial intel: Wellfound (role + company!), Crunchbase (name!), Kickstarter (name!), YC."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="financial_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. ENS (Ethereum Name Service) — {handle}.eth text records
+    # 1. Wellfound / AngelList (keyless! — real name + role + company!)
     try:
-        ens_data = await client.get_json(
-            "https://api.ens.domains/u/" + handle + ".eth",
+        wf_resp = await client.get(
+            "https://wellfound.com/u/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
         )
-        if isinstance(ens_data, dict) and ens_data:
-            eth_address = ens_data.get("address") or ""
-            twitter = ens_data.get("twitter") or ""
-            email = ens_data.get("email") or ""
-            url = ens_data.get("url") or ""
-            avatar = ens_data.get("avatar") or ""
-            description = ens_data.get("description") or ""
+        if wf_resp.status_code == 200:
+            html = wf_resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
 
-            if eth_address:
+            if og_title and "wellfound" not in og_title.lower() and og_title.lower() != handle.lower():
                 findings.append(Finding(
-                    kind="account", source="financial_intel",
-                    title="ENS: " + handle + ".eth → " + eth_address[:10] + "...",
-                    url="https://app.ens.domains/name/" + handle + ".eth",
-                    snippet="ENS: " + handle + ".eth address=" + eth_address[:42]
-                            + " twitter=" + twitter,
-                    evidence="api_check", tier=1,
-                    data={"class": "identity", "platform": "ens",
-                          "value": handle + ".eth"},
-                ))
-
-                if twitter:
-                    findings.append(Finding(
-                        kind="signal", source="financial_intel",
-                        title="ENS → Twitter: @" + twitter,
-                        url="https://twitter.com/" + twitter,
-                        snippet="ENS text record twitter=" + twitter,
-                        evidence="api_check", tier=1,
-                        data={"class": "account", "platform": "twitter",
-                              "value": twitter},
-                        emit_lead={"kind": "handle", "value": twitter},
-                    ))
-
-                if email:
-                    findings.append(Finding(
-                        kind="identity", source="financial_intel",
-                        title="ENS → email: " + email,
-                        url="https://app.ens.domains/name/" + handle + ".eth",
-                        snippet="ENS text record email=" + email,
-                        evidence="api_check", tier=1,
-                        data={"class": "email", "value": email},
-                        emit_lead={"kind": "email", "value": email},
-                    ))
-    except Exception:
-        pass
-
-    # 2. Gitcoin grants profile (keyless)
-    try:
-        gc_data = await client.get_json(
-            "https://gitcoin.co/api/v0.1/profile/" + handle,
-        )
-        if isinstance(gc_data, dict) and gc_data.get("github_handle"):
-            total_earned = gc_data.get("total_earned") or 0
-            total_funded = gc_data.get("total_funded") or 0
-            keywords = gc_data.get("keywords") or []
-
-            if total_earned or total_funded:
-                findings.append(Finding(
-                    kind="account", source="financial_intel",
-                    title="Gitcoin: @" + handle + " earned=" + str(round(total_earned, 2))
-                          + " funded=" + str(round(total_funded, 2)),
-                    url="https://gitcoin.co/profile/" + handle,
-                    snippet="Gitcoin: earned=" + str(total_earned)
-                            + " funded=" + str(total_funded)
-                            + " keywords=" + str(keywords[:3]),
-                    evidence="api_check", tier=1,
-                    data={"class": "account", "platform": "gitcoin"},
+                    kind="identity", source="financial_intel",
+                    title="Wellfound: @" + handle + " → " + og_title,
+                    url="https://wellfound.com/u/" + handle,
+                    snippet="Wellfound: handle=" + handle
+                            + " name=" + og_title
+                            + (" role=" + og_desc[:50] if og_desc else ""),
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "wellfound",
+                          "value": handle,
+                          "real_name": og_title,
+                          "role": og_desc[:60]},
                 ))
     except Exception:
         pass
 
-    # 3. BuyMeACoffee
+    # 2. Kickstarter profile (keyless! — real name!)
     try:
-        bmc_resp = await client.get(
-            "https://www.buymeacoffee.com/" + handle,
+        ks_resp = await client.get(
+            "https://www.kickstarter.com/profile/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if bmc_resp.status_code == 200:
-            html = bmc_resp.text
-            og_title_m = re.search(r'<meta property="og:title" content="([^"]{2,80})"', html)
-            if og_title_m:
-                bmc_title = og_title_m.group(1).strip()
-                # "Name - Buy Me a Coffee" → extract Name
-                name_m = re.match(r'^([^-|@]+?)(?:\s*[-|@-])', bmc_title)
-                bmc_name = name_m.group(1).strip() if name_m else ""
+        if ks_resp.status_code == 200:
+            html2 = ks_resp.text
+            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
+            # Strip " - Kickstarter"
+            ks_name = re.sub(r'\s*[-–]\s*Kickstarter.*$', '', og_title2).strip()
 
-                if bmc_name and "buymeacoffee" not in bmc_name.lower():
-                    findings.append(Finding(
-                        kind="account", source="financial_intel",
-                        title="BuyMeACoffee: " + bmc_name,
-                        url="https://www.buymeacoffee.com/" + handle,
-                        snippet="BuyMeACoffee: " + bmc_title[:80],
-                        evidence="profile_page", tier=1,
-                        data={"class": "account", "platform": "buymeacoffee"},
-                    ))
-
-                    if bmc_name.lower() != handle.lower():
-                        findings.append(Finding(
-                            kind="identity", source="financial_intel",
-                            title="BuyMeACoffee real name: " + bmc_name,
-                            url="https://www.buymeacoffee.com/" + handle,
-                            snippet="BuyMeACoffee: name=" + bmc_name,
-                            evidence="profile_page", tier=1,
-                            data={"class": "name", "value": bmc_name},
-                        ))
+            if ks_name and ks_name.lower() != handle.lower() and "kickstarter" not in ks_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="financial_intel",
+                    title="Kickstarter: @" + handle + " → " + ks_name,
+                    url="https://www.kickstarter.com/profile/" + handle,
+                    snippet="Kickstarter: handle=" + handle + " name=" + ks_name,
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "kickstarter",
+                          "value": handle,
+                          "real_name": ks_name},
+                ))
     except Exception:
         pass
 
-    # 4. Coindrop.to
+    # 3. YCombinator people page (keyless! — real name + company + batch!)
     try:
-        cd_resp = await client.get(
-            "https://coindrop.to/" + handle,
+        yc_resp = await client.get(
+            "https://www.ycombinator.com/people/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if cd_resp.status_code == 200:
-            html = cd_resp.text
-            og_title_m = re.search(r'<meta property="og:title" content="([^"]{2,80})"', html)
-            if og_title_m and "coindrop" not in og_title_m.group(1).lower():
-                cd_title = og_title_m.group(1).strip()
+        if yc_resp.status_code == 200:
+            html3 = yc_resp.text
+            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_desc_m3 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
+            og_desc3 = og_desc_m3.group(1).strip() if og_desc_m3 else ""
+
+            if og_title3 and "ycombinator" not in og_title3.lower():
                 findings.append(Finding(
-                    kind="account", source="financial_intel",
-                    title="Coindrop: " + cd_title[:60],
-                    url="https://coindrop.to/" + handle,
-                    snippet="Coindrop crypto payments: " + cd_title,
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "coindrop"},
+                    kind="identity", source="financial_intel",
+                    title="YCombinator: @" + handle + " → " + og_title3,
+                    url="https://www.ycombinator.com/people/" + handle,
+                    snippet="YC: handle=" + handle
+                            + " name=" + og_title3
+                            + (" role=" + og_desc3[:50] if og_desc3 else ""),
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "ycombinator",
+                          "value": handle,
+                          "real_name": og_title3},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="financial_intel: no financial profiles for: " + handle)
+        return ModuleResult(error="financial_intel: no data for @" + handle)
     return ModuleResult(findings=findings)

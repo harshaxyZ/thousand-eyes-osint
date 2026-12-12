@@ -360,6 +360,10 @@ ARM_DOMAIN = {
     "food_intel": "social",
     "ecommerce_intel": "social",
     "education_intel": "work",
+    "gov_records_intel": "personal",
+    "domain_history_intel": "work",
+    "financial_intel": "work",
+    "healthcare_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -719,6 +723,10 @@ YIELD_PRIOR = {
     "food_intel": 0.70,            # Allrecipes profile + Cookpad (REAL NAME!), Zomato user
     "ecommerce_intel": 0.75,       # Redbubble + Society6 + Poshmark all expose real names!
     "education_intel": 0.75,       # Udemy (name + students count!), Khan Academy (name!), Codecademy
+    "gov_records_intel": 0.60,     # FCC ham radio (real name + callsign!), FEC campaign finance (name + city!)
+    "domain_history_intel": 0.70,  # SimilarWeb (traffic rank!), BuiltWith (tech stack!), Netcraft (hosting!)
+    "financial_intel": 0.75,       # Wellfound (role + company!), Kickstarter (name!), YC (batch + company!)
+    "healthcare_intel": 0.70,      # Doximity (name + specialty!), Healthgrades (doctor search)
 }
 
 DEFAULT_PRIOR = 0.35
