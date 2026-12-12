@@ -187,6 +187,15 @@ def ingest(ctx, seed: str, module: str, res, seed_type: str = "email") -> int:
                     keyset = getattr(ctx, "email_keyed_handles", None)
                     if keyset is not None:
                         keyset.add(handle.strip().lstrip("@").lower())
+            # When the account is tied to the email, real_name from the profile is the
+            # person's own name — one email-keyed proof is enough to claim it.
+            real_name = (data.get("real_name") or "").strip()
+            if real_name and evidence == "email_keyed" and not _is_handle_shaped(real_name, ctx, known_handles):
+                name_proof = Proof(source=f.source or module, url=f.url or "",
+                                   snippet="real_name=" + real_name[:120], evidence="email_keyed")
+                if ctx.ledger.add("full_name", real_name, name_proof):
+                    added += 1
+                    ctx.graph.add(_lead("name", real_name, 0.8))
             continue
 
         if not value:

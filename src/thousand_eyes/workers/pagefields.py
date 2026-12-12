@@ -300,6 +300,7 @@ async def attach(ctx, limit: int = 10) -> int:
             break
         read += 1
         got = await extract(ctx.client, page, handle or platform)
+        is_keyed = (_tie == 0)
         for label, (value, url) in got.items():
             made = ctx.ledger.add(
                 "account_field",
@@ -308,4 +309,15 @@ async def attach(ctx, limit: int = 10) -> int:
                       evidence="profile_page"))
             if made is not None:
                 written += 1
+            # For email-keyed accounts, the display name on the profile page IS the
+            # person's real name — promote it to full_name so section 1 can appear.
+            if is_keyed and label in ("display name", "name", "real name", "full name"):
+                from ..identity.claim import Proof as _P
+                from ..workers.mapping import _is_handle_shaped
+                clean = str(value or "").strip()
+                if clean and not _is_handle_shaped(clean, ctx):
+                    ctx.ledger.add("full_name", clean,
+                                   _P(source="profile_page", url=url,
+                                      snippet="display_name=" + clean[:120],
+                                      evidence="email_keyed"))
     return written
