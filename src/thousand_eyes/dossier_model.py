@@ -238,6 +238,15 @@ class Dossier:
                 # What the account carries first, then name. Alphabetical order put a
                 # registration for a cooking site above the account that reaches people.
                 sec.lines.sort(key=lambda ln: (-getattr(ln, "rank", 0), ln.text.lower()))
+            if sec.number == 12:
+                # Total/summary breach lines appear first so the reader sees the exposure
+                # count before the individual breach names.
+                def _breach_sort_key(ln):
+                    t = ln.text.upper()
+                    if "TOTAL BREACHES" in t or t.startswith("BREACH: TOTAL"):
+                        return (0, t)
+                    return (1, t)
+                sec.lines.sort(key=_breach_sort_key)
         built = cls(seed_email=seed_email, sections=secs, meta=dict(meta or {}),
                     leads_held=ledger.stats().get("leads", 0))
         hits = impact_lines(built)

@@ -133,6 +133,30 @@ def build(result) -> dict:
     # ── 3. PHONE / CC ──────────────────────────────────────────────────────
     phones = _dedup([(_val(f), f.url) for f in fs
                      if _cls(f) == "phone" and _val(f) and _conf(f, 0.6)])
+    # Also capture phones from identity findings where field="phone"
+    # (real_phone_finder, whatsapp_intel, phone_carrier_lookup, etc.),
+    # from people-search identity findings that include a phones list,
+    # and from any exposure/breach finding with an explicit phone key.
+    extra_phones = []
+    for f in fs:
+        if not _conf(f, 0.5):
+            continue
+        d = f.data or {}
+        # identity findings where data["field"] == "phone" (real_phone_finder, etc.)
+        if d.get("field") == "phone" and _val(f):
+            extra_phones.append((_val(f), f.url))
+        # people-search identity findings that expose a phones list
+        plist = d.get("phones") or []
+        if isinstance(plist, list):
+            for ph in plist[:3]:
+                if ph and isinstance(ph, str) and len(ph) >= 7:
+                    extra_phones.append((str(ph) + "  [data broker]", f.url))
+        # exposure/breach findings with an explicit "phone" value
+        if f.kind in ("exposure", "breach") and d.get("phone"):
+            ph = str(d["phone"]).strip()
+            if ph and len(ph) >= 7:
+                extra_phones.append((ph + "  [breach data]", f.url))
+    phones = _dedup(phones + extra_phones)
     cards = _dedup([(_val(f), f.url) for f in fs
                     if _cls(f) == "card" and _val(f) and _conf(f, 0.6)])
 
@@ -298,11 +322,26 @@ def build(result) -> dict:
     for f in fs:
         if f.kind != "breach":
             continue
-        name = str((f.data or {}).get("breach") or f.title or "").replace("Breach:", "").strip()
+        name = str((f.data or {}).get("breach") or f.title or "").replace("Breach:", "").replace("DATA BREACH:", "").strip()
+        if name.startswith("TOTAL BREACHES"):
+            continue  # Skip summary line, it's shown separately at the top
         year = str((f.data or {}).get("year") or "").strip()
         cls = str((f.data or {}).get("data_classes") or "").strip()
-        line = name + ((" (" + year + ")") if year else "") + (("  · " + cls[:80]) if cls else "")
+        critical = (f.data or {}).get("critical_fields", [])
+        if isinstance(critical, list) and critical:
+            crit_str = "  ⚠ CRITICAL: " + ", ".join(critical[:3])
+        else:
+            crit_str = ""
+        line = name + ((" (" + year + ")") if year else "") + (("  · " + cls[:80]) if cls else "") + crit_str
         leaks.append((line, f.url))
+
+    # Prepend the "TOTAL BREACHES" summary line so it appears prominently at the top
+    for f in fs:
+        if f.kind == "breach":
+            t = str(f.title or "")
+            if t.startswith("TOTAL BREACHES"):
+                leaks.insert(0, (t, f.url))
+                break
 
     # ── 22. EXPOSURE SIGNALS (non-breach darkweb / exposure indicators) ────
     exposure = _dedup([(f.snippet[:100] if f.snippet else (f.title or ""), f.url)
