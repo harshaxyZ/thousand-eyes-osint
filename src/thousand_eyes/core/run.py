@@ -63,7 +63,9 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "social_media_account_check", "real_identity_pivot", "google_dork_intel",
               "darkweb_surface_intel", "mass_account_checker", "phone_from_email_intel",
               "gravatar_full_intel", "email_account_discovery", "hibp_breach_intel",
-              "legal_public_intel"]
+              "legal_public_intel",
+              "education_email_intel", "volunteering_intel", "local_community_intel",
+              "political_donation_intel", "job_posting_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -235,7 +237,10 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "anime_manga_intel", "startup_entrepreneur_intel", "political_civic_intel",
                "sports_reference_intel", "lifestyle_fashion_intel", "github_extended_intel",
                "travel_booking_intel", "volunteer_service_intel", "genealogy_heritage_intel",
-               "finance_intel", "art_creative_intel", "real_estate_intel"]
+               "finance_intel", "art_creative_intel", "real_estate_intel",
+               "volunteering_intel", "professional_networking_intel",
+               "cryptocurrency_intel", "podcast_platforms_intel",
+               "job_posting_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -251,7 +256,7 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "people_intel", "llm_enrichment",
              "people_search_deep", "academic_intel", "name_intel",
              "public_records_intel", "academic_network_intel",
-             "public_record_deep"]
+             "public_record_deep", "political_donation_intel"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",

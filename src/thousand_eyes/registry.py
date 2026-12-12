@@ -569,6 +569,25 @@ def _load():
     from .modules.travel_booking_intel import travel_booking_intel
     from .modules.volunteer_service_intel import volunteer_service_intel
     from .modules.genealogy_heritage_intel import genealogy_heritage_intel
+    from .modules.education_email_intel import education_email_intel
+    from .modules.volunteering_intel import volunteering_intel
+    from .modules.local_community_intel import local_community_intel
+    from .modules.professional_networking_intel import professional_networking_intel
+    from .modules.cryptocurrency_intel import cryptocurrency_intel
+    from .modules.podcast_platforms_intel import podcast_platforms_intel
+    from .modules.political_donation_intel import political_donation_intel
+    from .modules.job_posting_intel import job_posting_intel
+    from .modules.discord_community_intel import discord_community_intel
+    from .modules.email_header_intel import email_header_intel
+    from .modules.username_variation_intel import username_variation_intel
+    from .modules.newsletter_intel import newsletter_intel
+    from .modules.domain_registration_intel import domain_registration_intel
+    from .modules.app_store_intel import app_store_intel
+    from .modules.github_org_intel import github_org_intel
+    from .modules.npm_package_intel import npm_package_intel
+    from .modules.twitter_advanced_intel import twitter_advanced_intel
+    from .modules.snapchat_intel import snapchat_intel
+    from .modules.pinterest_deep_intel2 import pinterest_deep_intel2
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1105,6 +1124,25 @@ def _load():
         ModuleSpec("travel_booking_intel", ("handle",), travel_booking_intel, "identity", weight=2),
         ModuleSpec("volunteer_service_intel", ("handle",), volunteer_service_intel, "identity", weight=2),
         ModuleSpec("genealogy_heritage_intel", ("handle",), genealogy_heritage_intel, "identity", weight=2),
+        ModuleSpec("education_email_intel", ("email",), education_email_intel, "identity", weight=2),
+        ModuleSpec("volunteering_intel", ("email", "handle"), volunteering_intel, "identity", weight=2),
+        ModuleSpec("local_community_intel", ("email",), local_community_intel, "identity", weight=2),
+        ModuleSpec("professional_networking_intel", ("handle",), professional_networking_intel, "identity", weight=2),
+        ModuleSpec("cryptocurrency_intel", ("handle",), cryptocurrency_intel, "identity", weight=2),
+        ModuleSpec("podcast_platforms_intel", ("handle",), podcast_platforms_intel, "identity", weight=2),
+        ModuleSpec("political_donation_intel", ("email", "name"), political_donation_intel, "identity", weight=3),
+        ModuleSpec("job_posting_intel", ("email", "handle"), job_posting_intel, "identity", weight=2),
+        ModuleSpec("discord_community_intel", ("handle",), discord_community_intel, "identity", weight=2),
+        ModuleSpec("email_header_intel", ("email",), email_header_intel, "exposure", weight=2),
+        ModuleSpec("username_variation_intel", ("handle",), username_variation_intel, "account", weight=2),
+        ModuleSpec("newsletter_intel", ("handle",), newsletter_intel, "identity", weight=2),
+        ModuleSpec("domain_registration_intel", ("email",), domain_registration_intel, "domain", weight=2),
+        ModuleSpec("app_store_intel", ("handle",), app_store_intel, "identity", weight=2),
+        ModuleSpec("github_org_intel", ("handle",), github_org_intel, "identity", weight=2),
+        ModuleSpec("npm_package_intel", ("handle",), npm_package_intel, "identity", weight=2),
+        ModuleSpec("twitter_advanced_intel", ("handle",), twitter_advanced_intel, "identity", weight=2),
+        ModuleSpec("snapchat_intel", ("handle",), snapchat_intel, "identity", weight=2),
+        ModuleSpec("pinterest_deep_intel2", ("handle",), pinterest_deep_intel2, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
@@ -1165,5 +1203,6 @@ def _load():
 MODULES = _load()
 SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone", "ip")
 BY_NAME = {m.name: m for m in MODULES}
+
 
 

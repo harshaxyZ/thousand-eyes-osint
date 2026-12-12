@@ -554,6 +554,14 @@ ARM_DOMAIN = {
     "open_source_intel": "work",
     "volunteer_nonprofit_intel": "social",
     "location_checkin_intel": "social",
+    "education_email_intel": "work",
+    "volunteering_intel": "social",
+    "local_community_intel": "social",
+    "professional_networking_intel": "work",
+    "cryptocurrency_intel": "social",
+    "podcast_platforms_intel": "social",
+    "political_donation_intel": "personal",
+    "job_posting_intel": "work",
     "gaming_esports_deep_intel": "social",
     "professional_learning_intel": "work",
     "anime_manga_intel": "social",
@@ -581,6 +589,17 @@ ARM_DOMAIN = {
     "mail_posture": "biodata", "user_scanner": "biodata", "phone_meta": "biodata",
     "hudsonrock": "biodata", "xposedornot": "biodata",
     "xposedornot_analytics": "biodata", "leakcheck": "biodata",
+    "discord_community_intel": "social",
+    "email_header_intel": "biodata",
+    "username_variation_intel": "social",
+    "newsletter_intel": "social",
+    "domain_registration_intel": "work",
+    "app_store_intel": "work",
+    "github_org_intel": "work",
+    "npm_package_intel": "work",
+    "twitter_advanced_intel": "social",
+    "snapchat_intel": "social",
+    "pinterest_deep_intel2": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -1130,6 +1149,25 @@ YIELD_PRIOR = {
     "art_creative_intel": 0.70,         # DeviantArt (real name!) + ArtStation + Redbubble + Society6
     "real_estate_intel": 0.65,          # Zillow agent (real name!) + Realtor.com + Redfin profiles
     "legal_public_intel": 0.80,         # FEC federal donation records (real name + employer!) + CourtListener PACER
+    "education_email_intel": 0.65,      # Coursera, edX, Khan Academy, Duolingo, Udemy via email prefix
+    "volunteering_intel": 0.60,         # Idealist (real name!), VolunteerMatch, All for Good, LinkedIn dir
+    "local_community_intel": 0.55,      # Meetup (real name!), Eventbrite organizer, Luma host profile
+    "professional_networking_intel": 0.75, # Wellfound (real name!), Crunchbase (name!), Xing (name!), Viadeo
+    "cryptocurrency_intel": 0.60,       # Coinbase Pay (name!), Crypto.com, Binance Feed, Etherscan ENS
+    "podcast_platforms_intel": 0.65,    # Spotify show, Apple Podcasts (name!), Anchor (name!), Podchaser
+    "political_donation_intel": 0.90,   # FEC Schedule A (real name + employer + city + amount!) — very high signal!
+    "job_posting_intel": 0.70,          # Himalayas (name!), Wellfound (name!), Indeed profile, LinkedIn jobs
+    "discord_community_intel": 0.40,     # Disboard + Top.gg Discord communities
+    "email_header_intel": 0.75,          # EmailRep.io (reputation + profiles!) + MXToolbox
+    "username_variation_intel": 0.45,    # Namecheckr + Namechk multi-platform check
+    "newsletter_intel": 0.55,            # Substack subdomain (real title!) + Beehiiv
+    "domain_registration_intel": 0.60,   # ViewDNS reverse Whois + DomainBigData (domains owned!)
+    "app_store_intel": 0.55,             # Google Play developer + App Store (real name!)
+    "github_org_intel": 0.90,            # GitHub API (real name + email + company + location!)
+    "npm_package_intel": 0.70,           # npm packages by author + PyPI search
+    "twitter_advanced_intel": 0.75,      # X/Twitter og:title (real name!) + bio email
+    "snapchat_intel": 0.55,              # Snapchat public profile (real name!)
+    "pinterest_deep_intel2": 0.60,       # Pinterest og:title (real name!)
 }
 
 DEFAULT_PRIOR = 0.35
