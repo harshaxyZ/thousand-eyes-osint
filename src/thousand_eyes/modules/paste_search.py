@@ -38,7 +38,7 @@ async def _search_pwnbin(client: Client, query: str) -> list[dict]:
     """Pwnbin aggregator search."""
     url = "https://pwnbin.com/search?q=" + quote(query)
     try:
-        resp = await client.get(url, timeout=10.0, headers={
+        resp = await client.get(url, headers={
             "User-Agent": "Mozilla/5.0"
         })
     except Exception:
@@ -54,7 +54,7 @@ async def _search_paster(client: Client, query: str) -> list[dict]:
     """Pastebin.com search (public pastes only)."""
     url = "https://pastebin.com/search?q=" + quote(query)
     try:
-        resp = await client.get(url, timeout=10.0, headers={
+        resp = await client.get(url, headers={
             "User-Agent": "Mozilla/5.0"
         })
     except Exception:

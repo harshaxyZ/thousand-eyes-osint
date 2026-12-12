@@ -141,8 +141,7 @@ async def ip_intel(client: Client, seed: str) -> ModuleResult:
     try:
         ptr_data = await client.get_json(_DNS_API,
                                          params={"name": ".".join(reversed(octets)) + ".in-addr.arpa",
-                                                 "type": "PTR"},
-                                         timeout=5.0)
+                                                 "type": "PTR"})
         answers = (ptr_data or {}).get("Answer") or []
         for a in answers[:2]:
             ptr = str(a.get("data") or "").rstrip(".")

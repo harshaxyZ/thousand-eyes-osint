@@ -86,7 +86,7 @@ async def github_extended(client: Client, seed: str) -> ModuleResult:
     # 3. Public events → timezone inference from commit timestamps
     try:
         resp = await client.get(_API + "/users/" + handle + "/events/public",
-                                headers=headers, timeout=6.0,
+                                headers=headers,
                                 params={"per_page": "30"})
         if resp.status_code == 200:
             events = resp.json()
@@ -149,7 +149,7 @@ async def github_extended(client: Client, seed: str) -> ModuleResult:
     # 4. Gists — may contain credentials, passwords, personal notes
     try:
         resp = await client.get(_API + "/users/" + handle + "/gists",
-                                headers=headers, timeout=5.0,
+                                headers=headers,
                                 params={"per_page": "10"})
         if resp.status_code == 200:
             gists = resp.json()

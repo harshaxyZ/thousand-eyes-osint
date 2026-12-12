@@ -43,7 +43,7 @@ async def reddit_advanced(client: Client, seed: str) -> ModuleResult:
     try:
         user_data = await client.get_json(
             _REDDIT + "/user/" + handle + "/about.json",
-            headers=headers, timeout=5.0,
+            headers=headers,
         )
         if not isinstance(user_data, dict) or not user_data.get("data"):
             return ModuleResult(error="reddit_advanced: user not found")

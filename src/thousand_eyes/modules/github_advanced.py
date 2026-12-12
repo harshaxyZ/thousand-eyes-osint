@@ -34,7 +34,7 @@ async def github_advanced(client: Client, seed: str) -> ModuleResult:
     try:
         keys = await client.get_json(
             _GH + "/users/" + handle + "/keys",
-            headers=headers, timeout=5.0,
+            headers=headers,
         )
         if isinstance(keys, list) and keys:
             key_types = [k.get("key", "").split()[0] for k in keys[:3]]
@@ -54,7 +54,7 @@ async def github_advanced(client: Client, seed: str) -> ModuleResult:
     try:
         gpg_keys = await client.get_json(
             _GH + "/users/" + handle + "/gpg_keys",
-            headers=headers, timeout=5.0,
+            headers=headers,
         )
         if isinstance(gpg_keys, list) and gpg_keys:
             for key in gpg_keys[:2]:
@@ -147,7 +147,7 @@ async def github_advanced(client: Client, seed: str) -> ModuleResult:
     try:
         user_data = await client.get_json(
             _GH + "/users/" + handle,
-            headers=headers, timeout=5.0,
+            headers=headers,
         )
         if isinstance(user_data, dict):
             company = user_data.get("company") or ""

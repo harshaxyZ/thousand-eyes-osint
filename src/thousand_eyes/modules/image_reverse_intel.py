@@ -117,7 +117,6 @@ async def image_reverse_intel(client: Client, seed: str) -> ModuleResult:
             unaResp = await client.get(
                 unavatar_url,
                 headers={"User-Agent": "Mozilla/5.0"},
-                follow_redirects=False,
             )
             if unaResp.status_code in (200, 301, 302, 307):
                 # Check redirect target

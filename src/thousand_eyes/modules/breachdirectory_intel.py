@@ -43,12 +43,12 @@ async def breachdirectory_intel(client: Client, seed: str) -> ModuleResult:
 
                     if found or result:
                         findings.append(Finding(
-                            kind="exposure", source="breachdirectory_intel",
+                            kind="breach", source="breachdirectory_intel",
                             title=f"BreachDirectory: {email} — {found} leaked record(s)",
                             url=f"https://breachdirectory.org/?query={email}",
                             snippet=f"BreachDirectory: {found} record(s) found for {email}",
                             evidence="body_named", tier=1,
-                            data={"class": "exposure", "found": found},
+                            data={"class": "breach", "found": found},
                         ))
 
                     for entry in (result if isinstance(result, list) else [])[:5]:
@@ -105,12 +105,12 @@ async def breachdirectory_intel(client: Client, seed: str) -> ModuleResult:
                 if isinstance(alt_data, dict) and alt_data.get("found", 0) and not findings:
                     found = alt_data.get("found", 0)
                     findings.append(Finding(
-                        kind="exposure", source="breachdirectory_intel",
+                        kind="breach", source="breachdirectory_intel",
                         title=f"BreachDirectory API: {email} — {found} record(s)",
                         url=f"https://breachdirectory.org/?query={email}",
                         snippet=f"BreachDirectory alt API: {found} record(s) found",
                         evidence="body_named", tier=1,
-                        data={"class": "exposure", "found": found},
+                        data={"class": "breach", "found": found},
                     ))
             except Exception:
                 pass
@@ -129,12 +129,12 @@ async def breachdirectory_intel(client: Client, seed: str) -> ModuleResult:
             if count_m:
                 count = count_m.group(1)
                 findings.append(Finding(
-                    kind="exposure", source="breachdirectory_intel",
+                    kind="breach", source="breachdirectory_intel",
                     title=f"BreachDirectory web: {count} result(s) for {email}",
                     url=f"https://breachdirectory.org/?query={email}",
                     snippet=f"BreachDirectory web found ~{count} records for {email}",
                     evidence="body_named", tier=2,
-                    data={"class": "exposure", "count": count},
+                    data={"class": "breach", "count": count},
                 ))
     except Exception:
         pass

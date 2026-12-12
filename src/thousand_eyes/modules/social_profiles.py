@@ -271,7 +271,7 @@ async def twitter(client: Client, handle: str) -> ModuleResult:
         try:
             resp = await client.get(try_url, headers={
                 "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-            }, timeout=5.0)
+            })
             if resp.status_code == 200:
                 body = resp.text
                 final_url = try_url
@@ -337,7 +337,7 @@ async def tiktok(client: Client, handle: str) -> ModuleResult:
             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                           "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             "Accept-Language": "en-US,en;q=0.9",
-        }, timeout=15.0)
+        })
     except Exception as exc:
         return ModuleResult(error="tiktok: " + describe(exc))
     if resp.status_code == 404:
@@ -389,7 +389,7 @@ async def snapchat(client: Client, handle: str) -> ModuleResult:
         resp = await client.get(url, headers={
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
                           "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-        }, timeout=12.0)
+        })
     except Exception as exc:
         return ModuleResult(error="snapchat: " + describe(exc))
     if resp.status_code == 404:
@@ -432,7 +432,7 @@ async def telegram_profile(client: Client, handle: str) -> ModuleResult:
         return ModuleResult(skipped="telegram: no handle")
     url = "https://t.me/" + h
     try:
-        resp = await client.get(url, headers={"User-Agent": "TelegramBot (like TwitterBot)"}, timeout=12.0)
+        resp = await client.get(url, headers={"User-Agent": "TelegramBot (like TwitterBot)"})
     except Exception as exc:
         return ModuleResult(error="telegram: " + describe(exc))
     if resp.status_code == 404:
@@ -485,7 +485,7 @@ async def youtube_channel(client: Client, handle: str) -> ModuleResult:
     try:
         resp = await client.get(url, headers={
             "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)",
-        }, timeout=12.0)
+        })
     except Exception as exc:
         return ModuleResult(error="youtube: " + describe(exc))
     if resp.status_code == 404:
@@ -819,7 +819,7 @@ async def scrape_url(client: Client, url: str) -> ModuleResult:
     try:
         resp = await client.get(url, headers={
             "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-        }, timeout=15.0)
+        })
     except Exception as exc:
         return ModuleResult(error="scrape_url: " + describe(exc))
     if resp.status_code != 200:

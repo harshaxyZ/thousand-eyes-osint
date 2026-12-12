@@ -29,7 +29,7 @@ async def telegram_deep_search(client: Client, seed: str) -> ModuleResult:
     # 1. Direct t.me lookup
     try:
         resp = await client.get("https://t.me/" + handle,
-                                headers={"User-Agent": "Mozilla/5.0"}, timeout=8.0,
+                                headers={"User-Agent": "Mozilla/5.0"},
                                 allow_redirects=True)
         body = resp.text
         if resp.status_code == 200 and handle.lower() in body.lower():
@@ -79,7 +79,7 @@ async def telegram_deep_search(client: Client, seed: str) -> ModuleResult:
     # 2. TGStat channel search — public stats site (no auth needed)
     try:
         resp2 = await client.get("https://tgstat.com/channel/@" + handle,
-                                 headers={"User-Agent": "Mozilla/5.0"}, timeout=8.0,
+                                 headers={"User-Agent": "Mozilla/5.0"},
                                  allow_redirects=True)
         if resp2.status_code == 200:
             body2 = resp2.text

@@ -109,8 +109,7 @@ _ACTIVE_PLATFORMS = [p for p in _PLATFORMS
 async def _check_one(client: Client, plat: _Platform, handle: str) -> Finding | None:
     url = plat.url_tpl.format(handle=handle)
     try:
-        resp = await client.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT,
-                                allow_redirects=True)
+        resp = await client.get(url, headers={"User-Agent": _UA})
     except Exception:
         return None
     if resp.status_code not in (200, 203):

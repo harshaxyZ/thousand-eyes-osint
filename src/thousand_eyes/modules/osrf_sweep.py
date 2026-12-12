@@ -83,7 +83,7 @@ def _get_platforms() -> list[_Plat]:
 async def _check(client: Client, plat: _Plat, username: str) -> Finding | None:
     url = plat.url_tpl.replace("<usufy>", username)
     try:
-        resp = await client.get(url, timeout=_TIMEOUT, allow_redirects=True)
+        resp = await client.get(url)
     except Exception:
         return None
     if resp.status_code not in (200, 203):

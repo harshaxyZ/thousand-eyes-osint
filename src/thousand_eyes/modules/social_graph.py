@@ -40,7 +40,7 @@ async def github_social_graph(client: Client, seed: str) -> ModuleResult:
     try:
         following = await client.get_json(
             "https://api.github.com/users/" + handle + "/following?per_page=30",
-            headers=_GH_HEADERS, timeout=10.0,
+            headers=_GH_HEADERS,
         )
         if isinstance(following, list) and following:
             handles = [u.get("login", "") for u in following if u.get("login")][:20]
@@ -60,7 +60,7 @@ async def github_social_graph(client: Client, seed: str) -> ModuleResult:
     try:
         followers = await client.get_json(
             "https://api.github.com/users/" + handle + "/followers?per_page=30",
-            headers=_GH_HEADERS, timeout=10.0,
+            headers=_GH_HEADERS,
         )
         if isinstance(followers, list) and followers:
             count = len(followers)

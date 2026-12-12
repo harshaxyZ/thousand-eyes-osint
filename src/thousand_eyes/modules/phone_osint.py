@@ -45,7 +45,7 @@ async def truecaller_lookup(client: Client, seed: str) -> ModuleResult:
     # Public search URL (no login)
     url = "https://www.truecaller.com/search/in/" + quote(phone.lstrip("+"))
     try:
-        resp = await client.get(url, timeout=12.0, headers={
+        resp = await client.get(url, headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         })
     except Exception as exc:

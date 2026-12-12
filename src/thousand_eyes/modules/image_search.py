@@ -65,7 +65,7 @@ async def image_search(client: Client, seed: str) -> ModuleResult:
         avatar_url = "https://www.gravatar.com/avatar/" + email_hash + "?d=404&s=200"
 
         try:
-            grav_resp = await client.get(avatar_url, timeout=3.0, follow_redirects=False)
+            grav_resp = await client.get(avatar_url)
             if grav_resp.status_code == 200:
                 findings.append(Finding(
                     kind="signal", source="image_search",

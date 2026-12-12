@@ -127,9 +127,13 @@ async def _enzoic(client: Client, email: str) -> list[Finding]:
     return out
 
 
-async def _hudson_rock_www(client: Client, email: str) -> list[Finding]:
-    """Hudson Rock infostealer DB via www endpoint — saved credentials from infected machines."""
-    url = "https://www.hudsonrock.com/api/json/v2/osint-tools/search-by-email"
+async def _hudson_rock_cavalier(client: Client, email: str) -> list[Finding]:
+    """Hudson Rock Cavalier infostealer DB — HIGHEST VALUE breach source.
+
+    Uses the cavalier.hudsonrock.com endpoint (the correct public OSINT API).
+    When an email is in a stealer log it means browser passwords were physically stolen.
+    """
+    url = "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email"
     try:
         resp = await client.get(url, params={"email": email},
                                 headers={"User-Agent": "Mozilla/5.0"})
@@ -152,36 +156,56 @@ async def _hudson_rock_www(client: Client, email: str) -> list[Finding]:
 
     out = []
     stealers = data.get("stealers") or []
+    computers = data.get("computers") or []
+
     for s in stealers[:5]:
         if not isinstance(s, dict):
             continue
         fam = _clean(s.get("stealer_family")) or _clean(s.get("malware_path")) or "unidentified stealer"
-        date = str(s.get("date_compromised") or s.get("computer_name") or "stealer record")[:160]
+        date = _clean(s.get("date_uploaded") or s.get("date_compromised")) or "unknown date"
+        computer = _clean(s.get("computer_name")) or "unknown machine"
+
+        # Count credentials for this machine from computers list
+        num_creds = 0
+        for c in computers:
+            if isinstance(c, dict) and c.get("computer_name") == s.get("computer_name"):
+                creds = c.get("credentials") or []
+                num_creds = len(creds) if isinstance(creds, list) else int(creds or 0)
+                break
+
         out.append(Finding(
             kind="breach", source="credential_exposure_intel",
-            title="Infostealer log: " + str(fam),
+            title=f"INFOSTEALER: {num_creds} credentials stolen by {fam} on {date}",
             url=url,
-            snippet=date,
+            snippet=f"computer={computer} | malware={fam} | date={date}" +
+                    (f" | credentials_count={num_creds}" if num_creds else ""),
             evidence="email_keyed", tier=1,
             data={"breach": str(fam), "class": "stealer", "has_password": True,
+                  "computer_name": computer, "date": date, "num_credentials": num_creds,
                   "data_classes": "saved passwords; session cookies; autofill"},
         ))
 
-    computers = data.get("computers") or []
+    # Standalone computer findings not covered by stealers
+    stealer_computers = {s.get("computer_name") for s in stealers if isinstance(s, dict)}
     for c in computers[:3]:
         if not isinstance(c, dict):
             continue
         name = str(c.get("computer_name") or c.get("ip") or "unknown machine")[:60]
-        num_creds = c.get("credentials") or c.get("num_credentials") or 0
-        out.append(Finding(
-            kind="breach", source="credential_exposure_intel",
-            title=f"Infostealer: credentials from {name}",
-            url=url,
-            snippet=f"computer={name} credentials={num_creds}",
-            evidence="email_keyed", tier=1,
-            data={"breach": "hudson_rock_stealer", "class": "stealer", "has_password": True,
-                  "value": name},
-        ))
+        if name in stealer_computers:
+            continue
+        creds = c.get("credentials") or []
+        num_creds = len(creds) if isinstance(creds, list) else int(creds or 0)
+        if num_creds:
+            out.append(Finding(
+                kind="breach", source="credential_exposure_intel",
+                title=f"INFOSTEALER: {num_creds} credentials on {name}",
+                url=url,
+                snippet=f"computer={name} | credentials_count={num_creds}",
+                evidence="email_keyed", tier=1,
+                data={"breach": "infostealer", "class": "stealer", "has_password": True,
+                      "computer_name": name, "num_credentials": num_creds,
+                      "data_classes": "saved passwords; session cookies; autofill"},
+            ))
 
     return out
 
@@ -203,7 +227,7 @@ async def credential_exposure_intel(client: Client, seed: str) -> ModuleResult:
     # 3. Enzoic public
     findings.extend(await _enzoic(client, email))
 
-    # 4. Hudson Rock infostealer DB (www endpoint)
-    findings.extend(await _hudson_rock_www(client, email))
+    # 4. Hudson Rock infostealer DB (cavalier endpoint — HIGHEST VALUE)
+    findings.extend(await _hudson_rock_cavalier(client, email))
 
     return ModuleResult(findings=findings, checked=max(1, len(findings)))

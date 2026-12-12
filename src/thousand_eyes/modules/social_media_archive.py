@@ -113,7 +113,6 @@ async def social_media_archive(client: Client, seed: str) -> ModuleResult:
         at_resp = await client.get(
             "https://archive.ph/newest/https://twitter.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=False,
         )
         if at_resp.status_code in (200, 302):
             archive_link = at_resp.headers.get("Location") or at_resp.url

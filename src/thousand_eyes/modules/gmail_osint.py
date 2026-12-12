@@ -87,7 +87,7 @@ async def gmail_osint(client: Client, seed: str) -> ModuleResult:
     scholar_url = ("https://scholar.google.com/citations"
                    "?view_op=search_authors&mauthors=" + seed)
     try:
-        resp = await client.get(scholar_url, timeout=8.0,
+        resp = await client.get(scholar_url,
                                 headers={"User-Agent": "Mozilla/5.0"})
         if resp.status_code == 200:
             html = resp.text
@@ -121,7 +121,7 @@ async def gmail_osint(client: Client, seed: str) -> ModuleResult:
     # 5. Google Play developer page (if they publish apps)
     play_url = "https://play.google.com/store/apps/developer?id=" + handle
     try:
-        resp = await client.get(play_url, timeout=5.0,
+        resp = await client.get(play_url,
                                 headers={"User-Agent": "Mozilla/5.0"})
         if resp.status_code == 200 and "developer" in resp.url.path.lower():
             html = resp.text[:3000]

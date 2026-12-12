@@ -161,7 +161,6 @@ async def email_deep(client: Client, seed: str) -> ModuleResult:
         grav_resp = await client.get(
             "https://www.gravatar.com/avatar/" + email_hash,
             params={"d": "404", "s": "80"},
-            follow_redirects=False,
         )
         if grav_resp.status_code == 200:
             findings.append(Finding(

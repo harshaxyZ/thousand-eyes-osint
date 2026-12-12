@@ -60,25 +60,25 @@ async def hibp_breach_intel(client: Client, seed: str) -> ModuleResult:
                     shown.append(f"{name} ({year}): {', '.join(data_classes[:4])}")
 
                     findings.append(Finding(
-                        kind="exposure", source="hibp_breach_intel",
+                        kind="breach", source="hibp_breach_intel",
                         title=f"BREACH: {name} ({year}) — leaked: {', '.join(data_classes[:5])}",
                         url=f"https://haveibeenpwned.com/account/{email}",
                         snippet=f"Breach {name}: {pwn_count:,} accounts. Fields: {', '.join(data_classes)}",
                         evidence="email_keyed", tier=1,
-                        data={"class": "exposure", "breach": name, "domain": domain,
+                        data={"class": "breach", "breach": name, "domain": domain,
                               "year": year, "data_classes": data_classes,
                               "pwn_count": pwn_count, "is_verified": is_verified},
                     ))
 
                 # Summary finding
                 findings.append(Finding(
-                    kind="exposure", source="hibp_breach_intel",
+                    kind="breach", source="hibp_breach_intel",
                     title=f"TOTAL BREACHES: {total} breaches found for {email}",
                     url=f"https://haveibeenpwned.com/account/{email}",
                     snippet=f"Email {email} found in {total} data breaches. " +
                             (f"HIGH VALUE: {', '.join(set(high_value_found[:5]))}" if high_value_found else ""),
                     evidence="email_keyed", tier=1,
-                    data={"class": "exposure", "total_breaches": total,
+                    data={"class": "breach", "total_breaches": total,
                           "high_value_types": list(set(high_value_found))},
                 ))
         elif resp.status_code == 404:
@@ -103,14 +103,14 @@ async def hibp_breach_intel(client: Client, seed: str) -> ModuleResult:
                         if fields:
                             # Only add if not already from HIBP
                             if not any(f.data.get("breach") == breach_name
-                                      for f in findings if f.kind == "exposure"):
+                                      for f in findings if f.kind == "breach"):
                                 findings.append(Finding(
-                                    kind="exposure", source="hibp_breach_intel",
+                                    kind="breach", source="hibp_breach_intel",
                                     title=f"XON BREACH: {breach_name} — {', '.join(fields[:5])}",
                                     url=f"https://xposedornot.com/xposed/#/xposed/{email}",
                                     snippet=f"XposedOrNot: {email} in {breach_name}. Fields: {', '.join(fields)}",
                                     evidence="email_keyed", tier=1,
-                                    data={"class": "exposure", "breach": breach_name,
+                                    data={"class": "breach", "breach": breach_name,
                                           "year": year, "data_classes": fields},
                                 ))
     except Exception:
@@ -133,7 +133,7 @@ async def hibp_breach_intel(client: Client, seed: str) -> ModuleResult:
 
                 if breach_count and breach_count > 0:
                     findings.append(Finding(
-                        kind="exposure", source="hibp_breach_intel",
+                        kind="breach", source="hibp_breach_intel",
                         title=f"EmailRep: {email} — {breach_count} breach(es)" +
                               (" CREDENTIALS LEAKED" if credentials_leaked else ""),
                         url=f"https://emailrep.io/{email}",
@@ -141,7 +141,7 @@ async def hibp_breach_intel(client: Client, seed: str) -> ModuleResult:
                                 (f", last: {last_breach}" if last_breach else "") +
                                 (", credentials leaked!" if credentials_leaked else ""),
                         evidence="email_keyed", tier=1,
-                        data={"class": "exposure", "source": "emailrep",
+                        data={"class": "breach", "source": "emailrep",
                               "breach_count": breach_count, "last_breach": last_breach,
                               "credentials_leaked": credentials_leaked},
                     ))

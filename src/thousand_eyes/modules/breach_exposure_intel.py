@@ -42,12 +42,12 @@ async def breach_exposure_intel(client: Client, seed: str) -> ModuleResult:
                 domain = b.get("domain", "")
                 title = f"BREACH: {name} — leaked: {fields}"
                 findings.append(Finding(
-                    kind="exposure", source="breach_exposure_intel",
+                    kind="breach", source="breach_exposure_intel",
                     title=title,
                     url=f"https://xposedornot.com/xposed/{name.lower().replace(' ', '')}",
                     snippet=f"Breach '{name}' exposed [{fields}] — {records:,} records. Domain: {domain}",
                     evidence="email_keyed", tier=1,
-                    data={"class": "exposure", "breach": name,
+                    data={"class": "breach", "breach": name,
                           "fields": fields, "records": records, "domain": domain},
                 ))
             # Paste summary
@@ -55,12 +55,12 @@ async def breach_exposure_intel(client: Client, seed: str) -> ModuleResult:
             cnt = paste_sum.get("cnt", 0)
             if cnt and int(cnt) > 0:
                 findings.append(Finding(
-                    kind="exposure", source="breach_exposure_intel",
+                    kind="breach", source="breach_exposure_intel",
                     title=f"PASTES: email found in {cnt} public paste(s)",
                     url=f"https://xposedornot.com/xposed/{quote(email)}",
                     snippet=f"Email appears in {cnt} paste site dumps (Pastebin, Ghostbin, etc.)",
                     evidence="email_keyed", tier=1,
-                    data={"class": "exposure", "paste_count": cnt},
+                    data={"class": "breach", "paste_count": cnt},
                 ))
     except Exception:
         pass
@@ -79,7 +79,7 @@ async def breach_exposure_intel(client: Client, seed: str) -> ModuleResult:
             details = er_data.get("details", {})
             if details.get("breach"):
                 findings.append(Finding(
-                    kind="exposure", source="breach_exposure_intel",
+                    kind="breach", source="breach_exposure_intel",
                     title="EmailRep: address confirmed in breach data",
                     url=f"https://emailrep.io/{quote(email)}",
                     snippet=(
@@ -88,7 +88,7 @@ async def breach_exposure_intel(client: Client, seed: str) -> ModuleResult:
                         f"profiles={','.join(details.get('profiles', [])[:6])}"
                     ),
                     evidence="email_keyed", tier=1,
-                    data={"class": "exposure", "breach": True,
+                    data={"class": "breach", "breach": True,
                           "spam": details.get("spam"),
                           "malicious": details.get("malicious_activity"),
                           "profiles": details.get("profiles", [])},
@@ -112,12 +112,12 @@ async def breach_exposure_intel(client: Client, seed: str) -> ModuleResult:
             if found or sources:
                 src_str = ", ".join(str(s) for s in sources[:6]) if sources else "unknown"
                 findings.append(Finding(
-                    kind="exposure", source="breach_exposure_intel",
+                    kind="breach", source="breach_exposure_intel",
                     title=f"BreachDirectory: address found in {len(sources)} source(s)",
                     url="https://breachdirectory.org",
                     snippet=f"BreachDirectory confirms exposure. Sources: {src_str}",
                     evidence="email_keyed", tier=1,
-                    data={"class": "exposure", "sources": sources},
+                    data={"class": "breach", "sources": sources},
                 ))
     except Exception:
         pass

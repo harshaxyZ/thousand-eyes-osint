@@ -66,7 +66,7 @@ async def url_proof_enricher(client: Client, seed: str) -> ModuleResult:
         url = url_tmpl.replace("{handle}", handle)
         try:
             resp = await asyncio.wait_for(
-                client.get(url, cache=True, timeout=8.0), timeout=10.0
+                client.get(url, cache=True), timeout=10.0
             )
             status = getattr(resp, "status_code", None)
             if status == 200:

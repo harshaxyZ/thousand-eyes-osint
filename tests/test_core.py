@@ -1759,19 +1759,19 @@ def test_hudsonrock_placeholder_family_not_found():
         def __init__(self, payload): self.payload = payload
         async def get_json(self, url, params=None, **kw): return self.payload
 
-    # placeholder values -> "unidentified stealer"
+    # placeholder values -> "unidentified stealer" appears in title
     for junk in ("Not Found", "unknown", "N/A", "", None):
         p = {"stealers": [{"stealer_family": junk, "date_compromised": "2024-01-01"}]}
         r = asyncio.run(email_arm.hudson_rock(FakeClient(p), "x@y.z"))
         assert r.findings, "should still produce a stealer finding"
         t = r.findings[0].title
-        assert "Not Found" not in t and t.endswith("unidentified stealer"), "junk family %r -> %r" % (junk, t)
+        assert "Not Found" not in t and "unidentified stealer" in t, "junk family %r -> %r" % (junk, t)
         assert r.findings[0].data["has_password"] is True
 
     # a real family survives verbatim
     p = {"stealers": [{"stealer_family": "RedLine"}]}
     r = asyncio.run(email_arm.hudson_rock(FakeClient(p), "x@y.z"))
-    assert r.findings[0].title.endswith("RedLine")
+    assert "RedLine" in r.findings[0].title
 
 
 def test_sherlock_two_signal_guard_rejects_200_for_everyone():

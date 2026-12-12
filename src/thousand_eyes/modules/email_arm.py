@@ -158,6 +158,12 @@ async def mail_posture(client: Client, seed: str) -> ModuleResult:
 
 
 async def hudson_rock(client: Client, seed: str) -> ModuleResult:
+    """Hudson Rock Cavalier infostealer DB — HIGHEST VALUE breach source.
+
+    When an email appears in a stealer log it means the person's browser
+    passwords were physically stolen from an infected machine.
+    Endpoint: https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email
+    """
     url = "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email"
     try:
         data = await client.get_json(url, params={"email": seed})
@@ -169,25 +175,82 @@ async def hudson_rock(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(error="hudsonrock: empty body - refused or throttled, "
                                   "not a clean negative")
     stealers = data.get("stealers") or []
-    if not stealers:
+    computers = data.get("computers") or []
+    if not stealers and not computers:
         return ModuleResult()
-    out = []
-    # Hudson Rock returns the literal string "Not Found" as a placeholder for an unknown
-    # stealer family. Treat placeholder/garbage values as absent so the title reads
-    # "unidentified stealer", never "Infostealer log: Not Found" (a broken-looking label).
+
+    # Hudson Rock returns the literal string "Not Found" as a placeholder for unknown
+    # values. Treat placeholder/garbage values as absent.
     _PLACEHOLDER = {"not found", "unknown", "n/a", "na", "none", "null", "", "-"}
     def _clean(v):
         t = str(v or "").strip()
         return "" if t.lower() in _PLACEHOLDER else t
+
+    out = []
+
+    # --- Per-stealer-log findings ---
     for s in stealers[:5]:
         fam = _clean(s.get("stealer_family")) or _clean(s.get("malware_path")) or "unidentified stealer"
+        date = _clean(s.get("date_uploaded") or s.get("date_compromised")) or "unknown date"
+        computer = _clean(s.get("computer_name")) or "unknown machine"
+        os_name = _clean(s.get("operating_system")) or ""
+        malware_path = _clean(s.get("malware_path")) or ""
+
+        # Count credentials from computers list (matched by computer_name) or fall back to 0
+        num_creds = 0
+        for c in computers:
+            if isinstance(c, dict) and c.get("computer_name") == s.get("computer_name"):
+                creds = c.get("credentials") or []
+                num_creds = len(creds) if isinstance(creds, list) else int(creds or 0)
+                break
+
+        title = f"INFOSTEALER: {num_creds} credentials stolen by {fam} on {date}"
+        snippet_parts = [f"computer={computer}", f"malware={fam}", f"date={date}"]
+        if os_name:
+            snippet_parts.append(f"os={os_name}")
+        if malware_path:
+            snippet_parts.append(f"path={malware_path[:60]}")
+        if num_creds:
+            snippet_parts.append(f"credentials_count={num_creds}")
+
         # A stealer log is not a stale email list: it is saved passwords + live session
         # cookies lifted from an infected machine. has_password=True so the verdict escalates
         # it to the loudest rung ("change every password and sign out all sessions TODAY").
-        out.append(Finding(kind="breach", source="hudsonrock", title="Infostealer log: " + str(fam),
-                           url=url, snippet=str(s.get("date_compromised") or s.get("computer_name") or "stealer record")[:160],
-                           tier=1, data={"breach": str(fam), "class": "stealer", "has_password": True,
-                                         "data_classes": "saved passwords; session cookies; autofill"}))
+        out.append(Finding(
+            kind="breach", source="hudsonrock",
+            title=title,
+            url=url,
+            snippet=" | ".join(snippet_parts)[:200],
+            evidence="email_keyed", tier=1,
+            data={"breach": str(fam), "class": "stealer", "has_password": True,
+                  "computer_name": computer, "date": date,
+                  "num_credentials": num_creds,
+                  "data_classes": "saved passwords; session cookies; autofill"},
+        ))
+
+    # --- Per-computer findings (if no stealer logs mapped to them) ---
+    for c in computers[:3]:
+        if not isinstance(c, dict):
+            continue
+        computer = _clean(c.get("computer_name")) or "unknown machine"
+        creds = c.get("credentials") or []
+        num_creds = len(creds) if isinstance(creds, list) else int(creds or 0)
+        # Only emit standalone computer finding if not already covered by a stealer log
+        already_shown = any(
+            f.data and f.data.get("computer_name") == computer for f in out
+        )
+        if not already_shown and num_creds:
+            out.append(Finding(
+                kind="breach", source="hudsonrock",
+                title=f"INFOSTEALER: {num_creds} credentials on {computer}",
+                url=url,
+                snippet=f"computer={computer} | credentials_count={num_creds}",
+                evidence="email_keyed", tier=1,
+                data={"breach": "infostealer", "class": "stealer", "has_password": True,
+                      "computer_name": computer, "num_credentials": num_creds,
+                      "data_classes": "saved passwords; session cookies; autofill"},
+            ))
+
     return ModuleResult(findings=out)
 
 

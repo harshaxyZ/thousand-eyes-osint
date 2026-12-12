@@ -157,7 +157,6 @@ async def email_domain_intel(client: Client, seed: str) -> ModuleResult:
             g_hash = _email_md5(email)
             grav_resp = await client.get(
                 "https://www.gravatar.com/avatar/" + g_hash + "?d=404&size=1",
-                follow_redirects=False,
             )
             if grav_resp.status_code == 200:
                 findings.append(Finding(
