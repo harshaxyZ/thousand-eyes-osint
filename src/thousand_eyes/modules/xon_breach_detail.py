@@ -1,0 +1,125 @@
+"""XposedOrNot detailed breach intelligence — keyless, shows exact leaked field names.
+
+XposedOrNot has a free public API that returns:
+- Exact breach names (LinkedIn, Adobe, Collection#1, etc.)
+- Exact data types leaked (passwords, emails, phone numbers, etc.)
+- Password status (exposed, hashed, plaintext)
+No API key required.
+"""
+from __future__ import annotations
+
+from ..http import Client
+from ..models import Finding, ModuleResult
+
+# Field names that mean the user's security is directly at risk
+_CRITICAL_FIELDS = {"passwords", "password", "plaintext_passwords",
+                    "phone_numbers", "physical_addresses", "dates_of_birth",
+                    "social_security_numbers", "credit_cards", "bank_accounts",
+                    "passport_numbers", "government_issued_ids", "pins"}
+
+
+async def xon_breach_detail(client: Client, seed: str) -> ModuleResult:
+    """XposedOrNot: email → real breach names + exact leaked field types (keyless)."""
+    email = seed.strip().lower()
+    if "@" not in email:
+        return ModuleResult(skipped="xon_breach_detail: not an email")
+
+    findings: list[Finding] = []
+
+    # 1. XposedOrNot check-email endpoint (free, no key)
+    try:
+        resp = await client.get(
+            f"https://api.xposedornot.com/v1/check-email/{email}",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            # Response: {"exposed_breaches": {"BreachName": {"exposed_data": [...], "year": "YYYY", ...}}}
+            exposed = data.get("exposed_breaches", {})
+            if exposed and isinstance(exposed, dict):
+                total = len(exposed)
+                all_critical = []
+
+                for breach_name, breach_info in exposed.items():
+                    if not isinstance(breach_info, dict):
+                        continue
+                    fields = breach_info.get("exposed_data", [])
+                    year = breach_info.get("year", "")
+                    domain = breach_info.get("domain", "")
+                    pwn_count = breach_info.get("breachCount", 0)
+
+                    critical = [f for f in fields if f.lower().replace(" ", "_") in _CRITICAL_FIELDS
+                                or "password" in f.lower() or "phone" in f.lower()]
+                    if critical:
+                        all_critical.extend(critical)
+
+                    findings.append(Finding(
+                        kind="exposure", source="xon_breach_detail",
+                        title=f"DATA BREACH: {breach_name}" +
+                              (f" ({year})" if year else "") +
+                              f" — LEAKED: {', '.join(fields[:6])}",
+                        url=f"https://xposedornot.com/xposed/#/xposed/{email}",
+                        snippet=f"Breach {breach_name}: {email} exposed. "
+                                f"Fields: {', '.join(fields)}" +
+                                (f". Count: {pwn_count:,}" if pwn_count else ""),
+                        evidence="email_keyed", tier=1,
+                        data={"class": "exposure", "breach": breach_name,
+                              "year": year, "domain": domain,
+                              "data_classes": fields, "critical_fields": critical},
+                    ))
+
+                # Summary
+                findings.append(Finding(
+                    kind="exposure", source="xon_breach_detail",
+                    title=f"TOTAL BREACHES: {total} breaches — {email} is EXPOSED",
+                    url=f"https://xposedornot.com/xposed/#/xposed/{email}",
+                    snippet=f"Email {email} found in {total} data breach(es). " +
+                            (f"⚠ CRITICAL: {', '.join(set(all_critical[:5]))} leaked!"
+                             if all_critical else "No passwords directly found."),
+                    evidence="email_keyed", tier=1,
+                    data={"class": "exposure", "total_breaches": total,
+                          "critical_fields": list(set(all_critical))},
+                ))
+        elif resp.status_code == 404:
+            # Clean email - still report it
+            findings.append(Finding(
+                kind="exposure", source="xon_breach_detail",
+                title=f"NO BREACHES: {email} — not found in XposedOrNot database",
+                url=f"https://xposedornot.com/xposed/#/xposed/{email}",
+                snippet=f"Email {email} not found in XposedOrNot breach database.",
+                evidence="email_keyed", tier=2,
+                data={"class": "exposure", "total_breaches": 0},
+            ))
+    except Exception:
+        pass
+
+    # 2. XposedOrNot analytics (breach statistics, also free)
+    if not findings:
+        try:
+            analytics = await client.get(
+                f"https://api.xposedornot.com/v1/breach-analytics?email={email}",
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            if analytics.status_code == 200:
+                adata = analytics.json()
+                exposure_stats = adata.get("ExposureStats", {})
+                risk = adata.get("BreachMetrics", {}).get("risk", [])
+                if exposure_stats:
+                    total = exposure_stats.get("site", 0)
+                    if total > 0:
+                        findings.append(Finding(
+                            kind="exposure", source="xon_breach_detail",
+                            title=f"BREACH ANALYTICS: {email} — {total} site(s) breached",
+                            url=f"https://xposedornot.com/xposed/#/xposed/{email}",
+                            snippet=f"XON analytics: {total} breach site(s) for {email}. " +
+                                    (f"Risk: {risk}" if risk else ""),
+                            evidence="email_keyed", tier=1,
+                            data={"class": "exposure", "total_breaches": total,
+                                  "risk": risk},
+                        ))
+        except Exception:
+            pass
+
+    if not findings:
+        return ModuleResult(error=f"xon_breach_detail: no breach data for {email}")
+    return ModuleResult(findings=findings)

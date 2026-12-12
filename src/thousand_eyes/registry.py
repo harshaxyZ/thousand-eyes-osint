@@ -519,6 +519,7 @@ def _load():
     from .modules.gravatar_full_intel import gravatar_full_intel
     from .modules.email_account_discovery import email_account_discovery
     from .modules.hibp_breach_intel import hibp_breach_intel
+    from .modules.xon_breach_detail import xon_breach_detail
     from .modules.instagram_advanced_intel import instagram_advanced_intel
     from .modules.job_history_intel import job_history_intel
     from .modules.data_broker_intel import data_broker_intel
@@ -1122,6 +1123,7 @@ def _load():
         ModuleSpec("gravatar_full_intel", ("email",), gravatar_full_intel, "identity", weight=1),
         ModuleSpec("email_account_discovery", ("email",), email_account_discovery, "account", weight=2),
         ModuleSpec("hibp_breach_intel", ("email",), hibp_breach_intel, "exposure", weight=2),
+        ModuleSpec("xon_breach_detail", ("email",), xon_breach_detail, "exposure", weight=1),
         ModuleSpec("goodreads_intel", ("handle",), goodreads_intel, "identity", weight=2),
         ModuleSpec("travel_nomad_intel", ("handle",), travel_nomad_intel, "identity", weight=2),
         ModuleSpec("music_deep_intel", ("handle",), music_deep_intel, "identity", weight=2),
@@ -1264,6 +1266,7 @@ def _load():
 MODULES = _load()
 SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone", "ip")
 BY_NAME = {m.name: m for m in MODULES}
+
 
 
 

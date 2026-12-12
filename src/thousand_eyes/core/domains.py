@@ -520,6 +520,7 @@ ARM_DOMAIN = {
     "gravatar_full_intel": "biodata",
     "email_account_discovery": "social",
     "hibp_breach_intel": "biodata",
+    "xon_breach_detail": "biodata",
     "breach_exposure_intel": "biodata",
     "paste_leak_intel": "biodata",
     "dark_patterns_intel": "biodata",
@@ -1120,6 +1121,7 @@ YIELD_PRIOR = {
     "instagram_deep_intel": 0.90,
     "instagram_advanced_intel": 0.92,    # Instagram mobile API + og:title: real name + followers + bio
     "tiktok_advanced_intel": 0.88,       # TikTok oEmbed API + __NEXT_DATA__: real name + followers
+    "xon_breach_detail": 0.92,              # XposedOrNot: exact breach names + exact leaked field types (keyless)
     "linkedin_name_intel": 0.85,            # LinkedIn og:title: real name + job title + company
     "job_history_intel": 0.75,
     "pastebin_intel": 0.75,
