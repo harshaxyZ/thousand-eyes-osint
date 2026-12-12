@@ -1,4 +1,4 @@
-"""The dossier as data: 12 sections, proved lines only, each line with its proof.
+"""The dossier as data: 20+ sections, proved lines only, each line with its proof.
 
 This is the contract between the engine and the interface. The TUI renders
 `Dossier.sections` (a list of Section, in order) and nothing else; it never reads the ledger, so a presentation bug
@@ -251,7 +251,7 @@ class Dossier:
                     leads_held=ledger.stats().get("leads", 0))
         hits = impact_lines(built)
         if hits:
-            built.sections = secs + [Section(number=13, title="What this exposure enables",
+            built.sections = secs + [Section(number=23, title="What this exposure enables",
                                              lines=hits)]
         st = ledger.stats()
         built.leads_held = st.get("leads", 0)
@@ -305,19 +305,59 @@ def render_text(d: "Dossier") -> str:
             out.append("   about %ss of queued work did not fit%s"
                        % (int(round(eta)),
                           (" the %ss budget" % int(budget)) if budget else ""))
+    # Account-type sections: social, professional networks, general accounts
+    _ACCT_SECTIONS = {7, 8, 9}
+    # Breach/credential section
+    _BREACH_SECTION = 12
+
     for s in d.sections:
         out.append("")
         out.append("%d. %s" % (s.number, s.title.upper()))
         for ln in s.lines:
-            out.append("   " + ln.text)
-            if ln.note:
+            # Determine prefix based on evidence in note
+            note_low = (ln.note or "").lower()
+            if s.number == _BREACH_SECTION:
+                prefix = "  ⚠ "   # ⚠ for breaches/credentials/leaks
+            elif "email_keyed" in note_low:
+                prefix = "  ✓ "   # ✓ confirmed by email
+            elif "handle_only" in note_low:
+                prefix = "  ~ "        # ~ unconfirmed handle-only
+            else:
+                prefix = "   "
+
+            # For account sections format heading with ► separator
+            line_text = ln.text
+            if s.number in _ACCT_SECTIONS and ": " in line_text:
+                parts = line_text.split(": ", 1)
+                line_text = parts[0] + " ► " + parts[1]   # ►
+
+            out.append(prefix + line_text)
+
+            # Show basis note only when it is not already expressed by the prefix
+            if ln.note and "email_keyed" not in note_low and "handle_only" not in note_low:
                 out.append("     basis: " + ln.note)
-            for label, value, url in (getattr(ln, "fields", ()) or ()):
-                out.append("     " + label + ": " + value)
-                if url:
-                    out.append("       proof: " + url)
-            for u in ln.proofs:
-                out.append("     proof: " + u)
+
+            # For account sections: show each page-field inline with its URL
+            has_fields = bool(getattr(ln, "fields", None))
+            if s.number in _ACCT_SECTIONS and has_fields:
+                for label, value, url in (ln.fields or ()):
+                    if url:
+                        out.append("     %-24s· %s" % (label + ": " + value + "  ", url))
+                    else:
+                        out.append("     " + label + ": " + value)
+                # Show proof URLs only when they weren't already shown via fields
+                shown_urls = {fld[2] for fld in (ln.fields or ())}
+                for u in ln.proofs:
+                    if u not in shown_urls:
+                        out.append("     proof: " + u)
+            else:
+                # Non-account sections: keep original format
+                for label, value, url in (getattr(ln, "fields", ()) or ()):
+                    out.append("     " + label + ": " + value)
+                    if url:
+                        out.append("       proof: " + url)
+                for u in ln.proofs:
+                    out.append("     proof: " + u)
     if d.is_empty():
         out.append("")
         out.append("Nothing is proved by two independent sources yet, so nothing is printed.")

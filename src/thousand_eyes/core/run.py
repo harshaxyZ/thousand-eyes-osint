@@ -335,7 +335,44 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # --- New professional platform arms ---
                "xing_profile", "researchgate_deep", "academia_edu",
                "speakerdeck_deep", "sessionize_deep", "slideshare_deep",
-               "about_me_deep", "gravatar_profile"]
+               "about_me_deep", "gravatar_profile",
+               # --- New 70-arm batch: developer registries, education, crypto, art,
+               #     professional networks, gaming trackers, music audio, local, misc ---
+               # Developer package registries
+               "crates_io_deep", "nuget_gallery", "rubygems_deep", "hex_packages",
+               "maven_central", "conda_forge", "pub_dev",
+               # Education platforms
+               "coursera_profile", "edx_profile", "udemy_profile", "khan_academy",
+               "duolingo_profile", "codecademy_profile", "codewars_profile",
+               "exercism_profile", "brilliant_org", "pluralsight_profile",
+               # Crypto / blockchain social
+               "opensea_profile", "rarible_user", "foundation_app", "zora_profile",
+               "lens_protocol", "farcaster_profile", "coinmarketcap_user", "etherscan_ens",
+               # Art / creative platforms
+               "artfol_profile", "cara_app", "newgrounds_user", "inkblot_art",
+               "redbubble_deep", "society6_shop", "zazzle_shop", "spreadshirt",
+               # Professional network deep
+               "toptal_profile", "hired_profile", "contra_profile", "malt_profile",
+               "coroflot_profile", "designhill_designer",
+               # Gaming tracker platforms
+               "ign_user", "gamespot_user", "destructoid_user", "backloggd",
+               "howlongtobeat", "giantbomb_user", "raptr_profile", "exophase",
+               "psn_profiles_deep", "truetrophies", "trueachievements", "retroachievements",
+               # Music / audio deep
+               "setlist_fm", "discogs_profile", "rateyourmusic", "musicbrainz_user",
+               "allmusic_artist", "genius_user",
+               # Local places / community
+               "yelp_user", "foursquare_user", "zomato_user", "tripadvisor_member",
+               "airbnb_user",
+               # Misc link / bio page platforms
+               "about_me_profile", "linktree_deep", "taplink", "carrd_site",
+               "notion_public", "bio_link", "beacons_ai", "milkshake_app",
+               # Developer registry arms (developer_registry_intel.py)
+               "crates_io_deep", "hex_pm_intel",
+               "nuget_intel", "rubygems_intel",
+               "codewars_intel", "exercism_intel",
+               "duolingo_intel", "coursera_intel",
+               "kaggle_intel", "stackoverflow_teams_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

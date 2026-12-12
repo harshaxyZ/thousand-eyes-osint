@@ -14,6 +14,7 @@ FIELDS = [
     ("subject_role",     1, "What they are"),
     ("email",            2, "Email"),
     ("phone",            3, "Phone"),
+    ("phone_carrier",    3, "Phone carrier"),
     ("gender",           4, "Gender"),
     ("dob",              5, "Date of birth"),
     ("age",              5, "Age"),
@@ -30,15 +31,26 @@ FIELDS = [
     ("location",        10, "Location"),
     ("timezone",        10, "Timezone"),
     ("ip",              10, "IP"),
+    ("ip_lookup",       10, "IP addresses seen"),
+    ("geolocation",     10, "Geolocation data"),
     ("history",         11, "History"),
-    ("paste_mention",   14, "Paste site mentions"),
+    ("pgp_key",         12, "PGP/cryptographic keys"),
     ("breach",          12, "Breach"),
     ("breach_data",     12, "Exposed data"),
     ("credential",      12, "Exposed login"),
+    ("domain_name",     13, "Registered domains"),
+    ("app_install",     13, "App/software accounts"),
+    ("paste_mention",   14, "Paste site mentions"),
+    ("dark_mention",    14, "Dark web / paste mentions"),
     ("wayback_snapshot", 15, "Archived profiles"),
     ("org_membership",  16, "Organisation memberships"),
     ("interest",        17, "Known interests / communities"),
     ("relationship",    17, "Mentioned connections"),
+    ("purchase_data",   18, "Shopping / purchase history"),
+    ("vehicle_data",    19, "Vehicle registrations"),
+    ("legal_record",    20, "Public records / legal"),
+    ("news_mention",    21, "News / media mentions"),
+    ("forum_mention",   22, "Forum / community mentions"),
 ]
 
 FIELD_IDS = [f[0] for f in FIELDS]
@@ -49,7 +61,9 @@ LABEL_OF = {f[0]: f[2] for f in FIELDS}
 # one. Everything else is single-valued, and a tie there means the dossier says nothing.
 MULTI_FIELDS = {"account", "social", "network", "breach", "breach_data", "credential",
                 "history", "paste_mention", "wayback_snapshot", "org_membership",
-                "interest", "relationship", "tech_stack"}
+                "interest", "relationship", "tech_stack",
+                "domain_name", "app_install", "pgp_key", "dark_mention",
+                "news_mention", "forum_mention", "ip_lookup"}
 
 IDENTITY_FIELDS = {"full_name", "gender", "dob", "age", "occupation", "employer",
                    "education", "country", "state", "city", "location", "phone", "ip",
@@ -70,10 +84,16 @@ SECTIONS = [
     (10, "Where they are"),
     (11, "History"),
     (12, "Leaks and exposed logins"),
-    (14, "Paste site mentions"),
+    (13, "Domains and apps"),
+    (14, "Dark web / paste mentions"),
     (15, "Archived profiles (Wayback Machine)"),
     (16, "Organisation memberships"),
     (17, "Known interests and communities"),
+    (18, "Shopping history"),
+    (19, "Vehicle data"),
+    (20, "Public records"),
+    (21, "News and media"),
+    (22, "Forum mentions"),
 ]
 
 

@@ -26,6 +26,8 @@ CLASS_FIELD = {
     "key": "credential",
     "metric": "tech_stack",
     "record": "occupation",
+    "domain": "domain_name",
+    "pgp": "pgp_key",
 }
 
 KIND_FIELD = {
@@ -36,6 +38,10 @@ KIND_FIELD = {
     "record": "occupation",
     "exposure": "history",
     "signal": "history",  # generic signals go to history by default
+    "domain": "domain_name",
+    "pgp": "pgp_key",
+    "news": "news_mention",
+    "forum": "forum_mention",
 }
 
 # Fine-grained source → field routing for new arms
@@ -46,6 +52,8 @@ _SOURCE_FIELD = {
     "github_social_graph": "interest",
     "reddit_activity": "interest",
     "github_repos_stats": "tech_stack",
+    "domain_intel": "domain_name",
+    "news_mention_intel": "news_mention",
 }
 
 

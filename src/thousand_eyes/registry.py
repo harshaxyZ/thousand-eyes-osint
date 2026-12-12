@@ -660,6 +660,63 @@ def _load():
     from .modules.google_dork import google_dork
     from .modules.social_dork_deep import social_dork_deep
     from .modules.dorks_aggregator import dorks_aggregator
+    # --- New gaming platform arms ---
+    from .modules.gaming_platforms_new import (
+        riot_games, battle_net, epic_games, ubisoft_connect, gog_galaxy,
+        itch_io_deep, faceit_deep, chess_deep, speedrun_com, gamertag_lookup,
+    )
+    # --- New fitness / health arms ---
+    from .modules.fitness_platforms_new import (
+        strava_athlete, garmin_connect, mapmyrun, alltrails, polarsteps,
+        wikiloc, couchsurfing,
+    )
+    # --- New entertainment tracking arms ---
+    from .modules.entertainment_tracking_new import (
+        goodreads, letterboxd, trakt_tv, simkl, myanimelist, tripadvisor_profile,
+    )
+    # --- New developer registry arms ---
+    from .modules.dev_registries_new import (
+        cargo_crates, nuget_profile, rubygems, hex_pm, packagist,
+    )
+    # --- New social platform arms ---
+    from .modules.social_platforms_new import (
+        producthunt, indiehackers, angel_co, wellfound,
+        mastodon_social, bluesky_deep as bluesky_deep_new, threads_deep,
+        bereal_profile, vsco, tumblr_deep, deviantart_deep, artstation_deep,
+    )
+    # --- New creator economy arms ---
+    from .modules.creator_economy_new import (
+        behance_deep, dribbble_deep, fiverr_deep, upwork_deep,
+        etsy_shop, redbubble, patreon_deep, ko_fi, buymeacoffee,
+        gumroad, substack_deep, ghost_blog,
+    )
+    # --- New music platform arms ---
+    from .modules.music_platforms_new import (
+        soundcloud_deep, audiomack, jamendo, musescore, bandlab,
+    )
+    # --- New crypto / NFT arms ---
+    from .modules.crypto_nft_new import (
+        etherscan_ens, opensea, rarible,
+    )
+    # --- New regional / fediverse arms ---
+    from .modules.regional_social_new import (
+        vk_deep, rumble_deep, odysee_deep, kick_deep, minds_deep, mewe_deep,
+        diaspora_deep, pixelfed_deep, peertube_deep, lemmy_deep, kbin_deep,
+    )
+    # --- New dating platform arms ---
+    from .modules.dating_platforms_new import (
+        okcupid_deep, zoosk_deep, plenty_of_fish, match_deep,
+    )
+    # --- New food / lifestyle arms ---
+    from .modules.food_lifestyle_new import (
+        yelp_deep, untappd_deep, vivino_deep, ratebeer_deep, strava_club,
+    )
+    # --- New professional platform arms ---
+    from .modules.professional_platforms_new import (
+        xing_profile, researchgate_deep, academia_edu,
+        speakerdeck_deep, sessionize_deep, slideshare_deep,
+        about_me_deep, gravatar_profile,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
