@@ -623,12 +623,13 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
         }
         # Arm names for direct platform probes (handle â†’ one specific arm)
         _PLATFORM_ARM = {
-            "instagram": "instagram", "twitter": "twitter_profile",
-            "tiktok": "tiktok_profile", "snapchat": "snapchat_profile",
+            "instagram": "instagram_advanced_intel", "twitter": "twitter_profile",
+            "tiktok": "tiktok_advanced_intel", "snapchat": "snapchat_profile",
             "telegram": "telegram_profile", "youtube": "youtube_profile",
             "reddit": "reddit_profile", "medium": "medium_profile",
             "twitch": "twitch_profile", "pinterest": "pinterest_profile",
             "github": "github", "gitlab": "gitlab",
+            "linkedin": "linkedin_name_intel", "bluesky": "bluesky_profile",
         }
 
         def _handle_from_social_url(url: str):
