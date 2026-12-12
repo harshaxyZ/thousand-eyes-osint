@@ -819,7 +819,6 @@ def _load():
         solidgigs_profile, truelancer_profile, hirable_profile,
     )
     # --- Sports analytics, maker/DIY, tabletop gaming, automotive arms ---
-    from .modules.sports_analytics_intel import sports_analytics_intel
     from .modules.maker_diy_intel import maker_diy_intel
     from .modules.tabletop_gaming_intel import tabletop_gaming_intel
     from .modules.car_automotive_intel import car_automotive_intel
@@ -1003,6 +1002,12 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.sports_analytics_intel import (
+        fivethirtyeight_intel, the_athletic_intel, bleacher_report_intel,
+        sports_reference_intel, basketball_ref_intel, pro_football_ref_intel,
+        baseball_ref_intel, hockey_ref_intel, fbref_intel,
+        understat_intel, sofascore_intel, whoscored_intel, transfermarkt_intel,
+    )
     from .modules.medical_health_intel import (
         healthgrades_intel, zocdoc_intel, doximity_intel, ratemds_intel,
         vitals_intel, webmd_intel, patients_like_me_intel, iherb_intel,
@@ -1164,11 +1169,11 @@ def _load():
     )
     # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
     from .modules.nonprofit_activism_intel import (
-        change_org_deep_intel, moveon_intel, meetup_intel,
-        eventbrite_intel, donatekindly_intel, globalgiving_intel,
-        idealist_intel, volunteermatch_deep_intel, catchafire_intel,
-        united_way_intel, habitat_intel, amnesty_intel,
-        oxfam_intel, redcross_intel, rotary_intel,
+        idealist_intel, volunteermatch_intel, globalgiving_intel,
+        crowdrise_intel, justgiving_intel, virgin_money_giving_intel,
+        razoo_intel, rally_intel, causes_intel, actblue_intel,
+        fundly_intel, mightycause_intel, charity_navigator_intel,
+        guidestar_intel, causeiq_intel,
     )
     # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
     from .modules.indian_subcontinent_intel import (
@@ -1177,6 +1182,13 @@ def _load():
         shine_intel, internshala_intel, iimjobs_intel,
         glassdoor_india_intel, indiamart_intel, quora_india_intel,
         scroll_in_intel, the_wire_intel, ndtv_intel,
+    )
+    # --- russian_easteurope_intel.py: 15 Russian/Eastern European platform arms ---
+    from .modules.russian_easteurope_intel import (
+        vk_intel, ok_ru_deep_intel, mail_ru_intel, yandex_zen_intel,
+        habr_intel, pikabu_intel, dtf_intel, vc_ru_intel,
+        spark_ru_intel, freelancehunt_intel, work_ua_intel, dou_ua_intel,
+        djinni_intel, robota_ua_intel, telegram_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2074,7 +2086,6 @@ def _load():
         ModuleSpec("truelancer_profile", ("handle",), truelancer_profile, "account", weight=1),
         ModuleSpec("hirable_profile", ("handle",), hirable_profile, "account", weight=1),
         # --- Sports analytics, maker/DIY, tabletop gaming, automotive arms ---
-        ModuleSpec("sports_analytics_intel", ("handle",), sports_analytics_intel, "account", weight=2),
         ModuleSpec("maker_diy_intel", ("handle",), maker_diy_intel, "account", weight=2),
         ModuleSpec("tabletop_gaming_intel", ("handle",), tabletop_gaming_intel, "account", weight=2),
         ModuleSpec("car_automotive_intel", ("handle",), car_automotive_intel, "account", weight=2),
@@ -2598,6 +2609,20 @@ def _load():
         ModuleSpec("science_daily_intel", ("handle",), science_daily_intel, "account", weight=2),
 # real_estate_intel
 # medical_health_intel
+# sports_analytics_intel
+        ModuleSpec("fivethirtyeight_intel", ("handle",), fivethirtyeight_intel, "account", weight=2),
+        ModuleSpec("the_athletic_intel", ("handle",), the_athletic_intel, "account", weight=2),
+        ModuleSpec("bleacher_report_intel", ("handle",), bleacher_report_intel, "account", weight=2),
+        ModuleSpec("sports_reference_intel", ("handle",), sports_reference_intel, "account", weight=2),
+        ModuleSpec("basketball_ref_intel", ("handle",), basketball_ref_intel, "account", weight=2),
+        ModuleSpec("pro_football_ref_intel", ("handle",), pro_football_ref_intel, "account", weight=2),
+        ModuleSpec("baseball_ref_intel", ("handle",), baseball_ref_intel, "account", weight=2),
+        ModuleSpec("hockey_ref_intel", ("handle",), hockey_ref_intel, "account", weight=2),
+        ModuleSpec("fbref_intel", ("handle",), fbref_intel, "account", weight=2),
+        ModuleSpec("understat_intel", ("handle",), understat_intel, "account", weight=2),
+        ModuleSpec("sofascore_intel", ("handle",), sofascore_intel, "account", weight=2),
+        ModuleSpec("whoscored_intel", ("handle",), whoscored_intel, "account", weight=2),
+        ModuleSpec("transfermarkt_intel", ("handle",), transfermarkt_intel, "account", weight=2),
         ModuleSpec("healthgrades_intel", ("handle",), healthgrades_intel, "account", weight=2),
         ModuleSpec("zocdoc_intel", ("handle",), zocdoc_intel, "account", weight=2),
         ModuleSpec("doximity_intel", ("handle",), doximity_intel, "account", weight=2),
@@ -2816,21 +2841,21 @@ def _load():
         ModuleSpec("npi_intel", ("handle",), npi_intel, "account", weight=2),
         ModuleSpec("license_intel", ("handle",), license_intel, "account", weight=2),
         # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
-        ModuleSpec("change_org_deep_intel", ("handle",), change_org_deep_intel, "account", weight=1),
-        ModuleSpec("moveon_intel", ("handle",), moveon_intel, "account", weight=1),
-        ModuleSpec("meetup_intel", ("handle",), meetup_intel, "account", weight=1),
-        ModuleSpec("eventbrite_intel", ("handle",), eventbrite_intel, "account", weight=1),
-        ModuleSpec("donatekindly_intel", ("handle",), donatekindly_intel, "account", weight=1),
-        ModuleSpec("globalgiving_intel", ("handle",), globalgiving_intel, "account", weight=1),
         ModuleSpec("idealist_intel", ("handle",), idealist_intel, "account", weight=1),
-        ModuleSpec("volunteermatch_deep_intel", ("handle",), volunteermatch_deep_intel, "account", weight=1),
-        ModuleSpec("catchafire_intel", ("handle",), catchafire_intel, "account", weight=1),
-        ModuleSpec("united_way_intel", ("handle",), united_way_intel, "account", weight=1),
-        ModuleSpec("habitat_intel", ("handle",), habitat_intel, "account", weight=1),
-        ModuleSpec("amnesty_intel", ("handle",), amnesty_intel, "account", weight=1),
-        ModuleSpec("oxfam_intel", ("handle",), oxfam_intel, "account", weight=1),
-        ModuleSpec("redcross_intel", ("handle",), redcross_intel, "account", weight=1),
-        ModuleSpec("rotary_intel", ("handle",), rotary_intel, "account", weight=1),
+        ModuleSpec("volunteermatch_intel", ("handle",), volunteermatch_intel, "account", weight=1),
+        ModuleSpec("globalgiving_intel", ("handle",), globalgiving_intel, "account", weight=1),
+        ModuleSpec("crowdrise_intel", ("handle",), crowdrise_intel, "account", weight=1),
+        ModuleSpec("justgiving_intel", ("handle",), justgiving_intel, "account", weight=1),
+        ModuleSpec("virgin_money_giving_intel", ("handle",), virgin_money_giving_intel, "account", weight=1),
+        ModuleSpec("razoo_intel", ("handle",), razoo_intel, "account", weight=1),
+        ModuleSpec("rally_intel", ("handle",), rally_intel, "account", weight=1),
+        ModuleSpec("causes_intel", ("handle",), causes_intel, "account", weight=1),
+        ModuleSpec("actblue_intel", ("handle",), actblue_intel, "account", weight=1),
+        ModuleSpec("fundly_intel", ("handle",), fundly_intel, "account", weight=1),
+        ModuleSpec("mightycause_intel", ("handle",), mightycause_intel, "account", weight=1),
+        ModuleSpec("charity_navigator_intel", ("handle",), charity_navigator_intel, "account", weight=1),
+        ModuleSpec("guidestar_intel", ("handle",), guidestar_intel, "account", weight=1),
+        ModuleSpec("causeiq_intel", ("handle",), causeiq_intel, "account", weight=1),
         # --- outdoor_adventure_intel.py: 15 outdoor/climbing/hiking/skiing arms ---
         ModuleSpec("mountain_project_intel", ("handle",), mountain_project_intel, "account", weight=1),
         ModuleSpec("theCrag_intel", ("handle",), theCrag_intel, "account", weight=1),

@@ -2126,6 +2126,29 @@ ARM_DOMAIN = {
     "naukrigulf_intel": "social", "wuzzuf_intel": "social",
     "waseet_intel": "social", "dubizzle_intel": "social",
     "souq_intel": "social",
+    # sports_analytics_intel.py: 13 arms
+    "fivethirtyeight_intel": "social",
+    "the_athletic_intel": "social",
+    "bleacher_report_intel": "social",
+    "sports_reference_intel": "social",
+    "basketball_ref_intel": "social",
+    "pro_football_ref_intel": "social",
+    "baseball_ref_intel": "social",
+    "hockey_ref_intel": "social",
+    "fbref_intel": "social",
+    "understat_intel": "social",
+    "sofascore_intel": "social",
+    "whoscored_intel": "social",
+    "transfermarkt_intel": "social",
+    # --- russian_easteurope_intel.py: 15 Russian/Eastern European platform arms ---
+    "vk_intel": "social", "ok_ru_deep_intel": "social",
+    "mail_ru_intel": "social", "yandex_zen_intel": "social",
+    "habr_intel": "social", "pikabu_intel": "social",
+    "dtf_intel": "social", "vc_ru_intel": "social",
+    "spark_ru_intel": "social", "freelancehunt_intel": "social",
+    "work_ua_intel": "social", "dou_ua_intel": "social",
+    "djinni_intel": "social", "robota_ua_intel": "social",
+    "telegram_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4338,6 +4361,29 @@ YIELD_PRIOR = {
     "naukrigulf_intel": 0.62, "wuzzuf_intel": 0.62,
     "waseet_intel": 0.60, "dubizzle_intel": 0.62,
     "souq_intel": 0.68,
+    # sports_analytics_intel.py: 13 arms
+    "fivethirtyeight_intel": 0.65,
+    "the_athletic_intel": 0.65,
+    "bleacher_report_intel": 0.65,
+    "sports_reference_intel": 0.65,
+    "basketball_ref_intel": 0.65,
+    "pro_football_ref_intel": 0.65,
+    "baseball_ref_intel": 0.65,
+    "hockey_ref_intel": 0.65,
+    "fbref_intel": 0.65,
+    "understat_intel": 0.65,
+    "sofascore_intel": 0.65,
+    "whoscored_intel": 0.65,
+    "transfermarkt_intel": 0.65,
+    # --- russian_easteurope_intel.py: 15 Russian/Eastern European platform arms ---
+    "vk_intel": 0.68, "ok_ru_deep_intel": 0.65,
+    "mail_ru_intel": 0.63, "yandex_zen_intel": 0.62,
+    "habr_intel": 0.65, "pikabu_intel": 0.63,
+    "dtf_intel": 0.62, "vc_ru_intel": 0.62,
+    "spark_ru_intel": 0.61, "freelancehunt_intel": 0.63,
+    "work_ua_intel": 0.61, "dou_ua_intel": 0.64,
+    "djinni_intel": 0.63, "robota_ua_intel": 0.61,
+    "telegram_intel": 0.68,
 }
 
 DEFAULT_PRIOR = 0.35

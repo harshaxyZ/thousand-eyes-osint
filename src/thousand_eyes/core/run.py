@@ -1100,7 +1100,14 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "sharechat_intel", "moj_intel", "chingari_intel", "roposo_intel", "koo_intel",
                 "naukri_intel", "shine_intel", "internshala_intel", "iimjobs_intel",
                 "glassdoor_india_intel", "indiamart_intel", "quora_india_intel",
-                "scroll_in_intel", "the_wire_intel", "ndtv_intel"]
+                "scroll_in_intel", "the_wire_intel", "ndtv_intel",
+                # --- sports_analytics_intel.py: 13 arms ---
+                "fivethirtyeight_intel", "the_athletic_intel", "bleacher_report_intel", "sports_reference_intel", "basketball_ref_intel", "pro_football_ref_intel", "baseball_ref_intel", "hockey_ref_intel", "fbref_intel", "understat_intel", "sofascore_intel", "whoscored_intel", "transfermarkt_intel",
+                # --- russian_easteurope_intel.py: 15 Russian/Eastern European platform arms ---
+                "vk_intel", "ok_ru_deep_intel", "mail_ru_intel", "yandex_zen_intel",
+                "habr_intel", "pikabu_intel", "dtf_intel", "vc_ru_intel",
+                "spark_ru_intel", "freelancehunt_intel", "work_ua_intel", "dou_ua_intel",
+                "djinni_intel", "robota_ua_intel", "telegram_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
