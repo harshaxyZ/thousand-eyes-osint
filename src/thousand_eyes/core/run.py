@@ -838,7 +838,32 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "adidas_running_intel", "garmin_connect_deep_intel", "polar_flow_intel",
                "wahoo_intel", "sports_tracker_intel", "endomondo_intel",
                "fitbit_deep_intel", "whoop_intel", "oura_ring_intel",
-               "eight_sleep_intel", "noom_intel", "myfitnesspal_deep_intel"]
+               "eight_sleep_intel", "noom_intel", "myfitnesspal_deep_intel",
+               # --- github_deep_intel.py: 15 GitHub/GitLab/Bitbucket/Codeberg deep arms ---
+               "github_contributions_graph", "github_orgs_intel",
+               "github_starred_intel", "github_gists_intel",
+               "gitlab_deep_intel", "bitbucket_intel",
+               "sourcehut_intel", "codeberg_intel",
+               "gitea_intel", "forgejo_intel",
+               "launchpad_intel", "phabricator_intel",
+               "gitkraken_intel", "azure_devops_intel", "jetbrains_space_intel",
+               # --- stackoverflow_deep2_intel.py: 15 Stack Exchange network arms ---
+               "stackoverflow_deep2_intel", "stackexchange_meta_intel",
+               "superuser_intel", "serverfault_deep_intel",
+               "askubuntu_intel", "security_stackexchange_intel",
+               "mathoverflow_intel", "devops_stackexchange_intel",
+               "apple_stackexchange_intel", "android_stackexchange_intel",
+               "gaming_stackexchange_intel", "travel_stackexchange_intel",
+               "cooking_stackexchange_intel", "movies_stackexchange_intel",
+               "networkengineering_stackexchange_intel",
+               # --- ansible_devops_intel.py: 15 DevOps/package registry arms ---
+               "ansible_galaxy_intel", "terraform_registry_intel",
+               "docker_hub_deep_intel", "pypi_deep_intel",
+               "rubygems_deep_intel", "nuget_deep_intel",
+               "cargo_deep_intel", "pub_dev_intel",
+               "maven_deep_intel", "gradle_intel",
+               "hackage_intel", "cran_intel",
+               "conda_forge_intel", "homebrew_intel", "openwrt_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
