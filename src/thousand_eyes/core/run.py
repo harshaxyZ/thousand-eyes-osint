@@ -710,6 +710,12 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
                 async def _probe(hdl=hdl, plt=plt, src_url=src_url, spec=spec, node=node):
                     try:
                         res = await spec.fn(ctx.client, hdl)
+                        # Mark handle as email-keyed: it was discovered from an email-keyed
+                        # profile (e.g. LinkedIn URL in GitHub bio), so its findings pass
+                        # the proof gate without needing a 2nd independent source.
+                        keyset = getattr(ctx, "email_keyed_handles", None)
+                        if keyset is not None:
+                            keyset.add(hdl.strip().lstrip("@").lower())
                         hits = ingest(ctx, hdl, spec.name, res, seed_type="handle")
                         _record(inv, node, spec.name, res, "handle")
                         emit(spec.name, hdl, str(hits) + " hits from " + plt + " link")
