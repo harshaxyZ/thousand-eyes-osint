@@ -2012,6 +2012,22 @@ ARM_DOMAIN = {
     "bilibili_space_intel": "social", "douyin_user_intel": "social",
     "vtuber_wiki_intel": "social", "twitter_ja_intel": "social",
     "line_at_intel": "social",
+    # --- professional_niche_intel.py: 15 niche professional networking arms ---
+    "xing_intel": "work",
+    "viadeo_intel": "work",
+    "alignable_deep_intel": "work",
+    "bark_deep_intel": "work",
+    "experts_exchange_intel": "work",
+    "codeproject_intel": "work",
+    "dzone_intel": "work",
+    "infoq_intel": "work",
+    "techrepublic_intel": "work",
+    "smashing_magazine_intel": "work",
+    "css_tricks_intel": "work",
+    "uxdesign_intel": "work",
+    "product_hunt_deep_intel": "work",
+    "indie_hackers_intel": "work",
+    "betalist_intel": "work",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4099,6 +4115,22 @@ YIELD_PRIOR = {
     "bloomberg_intel": 0.68,
     "forbes_intel": 0.68,
     "yahoo_finance_intel": 0.68,
+    # --- professional_niche_intel.py: 15 niche professional networking arms ---
+    "xing_intel": 0.68,              # XING European professional og:title (real name + role!)
+    "viadeo_intel": 0.65,            # Viadeo French professional og:title
+    "alignable_deep_intel": 0.60,    # Alignable small business og:title
+    "bark_deep_intel": 0.62,         # Bark.com expert marketplace og:title
+    "experts_exchange_intel": 0.65,  # Experts Exchange IT community og:title
+    "codeproject_intel": 0.65,       # CodeProject developer og:title
+    "dzone_intel": 0.65,             # DZone tech author og:title
+    "infoq_intel": 0.65,             # InfoQ tech contributor og:title
+    "techrepublic_intel": 0.63,      # TechRepublic author og:title
+    "smashing_magazine_intel": 0.65, # Smashing Magazine author og:title
+    "css_tricks_intel": 0.63,        # CSS-Tricks author og:title
+    "uxdesign_intel": 0.62,          # UX Collective author og:title
+    "product_hunt_deep_intel": 0.68, # Product Hunt maker og:title
+    "indie_hackers_intel": 0.70,     # Indie Hackers founder og:title
+    "betalist_intel": 0.60,          # BetaList startup founder og:title
 }
 
 DEFAULT_PRIOR = 0.35

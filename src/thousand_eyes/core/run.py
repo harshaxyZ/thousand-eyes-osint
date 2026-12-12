@@ -1003,7 +1003,13 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "insight_timer_deep_intel", "headspace_community_intel",
                "calm_intel_deep", "mindbodyonline_intel", "yoga_journal_intel",
                "gaia_intel", "eckharttv_intel", "chopra_intel",
-               "sound_cloud_spiritual", "patreon_spiritual"]
+               "sound_cloud_spiritual", "patreon_spiritual",
+               # --- professional_niche_intel.py: 15 niche professional networking arms ---
+               "xing_intel", "viadeo_intel", "alignable_deep_intel",
+               "bark_deep_intel", "experts_exchange_intel", "codeproject_intel",
+               "dzone_intel", "infoq_intel", "techrepublic_intel",
+               "smashing_magazine_intel", "css_tricks_intel", "uxdesign_intel",
+               "product_hunt_deep_intel", "indie_hackers_intel", "betalist_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
