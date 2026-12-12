@@ -40,7 +40,8 @@ async def steam_gaming_intel(client: Client, seed: str) -> ModuleResult:
             # Remove trailing ":: Steam" or ":: Steam Community"
             display_name = re.sub(r'\s*::\s*Steam(?:\s+Community)?\s*$', '', og_title, flags=re.IGNORECASE).strip()
 
-            if display_name and display_name.lower() not in ("steam", "steam community", ""):
+            if display_name and display_name.lower() not in ("steam", "steam community", "") \
+                    and "::" not in display_name and "error" not in display_name.lower():
                 findings.append(Finding(
                     kind="account", source="steam_gaming_intel",
                     title=f"Steam: @{handle} → {display_name}",
