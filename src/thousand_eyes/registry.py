@@ -550,6 +550,11 @@ def _load():
     from .modules.elearning_cert_intel import elearning_cert_intel
     from .modules.regional_social_intel import regional_social_intel
     from .modules.professional_network_intel import professional_network_intel
+    from .modules.news_media_intel import news_media_intel
+    from .modules.tech_community_intel import tech_community_intel
+    from .modules.identity_verification_intel import identity_verification_intel
+    from .modules.document_sharing_intel import document_sharing_intel
+    from .modules.lifestyle_interest_intel import lifestyle_interest_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1120,6 +1125,12 @@ def _load():
         ModuleSpec("pinterest_profile", ("handle",), pinterest_profile, "account", weight=1),
         # Any-URL scraper: profile URL given directly as seed
         ModuleSpec("scrape_url", ("url",), scrape_url, "identity", weight=3),
+        # New arms: gaming, travel, music streaming, news/blog, tech community, identity, docs, lifestyle
+        ModuleSpec("news_media_intel", ("handle",), news_media_intel, "account", weight=2),
+        ModuleSpec("tech_community_intel", ("handle",), tech_community_intel, "identity", weight=2),
+        ModuleSpec("identity_verification_intel", ("email",), identity_verification_intel, "identity", weight=2),
+        ModuleSpec("document_sharing_intel", ("handle",), document_sharing_intel, "identity", weight=2),
+        ModuleSpec("lifestyle_interest_intel", ("handle",), lifestyle_interest_intel, "identity", weight=2),
     ]
 
 
