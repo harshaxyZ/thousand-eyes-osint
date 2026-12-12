@@ -1010,6 +1010,24 @@ def _load():
         checkatrade_intel, rated_people_intel, bidvine_intel,
         yellow_pages_intel, bbb_deep_intel, manta_intel,
     )
+    # --- creator_economy_intel.py: 15 bio-link / creator economy arms ---
+    from .modules.creator_economy_intel import (
+        gumroad_deep_intel,
+        stan_store_intel as stan_store_intel_v2,
+        linktree_deep_profile_intel,
+        beacons_deep_intel,
+        later_intel,
+        lnk_bio_intel,
+        bio_link_deep_intel,
+        tap_bio_intel,
+        milkshake_intel as milkshake_creator_intel,
+        carrd_deep_intel,
+        about_me_deep_intel,
+        flavors_intel,
+        fold_io_intel,
+        typedream_intel,
+        universe_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -2371,6 +2389,38 @@ def _load():
         ModuleSpec("hemmings_intel", ("handle",), hemmings_intel, "account", weight=2),
         ModuleSpec("bring_a_trailer_intel", ("handle",), bring_a_trailer_intel, "account", weight=2),
         ModuleSpec("rennlist_intel", ("handle",), rennlist_intel, "account", weight=1),
+        # --- local_business_intel.py: 15 local business directory arms ---
+        ModuleSpec("yelp_deep_intel", ("handle",), yelp_deep_intel, "account", weight=1),
+        ModuleSpec("google_maps_intel", ("handle",), google_maps_intel, "account", weight=1),
+        ModuleSpec("tripadvisor_deep_intel", ("handle",), tripadvisor_deep_intel, "account", weight=1),
+        ModuleSpec("angi_intel", ("handle",), angi_intel, "account", weight=1),
+        ModuleSpec("homeadvisor_intel", ("handle",), homeadvisor_intel, "account", weight=1),
+        ModuleSpec("thumbtack_intel", ("handle",), thumbtack_intel, "account", weight=1),
+        ModuleSpec("houzz_deep_intel", ("handle",), houzz_deep_intel, "account", weight=1),
+        ModuleSpec("hipages_intel", ("handle",), hipages_intel, "account", weight=1),
+        ModuleSpec("bark_deep_intel", ("handle",), bark_deep_intel, "account", weight=1),
+        ModuleSpec("checkatrade_intel", ("handle",), checkatrade_intel, "account", weight=1),
+        ModuleSpec("rated_people_intel", ("handle",), rated_people_intel, "account", weight=1),
+        ModuleSpec("bidvine_intel", ("handle",), bidvine_intel, "account", weight=1),
+        ModuleSpec("yellow_pages_intel", ("handle",), yellow_pages_intel, "account", weight=1),
+        ModuleSpec("bbb_deep_intel", ("handle",), bbb_deep_intel, "account", weight=1),
+        ModuleSpec("manta_intel", ("handle",), manta_intel, "account", weight=1),
+        # --- creator_economy_intel.py: 15 bio-link / creator economy arms ---
+        ModuleSpec("gumroad_deep_intel", ("handle",), gumroad_deep_intel, "account", weight=2),
+        ModuleSpec("stan_store_intel_v2", ("handle",), stan_store_intel_v2, "account", weight=2),
+        ModuleSpec("linktree_deep_profile_intel", ("handle",), linktree_deep_profile_intel, "account", weight=2),
+        ModuleSpec("beacons_deep_intel", ("handle",), beacons_deep_intel, "account", weight=2),
+        ModuleSpec("later_intel", ("handle",), later_intel, "account", weight=1),
+        ModuleSpec("lnk_bio_intel", ("handle",), lnk_bio_intel, "account", weight=2),
+        ModuleSpec("bio_link_deep_intel", ("handle",), bio_link_deep_intel, "account", weight=2),
+        ModuleSpec("tap_bio_intel", ("handle",), tap_bio_intel, "account", weight=1),
+        ModuleSpec("milkshake_intel", ("handle",), milkshake_creator_intel, "account", weight=1),
+        ModuleSpec("carrd_deep_intel", ("handle",), carrd_deep_intel, "account", weight=2),
+        ModuleSpec("about_me_deep_intel", ("handle",), about_me_deep_intel, "account", weight=2),
+        ModuleSpec("flavors_intel", ("handle",), flavors_intel, "account", weight=1),
+        ModuleSpec("fold_io_intel", ("handle",), fold_io_intel, "account", weight=1),
+        ModuleSpec("typedream_intel", ("handle",), typedream_intel, "account", weight=1),
+        ModuleSpec("universe_intel", ("handle",), universe_intel, "account", weight=1),
     ]
 
 
