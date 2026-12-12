@@ -1002,6 +1002,9 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.alt_social_intel import (
+        signal_intel, matrix_org_intel, element_io_intel, wire_intel, threema_intel, mewe_intel, minds_intel, gab_intel, parler_intel, gettr_intel, truth_social_intel, rumble_profile_intel, clouthub_intel, spreely_intel, franksocial_intel,
+    )
     from .modules.sports_analytics_intel import (
         fivethirtyeight_intel, the_athletic_intel, bleacher_report_intel,
         sports_reference_intel, basketball_ref_intel, pro_football_ref_intel,
@@ -1197,6 +1200,21 @@ def _load():
         loket_intel, grab_intel, foodpanda_intel,
         mudah_intel, iproperty_intel, pantip_intel,
         wongnai_intel, tiki_vn_intel, sendo_intel,
+    )
+    # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
+    from .modules.productivity_tools_intel import (
+        notion_intel, airtable_intel, monday_intel, asana_intel,
+        basecamp_intel, trello_intel, zapier_intel, hubspot_intel,
+        salesforce_intel, zendesk_intel, freshdesk_intel, intercom_intel,
+        clickup_intel, typeform_intel, pipedrive_intel,
+    )
+    # --- film_entertainment_intel.py: 15 film/TV/anime/entertainment arms ---
+    from .modules.film_entertainment_intel import (
+        imdb_intel, letterboxd_intel, icheckmovies_intel,
+        filmaffinity_intel, trakt_tv_intel, simkl_intel,
+        animeplanet_intel, myanimelist_intel, anilist_intel,
+        anidb_intel, kitsu_intel, criticker_intel,
+        metacritic_intel, rotten_tomatoes_intel, fandango_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2618,6 +2636,22 @@ def _load():
 # real_estate_intel
 # medical_health_intel
 # sports_analytics_intel
+# alt_social_intel
+        ModuleSpec("signal_intel", ("handle",), signal_intel, "account", weight=1),
+        ModuleSpec("matrix_org_intel", ("handle",), matrix_org_intel, "account", weight=1),
+        ModuleSpec("element_io_intel", ("handle",), element_io_intel, "account", weight=1),
+        ModuleSpec("wire_intel", ("handle",), wire_intel, "account", weight=1),
+        ModuleSpec("threema_intel", ("handle",), threema_intel, "account", weight=1),
+        ModuleSpec("mewe_intel", ("handle",), mewe_intel, "account", weight=1),
+        ModuleSpec("minds_intel", ("handle",), minds_intel, "account", weight=1),
+        ModuleSpec("gab_intel", ("handle",), gab_intel, "account", weight=1),
+        ModuleSpec("parler_intel", ("handle",), parler_intel, "account", weight=1),
+        ModuleSpec("gettr_intel", ("handle",), gettr_intel, "account", weight=1),
+        ModuleSpec("truth_social_intel", ("handle",), truth_social_intel, "account", weight=1),
+        ModuleSpec("rumble_profile_intel", ("handle",), rumble_profile_intel, "account", weight=1),
+        ModuleSpec("clouthub_intel", ("handle",), clouthub_intel, "account", weight=1),
+        ModuleSpec("spreely_intel", ("handle",), spreely_intel, "account", weight=1),
+        ModuleSpec("franksocial_intel", ("handle",), franksocial_intel, "account", weight=1),
         ModuleSpec("fivethirtyeight_intel", ("handle",), fivethirtyeight_intel, "account", weight=2),
         ModuleSpec("the_athletic_intel", ("handle",), the_athletic_intel, "account", weight=2),
         ModuleSpec("bleacher_report_intel", ("handle",), bleacher_report_intel, "account", weight=2),
@@ -2880,14 +2914,9 @@ def _load():
         ModuleSpec("powder_intel", ("handle",), powder_intel, "account", weight=1),
         ModuleSpec("surfline_intel", ("handle",), surfline_intel, "account", weight=1),
         ModuleSpec("gripped_intel", ("handle",), gripped_intel, "account", weight=1),
-        # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
-        ModuleSpec("sharechat_intel", ("handle",), sharechat_intel, "account", weight=2),
-        ModuleSpec("moj_intel", ("handle",), moj_intel, "account", weight=2),
+        # --- indian_subcontinent_intel.py: 10 new South Asian platform arms ---
         ModuleSpec("chingari_intel", ("handle",), chingari_intel, "account", weight=2),
         ModuleSpec("roposo_intel", ("handle",), roposo_intel, "account", weight=2),
-        ModuleSpec("koo_intel", ("handle",), koo_intel, "account", weight=2),
-        ModuleSpec("naukri_intel", ("handle",), naukri_intel, "account", weight=2),
-        ModuleSpec("shine_intel", ("handle",), shine_intel, "account", weight=2),
         ModuleSpec("internshala_intel", ("handle",), internshala_intel, "account", weight=2),
         ModuleSpec("iimjobs_intel", ("handle",), iimjobs_intel, "account", weight=2),
         ModuleSpec("glassdoor_india_intel", ("handle",), glassdoor_india_intel, "account", weight=2),
@@ -2928,6 +2957,22 @@ def _load():
         ModuleSpec("wongnai_intel", ("handle",), wongnai_intel, "account", weight=2),
         ModuleSpec("tiki_vn_intel", ("handle",), tiki_vn_intel, "account", weight=2),
         ModuleSpec("sendo_intel", ("handle",), sendo_intel, "account", weight=2),
+        # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
+        ModuleSpec("notion_intel", ("handle",), notion_intel, "account", weight=2),
+        ModuleSpec("airtable_intel", ("handle",), airtable_intel, "account", weight=2),
+        ModuleSpec("monday_intel", ("handle",), monday_intel, "account", weight=2),
+        ModuleSpec("asana_intel", ("handle",), asana_intel, "account", weight=2),
+        ModuleSpec("basecamp_intel", ("handle",), basecamp_intel, "account", weight=2),
+        ModuleSpec("trello_intel", ("handle",), trello_intel, "account", weight=2),
+        ModuleSpec("zapier_intel", ("handle",), zapier_intel, "account", weight=2),
+        ModuleSpec("hubspot_intel", ("handle",), hubspot_intel, "account", weight=2),
+        ModuleSpec("salesforce_intel", ("handle",), salesforce_intel, "account", weight=2),
+        ModuleSpec("zendesk_intel", ("handle",), zendesk_intel, "account", weight=2),
+        ModuleSpec("freshdesk_intel", ("handle",), freshdesk_intel, "account", weight=2),
+        ModuleSpec("intercom_intel", ("handle",), intercom_intel, "account", weight=2),
+        ModuleSpec("clickup_intel", ("handle",), clickup_intel, "account", weight=2),
+        ModuleSpec("typeform_intel", ("handle",), typeform_intel, "account", weight=2),
+        ModuleSpec("pipedrive_intel", ("handle",), pipedrive_intel, "account", weight=2),
     ]
 
 

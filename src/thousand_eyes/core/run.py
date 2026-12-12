@@ -1014,7 +1014,17 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "crowdrise_intel", "justgiving_intel", "virgin_money_giving_intel",
                "razoo_intel", "rally_intel", "causes_intel",
                "actblue_intel", "fundly_intel", "mightycause_intel",
-               "charity_navigator_intel", "guidestar_intel", "causeiq_intel"]
+               "charity_navigator_intel", "guidestar_intel", "causeiq_intel",
+               # --- indian_subcontinent_intel.py: 10 missing arms (5 already registered above) ---
+               "chingari_intel", "roposo_intel", "internshala_intel", "iimjobs_intel",
+               "glassdoor_india_intel", "indiamart_intel", "quora_india_intel",
+               "scroll_in_intel", "the_wire_intel", "ndtv_intel",
+               # --- film_entertainment_intel.py: 15 film/TV/anime/entertainment arms ---
+               "imdb_intel", "letterboxd_intel", "icheckmovies_intel",
+               "filmaffinity_intel", "trakt_tv_intel", "simkl_intel",
+               "animeplanet_intel", "myanimelist_intel", "anilist_intel",
+               "anidb_intel", "kitsu_intel", "criticker_intel",
+               "metacritic_intel", "rotten_tomatoes_intel", "fandango_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -1096,11 +1106,6 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "zillow_intel", "trulia_intel", "realtor_com_intel", "redfin_intel", "apartments_intel", "loopnet_intel", "costar_intel", "biggerpockets_intel", "curbed_intel", "point2homes_intel", "rightmove_intel", "zoopla_intel", "domain_com_au_intel",
                 # --- medical_health_intel.py: 13 arms ---
                 "healthgrades_intel", "zocdoc_intel", "doximity_intel", "ratemds_intel", "vitals_intel", "webmd_intel", "patients_like_me_intel", "iherb_intel", "examine_intel", "practo_intel", "medscape_intel", "allnurses_intel", "pharmacy_intel",
-                # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
-                "sharechat_intel", "moj_intel", "chingari_intel", "roposo_intel", "koo_intel",
-                "naukri_intel", "shine_intel", "internshala_intel", "iimjobs_intel",
-                "glassdoor_india_intel", "indiamart_intel", "quora_india_intel",
-                "scroll_in_intel", "the_wire_intel", "ndtv_intel",
                 # --- sports_analytics_intel.py: 13 arms ---
                 "fivethirtyeight_intel", "the_athletic_intel", "bleacher_report_intel", "sports_reference_intel", "basketball_ref_intel", "pro_football_ref_intel", "baseball_ref_intel", "hockey_ref_intel", "fbref_intel", "understat_intel", "sofascore_intel", "whoscored_intel", "transfermarkt_intel",
                 # --- russian_easteurope_intel.py: 15 Russian/Eastern European platform arms ---
@@ -1112,7 +1117,9 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "tokopedia_intel", "bukalapak_intel", "shopee_intel", "lazada_intel",
                 "carousell_intel", "kaskus_intel", "loket_intel", "grab_intel",
                 "foodpanda_intel", "mudah_intel", "iproperty_intel", "pantip_intel",
-                "wongnai_intel", "tiki_vn_intel", "sendo_intel"]
+                "wongnai_intel", "tiki_vn_intel", "sendo_intel",
+                # --- alt_social_intel ---
+                "signal_intel", "matrix_org_intel", "element_io_intel", "wire_intel", "threema_intel", "minds_intel", "gettr_intel", "truth_social_intel", "rumble_profile_intel", "clouthub_intel", "spreely_intel", "franksocial_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

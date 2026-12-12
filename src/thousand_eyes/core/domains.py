@@ -2158,6 +2158,35 @@ ARM_DOMAIN = {
     "iproperty_intel": "social", "pantip_intel": "social",
     "wongnai_intel": "social", "tiki_vn_intel": "social",
     "sendo_intel": "social",
+    # --- film_entertainment_intel.py: 15 film/TV/anime/entertainment arms ---
+    "imdb_intel": "social",
+    "letterboxd_intel": "social",
+    "icheckmovies_intel": "social",
+    "filmaffinity_intel": "social",
+    "trakt_tv_intel": "social",
+    "simkl_intel": "social",
+    "animeplanet_intel": "social",
+    "myanimelist_intel": "social",
+    "anilist_intel": "social",
+    "anidb_intel": "social",
+    "kitsu_intel": "social",
+    "criticker_intel": "social",
+    "metacritic_intel": "social",
+    "rotten_tomatoes_intel": "social",
+    "fandango_intel": "social",
+    # alt_social_intel.py new arms
+    "signal_intel": "social",
+    "matrix_org_intel": "social",
+    "element_io_intel": "social",
+    "wire_intel": "social",
+    "threema_intel": "social",
+    "minds_intel": "social",
+    "gettr_intel": "social",
+    "truth_social_intel": "social",
+    "rumble_profile_intel": "social",
+    "clouthub_intel": "social",
+    "spreely_intel": "social",
+    "franksocial_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4402,6 +4431,35 @@ YIELD_PRIOR = {
     "iproperty_intel": 0.62, "pantip_intel": 0.63,
     "wongnai_intel": 0.62, "tiki_vn_intel": 0.65,
     "sendo_intel": 0.60,
+    # --- film_entertainment_intel.py: 15 film/TV/anime/entertainment arms ---
+    "imdb_intel": 0.70,              # IMDb person JSON search API
+    "letterboxd_intel": 0.68,        # Letterboxd film critic og:title
+    "icheckmovies_intel": 0.65,      # iCheckMovies film tracker og:title
+    "filmaffinity_intel": 0.65,      # FilmAffinity movie ratings og:title
+    "trakt_tv_intel": 0.68,          # Trakt.tv TV/movie tracker og:title
+    "simkl_intel": 0.65,             # Simkl anime/TV tracker og:title
+    "animeplanet_intel": 0.65,       # Anime-Planet user og:title
+    "myanimelist_intel": 0.68,       # MyAnimeList member og:title
+    "anilist_intel": 0.70,           # AniList GraphQL API user
+    "anidb_intel": 0.65,             # AniDB anime database og:title
+    "kitsu_intel": 0.65,             # Kitsu anime social og:title
+    "criticker_intel": 0.63,         # Criticker film critic og:title
+    "metacritic_intel": 0.65,        # Metacritic user og:title
+    "rotten_tomatoes_intel": 0.65,   # Rotten Tomatoes critic og:title
+    "fandango_intel": 0.62,          # Fandango moviegoer og:title
+    # alt_social_intel.py new arms
+    "signal_intel": 0.55,
+    "matrix_org_intel": 0.55,
+    "element_io_intel": 0.55,
+    "wire_intel": 0.55,
+    "threema_intel": 0.55,
+    "minds_intel": 0.55,
+    "gettr_intel": 0.55,
+    "truth_social_intel": 0.55,
+    "rumble_profile_intel": 0.55,
+    "clouthub_intel": 0.55,
+    "spreely_intel": 0.55,
+    "franksocial_intel": 0.55,
 }
 
 DEFAULT_PRIOR = 0.35
