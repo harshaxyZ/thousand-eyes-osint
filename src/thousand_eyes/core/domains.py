@@ -1018,6 +1018,14 @@ ARM_DOMAIN = {
     "duolingo_intel": "social", "anki_shared_intel": "social",
     "pons_intel": "social", "hello_talk_intel": "social",
     "preply_intel": "social",
+    # --- wellness_mindfulness_intel.py ---
+    "headspace_intel": "personal", "calm_intel": "personal",
+    "insight_timer_intel": "personal", "habitica_intel": "personal",
+    "streaks_intel": "personal", "bereal_intel": "social",
+    "notion_intel": "work", "obsidian_publish_intel": "work",
+    "roam_research_intel": "work", "logseq_intel": "work",
+    "goodreads_intel": "social", "librarything_intel": "social",
+    "bookshop_intel": "social", "storygraph_intel": "social",
     # --- New job board arms ---
     "indeed_profile": "work", "ziprecruiter_profile": "work",
     "careerbuilder_profile": "work", "monster_profile": "work",
@@ -3159,6 +3167,93 @@ YIELD_PRIOR = {
     "people_per_hour_intel": 0.60,      # PeoplePerHour: freelancer profile og:title
     "workmarket_intel": 0.60,           # WorkMarket: contractor profile og:title
     "designs_99_intel": 0.60,           # 99designs: designer profile og:title
+    # --- writing_publishing_intel.py: 15 arms ---
+    "medium_deep_intel": 0.65,          # Medium og:title author name
+    "substack_deep_intel": 0.65,        # Substack subdomain newsletter og:title
+    "ghost_intel": 0.60,                # Ghost.io blog og:title
+    "wordpress_deep_intel": 0.60,       # WordPress.com subdomain og:title
+    "typepad_intel": 0.55,              # TypePad subdomain og:title
+    "blogger_deep_intel": 0.55,         # Blogger profile og:title
+    "write_as_intel": 0.60,             # Write.as profile og:title
+    "dev_to_deep_intel": 0.68,          # DEV.to JSON API: real name + github + twitter
+    "hashnode_intel": 0.65,             # Hashnode og:title
+    "beehiiv_intel": 0.60,              # Beehiiv newsletter og:title
+    "mirror_xyz_intel": 0.60,           # Mirror.xyz og:title
+    "paragraph_xyz_intel": 0.55,        # Paragraph.xyz og:title
+    "readable_intel": 0.50,             # Readable.com og:title
+    "vocal_media_intel": 0.50,          # Vocal.media og:title
+    "buttondown_intel": 0.60,           # Buttondown newsletter og:title
+    # --- community_forum_intel.py: 15 arms ---
+    "discourse_intel": 0.68,            # Discourse JSON API: username + name + post_count
+    "flarum_intel": 0.55,               # Flarum community og:title
+    "vanilla_forums_intel": 0.50,       # Vanilla Forums profile og:title
+    "phpbb_intel": 0.50,                # phpBB profile og:title
+    "xenforo_intel": 0.55,              # XenForo profile og:title
+    "invision_intel": 0.55,             # Invision Community profile og:title
+    "lemmy_deep_intel": 0.65,           # Lemmy JSON API: post_count + comment_count
+    "beehaw_deep_intel": 0.60,          # Beehaw JSON API: post_count + comment_count
+    "kbin_deep_intel": 0.60,            # Kbin.social og:title
+    "lobsters_deep_intel": 0.68,        # Lobsters.rs JSON: karma + created + about
+    "tildes_deep_intel": 0.60,          # Tildes.net og:title
+    "saidit_deep_intel": 0.55,          # SaidIt about.json: karma counts
+    "voat_deep_intel": 0.40,            # Voat archive (shutdown)
+    "mefi_intel": 0.55,                 # MetaFilter profile og:title
+    "slashdot_intel": 0.55,             # Slashdot profile og:title
+    # --- sports_news_intel.py: 15 arms ---
+    "twitch_deep_intel": 0.65,          # Twitch og:title + follower count
+    "youtube_gaming_intel": 0.60,       # YouTube Gaming tab og:title
+    "dlive_intel": 0.55,                # DLive og:title
+    "trovo_intel": 0.55,                # Trovo og:title
+    "kick_intel": 0.65,                 # Kick.com og:title + followers_count
+    "rumble_intel": 0.60,               # Rumble og:title
+    "odysee_intel": 0.60,               # Odysee og:title
+    "bitchute_intel": 0.55,             # BitChute og:title + subscriber count
+    "nicovideo_intel": 0.55,            # Niconico og:title
+    "afreecatv_intel": 0.55,            # AfreecaTV og:title
+    "nimo_intel": 0.50,                 # Nimo TV og:title
+    "booyah_intel": 0.50,               # Booyah og:title
+    "medal_intel": 0.55,                # Medal.tv og:title + clip count
+    "outplayed_intel": 0.50,            # Outplayed.gg og:title
+    "streamable_intel": 0.50,           # Streamable og:title
+    # --- food_beverage_intel.py: 15 arms ---
+    "yelp_profile_intel": 0.60,        # Yelp reviewer profile og:title + review count
+    "zomato_intel": 0.60,              # Zomato food journal profile og:title
+    "opentable_intel": 0.60,           # OpenTable diner reviews profile og:title
+    "food52_intel": 0.60,              # Food52 community profile og:title
+    "seriouseats_intel": 0.60,         # Serious Eats author profile og:title
+    "epicurious_intel": 0.60,          # Epicurious contributor profile og:title
+    "cookpad_intel": 0.60,             # Cookpad recipe user profile og:title
+    "tasting_table_intel": 0.60,       # Tasting Table writer profile og:title
+    "beeradvocate_intel": 0.60,        # BeerAdvocate member profile og:title
+    "ratebeer_intel": 0.60,            # RateBeer user profile og:title
+    "delish_intel": 0.60,              # Delish author profile og:title
+    "kitchn_intel": 0.60,              # The Kitchn author profile og:title
+    # --- pet_animal_intel.py: 15 arms ---
+    "adoptapet_intel": 0.60,           # Adopt-a-Pet rescue profile og:title
+    "rescue_time_intel": 0.60,         # RescueTime public productivity profile og:title
+    "dogster_intel": 0.60,             # Dogster pet blog author og:title
+    "catster_intel": 0.60,             # Catster community author og:title
+    "wagwalking_intel": 0.60,          # Wag! dog walker profile og:title
+    "pawshake_intel": 0.60,            # Pawshake pet sitter profile og:title
+    "petco_intel": 0.60,               # Petco community forum profile og:title
+    "petsmart_intel": 0.60,            # PetSmart community forum profile og:title
+    "iheartdogs_intel": 0.60,          # iHeartDogs author profile og:title
+    "thedodo_intel": 0.60,             # The Dodo author profile og:title
+    "bored_panda_pets_intel": 0.60,    # BoredPanda author profile og:title
+    "chewy_intel": 0.60,               # Chewy community profile og:title
+    # --- fitness_sport_tracking_intel.py: 15 arms ---
+    "mapmyfitness_intel": 0.60,        # MapMyFitness fitness profile og:title
+    "nike_run_club_intel": 0.60,       # Nike Run Club member profile og:title
+    "adidas_running_intel": 0.60,      # Runtastic/Adidas Running profile og:title
+    "garmin_connect_deep_intel": 0.65, # Garmin Connect athlete profile og:title (JSON API)
+    "polar_flow_intel": 0.60,          # Polar Flow training log profile og:title
+    "wahoo_intel": 0.60,               # Wahoo fitness profile og:title
+    "sports_tracker_intel": 0.60,      # Sports Tracker activity profile og:title
+    "endomondo_intel": 0.60,           # Endomondo workout profile og:title
+    "fitbit_deep_intel": 0.60,         # Fitbit user profile og:title
+    "whoop_intel": 0.60,               # WHOOP performance profile og:title
+    "oura_ring_intel": 0.60,           # Oura Ring user profile og:title
+    "eight_sleep_intel": 0.60,         # Eight Sleep app profile og:title
 }
 
 DEFAULT_PRIOR = 0.35
