@@ -820,7 +820,25 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "trovo_intel", "kick_intel", "rumble_intel",
                "odysee_intel", "bitchute_intel", "nicovideo_intel",
                "afreecatv_intel", "nimo_intel", "booyah_intel",
-               "medal_intel", "outplayed_intel", "streamable_intel"]
+               "medal_intel", "outplayed_intel", "streamable_intel",
+               # --- food_beverage_intel.py: 15 arms ---
+               "yelp_profile_intel", "zomato_intel", "opentable_intel",
+               "allrecipes_intel", "food52_intel", "seriouseats_intel",
+               "epicurious_intel", "cookpad_intel", "tasting_table_intel",
+               "untappd_intel", "beeradvocate_intel", "ratebeer_intel",
+               "vivino_intel", "delish_intel", "kitchn_intel",
+               # --- pet_animal_intel.py: 15 arms ---
+               "petfinder_intel", "adoptapet_intel", "rescue_time_intel",
+               "dogster_intel", "catster_intel", "rover_intel",
+               "wagwalking_intel", "bringfido_intel", "pawshake_intel",
+               "petco_intel", "petsmart_intel", "iheartdogs_intel",
+               "thedodo_intel", "bored_panda_pets_intel", "chewy_intel",
+               # --- fitness_sport_tracking_intel.py: 15 arms ---
+               "runkeeper_intel", "mapmyfitness_intel", "nike_run_club_intel",
+               "adidas_running_intel", "garmin_connect_deep_intel", "polar_flow_intel",
+               "wahoo_intel", "sports_tracker_intel", "endomondo_intel",
+               "fitbit_deep_intel", "whoop_intel", "oura_ring_intel",
+               "eight_sleep_intel", "noom_intel", "myfitnesspal_deep_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

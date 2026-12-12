@@ -1494,6 +1494,54 @@ ARM_DOMAIN = {
     "volunteer_world_intel": "personal",
     "workaway_intel": "personal",
     "worldpackers_intel": "personal",
+    # --- github_deep_intel.py: 15 GitHub/GitLab/Bitbucket/Codeberg deep arms ---
+    "github_contributions_graph": "work",
+    "github_orgs_intel": "work",
+    "github_starred_intel": "work",
+    "github_gists_intel": "work",
+    "gitlab_deep_intel": "work",
+    "bitbucket_intel": "work",
+    "sourcehut_intel": "work",
+    "codeberg_intel": "work",
+    "gitea_intel": "work",
+    "forgejo_intel": "work",
+    "launchpad_intel": "work",
+    "phabricator_intel": "work",
+    "gitkraken_intel": "work",
+    "azure_devops_intel": "work",
+    "jetbrains_space_intel": "work",
+    # --- stackoverflow_deep2_intel.py: 15 Stack Exchange network arms ---
+    "stackoverflow_deep2_intel": "work",
+    "stackexchange_meta_intel": "work",
+    "superuser_intel": "work",
+    "serverfault_deep_intel": "work",
+    "askubuntu_intel": "work",
+    "security_stackexchange_intel": "work",
+    "mathoverflow_intel": "work",
+    "devops_stackexchange_intel": "work",
+    "apple_stackexchange_intel": "work",
+    "android_stackexchange_intel": "work",
+    "gaming_stackexchange_intel": "work",
+    "travel_stackexchange_intel": "work",
+    "cooking_stackexchange_intel": "work",
+    "movies_stackexchange_intel": "work",
+    "networkengineering_stackexchange_intel": "work",
+    # --- ansible_devops_intel.py: 15 DevOps/package registry arms ---
+    "ansible_galaxy_intel": "work",
+    "terraform_registry_intel": "work",
+    "docker_hub_deep_intel": "work",
+    "pypi_deep_intel": "work",
+    "rubygems_deep_intel": "work",
+    "nuget_deep_intel": "work",
+    "cargo_deep_intel": "work",
+    "pub_dev_intel": "work",
+    "maven_deep_intel": "work",
+    "gradle_intel": "work",
+    "hackage_intel": "work",
+    "cran_intel": "work",
+    "conda_forge_intel": "work",
+    "homebrew_intel": "work",
+    "openwrt_intel": "work",
     # --- crypto_blockchain_intel.py: 15 arms ---
     "etherscan_intel": "personal",
     "bscscan_intel": "personal",
@@ -3166,6 +3214,54 @@ YIELD_PRIOR = {
     "volunteer_world_intel": 0.60,       # Volunteer World: volunteer profile og:title
     "workaway_intel": 0.60,              # Workaway: volunteer travel profile og:title
     "worldpackers_intel": 0.60,          # Worldpackers: volunteer profile og:title
+    # --- github_deep_intel.py: 15 arms ---
+    "github_contributions_graph": 0.70,  # GitHub contribution count from profile HTML
+    "github_orgs_intel": 0.75,           # GitHub JSON API: orgs (employer clues!)
+    "github_starred_intel": 0.65,        # GitHub JSON API: starred repos (interests)
+    "github_gists_intel": 0.65,          # GitHub JSON API: gist count + descriptions
+    "gitlab_deep_intel": 0.75,           # GitLab JSON API: real name+bio+location
+    "bitbucket_intel": 0.70,             # Bitbucket JSON API: display_name+location
+    "sourcehut_intel": 0.60,             # SourceHut profile og:title
+    "codeberg_intel": 0.70,              # Codeberg Gitea JSON API: real name+followers
+    "gitea_intel": 0.65,                 # Gitea.com JSON API: real name+location
+    "forgejo_intel": 0.60,               # Forgejo repos via Codeberg API
+    "launchpad_intel": 0.70,             # Launchpad JSON API: karma+display_name
+    "phabricator_intel": 0.60,           # Phabricator profile og:title
+    "gitkraken_intel": 0.60,             # GitKraken profile og:title
+    "azure_devops_intel": 0.65,          # Azure DevOps org og:title
+    "jetbrains_space_intel": 0.60,       # JetBrains Space profile og:title
+    # --- stackoverflow_deep2_intel.py: 15 arms ---
+    "stackoverflow_deep2_intel": 0.75,   # Stack Overflow JSON: rep+badges+answers+location
+    "stackexchange_meta_intel": 0.65,    # Meta Stack Exchange JSON: username presence
+    "superuser_intel": 0.65,             # Super User JSON: username presence
+    "serverfault_deep_intel": 0.65,      # Server Fault JSON: username presence
+    "askubuntu_intel": 0.65,             # Ask Ubuntu JSON: username presence
+    "security_stackexchange_intel": 0.65, # Security SE JSON: username presence
+    "mathoverflow_intel": 0.65,          # MathOverflow JSON: username presence
+    "devops_stackexchange_intel": 0.65,  # DevOps SE JSON: username presence
+    "apple_stackexchange_intel": 0.60,   # Apple SE JSON: username presence
+    "android_stackexchange_intel": 0.60, # Android SE JSON: username presence
+    "gaming_stackexchange_intel": 0.60,  # Arqade JSON: username presence
+    "travel_stackexchange_intel": 0.60,  # Travel SE JSON: username presence
+    "cooking_stackexchange_intel": 0.60, # Cooking SE JSON: username presence
+    "movies_stackexchange_intel": 0.60,  # Movies SE JSON: username presence
+    "networkengineering_stackexchange_intel": 0.60, # Network Eng SE JSON: username presence
+    # --- ansible_devops_intel.py: 15 arms ---
+    "ansible_galaxy_intel": 0.70,        # Ansible Galaxy JSON: downloads+content count
+    "terraform_registry_intel": 0.70,    # Terraform Registry JSON: provider count
+    "docker_hub_deep_intel": 0.75,       # Docker Hub JSON: total repo count
+    "pypi_deep_intel": 0.65,             # PyPI profile og:title + package count
+    "rubygems_deep_intel": 0.65,         # RubyGems profile og:title + gem count
+    "nuget_deep_intel": 0.65,            # NuGet profile og:title + package count
+    "cargo_deep_intel": 0.65,            # crates.io JSON: total downloads
+    "pub_dev_intel": 0.65,               # pub.dev publisher page + package count
+    "maven_deep_intel": 0.70,            # Maven Central JSON: artifact count
+    "gradle_intel": 0.60,                # Gradle plugins portal: plugin count
+    "hackage_intel": 0.65,               # Hackage profile og:title + package count
+    "cran_intel": 0.65,                  # CRAN check results: maintainer + package count
+    "conda_forge_intel": 0.60,           # Conda-forge feedstock mention
+    "homebrew_intel": 0.65,              # Homebrew formula JSON: description+version
+    "openwrt_intel": 0.60,               # OpenWrt maintainer mention
     # --- crypto_blockchain_intel.py ---
     "etherscan_intel": 0.65,             # Etherscan: Ethereum tx count via JSON API
     "bscscan_intel": 0.65,              # BscScan: BNB Chain tx count via JSON API
