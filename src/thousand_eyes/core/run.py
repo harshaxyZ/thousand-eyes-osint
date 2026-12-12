@@ -901,7 +901,25 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "ctftime_intel", "vulnhub_intel", "exploit_db_intel",
                "shodan_intel", "virustotal_intel", "snyk_intel",
                "securitytrails_intel", "pwnedlabs_intel", "tryhackme_intel",
-               "hackthebox_intel", "root_me_intel", "pwn_college_intel"]
+               "hackthebox_intel", "root_me_intel", "pwn_college_intel",
+               # --- genealogy_ancestry_intel.py: 15 genealogy/ancestry arms ---
+               "ancestry_intel", "findagrave_intel", "familysearch_intel",
+               "geni_intel", "wikitree_intel", "myheritage_intel",
+               "werelate_intel", "fold3_intel", "newspapers_com_intel",
+               "archives_gov_intel", "chronicling_america_intel",
+               "gramps_intel", "irishgenealogy_intel", "geneanet_intel",
+               "rootsweb_intel",
+               # --- dating_niche_intel.py: 15 dating/social/niche platform arms ---
+               "tinder_intel", "hinge_intel", "bumble_deep_intel",
+               "okcupid_intel", "plenty_of_fish_intel", "grindr_intel",
+               "scruff_intel", "her_app_intel", "badoo_intel",
+               "meetic_intel", "match_intel", "zoosk_intel",
+               "coffee_meets_bagel_intel", "eharmony_intel", "lovoo_intel",
+               # --- gaming_hardware_intel.py: 14 arms ---
+               "razer_intel", "logitech_intel", "corsair_intel", "asus_rog_intel",
+               "nvidia_intel", "amd_intel", "steelseries_intel", "pcmasterrace_intel",
+               "twitch_intel", "discord_lookup_intel",
+               "xbox_live_intel", "psn_intel", "nintendo_intel", "gog_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -917,7 +935,14 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "people_intel", "llm_enrichment",
              "people_search_deep", "academic_intel", "name_intel",
              "public_records_intel", "academic_network_intel",
-             "public_record_deep", "political_donation_intel"]
+             "public_record_deep", "political_donation_intel",
+             # --- genealogy_ancestry_intel.py: genealogy arms also run on name seeds ---
+             "ancestry_intel", "findagrave_intel", "familysearch_intel",
+             "geni_intel", "wikitree_intel", "myheritage_intel",
+             "werelate_intel", "fold3_intel", "newspapers_com_intel",
+             "archives_gov_intel", "chronicling_america_intel",
+             "gramps_intel", "irishgenealogy_intel", "geneanet_intel",
+             "rootsweb_intel"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",

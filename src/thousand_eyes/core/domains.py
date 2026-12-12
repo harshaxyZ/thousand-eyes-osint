@@ -1725,6 +1725,14 @@ ARM_DOMAIN = {
     "vera_intel": "personal",
     "wink_intel": "personal",
     "particle_intel": "personal",
+    # gaming hardware / console / peripheral community
+    "razer_intel": "social", "logitech_intel": "social",
+    "corsair_intel": "social", "asus_rog_intel": "social",
+    "nvidia_intel": "work", "amd_intel": "work",
+    "steelseries_intel": "social", "pcmasterrace_intel": "social",
+    "twitch_intel": "social", "discord_lookup_intel": "social",
+    "xbox_live_intel": "social", "psn_intel": "social",
+    "nintendo_intel": "social", "gog_intel": "social",
     # security research / bug bounty / CTF
     "hackerone_intel": "social", "bugcrowd_intel": "social",
     "intigriti_intel": "social", "ctftime_intel": "social",
@@ -1757,6 +1765,24 @@ ARM_DOMAIN = {
     "open_corporates_deep_intel": "personal",
     "sanction_list_intel": "personal",
     "integrity_watch_intel": "personal",
+    # --- genealogy_ancestry_intel.py: 15 genealogy/ancestry arms ---
+    "ancestry_intel": "personal", "findagrave_intel": "personal",
+    "familysearch_intel": "personal", "geni_intel": "personal",
+    "wikitree_intel": "personal", "myheritage_intel": "personal",
+    "werelate_intel": "personal", "fold3_intel": "personal",
+    "newspapers_com_intel": "personal", "archives_gov_intel": "personal",
+    "chronicling_america_intel": "personal", "gramps_intel": "personal",
+    "irishgenealogy_intel": "personal", "geneanet_intel": "personal",
+    "rootsweb_intel": "personal",
+    # --- dating_niche_intel.py: 15 dating/social/niche platform arms ---
+    "tinder_intel": "social", "hinge_intel": "social",
+    "bumble_deep_intel": "social", "okcupid_intel": "social",
+    "plenty_of_fish_intel": "social", "grindr_intel": "social",
+    "scruff_intel": "social", "her_app_intel": "social",
+    "badoo_intel": "social", "meetic_intel": "social",
+    "match_intel": "social", "zoosk_intel": "social",
+    "coffee_meets_bagel_intel": "social", "eharmony_intel": "social",
+    "lovoo_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3569,6 +3595,53 @@ YIELD_PRIOR = {
     "hackthebox_intel": 0.65,            # HackTheBox profile og:title
     "root_me_intel": 0.65,               # Root-Me profile + score
     "pwn_college_intel": 0.60,           # pwn.college profile
+    # --- genealogy_ancestry_intel.py: 15 genealogy/ancestry arms ---
+    "ancestry_intel": 0.55,            # Ancestry.com og:title name search
+    "findagrave_intel": 0.55,          # FindAGrave memorial og:title
+    "familysearch_intel": 0.55,        # FamilySearch.org og:title
+    "geni_intel": 0.55,                # Geni.com world tree og:title
+    "wikitree_intel": 0.55,            # WikiTree person og:title
+    "myheritage_intel": 0.55,          # MyHeritage family tree og:title
+    "werelate_intel": 0.55,            # WeRelate wiki genealogy og:title
+    "fold3_intel": 0.55,               # Fold3 military records og:title
+    "newspapers_com_intel": 0.55,      # Newspapers.com archive og:title
+    "archives_gov_intel": 0.55,        # National Archives catalog og:title
+    "chronicling_america_intel": 0.65, # LoC Chronicling America JSON API
+    "gramps_intel": 0.55,              # Gramps Discourse forum og:title
+    "irishgenealogy_intel": 0.55,      # IrishGenealogy.ie records og:title
+    "geneanet_intel": 0.55,            # Geneanet European genealogy og:title
+    "rootsweb_intel": 0.55,            # RootsWeb surname index og:title
+    # --- dating_niche_intel.py: 15 dating/social/niche platform arms ---
+    "tinder_intel": 0.50,              # Tinder gotinder.com/@{h} og:title
+    "hinge_intel": 0.50,              # Hinge hinge.co/{h} og:title
+    "bumble_deep_intel": 0.50,        # Bumble /en/profile/{h} og:title
+    "okcupid_intel": 0.50,            # OKCupid /profile/{h} og:title
+    "plenty_of_fish_intel": 0.50,     # POF viewprofile.aspx og:title
+    "grindr_intel": 0.50,             # Grindr /u/{h} og:title
+    "scruff_intel": 0.50,             # SCRUFF /en/users/{h} og:title
+    "her_app_intel": 0.50,            # HER weareher.com/@{h} og:title
+    "badoo_intel": 0.50,              # Badoo /en/profile/{h} og:title
+    "meetic_intel": 0.50,             # Meetic /en/profile/{h} og:title
+    "match_intel": 0.50,              # Match.com /profile/index.aspx og:title
+    "zoosk_intel": 0.50,              # Zoosk /dating-profiles/{h} og:title
+    "coffee_meets_bagel_intel": 0.50, # CMB /profile/{h} og:title
+    "eharmony_intel": 0.50,           # eHarmony /dating/member/profile/{h} og:title
+    "lovoo_intel": 0.50,              # Lovoo /user/{h} og:title
+    # gaming_hardware_intel.py: 14 arms
+    "razer_intel": 0.50,                 # Razer Insider community
+    "logitech_intel": 0.50,              # Logitech community
+    "corsair_intel": 0.65,               # Corsair Discourse JSON API
+    "asus_rog_intel": 0.50,              # ASUS ROG forum og:title
+    "nvidia_intel": 0.65,                # NVIDIA developer Discourse JSON
+    "amd_intel": 0.50,                   # AMD community og:title
+    "steelseries_intel": 0.50,           # SteelSeries GG profile
+    "pcmasterrace_intel": 0.65,          # PCPartPicker user builds
+    "twitch_intel": 0.68,                # Twitch streamer og:title
+    "discord_lookup_intel": 0.65,        # Discord/discords.com JSON
+    "xbox_live_intel": 0.65,             # Xbox gamertag search
+    "psn_intel": 0.65,                   # PSNProfiles trophy count
+    "nintendo_intel": 0.50,              # Nintendo profile
+    "gog_intel": 0.65,                   # GOG.com game library
 }
 
 DEFAULT_PRIOR = 0.35

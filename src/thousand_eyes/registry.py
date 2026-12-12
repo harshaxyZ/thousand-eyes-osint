@@ -564,6 +564,12 @@ def _load():
         chess_com_deep_intel, lichess_deep_intel,
         faceit_deep_intel, op_gg_deep_intel, trackmania_intel,
     )
+    from .modules.gaming_hardware_intel import (
+        razer_intel, logitech_intel, corsair_intel, asus_rog_intel,
+        nvidia_intel, amd_intel, steelseries_intel, pcmasterrace_intel,
+        twitch_intel, discord_lookup_intel,
+        xbox_live_intel, psn_intel, nintendo_intel, gog_intel,
+    )
     from .modules.security_research_intel import (
         hackerone_intel, bugcrowd_intel, intigriti_intel,
         ctftime_intel, vulnhub_intel, exploit_db_intel,
@@ -925,6 +931,24 @@ def _load():
         wahoo_intel, sports_tracker_intel, endomondo_intel,
         fitbit_deep_intel, whoop_intel, oura_ring_intel,
         eight_sleep_intel, noom_intel, myfitnesspal_deep_intel,
+    )
+    # --- genealogy_ancestry_intel.py: 15 genealogy/ancestry arms ---
+    from .modules.genealogy_ancestry_intel import (
+        ancestry_intel, findagrave_intel, familysearch_intel,
+        geni_intel, wikitree_intel, myheritage_intel,
+        werelate_intel, fold3_intel, newspapers_com_intel,
+        archives_gov_intel, chronicling_america_intel,
+        gramps_intel, irishgenealogy_intel, geneanet_intel,
+        rootsweb_intel,
+    )
+    # --- dating_niche_intel.py: 15 dating/social/niche platform arms ---
+    from .modules.dating_niche_intel import (
+        tinder_intel, hinge_intel, bumble_deep_intel,
+        okcupid_intel, plenty_of_fish_intel, grindr_intel,
+        scruff_intel, her_app_intel, badoo_intel,
+        meetic_intel, match_intel, zoosk_intel,
+        coffee_meets_bagel_intel as coffee_meets_bagel_niche_intel,
+        eharmony_intel, lovoo_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2115,6 +2139,21 @@ def _load():
         ModuleSpec("sanction_list_intel", ("handle",), sanction_list_intel, "breach", weight=2),
         ModuleSpec("integrity_watch_intel", ("handle",), integrity_watch_intel, "account", weight=1),
         # security_research_intel
+        # gaming_hardware_intel
+        ModuleSpec("razer_intel", ("handle",), razer_intel, "account", weight=1),
+        ModuleSpec("logitech_intel", ("handle",), logitech_intel, "account", weight=1),
+        ModuleSpec("corsair_intel", ("handle",), corsair_intel, "account", weight=1),
+        ModuleSpec("asus_rog_intel", ("handle",), asus_rog_intel, "account", weight=1),
+        ModuleSpec("nvidia_intel", ("handle",), nvidia_intel, "account", weight=1),
+        ModuleSpec("amd_intel", ("handle",), amd_intel, "account", weight=1),
+        ModuleSpec("steelseries_intel", ("handle",), steelseries_intel, "account", weight=1),
+        ModuleSpec("pcmasterrace_intel", ("handle",), pcmasterrace_intel, "account", weight=1),
+        ModuleSpec("twitch_intel", ("handle",), twitch_intel, "account", weight=1),
+        ModuleSpec("discord_lookup_intel", ("handle",), discord_lookup_intel, "account", weight=1),
+        ModuleSpec("xbox_live_intel", ("handle",), xbox_live_intel, "account", weight=1),
+        ModuleSpec("psn_intel", ("handle",), psn_intel, "account", weight=1),
+        ModuleSpec("nintendo_intel", ("handle",), nintendo_intel, "account", weight=1),
+        ModuleSpec("gog_intel", ("handle",), gog_intel, "account", weight=1),
         ModuleSpec("hackerone_intel", ("handle",), hackerone_intel, "account", weight=2),
         ModuleSpec("bugcrowd_intel", ("handle",), bugcrowd_intel, "account", weight=1),
         ModuleSpec("intigriti_intel", ("handle",), intigriti_intel, "account", weight=1),
