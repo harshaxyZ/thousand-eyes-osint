@@ -1003,6 +1003,12 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.real_estate_intel import (
+        zillow_intel, trulia_intel, realtor_com_intel, redfin_intel,
+        apartments_intel, loopnet_intel, costar_intel, biggerpockets_intel,
+        curbed_intel, point2homes_intel, rightmove_intel, zoopla_intel,
+        domain_com_au_intel,
+    )
     from .modules.tech_media_intel import (
         techcrunch_intel, the_verge_intel, wired_intel, ars_technica_intel,
         engadget_intel, gizmodo_intel, mit_tech_review_intel, zdnet_intel,
@@ -1141,6 +1147,14 @@ def _load():
         lexology_intel, courtlistener_intel, recap_intel,
         casetext_intel, patent_full_intel, trademark_intel,
         open_secrets_pac_intel, npi_intel, license_intel,
+    )
+    # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
+    from .modules.nonprofit_activism_intel import (
+        idealist_intel, volunteermatch_intel, globalgiving_intel,
+        crowdrise_intel, justgiving_intel, virgin_money_giving_intel,
+        razoo_intel, rally_intel, causes_intel,
+        actblue_intel, fundly_intel, mightycause_intel,
+        charity_navigator_intel, guidestar_intel, causeiq_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2560,6 +2574,20 @@ def _load():
         ModuleSpec("infoworld_intel", ("handle",), infoworld_intel, "account", weight=2),
         ModuleSpec("ieee_spectrum_intel", ("handle",), ieee_spectrum_intel, "account", weight=2),
         ModuleSpec("science_daily_intel", ("handle",), science_daily_intel, "account", weight=2),
+# real_estate_intel
+        ModuleSpec("zillow_intel", ("handle",), zillow_intel, "account", weight=2),
+        ModuleSpec("trulia_intel", ("handle",), trulia_intel, "account", weight=2),
+        ModuleSpec("realtor_com_intel", ("handle",), realtor_com_intel, "account", weight=2),
+        ModuleSpec("redfin_intel", ("handle",), redfin_intel, "account", weight=2),
+        ModuleSpec("apartments_intel", ("handle",), apartments_intel, "account", weight=2),
+        ModuleSpec("loopnet_intel", ("handle",), loopnet_intel, "account", weight=2),
+        ModuleSpec("costar_intel", ("handle",), costar_intel, "account", weight=2),
+        ModuleSpec("biggerpockets_intel", ("handle",), biggerpockets_intel, "account", weight=2),
+        ModuleSpec("curbed_intel", ("handle",), curbed_intel, "account", weight=2),
+        ModuleSpec("point2homes_intel", ("handle",), point2homes_intel, "account", weight=2),
+        ModuleSpec("rightmove_intel", ("handle",), rightmove_intel, "account", weight=2),
+        ModuleSpec("zoopla_intel", ("handle",), zoopla_intel, "account", weight=2),
+        ModuleSpec("domain_com_au_intel", ("handle",), domain_com_au_intel, "account", weight=2),
         ModuleSpec("new_scientist_intel", ("handle",), new_scientist_intel, "account", weight=2),
         # --- local_business_intel.py: 15 local business directory arms ---
         ModuleSpec("yelp_deep_intel", ("handle",), yelp_deep_intel, "account", weight=1),
@@ -2735,6 +2763,38 @@ def _load():
         ModuleSpec("amazon_author_intel", ("handle",), amazon_author_intel, "account", weight=2),
         ModuleSpec("smashwords_intel", ("handle",), smashwords_intel, "account", weight=1),
         ModuleSpec("draft2digital_intel", ("handle",), draft2digital_intel, "account", weight=1),
+        # --- legal_professional_intel.py: 15 legal/court/professional licensing arms ---
+        ModuleSpec("avvo_intel", ("handle",), avvo_intel, "account", weight=2),
+        ModuleSpec("martindale_intel", ("handle",), martindale_intel, "account", weight=2),
+        ModuleSpec("findlaw_intel", ("handle",), findlaw_intel, "account", weight=2),
+        ModuleSpec("justia_intel", ("handle",), justia_intel, "account", weight=2),
+        ModuleSpec("law_com_intel", ("handle",), law_com_intel, "account", weight=2),
+        ModuleSpec("above_law_intel", ("handle",), above_law_intel, "account", weight=2),
+        ModuleSpec("lexology_intel", ("handle",), lexology_intel, "account", weight=2),
+        ModuleSpec("courtlistener_intel", ("handle",), courtlistener_intel, "account", weight=2),
+        ModuleSpec("recap_intel", ("handle",), recap_intel, "account", weight=2),
+        ModuleSpec("casetext_intel", ("handle",), casetext_intel, "account", weight=2),
+        ModuleSpec("patent_full_intel", ("handle",), patent_full_intel, "account", weight=2),
+        ModuleSpec("trademark_intel", ("handle",), trademark_intel, "account", weight=2),
+        ModuleSpec("open_secrets_pac_intel", ("handle",), open_secrets_pac_intel, "account", weight=2),
+        ModuleSpec("npi_intel", ("handle",), npi_intel, "account", weight=2),
+        ModuleSpec("license_intel", ("handle",), license_intel, "account", weight=2),
+        # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
+        ModuleSpec("idealist_intel", ("handle",), idealist_intel, "account", weight=1),
+        ModuleSpec("volunteermatch_intel", ("handle",), volunteermatch_intel, "account", weight=1),
+        ModuleSpec("globalgiving_intel", ("handle",), globalgiving_intel, "account", weight=1),
+        ModuleSpec("crowdrise_intel", ("handle",), crowdrise_intel, "account", weight=1),
+        ModuleSpec("justgiving_intel", ("handle",), justgiving_intel, "account", weight=1),
+        ModuleSpec("virgin_money_giving_intel", ("handle",), virgin_money_giving_intel, "account", weight=1),
+        ModuleSpec("razoo_intel", ("handle",), razoo_intel, "account", weight=1),
+        ModuleSpec("rally_intel", ("handle",), rally_intel, "account", weight=1),
+        ModuleSpec("causes_intel", ("handle",), causes_intel, "account", weight=1),
+        ModuleSpec("actblue_intel", ("handle",), actblue_intel, "account", weight=1),
+        ModuleSpec("fundly_intel", ("handle",), fundly_intel, "account", weight=1),
+        ModuleSpec("mightycause_intel", ("handle",), mightycause_intel, "account", weight=1),
+        ModuleSpec("charity_navigator_intel", ("handle",), charity_navigator_intel, "account", weight=1),
+        ModuleSpec("guidestar_intel", ("handle",), guidestar_intel, "account", weight=1),
+        ModuleSpec("causeiq_intel", ("handle",), causeiq_intel, "account", weight=1),
     ]
 
 

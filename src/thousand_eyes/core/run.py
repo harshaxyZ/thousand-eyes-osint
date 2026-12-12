@@ -1015,7 +1015,13 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "transistorfm_intel", "castos_intel", "captivate_intel",
                "libsyn_intel", "podchaser_intel", "listen_notes_intel",
                "podcast_index_intel", "vimeo_deep_intel", "dailymotion_intel",
-               "rumble_intel", "odysee_intel", "bitchute_intel"]
+               "rumble_intel", "odysee_intel", "bitchute_intel",
+               # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
+               "idealist_intel", "volunteermatch_intel", "globalgiving_intel",
+               "crowdrise_intel", "justgiving_intel", "virgin_money_giving_intel",
+               "razoo_intel", "rally_intel", "causes_intel",
+               "actblue_intel", "fundly_intel", "mightycause_intel",
+               "charity_navigator_intel", "guidestar_intel", "causeiq_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -1092,7 +1098,9 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                "justia_intel", "law_com_intel", "above_law_intel",
                "lexology_intel", "courtlistener_intel", "recap_intel",
                "casetext_intel", "patent_full_intel", "trademark_intel",
-               "open_secrets_pac_intel", "npi_intel", "license_intel"]
+               "open_secrets_pac_intel", "npi_intel", "license_intel",
+                # --- real_estate_intel.py: 13 arms ---
+                "zillow_intel", "trulia_intel", "realtor_com_intel", "redfin_intel", "apartments_intel", "loopnet_intel", "costar_intel", "biggerpockets_intel", "curbed_intel", "point2homes_intel", "rightmove_intel", "zoopla_intel", "domain_com_au_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

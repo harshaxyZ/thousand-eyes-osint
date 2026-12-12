@@ -2089,6 +2089,20 @@ ARM_DOMAIN = {
     "charity_navigator_intel": "personal",
     "guidestar_intel": "personal",
     "causeiq_intel": "personal",
+    # real_estate_intel.py: 13 arms
+    "zillow_intel": "work",
+    "trulia_intel": "work",
+    "realtor_com_intel": "work",
+    "redfin_intel": "work",
+    "apartments_intel": "work",
+    "loopnet_intel": "work",
+    "costar_intel": "work",
+    "biggerpockets_intel": "work",
+    "curbed_intel": "work",
+    "point2homes_intel": "work",
+    "rightmove_intel": "work",
+    "zoopla_intel": "work",
+    "domain_com_au_intel": "work",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4248,6 +4262,36 @@ YIELD_PRIOR = {
     "amazon_author_intel": 0.72,     # Amazon Author Central: og:title strips " - Amazon.com"
     "smashwords_intel": 0.65,        # Smashwords indie publisher og:title
     "draft2digital_intel": 0.65,     # Draft2Digital indie author og:title
+    # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
+    "idealist_intel": 0.60,          # Idealist.org volunteer/nonprofit og:title
+    "volunteermatch_intel": 0.58,    # VolunteerMatch volunteer og:title
+    "globalgiving_intel": 0.60,      # GlobalGiving fundraiser og:title
+    "crowdrise_intel": 0.62,         # GoFundMe/CrowdRise fundraiser og:title
+    "justgiving_intel": 0.63,        # JustGiving UK charity fundraiser og:title
+    "virgin_money_giving_intel": 0.58, # Virgin Money Giving fundraiser og:title
+    "razoo_intel": 0.57,             # Razoo.com fundraising team og:title
+    "rally_intel": 0.58,             # Rally.org cause fundraiser og:title
+    "causes_intel": 0.60,            # Causes.com campaigner og:title
+    "actblue_intel": 0.65,           # ActBlue political fundraiser og:title
+    "fundly_intel": 0.57,            # Fundly.com fundraiser og:title
+    "mightycause_intel": 0.60,       # MightyCause nonprofit user og:title
+    "charity_navigator_intel": 0.63, # Charity Navigator EIN og:title
+    "guidestar_intel": 0.63,         # GuideStar/Candid nonprofit og:title
+    "causeiq_intel": 0.62,           # CauseIQ JSON name from EIN search
+    # real_estate_intel.py: 13 arms
+    "zillow_intel": 0.62,
+    "trulia_intel": 0.62,
+    "realtor_com_intel": 0.62,
+    "redfin_intel": 0.62,
+    "apartments_intel": 0.62,
+    "loopnet_intel": 0.62,
+    "costar_intel": 0.62,
+    "biggerpockets_intel": 0.62,
+    "curbed_intel": 0.62,
+    "point2homes_intel": 0.62,
+    "rightmove_intel": 0.62,
+    "zoopla_intel": 0.62,
+    "domain_com_au_intel": 0.62,
 }
 
 DEFAULT_PRIOR = 0.35
