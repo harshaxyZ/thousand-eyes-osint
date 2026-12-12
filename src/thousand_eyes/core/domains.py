@@ -1235,6 +1235,11 @@ ARM_DOMAIN = {
     "google_my_business_intel": "work",
     "foursquare_venue_intel": "work",
     "tripadvisor_biz_intel": "work",
+    # --- legal_compliance_intel.py: legal/regulatory/IP arms ---
+    "sec_edgar_intel": "work", "fcc_license_intel": "work",
+    "patents_google_intel": "work", "justia_intel": "work",
+    "courtlistener_intel": "work", "patents_epo_intel": "work",
+    "trademark_intel": "work",
     # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
     "google_footprint_intel": "personal",
     "bing_footprint_intel": "personal",
@@ -2546,6 +2551,11 @@ YIELD_PRIOR = {
     "google_my_business_intel": 0.60,  # Google Maps business profile via DDG
     "foursquare_venue_intel": 0.60,    # Foursquare venue search: check-ins + category
     "tripadvisor_biz_intel": 0.60,     # TripAdvisor business profile: rating + reviews
+    # --- legal_compliance_intel.py ---
+    "sec_edgar_intel": 0.65, "fcc_license_intel": 0.65,
+    "patents_google_intel": 0.65, "justia_intel": 0.60,
+    "courtlistener_intel": 0.65, "patents_epo_intel": 0.60,
+    "trademark_intel": 0.65,
     # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
     "google_footprint_intel": 0.60,    # Google DDG dork: email mentions on public web
     "bing_footprint_intel": 0.60,      # Bing dork: email/handle footprint search

@@ -662,6 +662,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "archive_org_account_intel", "opencorporates_intel", "northdata_intel",
                "corpwatch_intel", "bbb_intel", "yelp_biz_intel",
                "google_my_business_intel", "foursquare_venue_intel", "tripadvisor_biz_intel",
+               # legal_compliance_intel.py: legal/regulatory/IP arms
+               "sec_edgar_intel", "fcc_license_intel",
+               "patents_google_intel", "justia_intel",
+               "courtlistener_intel", "patents_epo_intel",
+               "trademark_intel",
                # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
                "google_footprint_intel", "bing_footprint_intel", "duckduckgo_footprint_intel",
                "web_mentions_intel", "pastebin_search_intel", "scribd_intel",
