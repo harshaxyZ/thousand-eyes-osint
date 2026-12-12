@@ -69,7 +69,8 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "email_header_intel", "domain_registration_intel",
               "india_identity_intel_new", "real_phone_finder", "google_account_intel",
               "data_broker_intel", "pastebin_intel", "social_proof_intel",
-              "academic_research_intel", "job_history_intel"]
+              "academic_research_intel", "job_history_intel",
+              "glassdoor_deep_intel", "naukri_deep_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -255,7 +256,15 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "matrix_fediverse_intel", "wattpad_bookshelf_intel",
                "academic_research_intel", "job_history_intel",
                "llm_profile_scraper",
-               "username_intelligence"]
+               "username_intelligence",
+               # --- New 8 professional identity arms ---
+               "glassdoor_deep_intel", "crunchbase_person_intel", "angellist_intel",
+               "naukri_deep_intel", "stackoverflow_deep_intel",
+               "producthunt_intel", "hashnode_intel", "dev_to_intel",
+               # --- New 10 social media deep intel arms ---
+               "discord_deep_intel", "behance_intel", "substack_intel",
+               "mastodon_intel", "flickr_intel", "vk_intel",
+               "telegram_channel_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

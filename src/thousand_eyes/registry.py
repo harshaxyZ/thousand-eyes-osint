@@ -626,6 +626,21 @@ def _load():
     from .modules.callerid_intel import callerid_intel
     from .modules.pipl_intel import pipl_intel
     from .modules.whitepages_phone_intel import whitepages_phone_intel
+    from .modules.glassdoor_deep_intel import glassdoor_deep_intel
+    from .modules.crunchbase_person_intel import crunchbase_person_intel
+    from .modules.angellist_intel import angellist_intel
+    from .modules.naukri_deep_intel import naukri_deep_intel
+    from .modules.stackoverflow_deep_intel import stackoverflow_deep_intel
+    from .modules.producthunt_intel import producthunt_intel
+    from .modules.hashnode_intel import hashnode_intel
+    from .modules.dev_to_intel import dev_to_intel
+    from .modules.discord_deep_intel import discord_deep_intel
+    from .modules.behance_intel import behance_intel
+    from .modules.substack_intel import substack_intel
+    from .modules.mastodon_intel import mastodon_intel
+    from .modules.flickr_intel import flickr_intel
+    from .modules.vk_intel import vk_intel
+    from .modules.telegram_channel_intel import telegram_channel_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1281,6 +1296,23 @@ def _load():
         ModuleSpec("callerid_intel", ("phone",), callerid_intel, "identity", weight=1),
         ModuleSpec("pipl_intel", ("email",), pipl_intel, "identity", weight=2),
         ModuleSpec("whitepages_phone_intel", ("phone",), whitepages_phone_intel, "identity", weight=2),
+        # --- New 8 professional identity arms ---
+        ModuleSpec("glassdoor_deep_intel", ("handle", "email"), glassdoor_deep_intel, "identity", weight=2),
+        ModuleSpec("crunchbase_person_intel", ("handle",), crunchbase_person_intel, "identity", weight=2),
+        ModuleSpec("angellist_intel", ("handle",), angellist_intel, "identity", weight=2),
+        ModuleSpec("naukri_deep_intel", ("handle", "email"), naukri_deep_intel, "identity", weight=2),
+        ModuleSpec("stackoverflow_deep_intel", ("handle",), stackoverflow_deep_intel, "identity", weight=2),
+        ModuleSpec("producthunt_intel", ("handle",), producthunt_intel, "identity", weight=1),
+        ModuleSpec("hashnode_intel", ("handle",), hashnode_intel, "identity", weight=1),
+        ModuleSpec("dev_to_intel", ("handle",), dev_to_intel, "identity", weight=1),
+        # --- New 10 social media deep intel arms ---
+        ModuleSpec("discord_deep_intel", ("handle",), discord_deep_intel, "identity", weight=2),
+        ModuleSpec("behance_intel", ("handle",), behance_intel, "identity", weight=1),
+        ModuleSpec("substack_intel", ("handle",), substack_intel, "identity", weight=1),
+        ModuleSpec("mastodon_intel", ("handle",), mastodon_intel, "account", weight=2),
+        ModuleSpec("flickr_intel", ("handle",), flickr_intel, "identity", weight=1),
+        ModuleSpec("vk_intel", ("handle",), vk_intel, "identity", weight=1),
+        ModuleSpec("telegram_channel_intel", ("handle",), telegram_channel_intel, "account", weight=1),
     ]
 
 

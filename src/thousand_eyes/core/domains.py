@@ -522,6 +522,19 @@ ARM_DOMAIN = {
     "email_account_discovery": "social",
     "hibp_breach_intel": "biodata",
     "xon_breach_detail": "biodata",
+    "dehashed_intel": "biodata",
+    "intelx_intel": "biodata",
+    "breachdirectory_intel": "biodata",
+    "truecaller_intel_new": "personal",
+    "sync_me_intel": "personal",
+    "callerid_intel": "personal",
+    "pipl_intel": "personal",
+    "whitepages_phone_intel": "personal",
+    "news_media_intel": "social",
+    "tech_community_intel": "work",
+    "identity_verification_intel": "personal",
+    "document_sharing_intel": "social",
+    "lifestyle_interest_intel": "social",
     "breach_exposure_intel": "biodata",
     "paste_leak_intel": "biodata",
     "dark_patterns_intel": "biodata",
@@ -639,6 +652,23 @@ ARM_DOMAIN = {
     "wattpad_bookshelf_intel": "social",
     "job_history_intel": "work",
     "username_intelligence": "personal",
+    # --- New 8 professional identity arms ---
+    "glassdoor_deep_intel": "work",
+    "crunchbase_person_intel": "work",
+    "angellist_intel": "work",
+    "naukri_deep_intel": "work",
+    "stackoverflow_deep_intel": "work",
+    "producthunt_intel": "work",
+    "hashnode_intel": "social",
+    "dev_to_intel": "work",
+    # --- New 10 social media deep intel arms ---
+    "discord_deep_intel": "social",
+    "behance_intel": "social",
+    "substack_intel": "social",
+    "mastodon_intel": "social",
+    "flickr_intel": "social",
+    "vk_intel": "social",
+    "telegram_channel_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -1234,6 +1264,71 @@ YIELD_PRIOR = {
     "social_proof_intel": 0.80,          # About.me + Linktree + Carrd + Campsite + bio.link real name + linked accounts
     # New modules: replit, huggingface, opensea/web3, peerlist, matrix/fediverse, wattpad, academic research, job history
     "job_history_intel": 0.85,          # LinkedIn og:title (name+title+company!) + Wellfound + Crunchbase
+    # Legacy arms (exist but not recently audited)
+    "pwned_password": 0.70,
+    "circadian": 0.60,
+    "phone_meta": 0.65,
+    "truecaller": 0.75,
+    "chess_com": 0.65,
+    "lichess": 0.65,
+    "codeberg": 0.70,
+    "steam": 0.65,
+    "namemc": 0.65,
+    "ransomware": 0.60,
+    "crtsh": 0.80,
+    "rdap": 0.75,
+    "urlscan": 0.70,
+    "internetdb": 0.65,
+    "hackertarget": 0.70,
+    "ahmia": 0.55,
+    "naver": 0.45,
+    "yandex_reverse": 0.50,
+    "brave_dorks": 0.60,
+    "searx": 0.55,
+    "wikidata": 0.70,
+    "wikipedia": 0.65,
+    "companies_house": 0.75,
+    "sec_fulltext": 0.70,
+    "opensanctions": 0.65,
+    "gleif": 0.65,
+    "orcid": 0.75,
+    "openalex": 0.70,
+    "semantic_scholar": 0.75,
+    "huggingface": 0.80,
+    "gdelt": 0.55,
+    "courtlistener": 0.65,
+    # New social/breach/phone modules
+    "news_media_intel": 0.60,
+    "tech_community_intel": 0.65,
+    "identity_verification_intel": 0.70,
+    "document_sharing_intel": 0.60,
+    "lifestyle_interest_intel": 0.55,
+    "username_intelligence": 0.75,
+    "dehashed_intel": 0.80,
+    "intelx_intel": 0.75,
+    "breachdirectory_intel": 0.80,
+    "truecaller_intel_new": 0.75,
+    "sync_me_intel": 0.75,
+    "callerid_intel": 0.65,
+    "pipl_intel": 0.75,
+    "whitepages_phone_intel": 0.70,
+    # --- New 8 professional identity arms ---
+    "glassdoor_deep_intel": 0.70,       # Glassdoor personal profile og:title + Clearbit domain logo
+    "crunchbase_person_intel": 0.75,    # Crunchbase person page (real name + bio!) + HackerNews Firebase API (email in bio!)
+    "angellist_intel": 0.75,            # Wellfound (real name + job title + company!) + angel.co + F6S
+    "naukri_deep_intel": 0.65,          # Naukri.com Indian professional profile + LinkedIn India directory
+    "stackoverflow_deep_intel": 0.80,   # StackExchange API (name + reputation + location! keyless!) + cross-site check
+    "producthunt_intel": 0.75,          # Product Hunt (real name + products made! + twitter + website!)
+    "hashnode_intel": 0.75,             # Hashnode GraphQL API (real name + location! keyless!) + custom blog domain
+    "dev_to_intel": 0.90,               # dev.to API (real name + location + twitter + github! fully keyless!)
+    # --- New 10 social media deep intel arms ---
+    "discord_deep_intel": 0.72,         # discord.id lookup: display name + snowflake creation date + server vanity
+    "behance_intel": 0.75,              # Behance og:title: real name + job title from bio
+    "substack_intel": 0.78,             # Substack publication API: author name + pub name keyless!
+    "mastodon_intel": 0.70,             # 4 major instances + WebFinger: display name + bio + followers
+    "flickr_intel": 0.68,               # Flickr og:title: real name + keyless nsid API
+    "vk_intel": 0.80,                   # VK og:title: real name (Cyrillic + Latin) + location
+    "telegram_channel_intel": 0.65,     # t.me preview + public posts: channel name + member count
 }
 
 DEFAULT_PRIOR = 0.35
