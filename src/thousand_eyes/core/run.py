@@ -70,7 +70,8 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "india_identity_intel_new", "real_phone_finder", "google_account_intel",
               "data_broker_intel", "pastebin_intel", "social_proof_intel",
               "academic_research_intel", "job_history_intel",
-              "glassdoor_deep_intel", "naukri_deep_intel"]
+              "glassdoor_deep_intel", "naukri_deep_intel",
+              "darkweb_mention_intel", "credential_exposure_intel", "paste_full_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",

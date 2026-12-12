@@ -1349,6 +1349,10 @@ YIELD_PRIOR = {
     "yelp_intel": 0.70,                 # Yelp user_details og:title (real name!) + location + review count
     "tripadvisor_intel": 0.68,          # TripAdvisor members og:title (real name!) + hometown + review count
     "mega_account_check": 0.80,         # 40-platform parallel account checker + og:title real name extraction
+    # --- 3 high-priority breach/dark-web arms ---
+    "darkweb_mention_intel": 0.80,      # Ahmia dark-web index + IntelX phonebook + DuckDuckGo pastebin dork
+    "credential_exposure_intel": 0.85,  # LeakCheck.io + LeakCheck.net + Enzoic + Hudson Rock infostealer DB
+    "paste_full_intel": 0.75,           # PSBDMP aggregator + Ghostbin + SearX pastebin dork + credential pattern check
 }
 
 DEFAULT_PRIOR = 0.35
