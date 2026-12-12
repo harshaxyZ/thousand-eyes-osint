@@ -193,6 +193,5 @@ async def natgeo_intel(client: Client, seed: str) -> ModuleResult:
     url = f"https://www.nationalgeographic.com/author/{h}/"
     return ModuleResult(findings=[Finding(kind="account", source="natgeo_intel", title=f"Nat Geo: {og}", url=url, snippet=f"Nat Geo: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"natgeo_intel","value":h,"url":url,"display_name":og})])
 
-
 async def photo_sharing_intel(client: Client, seed: str) -> ModuleResult:
     return await flickr_deep_intel(client, seed)

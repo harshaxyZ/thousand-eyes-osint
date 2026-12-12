@@ -1698,19 +1698,22 @@ ARM_DOMAIN = {
     "ratebeer_intel": "personal",
     "delish_intel": "personal",
     "kitchn_intel": "personal",
-    # --- pet_animal_intel.py: 15 arms ---
-    "adoptapet_intel": "personal",
-    "rescue_time_intel": "personal",
-    "dogster_intel": "personal",
-    "catster_intel": "personal",
-    "wagwalking_intel": "personal",
-    "pawshake_intel": "personal",
-    "petco_intel": "personal",
-    "petsmart_intel": "personal",
-    "iheartdogs_intel": "personal",
-    "thedodo_intel": "personal",
-    "bored_panda_pets_intel": "personal",
-    "chewy_intel": "personal",
+    # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
+    "petfinder_intel": "social",
+    "dogster_intel": "social",
+    "catster_intel": "social",
+    "purina_intel": "social",
+    "vetstreet_intel": "social",
+    "petmd_intel": "social",
+    "iheartcats_intel": "social",
+    "iheartdogs_intel": "social",
+    "barkpost_intel": "social",
+    "rover_intel": "social",
+    "wag_intel": "social",
+    "birdwatchingdaily_intel": "social",
+    "xeno_canto_intel": "social",
+    "ebird_intel": "social",
+    "inaturalist_deep_intel": "social",
     # --- fitness_sport_tracking_intel.py: 15 arms ---
     "mapmyfitness_intel": "personal",
     "nike_run_club_intel": "personal",
@@ -3970,19 +3973,22 @@ YIELD_PRIOR = {
     "ratebeer_intel": 0.60,            # RateBeer user profile og:title
     "delish_intel": 0.60,              # Delish author profile og:title
     "kitchn_intel": 0.60,              # The Kitchn author profile og:title
-    # --- pet_animal_intel.py: 15 arms ---
-    "adoptapet_intel": 0.60,           # Adopt-a-Pet rescue profile og:title
-    "rescue_time_intel": 0.60,         # RescueTime public productivity profile og:title
-    "dogster_intel": 0.60,             # Dogster pet blog author og:title
-    "catster_intel": 0.60,             # Catster community author og:title
-    "wagwalking_intel": 0.60,          # Wag! dog walker profile og:title
-    "pawshake_intel": 0.60,            # Pawshake pet sitter profile og:title
-    "petco_intel": 0.60,               # Petco community forum profile og:title
-    "petsmart_intel": 0.60,            # PetSmart community forum profile og:title
-    "iheartdogs_intel": 0.60,          # iHeartDogs author profile og:title
-    "thedodo_intel": 0.60,             # The Dodo author profile og:title
-    "bored_panda_pets_intel": 0.60,    # BoredPanda author profile og:title
-    "chewy_intel": 0.60,               # Chewy community profile og:title
+    # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
+    "petfinder_intel": 0.63,          # Petfinder shelter og:title
+    "dogster_intel": 0.62,            # Dogster dog community og:title
+    "catster_intel": 0.62,            # Catster cat community og:title
+    "purina_intel": 0.62,             # Purina pet author og:title
+    "vetstreet_intel": 0.63,          # VetStreet vet author og:title
+    "petmd_intel": 0.63,              # PetMD vet author og:title
+    "iheartcats_intel": 0.62,         # iHeartCats blogger og:title
+    "iheartdogs_intel": 0.62,         # iHeartDogs blogger og:title
+    "barkpost_intel": 0.62,           # BarkPost dog author og:title
+    "rover_intel": 0.65,              # Rover pet sitter og:title
+    "wag_intel": 0.63,                # Wag! dog walker og:title
+    "birdwatchingdaily_intel": 0.62,  # Bird Watching Daily author og:title
+    "xeno_canto_intel": 0.65,         # Xeno-canto bird sound contributor og:title
+    "ebird_intel": 0.65,              # eBird observation profile og:title
+    "inaturalist_deep_intel": 0.70,   # iNaturalist JSON login/name
     # --- fitness_sport_tracking_intel.py: 15 arms ---
     "mapmyfitness_intel": 0.60,        # MapMyFitness fitness profile og:title
     "nike_run_club_intel": 0.60,       # Nike Run Club member profile og:title

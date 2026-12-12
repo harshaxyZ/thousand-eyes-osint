@@ -820,12 +820,10 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "epicurious_intel", "cookpad_intel", "tasting_table_intel",
                "untappd_intel", "beeradvocate_intel", "ratebeer_intel",
                "vivino_intel", "delish_intel", "kitchn_intel",
-               # --- pet_animal_intel.py: 15 arms ---
-               "petfinder_intel", "adoptapet_intel", "rescue_time_intel",
-               "dogster_intel", "catster_intel", "rover_intel",
-               "wagwalking_intel", "bringfido_intel", "pawshake_intel",
-               "petco_intel", "petsmart_intel", "iheartdogs_intel",
-               "thedodo_intel", "bored_panda_pets_intel", "chewy_intel",
+               # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
+               "petfinder_intel", "dogster_intel", "catster_intel", "purina_intel", "vetstreet_intel",
+               "petmd_intel", "iheartcats_intel", "iheartdogs_intel", "barkpost_intel", "rover_intel",
+               "wag_intel", "birdwatchingdaily_intel", "xeno_canto_intel", "ebird_intel", "inaturalist_deep_intel",
                # --- fitness_sport_tracking_intel.py: 15 arms ---
                "runkeeper_intel", "mapmyfitness_intel", "nike_run_club_intel",
                "adidas_running_intel", "garmin_connect_deep_intel", "polar_flow_intel",
