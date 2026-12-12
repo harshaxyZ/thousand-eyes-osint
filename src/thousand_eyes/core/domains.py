@@ -376,6 +376,11 @@ ARM_DOMAIN = {
     "volunteer_nonprofit_intel": "social",
     "portfolio_intel": "work",
     "email_infra_intel": "work",
+    "linktree_intel": "social",
+    "username_search_intel": "social",
+    "startup_intel": "work",
+    "public_exposure_intel": "personal",
+    "ip_deep_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -751,6 +756,11 @@ YIELD_PRIOR = {
     "volunteer_nonprofit_intel": 0.70, # Patreon (real name + creator type!), Ko-fi, Buy Me a Coffee, OpenCollective
     "portfolio_intel": 0.75,       # Behance (real name!), Dribbble (real name!), Muck Rack (journalist!)
     "email_infra_intel": 0.90,     # DNS MX/SPF/DMARC → provider + rua_email (DMARC rua leaks real email!)
+    "linktree_intel": 0.80,        # Linktree (name + ALL social links!), About.me, Beacons.ai
+    "username_search_intel": 0.60, # Namecheckr + Social Searcher cross-platform presence
+    "startup_intel": 0.65,         # Crunchbase (name + role!), Indie Hackers (name + MRR!), F6S
+    "public_exposure_intel": 0.70, # PeekYou (real name from aggregation!), Spokeo presence check
+    "ip_deep_intel": 0.90,         # ip-api.com (geo + VPN/proxy/mobile flags!), GreyNoise (bot detection!)
 }
 
 DEFAULT_PRIOR = 0.35

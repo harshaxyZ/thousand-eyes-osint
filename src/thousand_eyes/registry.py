@@ -382,6 +382,11 @@ def _load():
     from .modules.volunteer_nonprofit_intel import volunteer_nonprofit_intel
     from .modules.portfolio_intel import portfolio_intel
     from .modules.email_infra_intel import email_infra_intel
+    from .modules.linktree_intel import linktree_intel
+    from .modules.username_search_intel import username_search_intel
+    from .modules.startup_intel import startup_intel
+    from .modules.public_exposure_intel import public_exposure_intel
+    from .modules.ip_deep_intel import ip_deep_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -734,6 +739,11 @@ def _load():
         ModuleSpec("volunteer_nonprofit_intel", ("handle",), volunteer_nonprofit_intel, "identity", weight=2),
         ModuleSpec("portfolio_intel", ("handle",), portfolio_intel, "identity", weight=2),
         ModuleSpec("email_infra_intel", ("domain",), email_infra_intel, "signal", weight=2),
+        ModuleSpec("linktree_intel", ("handle",), linktree_intel, "identity", weight=2),
+        ModuleSpec("username_search_intel", ("handle",), username_search_intel, "signal", weight=2),
+        ModuleSpec("startup_intel", ("handle",), startup_intel, "identity", weight=2),
+        ModuleSpec("public_exposure_intel", ("handle",), public_exposure_intel, "exposure", weight=2),
+        ModuleSpec("ip_deep_intel", ("ip",), ip_deep_intel, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
