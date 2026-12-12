@@ -603,7 +603,7 @@ def _load():
     from .modules.username_variation_intel import username_variation_intel
     from .modules.newsletter_intel import newsletter_intel
     from .modules.domain_registration_intel import domain_registration_intel
-    from .modules.app_store_intel import app_store_intel
+    from .modules.app_store_intel import google_play_intel as app_store_intel
     from .modules.github_org_intel import github_org_intel
     from .modules.npm_package_intel import npm_package_intel
     from .modules.twitter_advanced_intel import twitter_advanced_intel
