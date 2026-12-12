@@ -1,378 +1,194 @@
-"""Fashion and beauty platform intelligence.
-
-Covers style-sharing, resale, and beauty community platforms.
-"""
+"""Fashion, beauty, and style platform arms."""
 from __future__ import annotations
-
 import re
-
 from ..http import Client
 from ..models import Finding, ModuleResult
-
 _UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
-
-
-def _h(seed: str) -> str:
-    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
-
-
-def _og(html: str) -> str:
-    m = re.search(
-        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
-        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
-        html, re.I,
-    )
-    return (m.group(1) or m.group(2) or "").strip() if m else ""
-
-
-def _strip(title: str, *suffixes: str) -> str:
+def _h(seed): return seed.split("@")[0].lower() if "@" in seed else seed.lower()
+def _og(html):
+    m = re.search(r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\'][^>]+|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])', html, re.I)
+    return (m.group(1) or m.group(2) or '').strip() if m else ''
+def _strip(title, *suffixes):
     for suf in suffixes:
-        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+        title = re.sub(re.escape(suf) + r'$', '', title, flags=re.I).strip()
     return title
 
-
-# ---------------------------------------------------------------------------
-# 1. Instagram fashion intel
-# ---------------------------------------------------------------------------
-async def instagram_fashion_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.instagram.com/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " • Instagram photos and videos", " (@" + h + ")", " on Instagram")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="instagram_fashion_intel",
-        title=f"Instagram (fashion): {h}",
-        url=url,
-        snippet=f"Instagram profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "instagram", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 2. Pinterest fashion boards
-# ---------------------------------------------------------------------------
-async def pinterest_fashion_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.pinterest.com/{h}/boards/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Pinterest", " on Pinterest")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="pinterest_fashion_intel",
-        title=f"Pinterest (fashion boards): {h}",
-        url=url,
-        snippet=f"Pinterest fashion boards: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "pinterest", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 3. Polyvore / archive.org
-# ---------------------------------------------------------------------------
-async def polyvore_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://web.archive.org/web/*/polyvore.com/user/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    if h.lower() not in r.text.lower():
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Wayback Machine", " - Internet Archive")
-    snippet = f"Polyvore archive mention for: {h}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="polyvore_intel",
-        title=f"Polyvore (archived): {h}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "polyvore", "value": h, "url": url},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 4. LookBook.nu
-# ---------------------------------------------------------------------------
 async def lookbook_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://lookbook.nu/user/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        r = await client.get(f"https://lookbook.nu/{h}", headers=_UA)
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " on LOOKBOOK", " | LOOKBOOK", " - LOOKBOOK")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="lookbook_intel",
-        title=f"LookBook: {h}",
-        url=url,
-        snippet=f"LookBook profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "lookbook", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Lookbook", " - Lookbook")
+    if not og: return ModuleResult()
+    url = f"https://lookbook.nu/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="lookbook_intel", title=f"Lookbook: {og}", url=url, snippet=f"Lookbook: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"lookbook_intel","value":h,"url":url,"display_name":og})])
 
-
-# ---------------------------------------------------------------------------
-# 5. Chicisimo
-# ---------------------------------------------------------------------------
 async def chicisimo_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
+    try:
+        r = await client.get(f"https://chicisimo.com/{h}", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Chicisimo", " - Chicisimo")
+    if not og: return ModuleResult()
     url = f"https://chicisimo.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Chicisimo", " - Chicisimo")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="chicisimo_intel",
-        title=f"Chicisimo: {h}",
-        url=url,
-        snippet=f"Chicisimo style profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "chicisimo", "value": h,
-              "url": url, "display_name": title},
-    )])
+    return ModuleResult(findings=[Finding(kind="account", source="chicisimo_intel", title=f"Chicisimo: {og}", url=url, snippet=f"Chicisimo: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"chicisimo_intel","value":h,"url":url,"display_name":og})])
 
-
-# ---------------------------------------------------------------------------
-# 6. Fashiolista
-# ---------------------------------------------------------------------------
-async def fashiolista_intel(client: Client, seed: str) -> ModuleResult:
+async def fashionista_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.fashiolista.com/profile/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        r = await client.get(f"https://fashionista.com/author/{h}", headers=_UA)
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Fashiolista", " - Fashiolista")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="fashiolista_intel",
-        title=f"Fashiolista: {h}",
-        url=url,
-        snippet=f"Fashiolista profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "fashiolista", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Fashionista", " - Fashionista")
+    if not og: return ModuleResult()
+    url = f"https://fashionista.com/author/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="fashionista_intel", title=f"Fashionista: {og}", url=url, snippet=f"Fashionista: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"fashionista_intel","value":h,"url":url,"display_name":og})])
 
-
-# ---------------------------------------------------------------------------
-# 7. StyleWe
-# ---------------------------------------------------------------------------
-async def stylewe_intel(client: Client, seed: str) -> ModuleResult:
+async def vogue_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.stylewe.com/user/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        r = await client.get(f"https://www.vogue.com/contributor/{h}", headers=_UA)
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | StyleWe", " - StyleWe")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="stylewe_intel",
-        title=f"StyleWe: {h}",
-        url=url,
-        snippet=f"StyleWe profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "stylewe", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Vogue", " - Vogue")
+    if not og: return ModuleResult()
+    url = f"https://www.vogue.com/contributor/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="vogue_intel", title=f"Vogue: {og}", url=url, snippet=f"Vogue: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"vogue_intel","value":h,"url":url,"display_name":og})])
 
-
-# ---------------------------------------------------------------------------
-# 8. Depop fashion
-# ---------------------------------------------------------------------------
-async def depop_fashion_intel(client: Client, seed: str) -> ModuleResult:
+async def harpers_bazaar_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
+    try:
+        r = await client.get(f"https://www.harpersbazaar.com/author/{h}/", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Harper's Bazaar", " - Harper's Bazaar")
+    if not og: return ModuleResult()
+    url = f"https://www.harpersbazaar.com/author/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="harpers_bazaar_intel", title=f"Harper's Bazaar: {og}", url=url, snippet=f"Harper's Bazaar: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"harpers_bazaar_intel","value":h,"url":url,"display_name":og})])
+
+async def elle_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://www.elle.com/author/{h}/", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | ELLE", " - ELLE")
+    if not og: return ModuleResult()
+    url = f"https://www.elle.com/author/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="elle_intel", title=f"ELLE: {og}", url=url, snippet=f"ELLE: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"elle_intel","value":h,"url":url,"display_name":og})])
+
+async def refinery29_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://www.refinery29.com/en-us/author/{h}", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Refinery29", " - Refinery29")
+    if not og: return ModuleResult()
+    url = f"https://www.refinery29.com/en-us/author/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="refinery29_intel", title=f"Refinery29: {og}", url=url, snippet=f"Refinery29: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"refinery29_intel","value":h,"url":url,"display_name":og})])
+
+async def net_a_porter_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://www.net-a-porter.com/en-us/editorial/{h}", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Net-A-Porter", " - Net-A-Porter")
+    if not og: return ModuleResult()
+    url = f"https://www.net-a-porter.com/en-us/editorial/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="net_a_porter_intel", title=f"Net-A-Porter: {og}", url=url, snippet=f"Net-A-Porter: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"net_a_porter_intel","value":h,"url":url,"display_name":og})])
+
+async def hypebeast_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://hypebeast.com/author/{h}", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Hypebeast", " - Hypebeast")
+    if not og: return ModuleResult()
+    url = f"https://hypebeast.com/author/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="hypebeast_intel", title=f"Hypebeast: {og}", url=url, snippet=f"Hypebeast: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"hypebeast_intel","value":h,"url":url,"display_name":og})])
+
+async def hypebae_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://hypebae.com/author/{h}", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Hypebae", " - Hypebae")
+    if not og: return ModuleResult()
+    url = f"https://hypebae.com/author/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="hypebae_intel", title=f"Hypebae: {og}", url=url, snippet=f"Hypebae: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"hypebae_intel","value":h,"url":url,"display_name":og})])
+
+async def highsnobiety_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://www.highsnobiety.com/author/{h}/", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Highsnobiety", " - Highsnobiety")
+    if not og: return ModuleResult()
+    url = f"https://www.highsnobiety.com/author/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="highsnobiety_intel", title=f"Highsnobiety: {og}", url=url, snippet=f"Highsnobiety: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"highsnobiety_intel","value":h,"url":url,"display_name":og})])
+
+async def complex_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://www.complex.com/tag/{h}", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Complex", " - Complex")
+    if not og: return ModuleResult()
+    url = f"https://www.complex.com/tag/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="complex_intel", title=f"Complex: {og}", url=url, snippet=f"Complex: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"complex_intel","value":h,"url":url,"display_name":og})])
+
+async def depop_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://www.depop.com/{h}/", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Depop", " - Depop")
+    if not og: return ModuleResult()
     url = f"https://www.depop.com/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Depop", " on Depop")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="depop_fashion_intel",
-        title=f"Depop: {h}",
-        url=url,
-        snippet=f"Depop seller profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "depop", "value": h,
-              "url": url, "display_name": title},
-    )])
+    return ModuleResult(findings=[Finding(kind="account", source="depop_intel", title=f"Depop: {og}", url=url, snippet=f"Depop: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"depop_intel","value":h,"url":url,"display_name":og})])
 
-
-# ---------------------------------------------------------------------------
-# 9. Vinted
-# ---------------------------------------------------------------------------
-async def vinted_fashion_intel(client: Client, seed: str) -> ModuleResult:
+async def poshmark_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.vinted.com/member/{h}/items"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        r = await client.get(f"https://poshmark.com/closet/{h}", headers=_UA)
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Vinted", " - Vinted")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="vinted_fashion_intel",
-        title=f"Vinted: {h}",
-        url=url,
-        snippet=f"Vinted wardrobe: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "vinted", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 10. Poshmark
-# ---------------------------------------------------------------------------
-async def poshmark_fashion_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Poshmark", " - Poshmark")
+    if not og: return ModuleResult()
     url = f"https://poshmark.com/closet/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "'s Closet | Poshmark", " | Poshmark", " - Poshmark")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="poshmark_fashion_intel",
-        title=f"Poshmark: {h}",
-        url=url,
-        snippet=f"Poshmark closet: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "poshmark", "value": h,
-              "url": url, "display_name": title},
-    )])
+    return ModuleResult(findings=[Finding(kind="account", source="poshmark_intel", title=f"Poshmark: {og}", url=url, snippet=f"Poshmark: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"poshmark_intel","value":h,"url":url,"display_name":og})])
 
-
-# ---------------------------------------------------------------------------
-# 11. Sephora Beauty Insider
-# ---------------------------------------------------------------------------
-async def sephora_intel(client: Client, seed: str) -> ModuleResult:
+async def thredup_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
-    url = f"https://www.sephora.com/profile/beautyInsider/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
+    try:
+        r = await client.get(f"https://www.thredup.com/{h}/shop", headers=_UA)
+    except Exception:
         return ModuleResult()
-    title = _strip(_og(r.text), " | Sephora", " - Sephora")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="sephora_intel",
-        title=f"Sephora Beauty Insider: {h}",
-        url=url,
-        snippet=f"Sephora profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "sephora", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 12. Beautylish
-# ---------------------------------------------------------------------------
-async def beautylish_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.beautylish.com/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Beautylish", " - Beautylish")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="beautylish_intel",
-        title=f"Beautylish: {h}",
-        url=url,
-        snippet=f"Beautylish profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "beautylish", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 13. Influenster
-# ---------------------------------------------------------------------------
-async def influenster_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    url = f"https://www.influenster.com/profile/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Influenster", " - Influenster")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="influenster_intel",
-        title=f"Influenster: {h}",
-        url=url,
-        snippet=f"Influenster review profile: {title}",
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "influenster", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 14. BabelBeauty / BeautyTalk community
-# ---------------------------------------------------------------------------
-async def beautytalk_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    # BeautyTalk (Sephora community) profile search
-    url = f"https://community.sephora.com/t5/user/viewprofilepage/user-id/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Sephora Beauty Insider Community", " - Sephora")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="beautytalk_intel",
-        title=f"Sephora BeautyTalk Community: {h}",
-        url=url,
-        snippet=f"Sephora community profile: {title}",
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "beautytalk", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-# ---------------------------------------------------------------------------
-# 15. Covet Fashion
-# ---------------------------------------------------------------------------
-async def covetfashion_intel(client: Client, seed: str) -> ModuleResult:
-    h = _h(seed)
-    # Covet Fashion community profiles are on their web portal
-    url = f"https://www.covetfashion.com/game/profile/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), " | Covet Fashion", " - Covet Fashion")
-    if not title or h not in title.lower():
-        return ModuleResult()
-    return ModuleResult(findings=[Finding(
-        kind="account", source="covetfashion_intel",
-        title=f"Covet Fashion: {h}",
-        url=url,
-        snippet=f"Covet Fashion game profile: {title}",
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "covetfashion", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | thredUP", " - thredUP")
+    if not og: return ModuleResult()
+    url = f"https://www.thredup.com/{h}/shop"
+    return ModuleResult(findings=[Finding(kind="account", source="thredup_intel", title=f"thredUP: {og}", url=url, snippet=f"thredUP: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"thredup_intel","value":h,"url":url,"display_name":og})])

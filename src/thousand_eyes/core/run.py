@@ -1119,7 +1119,9 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "foodpanda_intel", "mudah_intel", "iproperty_intel", "pantip_intel",
                 "wongnai_intel", "tiki_vn_intel", "sendo_intel",
                 # --- alt_social_intel ---
-                "signal_intel", "matrix_org_intel", "element_io_intel", "wire_intel", "threema_intel", "minds_intel", "gettr_intel", "truth_social_intel", "rumble_profile_intel", "clouthub_intel", "spreely_intel", "franksocial_intel"]
+                "signal_intel", "matrix_org_intel", "element_io_intel", "wire_intel", "threema_intel", "minds_intel", "gettr_intel", "truth_social_intel", "rumble_profile_intel", "clouthub_intel", "spreely_intel", "franksocial_intel",
+                # --- fashion_beauty_intel ---
+                "lookbook_intel", "chicisimo_intel", "fashionista_intel", "vogue_intel", "harpers_bazaar_intel", "elle_intel", "refinery29_intel", "net_a_porter_intel", "hypebeast_intel", "hypebae_intel", "highsnobiety_intel", "complex_intel", "depop_intel", "poshmark_intel", "thredup_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

@@ -2187,6 +2187,28 @@ ARM_DOMAIN = {
     "clouthub_intel": "social",
     "spreely_intel": "social",
     "franksocial_intel": "social",
+    # --- crypto_social_intel.py: 15 crypto/DeFi/Web3 arms ---
+    "bitfinex_intel": "work", "kucoin_intel": "work",
+    "crypto_twitter_intel": "work", "nansen_intel": "work",
+    "dune_intel": "work", "flipside_intel": "work",
+    "huobi_intel": "work", "bybit_intel": "work",
+    "okx_intel": "work",
+    # fashion_beauty_intel.py: 15 arms
+    "lookbook_intel": "social",
+    "chicisimo_intel": "social",
+    "fashionista_intel": "social",
+    "vogue_intel": "social",
+    "harpers_bazaar_intel": "social",
+    "elle_intel": "social",
+    "refinery29_intel": "social",
+    "net_a_porter_intel": "social",
+    "hypebeast_intel": "social",
+    "hypebae_intel": "social",
+    "highsnobiety_intel": "social",
+    "complex_intel": "social",
+    "depop_intel": "social",
+    "poshmark_intel": "social",
+    "thredup_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4460,6 +4482,28 @@ YIELD_PRIOR = {
     "clouthub_intel": 0.55,
     "spreely_intel": 0.55,
     "franksocial_intel": 0.55,
+    # --- crypto_social_intel.py: 15 crypto/DeFi/Web3 arms ---
+    "bitfinex_intel": 0.62, "kucoin_intel": 0.63,
+    "crypto_twitter_intel": 0.65, "nansen_intel": 0.65,
+    "dune_intel": 0.65, "flipside_intel": 0.63,
+    "huobi_intel": 0.62, "bybit_intel": 0.63,
+    "okx_intel": 0.63,
+    # fashion_beauty_intel.py: 15 arms
+    "lookbook_intel": 0.65,
+    "chicisimo_intel": 0.65,
+    "fashionista_intel": 0.65,
+    "vogue_intel": 0.65,
+    "harpers_bazaar_intel": 0.65,
+    "elle_intel": 0.65,
+    "refinery29_intel": 0.65,
+    "net_a_porter_intel": 0.65,
+    "hypebeast_intel": 0.65,
+    "hypebae_intel": 0.65,
+    "highsnobiety_intel": 0.65,
+    "complex_intel": 0.65,
+    "depop_intel": 0.65,
+    "poshmark_intel": 0.65,
+    "thredup_intel": 0.65,
 }
 
 DEFAULT_PRIOR = 0.35

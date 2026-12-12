@@ -1007,6 +1007,12 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.fashion_beauty_intel import (
+        lookbook_intel, chicisimo_intel, fashionista_intel, vogue_intel,
+        harpers_bazaar_intel, elle_intel, refinery29_intel, net_a_porter_intel,
+        hypebeast_intel, hypebae_intel, highsnobiety_intel, complex_intel,
+        depop_intel, poshmark_intel, thredup_intel,
+    )
     from .modules.decentralized_social_intel import (
         signal_intel, matrix_org_intel, element_io_intel, wire_intel, threema_intel,
         minds_intel, gettr_intel, truth_social_intel, rumble_profile_intel, clouthub_intel,
@@ -2644,6 +2650,22 @@ def _load():
 # medical_health_intel
 # sports_analytics_intel
 # alt_social_intel
+# fashion_beauty_intel
+        ModuleSpec("lookbook_intel", ("handle",), lookbook_intel, "account", weight=2),
+        ModuleSpec("chicisimo_intel", ("handle",), chicisimo_intel, "account", weight=2),
+        ModuleSpec("fashionista_intel", ("handle",), fashionista_intel, "account", weight=2),
+        ModuleSpec("vogue_intel", ("handle",), vogue_intel, "account", weight=2),
+        ModuleSpec("harpers_bazaar_intel", ("handle",), harpers_bazaar_intel, "account", weight=2),
+        ModuleSpec("elle_intel", ("handle",), elle_intel, "account", weight=2),
+        ModuleSpec("refinery29_intel", ("handle",), refinery29_intel, "account", weight=2),
+        ModuleSpec("net_a_porter_intel", ("handle",), net_a_porter_intel, "account", weight=2),
+        ModuleSpec("hypebeast_intel", ("handle",), hypebeast_intel, "account", weight=2),
+        ModuleSpec("hypebae_intel", ("handle",), hypebae_intel, "account", weight=2),
+        ModuleSpec("highsnobiety_intel", ("handle",), highsnobiety_intel, "account", weight=2),
+        ModuleSpec("complex_intel", ("handle",), complex_intel, "account", weight=2),
+        ModuleSpec("depop_intel", ("handle",), depop_intel, "account", weight=2),
+        ModuleSpec("poshmark_intel", ("handle",), poshmark_intel, "account", weight=2),
+        ModuleSpec("thredup_intel", ("handle",), thredup_intel, "account", weight=2),
         ModuleSpec("signal_intel", ("handle",), signal_intel, "account", weight=1),
         ModuleSpec("matrix_org_intel", ("handle",), matrix_org_intel, "account", weight=1),
         ModuleSpec("element_io_intel", ("handle",), element_io_intel, "account", weight=1),
@@ -2980,6 +3002,22 @@ def _load():
         ModuleSpec("clickup_intel", ("handle",), clickup_intel, "account", weight=2),
         ModuleSpec("typeform_intel", ("handle",), typeform_intel, "account", weight=2),
         ModuleSpec("pipedrive_intel", ("handle",), pipedrive_intel, "account", weight=2),
+        # --- film_entertainment_intel.py: 15 film/TV/anime/entertainment arms ---
+        ModuleSpec("imdb_intel", ("handle",), imdb_intel, "account", weight=2),
+        ModuleSpec("letterboxd_intel", ("handle",), letterboxd_intel, "account", weight=2),
+        ModuleSpec("icheckmovies_intel", ("handle",), icheckmovies_intel, "account", weight=1),
+        ModuleSpec("filmaffinity_intel", ("handle",), filmaffinity_intel, "account", weight=1),
+        ModuleSpec("trakt_tv_intel", ("handle",), trakt_tv_intel, "account", weight=2),
+        ModuleSpec("simkl_intel", ("handle",), simkl_intel, "account", weight=1),
+        ModuleSpec("animeplanet_intel", ("handle",), animeplanet_intel, "account", weight=1),
+        ModuleSpec("myanimelist_intel", ("handle",), myanimelist_intel, "account", weight=2),
+        ModuleSpec("anilist_intel", ("handle",), anilist_intel, "account", weight=2),
+        ModuleSpec("anidb_intel", ("handle",), anidb_intel, "account", weight=1),
+        ModuleSpec("kitsu_intel", ("handle",), kitsu_intel, "account", weight=1),
+        ModuleSpec("criticker_intel", ("handle",), criticker_intel, "account", weight=1),
+        ModuleSpec("metacritic_intel", ("handle",), metacritic_intel, "account", weight=1),
+        ModuleSpec("rotten_tomatoes_intel", ("handle",), rotten_tomatoes_intel, "account", weight=1),
+        ModuleSpec("fandango_intel", ("handle",), fandango_intel, "account", weight=1),
     ]
 
 
