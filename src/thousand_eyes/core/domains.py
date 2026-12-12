@@ -393,6 +393,10 @@ ARM_DOMAIN = {
     "photo_meta_intel": "social",
     "political_intel": "work",
     "software_registry_intel": "work",
+    "certification_intel": "work",
+    "finance_trading_intel": "work",
+    "federated_intel": "social",
+    "micro_blogging_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -785,6 +789,10 @@ YIELD_PRIOR = {
     "photo_meta_intel": 0.60,      # Glass photo (real name!), Pixelfed (real name!), ViewBug (real name!)
     "political_intel": 0.50,       # Ballotpedia (politician real name!), The Hill, Politico (journalist!)
     "software_registry_intel": 0.80, # RubyGems API (name + links!), crates.io (name + GitHub!), CocoaPods (name + email!)
+    "certification_intel": 0.75,   # Credly (real name + all certs!), Duolingo (name + languages!), Microsoft Learn
+    "finance_trading_intel": 0.65, # StockTwits API (real name + location! keyless!), Seeking Alpha, Motley Fool
+    "federated_intel": 0.70,       # Mastodon lookup API (real name + profile fields!), Lemmy API (name + website!)
+    "micro_blogging_intel": 0.75,  # Bluesky AT Protocol API (real name!), Threads (real name!), Clubhouse (real name!)
 }
 
 DEFAULT_PRIOR = 0.35

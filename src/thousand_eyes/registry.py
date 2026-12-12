@@ -399,6 +399,10 @@ def _load():
     from .modules.photo_meta_intel import photo_meta_intel
     from .modules.political_intel import political_intel
     from .modules.software_registry_intel import software_registry_intel
+    from .modules.certification_intel import certification_intel
+    from .modules.finance_trading_intel import finance_trading_intel
+    from .modules.federated_intel import federated_intel
+    from .modules.micro_blogging_intel import micro_blogging_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -768,6 +772,10 @@ def _load():
         ModuleSpec("photo_meta_intel", ("handle",), photo_meta_intel, "identity", weight=2),
         ModuleSpec("political_intel", ("handle",), political_intel, "identity", weight=2),
         ModuleSpec("software_registry_intel", ("handle",), software_registry_intel, "identity", weight=2),
+        ModuleSpec("certification_intel", ("handle",), certification_intel, "identity", weight=2),
+        ModuleSpec("finance_trading_intel", ("handle",), finance_trading_intel, "identity", weight=2),
+        ModuleSpec("federated_intel", ("handle",), federated_intel, "identity", weight=2),
+        ModuleSpec("micro_blogging_intel", ("handle",), micro_blogging_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
