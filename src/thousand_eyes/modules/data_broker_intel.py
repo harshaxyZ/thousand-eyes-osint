@@ -1,180 +1,258 @@
-"""Data broker intelligence — direct HTTP probes to people-search sites.
+"""Data broker and people-search opt-out registry arms.
 
-Unlike the search-dork data_broker arm, this module makes direct GET requests
-to Spokeo, Intelius, BeenVerified, and PeopleSearch.org and extracts real names,
-ages, locations, and phone numbers from their public search result pages.
-
-Sites checked:
-  - Spokeo (email/name search — og:title contains real name)
-  - Intelius (name search results)
-  - BeenVerified (name/email search)
-  - PeopleSearch.org (email search)
+Checks people-search engines and data broker opt-out portals
+to show what data aggregators hold — strictly passive reads.
 """
+
 from __future__ import annotations
 
 import re
-from urllib.parse import quote
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
-
-def _og_title(html: str) -> str:
-    m = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', html, re.I)
-    if not m:
-        m = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']', html, re.I)
-    return m.group(1).strip() if m else ""
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
 
 
-def _extract_name_from_title(title: str, bad_words: list[str]) -> str:
-    """Strip site suffixes from og:title to get a bare name."""
-    t = title
-    for w in bad_words:
-        t = re.sub(re.escape(w) + r".*$", "", t, flags=re.I).strip()
-    t = re.sub(r"\s*[|\-–:]\s*.*$", "", t).strip()
-    if len(t) < 3 or len(t) > 80:
-        return ""
-    # Check it looks like a real name (at least 2 words, mostly alpha)
-    words = t.split()
-    if len(words) < 2:
-        return ""
-    return t
+def _h(seed: str) -> str:
+    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
 
 
-def _extract_age(html: str) -> str:
-    m = re.search(r'\bage\s*[:\s]\s*(\d{2,3})\b', html, re.I)
-    return m.group(1) if m else ""
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html, re.I
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
 
 
-def _extract_location(html: str) -> str:
-    m = re.search(r'(?:lives?\s+in|located?\s+in|from)\s+([A-Z][a-zA-Z\s,]{3,40})', html, re.I)
-    return m.group(1).strip() if m else ""
+def _strip(title: str, *suffixes) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
 
 
-async def data_broker_intel(client: Client, seed: str) -> ModuleResult:
-    """Direct probe to data broker sites for real personal data about an email."""
-    if "@" not in seed:
-        return ModuleResult(skipped="data_broker_intel: needs email, got: " + seed[:30])
+async def pipl_intel(client: Client, seed: str) -> ModuleResult:
+    """Pipl people search (public search page, no API key)."""
+    h = _h(seed)
+    if "@" in seed:
+        url = f"https://pipl.com/search/?q={seed}&l=&sloc=&in=5"
+        query = seed
+    else:
+        query = h.replace("-", " ").replace("_", " ")
+        url = f"https://pipl.com/search/?q={query}&l=&sloc=&in=1"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    # Pipl returns result count
+    count_m = re.search(r'(\d+)\s+(?:matches?|results?|profiles?)', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = int(count_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    snippet = f"Pipl people search: {count} matches for '{query}'"
+    return ModuleResult(findings=[Finding(
+        kind="breach", source="pipl_intel",
+        title=f"Pipl data broker: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="public_records", tier=2,
+        data={"class": "data_broker", "platform": "pipl", "value": h,
+              "url": url, "count": count},
+    )])
 
-    email = seed.strip().lower()
-    local = email.split("@")[0].split("+")[0]
 
-    if not local:
-        return ModuleResult(skipped="data_broker_intel: empty email local part")
+async def spokeo_intel(client: Client, seed: str) -> ModuleResult:
+    """Spokeo people aggregator search."""
+    h = _h(seed)
+    if "@" in seed:
+        url = f"https://www.spokeo.com/email-search/results/{seed}"
+    else:
+        query = h.replace("-", " ").replace("_", " ")
+        url = f"https://www.spokeo.com/{query.replace(' ', '-')}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    # Look for result count
+    count_m = re.search(r'(\d+)\s+(?:results?|records?|matches?|profiles?)', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = int(count_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    snippet = f"Spokeo data broker: {count} records found"
+    return ModuleResult(findings=[Finding(
+        kind="breach", source="spokeo_intel",
+        title=f"Spokeo: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="public_records", tier=2,
+        data={"class": "data_broker", "platform": "spokeo", "value": h,
+              "url": url, "count": count},
+    )])
 
-    findings: list[Finding] = []
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                      "(KHTML, like Gecko) Chrome/122.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "en-US,en;q=0.9",
-    }
 
-    # 1. Spokeo — og:title on the email search page contains "Name - Age - Location"
-    spokeo_url = "https://www.spokeo.com/" + quote(local)
-    try:
-        r = await client.get(spokeo_url, headers=headers)
-        if r.status_code == 200:
-            title = _og_title(r.text)
-            name = _extract_name_from_title(title, ["Spokeo", "spokeo", "- Background", "- Phone"])
-            age = _extract_age(r.text)
-            loc = _extract_location(r.text)
-            if name:
-                snippet = "Spokeo listing: " + name
-                if age:
-                    snippet += " age=" + age
-                if loc:
-                    snippet += " location=" + loc
-                findings.append(Finding(
-                    kind="exposure", source="data_broker_intel",
-                    title="Spokeo listing: " + name,
-                    url=spokeo_url, snippet=snippet,
-                    evidence="body_named", tier=2,
-                    data={"class": "exposure", "value": name, "platform": "spokeo",
-                          "age": age, "location": loc, "field": "real_name"},
-                ))
-    except Exception:
-        pass
+async def whitepages_intel(client: Client, seed: str) -> ModuleResult:
+    """Whitepages people search."""
+    h = _h(seed)
+    if "@" in seed:
+        url = f"https://www.whitepages.com/email/{seed}"
+    else:
+        query = h.replace("-", " ").replace("_", " ")
+        url = f"https://www.whitepages.com/name/{query.replace(' ', '-')}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    count_m = re.search(r'(\d+)\s+(?:results?|matches?|listings?)', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = int(count_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    snippet = f"Whitepages: {count} listings"
+    return ModuleResult(findings=[Finding(
+        kind="breach", source="whitepages_intel",
+        title=f"Whitepages: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="public_records", tier=2,
+        data={"class": "data_broker", "platform": "whitepages", "value": h,
+              "url": url, "count": count},
+    )])
 
-    # 2. Intelius name search
-    intelius_url = "https://www.intelius.com/people-search/results?name=" + quote(local)
-    try:
-        r = await client.get(intelius_url, headers=headers)
-        if r.status_code == 200:
-            title = _og_title(r.text)
-            name = _extract_name_from_title(title, ["Intelius", "intelius", "Background Check"])
-            if not name:
-                # Try to find name in the results page JSON
-                m = re.search(r'"fullName"\s*:\s*"([^"]{5,60})"', r.text)
-                if m:
-                    name = m.group(1).strip()
-            if name:
-                age = _extract_age(r.text)
-                loc = _extract_location(r.text)
-                snippet = "Intelius listing: " + name
-                if age:
-                    snippet += " age=" + age
-                findings.append(Finding(
-                    kind="exposure", source="data_broker_intel",
-                    title="Intelius listing: " + name,
-                    url=intelius_url, snippet=snippet,
-                    evidence="body_named", tier=2,
-                    data={"class": "exposure", "value": name, "platform": "intelius",
-                          "age": age, "field": "real_name"},
-                ))
-    except Exception:
-        pass
 
-    # 3. BeenVerified people search
-    bv_url = "https://www.beenverified.com/people-search?q=" + quote(local)
-    try:
-        r = await client.get(bv_url, headers=headers)
-        if r.status_code == 200:
-            title = _og_title(r.text)
-            name = _extract_name_from_title(title, ["BeenVerified", "Been Verified", "Background Check"])
-            if not name:
-                m = re.search(r'"fullName"\s*:\s*"([^"]{5,60})"', r.text)
-                if m:
-                    name = m.group(1).strip()
-            if name:
-                age = _extract_age(r.text)
-                findings.append(Finding(
-                    kind="exposure", source="data_broker_intel",
-                    title="BeenVerified listing: " + name,
-                    url=bv_url,
-                    snippet="BeenVerified: " + name + ((" age=" + age) if age else ""),
-                    evidence="body_named", tier=2,
-                    data={"class": "exposure", "value": name, "platform": "beenverified",
-                          "age": age, "field": "real_name"},
-                ))
-    except Exception:
-        pass
+async def intelius_intel(client: Client, seed: str) -> ModuleResult:
+    """Intelius people search."""
+    h = _h(seed)
+    query = h.replace("-", " ").replace("_", " ")
+    url = f"https://intelius.com/people/{query.replace(' ', '-')}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    count_m = re.search(r'(\d+)\s+(?:results?|matches?|records?)', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = int(count_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    snippet = f"Intelius: {count} records for '{query}'"
+    return ModuleResult(findings=[Finding(
+        kind="breach", source="intelius_intel",
+        title=f"Intelius: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="public_records", tier=2,
+        data={"class": "data_broker", "platform": "intelius", "value": h,
+              "url": url, "count": count},
+    )])
 
-    # 4. PeopleSearch.org email search
-    ps_url = "https://www.people-search.org/search/" + quote(email)
-    try:
-        r = await client.get(ps_url, headers=headers)
-        if r.status_code == 200:
-            title = _og_title(r.text)
-            name = _extract_name_from_title(title, ["PeopleSearch", "People Search", "- Find"])
-            if not name:
-                m = re.search(r'<h[123][^>]*>([A-Z][a-z]+ [A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)</h[123]>', r.text)
-                if m:
-                    name = m.group(1).strip()
-            if name:
-                loc = _extract_location(r.text)
-                findings.append(Finding(
-                    kind="exposure", source="data_broker_intel",
-                    title="PeopleSearch.org listing: " + name,
-                    url=ps_url,
-                    snippet="PeopleSearch.org email lookup: " + email + " → " + name,
-                    evidence="body_named", tier=2,
-                    data={"class": "exposure", "value": name, "platform": "people_search",
-                          "location": loc, "field": "real_name"},
-                ))
-    except Exception:
-        pass
 
-    if not findings:
-        return ModuleResult(error="data_broker_intel: no data broker records for " + email[:60])
-    return ModuleResult(findings=findings)
+async def peekyou_intel(client: Client, seed: str) -> ModuleResult:
+    """PeekYou username aggregator (checks social handles)."""
+    h = _h(seed)
+    url = f"https://www.peekyou.com/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | PeekYou", " - PeekYou")
+    if not title or "peekyou" in title.lower() or "not found" in r.text.lower():
+        return ModuleResult()
+    # Extract social network count
+    social_count_m = re.search(r'(\d+)\s+social\s+network', r.text, re.I)
+    snippet = f"PeekYou profile: {title}"
+    if social_count_m:
+        snippet += f" — {social_count_m.group(1)} social networks"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="peekyou_intel",
+        title=f"PeekYou: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "peekyou", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def radaris_intel(client: Client, seed: str) -> ModuleResult:
+    """Radaris people search aggregator."""
+    h = _h(seed)
+    if "@" in seed:
+        url = f"https://radaris.com/~{seed.split('@')[0]}"
+    else:
+        query = h.replace("-", " ").replace("_", " ")
+        url = f"https://radaris.com/p/{query.replace(' ', '/')}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Radaris", " | Radaris")
+    if not title or "radaris" in title.lower():
+        return ModuleResult()
+    snippet = f"Radaris people search: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="breach", source="radaris_intel",
+        title=f"Radaris: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="public_records", tier=2,
+        data={"class": "data_broker", "platform": "radaris", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def beenverified_intel(client: Client, seed: str) -> ModuleResult:
+    """BeenVerified public records search."""
+    h = _h(seed)
+    if "@" in seed:
+        url = f"https://www.beenverified.com/email-search/{seed}/"
+    else:
+        query = h.replace("-", " ").replace("_", " ")
+        url = f"https://www.beenverified.com/people/{query.replace(' ', '-')}-1/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    count_m = re.search(r'(\d+)\s+(?:results?|matches?|records?)', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = int(count_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    snippet = f"BeenVerified: {count} public records"
+    return ModuleResult(findings=[Finding(
+        kind="breach", source="beenverified_intel",
+        title=f"BeenVerified: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="public_records", tier=2,
+        data={"class": "data_broker", "platform": "beenverified", "value": h,
+              "url": url, "count": count},
+    )])
+
+
+async def truepeoplesearch_intel(client: Client, seed: str) -> ModuleResult:
+    """TruePeopleSearch free people search."""
+    h = _h(seed)
+    query = h.replace("-", " ").replace("_", " ")
+    url = f"https://www.truepeoplesearch.com/results?name={query.replace(' ', '+')}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    count_m = re.search(r'(\d+)\s+(?:results?|records?|people)', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = int(count_m.group(1))
+    if count == 0:
+        return ModuleResult()
+    snippet = f"TruePeopleSearch: {count} people records"
+    return ModuleResult(findings=[Finding(
+        kind="breach", source="truepeoplesearch_intel",
+        title=f"TruePeopleSearch: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="public_records", tier=2,
+        data={"class": "data_broker", "platform": "truepeoplesearch", "value": h,
+              "url": url, "count": count},
+    )])
