@@ -527,6 +527,16 @@ ARM_DOMAIN = {
     "crypto_web3_intel": "social",
     "dev_community_intel": "work",
     "art_design_intel": "social",
+    "music_production_intel": "social",
+    "video_streaming_intel": "social",
+    "academic_research_intel": "work",
+    "finance_investing_intel": "work",
+    "diy_maker_intel": "social",
+    "gaming_platform_intel": "social",
+    "wellness_health_intel": "social",
+    "elearning_cert_intel": "work",
+    "regional_social_intel": "social",
+    "professional_network_intel": "work",
     "sports_fitness_intel": "social",
     "language_learning_intel": "social",
     "crowdfunding_intel": "social",
@@ -1082,6 +1092,16 @@ YIELD_PRIOR = {
     "book_reading_intel": 0.55,          # LibraryThing (real name!) + StoryGraph + BookWyrm
     "food_cooking_intel": 0.45,          # Cookpad + Allrecipes + Food52
     "dating_social_intel": 0.30,         # OkCupid + Zoosk (real name when exposed)
+    "music_production_intel": 0.65,      # SoundCloud (real name!) + Bandcamp + ReverbNation + Audiomack
+    "video_streaming_intel": 0.55,       # Rumble + Odysee + PeerTube (real name via API!)
+    "academic_research_intel": 0.70,     # ResearchGate (real name!) + Academia.edu
+    "finance_investing_intel": 0.50,     # Seeking Alpha + StockTwits API (real name!)
+    "diy_maker_intel": 0.60,             # Instructables (real name!) + Thingiverse + Hackster + Hackaday
+    "gaming_platform_intel": 0.60,       # Xbox gamertag + PSN + Twitch (real name!)
+    "wellness_health_intel": 0.45,       # MyFitnessPal (real name!) + LoseIt + Cronometer
+    "elearning_cert_intel": 0.65,        # Credly (real name!) + Codecademy + freeCodeCamp
+    "regional_social_intel": 0.55,       # VK (real name!) + Weibo + Naver Blog
+    "professional_network_intel": 0.65,  # Wellfound (real name!) + XING + Meetup
 }
 
 DEFAULT_PRIOR = 0.35

@@ -39,7 +39,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse, urlsplit
 
-from ..http import Client, describe
+from ..http import Client
 from ..models import Finding, ModuleResult
 
 
@@ -179,7 +179,6 @@ async def url_seed_handler(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            follow_redirects=True,
         )
         if resp and resp.status_code == 200:
             html = resp.text

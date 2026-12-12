@@ -226,7 +226,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "dev_community_intel", "art_design_intel", "sports_fitness_intel",
                "language_learning_intel", "crowdfunding_intel", "photography_intel",
                "news_blogging_intel", "book_reading_intel", "food_cooking_intel",
-               "dating_social_intel"]
+               "dating_social_intel",
+               "music_production_intel", "video_streaming_intel", "academic_research_intel",
+               "finance_investing_intel", "diy_maker_intel", "gaming_platform_intel",
+               "wellness_health_intel", "elearning_cert_intel", "regional_social_intel",
+               "professional_network_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
