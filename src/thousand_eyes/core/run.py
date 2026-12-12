@@ -66,7 +66,9 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "legal_public_intel",
               "education_email_intel", "volunteering_intel", "local_community_intel",
               "political_donation_intel", "job_posting_intel",
-              "email_header_intel", "domain_registration_intel"]
+              "email_header_intel", "domain_registration_intel",
+              "india_identity_intel_new", "real_phone_finder", "google_account_intel",
+              "data_broker_intel", "pastebin_intel", "social_proof_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -245,7 +247,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "discord_community_intel", "username_variation_intel",
                "newsletter_intel", "app_store_intel", "github_org_intel",
                "npm_package_intel", "twitter_advanced_intel",
-               "snapchat_intel", "pinterest_deep_intel2"]
+               "snapchat_intel", "pinterest_deep_intel2",
+               "india_identity_intel_new", "social_proof_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

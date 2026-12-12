@@ -1,4 +1,4 @@
-"""Which domain owns which arm, and what a node is worth asking.
+﻿"""Which domain owns which arm, and what a node is worth asking.
 
 The brief asks for four domain workers - personal, social, job and education, biodata - and
 for them to run in parallel rather than in a queue. That only works if every arm belongs to
@@ -495,7 +495,7 @@ ARM_DOMAIN = {
     "instagram_deep_intel": "social",
     "instagram_advanced_intel": "social",
     "tiktok_advanced_intel": "social",
-    "linkedin_name_intel": "work",
+    "linkedin_name_intel": "work",`r`n    "job_history_intel": "work",`r`n    "pastebin_intel": "biodata",`r`n    "social_proof_intel": "social",`r`n    "academic_research_intel": "work",
     "huggingface_intel": "work",
     "replit_intel": "work",
     "peerlist_intel": "work",
@@ -615,6 +615,23 @@ ARM_DOMAIN = {
     "twitter_advanced_intel": "social",
     "snapchat_intel": "social",
     "pinterest_deep_intel2": "social",
+    # --- New 8 arms ---
+    "india_identity_intel_new": "biodata",
+    "whatsapp_intel": "biodata",
+    "phone_carrier_lookup": "biodata",
+    "real_phone_finder": "biodata",
+    "google_account_intel": "biodata",
+    "data_broker_intel": "biodata",
+    "pastebin_intel": "biodata",
+    "social_proof_intel": "social",
+    # New modules: replit, huggingface, opensea/web3, peerlist, matrix/fediverse, wattpad/fanfic, academic research, job history
+    "replit_intel": "work",
+    "huggingface_intel": "work",
+    "opensea_web3_intel": "social",
+    "peerlist_intel": "work",
+    "matrix_fediverse_intel": "social",
+    "wattpad_bookshelf_intel": "social",
+    "job_history_intel": "work",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -646,8 +663,8 @@ YIELD_PRIOR = {
     "osrf": 0.35,   # 167 niche platforms; some dead but unique reach
     "deep_dorks": 0.45,  # targeted dorks: documents, pastes, leaked data
     "email_hunter": 0.55,  # work email pattern generation + gravatar/github validation
-    "data_broker": 0.65,   # data broker presence check — high value for self-audit
-    "github_search": 0.70,  # GitHub code/commit search — email_keyed evidence
+    "data_broker": 0.65,   # data broker presence check â€” high value for self-audit
+    "github_search": 0.70,  # GitHub code/commit search â€” email_keyed evidence
     "telegram_deep": 0.55,  # Telegram channel/account deep check + TGStat stats
     "pypi_npm": 0.50,       # PyPI/npm packages reveal real name, email, homepage
     "specialist": 0.40,     # 29 specialist platforms: Codeforces, LeetCode, Strava, etc.
@@ -672,13 +689,13 @@ YIELD_PRIOR = {
     "hackernews_deep": 0.70,      # HackerNews deep: karma, about links, top posts, tech expertise
     "bluesky_deep": 0.65,         # Bluesky deep: AT Protocol profile, posts, lists, labelers
     "github_commits": 0.85,       # GitHub commit email harvest: real email from PushEvent stream
-    "pkg_author": 0.75,           # Package author: npm, PyPI, RubyGems, crates.io → real email
+    "pkg_author": 0.75,           # Package author: npm, PyPI, RubyGems, crates.io â†’ real email
     "cms_author": 0.60,           # CMS author: WordPress.com, Substack, Hashnode profiles
     "leetcode_profile": 0.65,     # LeetCode: real name, company, school, country + Codeforces, CodeChef
     "gaming_deep": 0.60,          # Gaming deep: Roblox, Xbox, Steam extended, Epic Games
     "academic_search": 0.60,      # Academic search: Semantic Scholar, arXiv, ResearchGate
-    "gravatar_osint": 0.90,       # Gravatar: email → avatar, real name, linked accounts, bio
-    "social_links": 0.80,         # Social link pivot: scrape website → extract all social handles
+    "gravatar_osint": 0.90,       # Gravatar: email â†’ avatar, real name, linked accounts, bio
+    "social_links": 0.80,         # Social link pivot: scrape website â†’ extract all social handles
     "telegram_channel": 0.65,     # Telegram channel/group: name, bio, links, email, post count
     "appstore_lookup": 0.55,      # App Store/Google Play: developer name, website, apps
     "wayback_email": 0.65,        # Wayback Machine: historical archives of email/username mentions
@@ -687,10 +704,10 @@ YIELD_PRIOR = {
     "instagram_osint": 0.75,      # Instagram: full name, bio, website, business email, user ID
     "tiktok_deep": 0.65,          # TikTok: nickname, bio, region, bio link, user ID
     "linkedin_public": 0.80,      # LinkedIn public: name, title, company, location, education
-    "email_pattern_gen": 0.70,    # Email pattern generator: name + domain → corporate email candidates
+    "email_pattern_gen": 0.70,    # Email pattern generator: name + domain â†’ corporate email candidates
     "spotify_artist": 0.60,       # Last.fm/SoundCloud/Bandcamp: real name, country, music presence
     "pinterest_deep": 0.70,       # Pinterest: full name, bio, website, location, verification status
-    "twitch_deep": 0.70,          # Twitch: GQL API → bio, social links, panels, Discord, email
+    "twitch_deep": 0.70,          # Twitch: GQL API â†’ bio, social links, panels, Discord, email
     "webmention_search": 0.55,    # Web mention: DuckDuckGo infobox, Marginalia, Common Crawl
     "github_sponsors": 0.65,      # GitHub Sponsors + Open Collective + Ko-fi profiles
     "keybase_proofs": 0.85,       # Keybase: cryptographic proofs linking multiple accounts
@@ -744,7 +761,7 @@ YIELD_PRIOR = {
     "substack_ghost": 0.75,        # Substack public profile API + newsletter + Hashnode GraphQL
     "replit_codepen": 0.70,        # Replit (fullName, org, school, Twitter, GitHub) + CodePen + Glitch
     "artstation_deviantart": 0.80, # ArtStation quick.json (name, headline, employer!), DeviantArt
-    "linktree_bio": 0.90,          # Linktree API + Beacons + About.me: all platforms → wildfire pivot
+    "linktree_bio": 0.90,          # Linktree API + Beacons + About.me: all platforms â†’ wildfire pivot
     "calendly_intel": 0.80,        # Calendly title "Name | Job at Company" + timezone (geo!); Cal.com API
     "kick_odysee": 0.70,           # Kick.com JSON (name, bio, all social links); Odysee; Rumble
     "freecodecamp_credly": 0.70,   # fCC public API (name, GitHub link, certs) + Credly badge timeline
@@ -755,9 +772,9 @@ YIELD_PRIOR = {
     "podcast_rss": 0.85,           # iTunes search + RSS itunes:owner email/name extraction (goldmine!)
     "domain_threat_intel": 0.80,   # Shodan InternetDB (open ports, CVEs), URLhaus (malware), ThreatFox
     "opensea_nft": 0.70,           # OpenSea ETH address, name, Twitter; Foundation; Zora
-    "people_search": 0.75,         # ThatsThem (email→name), TruePeopleSearch, Spokeo (data broker exposure)
+    "people_search": 0.75,         # ThatsThem (emailâ†’name), TruePeopleSearch, Spokeo (data broker exposure)
     "github_gist_intel": 0.85,     # GitHub Gist content: email in configs, SSH key comments; Sourcehut profile
-    "url_seed_handler": 0.95,      # URL → handle+platform extraction + OG profile scrape (gateway arm)
+    "url_seed_handler": 0.95,      # URL â†’ handle+platform extraction + OG profile scrape (gateway arm)
     "document_dorks": 0.75,        # SlideShare (name+employer+LinkedIn!), Scribd profile
     "gaming_identity": 0.65,       # PSN trophies+country, Xbox gamerscore, Rockstar, GOG
     "music_publishing": 0.70,      # Bandcamp email+name, Last.fm realname+country, MusicBrainz, Mixcloud
@@ -820,7 +837,7 @@ YIELD_PRIOR = {
     "github_stars_intel": 0.75,    # Stars interest graph, gist emails, following network
     "newsletter_intel": 0.75,      # Substack API author name, Beehiiv, Buttondown, Luma
     "academic_deep": 0.80,         # ResearchGate, OpenAlex institution, DBLP, arXiv
-    "image_intel": 0.75,           # GitHub avatar ID → user, Gravatar profile, Twitter CDN
+    "image_intel": 0.75,           # GitHub avatar ID â†’ user, Gravatar profile, Twitter CDN
     "domain_subdomain": 0.80,      # HackerTarget + JLDC + crt.sh passive subdomain enum
     "email_header_deep": 0.70,     # Parse email headers: IP, mailer, DKIM domain
     "social_media_archive": 0.75,  # Wayback first-seen dates, archive.today, Pushshift
@@ -829,7 +846,7 @@ YIELD_PRIOR = {
     "dns_pivot": 0.85,             # DNS TXT verifications, MX provider, NS host, zone transfer
     "github_ecosystem": 0.80,      # FUNDING.yml, profile README, contribution graph
     "breach_intel_deep": 0.80,     # XposedOrNot details, LeakCheck, Psbdmp, IntelX
-    "url_seed_deep": 0.90,         # Parse any profile URL → extract platform + handle
+    "url_seed_deep": 0.90,         # Parse any profile URL â†’ extract platform + handle
     "gaming_deep2": 0.70,          # Steam XML, PSNProfiles, GOG, op.gg League of Legends
     "music_deep": 0.70,            # SoundCloud oEmbed, Last.fm, Bandcamp, Mixcloud
     "domain_cert": 0.85,           # crt.sh CT logs, cert org name, historical SANs
@@ -837,8 +854,8 @@ YIELD_PRIOR = {
     "financial_intel": 0.70,       # ENS text records, Gitcoin, BuyMeACoffee, Coindrop
     "journalist_intel": 0.65,      # Muck Rack, Guardian test API, Bloomberg, AllSides
     "osint_aggregator": 0.80,      # Keybase proofs (cryptographic!), GitHub search, InstantUsername
-    "dossier_builder": 0.95,       # Synthesis arm — aggregates all collected findings
-    "dating_deep": 0.50,           # OKCupid public profiles, POF — low yield by design
+    "dossier_builder": 0.95,       # Synthesis arm â€” aggregates all collected findings
+    "dating_deep": 0.50,           # OKCupid public profiles, POF â€” low yield by design
     "telegram_deep2": 0.80,        # t.me preview, TGStat analytics, Telemetr.io
     "domain_history": 0.80,        # HackerTarget WHOIS, Wayback first crawl, ICANN RDAP
     "llm_enrichment": 0.90,        # Groq LLM bio parsing + regex fallback; always extracts facts
@@ -846,13 +863,13 @@ YIELD_PRIOR = {
     "instagram_deep2": 0.80,       # Instagram og:title fullname, bio links, Social Blade
     "tiktok_deep2": 0.80,          # TikTok oEmbed name (keyless!), og:title, bio links
     "email_domain_intel": 0.85,    # Clearbit company, Gravatar hash, ProtonMail PGP, OpenPGP
-    "osint_dorker": 0.75,          # Brave Search dorks: email/name/handle → LinkedIn/GitHub pivots
+    "osint_dorker": 0.75,          # Brave Search dorks: email/name/handle â†’ LinkedIn/GitHub pivots
     "github_social_intel": 0.80,   # GPG key emails(!), org memberships, event timezone analysis
     "twitter_social_intel": 0.80,  # oEmbed display name, Nitter bio/location/website
     "phone_deep": 0.70,            # E.164 country lookup, CallerID carrier, TruePeopleSearch (US)
     "reddit_social_intel": 0.80,   # Reddit user API: account age, subreddit activity, timezone
     "linkedin_deep": 0.75,         # LinkedIn og:title: full name + job title + company
-    "github_email_extractor": 0.90, # GitHub PushEvent commit emails — REAL emails from git history!
+    "github_email_extractor": 0.90, # GitHub PushEvent commit emails â€” REAL emails from git history!
     "domain_pivot": 0.85,          # DNS MX provider, crt.sh subdomains, SPF TXT analysis
     "email_permutation_intel": 0.80, # Gravatar hash verify + Microsoft GetCredentialType probe
     "paste_deep": 0.70,            # GitHub gists analysis, Pastebin profile, email in gist search
@@ -864,10 +881,10 @@ YIELD_PRIOR = {
     "people_search_deep": 0.60,    # TruePeopleSearch + FastPeopleSearch US public records
     "ip_intel_deep": 0.90,         # ip-api geolocation+ISP, InternetDB open ports+CVEs, BGPView ASN
     "blog_intel": 0.65,            # GitHub Pages, Substack, Hashnode, RSS feed author email extraction
-    "tech_stack_intel": 0.80,      # HTTP headers + HTML generators → hosting/framework/employer
-    "npm_deep": 0.75,              # NPM maintainer search → author email, PyPI profile, RubyGems
+    "tech_stack_intel": 0.80,      # HTTP headers + HTML generators â†’ hosting/framework/employer
+    "npm_deep": 0.75,              # NPM maintainer search â†’ author email, PyPI profile, RubyGems
     "academic_intel": 0.70,        # Semantic Scholar affiliation+hIndex, ORCID, DBLP, CrossRef
-    "social_graph_intel": 0.85,    # Keybase reverse lookup: GitHub/Twitter → all verified identities!
+    "social_graph_intel": 0.85,    # Keybase reverse lookup: GitHub/Twitter â†’ all verified identities!
     "osint_frameworks_deep": 0.75, # WMN-style: HackerNews, AngelList, GitLab, Twitch, Steam, Duolingo
     "dossier_deep": 0.80,          # About.me (name+bio), Linktree (linked accounts!), Gravatar handle
     "image_reverse_intel": 0.85,   # GitHub permanent user_id from avatar, Unavatar multi-platform
@@ -950,10 +967,10 @@ YIELD_PRIOR = {
     "crypto_deep_intel": 0.60,     # OpenSea (twitter + username!), DeBank (portfolio value!), BitInfoCharts
     "snapchat_deep_intel": 0.80,   # /add/ page has REAL NAME + subscriber count in og:title!
     "medium_deep_intel": 0.85,     # ?format=json has twitter + website fields! RSS has full author name!
-    "youtube_deep_intel": 0.80,    # /about tab → website + social links + country + joined date!
+    "youtube_deep_intel": 0.80,    # /about tab â†’ website + social links + country + joined date!
     "tiktok_deep4": 0.90,          # Official TikTok oEmbed gives REAL NAME, no auth needed!
     "pinterest_deep_intel": 0.90,  # Pinterest v3 API: full_name + location + website + follower count!
-    "quora_intel": 0.85,           # Quora always uses real names → og:title is reliable identity!
+    "quora_intel": 0.85,           # Quora always uses real names â†’ og:title is reliable identity!
     "url_intel": 0.95,             # URL profile pivot: extract handle + platform + og: metadata
     "photo_sharing_intel": 0.75,   # Flickr + 500px + Unsplash all use real names in og:title!
     "video_platform_intel": 0.80,  # Vimeo v2 API (name + location!), Dailymotion API (fullname + country!)
@@ -974,12 +991,12 @@ YIELD_PRIOR = {
     "web3_intel": 0.70,            # Mirror.xyz (real name!), Foundation.app (real name!), Zora (name!)
     "ai_platform_intel": 0.75,     # Kaggle profile (name + tier!), W&B (name!), Replicate (name!)
     "gaming_deep_intel": 0.75,     # Speedrun.com API (name + country + social links! keyless!)
-    "community_intel": 0.80,       # HN Firebase API (bio → real name!), StackExchange API (location + website!)
+    "community_intel": 0.80,       # HN Firebase API (bio â†’ real name!), StackExchange API (location + website!)
     "regional_social_intel": 0.65, # VK (real name!), Xing (name + company!), eToro, ResearchGate
     "dating_intel": 0.40,          # Meetup (real name + location!), OkCupid profile check
     "volunteer_nonprofit_intel": 0.70, # Patreon (real name + creator type!), Ko-fi, Buy Me a Coffee, OpenCollective
     "portfolio_intel": 0.75,       # Behance (real name!), Dribbble (real name!), Muck Rack (journalist!)
-    "email_infra_intel": 0.90,     # DNS MX/SPF/DMARC → provider + rua_email (DMARC rua leaks real email!)
+    "email_infra_intel": 0.90,     # DNS MX/SPF/DMARC â†’ provider + rua_email (DMARC rua leaks real email!)
     "linktree_intel": 0.80,        # Linktree (name + ALL social links!), About.me, Beacons.ai
     "username_search_intel": 0.60, # Namecheckr + Social Searcher cross-platform presence
     "startup_intel": 0.65,         # Crunchbase (name + role!), Indie Hackers (name + MRR!), F6S
@@ -1008,7 +1025,7 @@ YIELD_PRIOR = {
     "marketplace_intel": 0.55,        # Redbubble (real name!), Society6 (real name!), Payhip (real name!)
     "academic_intel": 0.60,           # Semantic Scholar API (real name + institution!), DBLP (CS), Coursera instructor
     "sports_intel": 0.65,             # Chess.com API (real name + country!), Lichess API (real name + links!), ESL Gaming
-    "food_recipe_intel": 0.40,        # Allrecipes (real name!), Tasty (real name!), Bon Appétit (real name!)
+    "food_recipe_intel": 0.40,        # Allrecipes (real name!), Tasty (real name!), Bon AppÃ©tit (real name!)
     "gov_records_intel": 0.35,        # FEC API (candidate!), FCC licenses (name + address!), EDGAR filings
     "people_search_intel": 0.70,      # TruePeopleSearch, FastPeopleSearch, That'sThem (all public records)
     "phone_deep_intel": 0.80,         # NumLookup API (real name from phone!), opencnam CNAM, WhoCalledMe spam
@@ -1099,7 +1116,7 @@ YIELD_PRIOR = {
     "instagram_deep_intel": 0.90,
     "instagram_advanced_intel": 0.92,    # Instagram mobile API + og:title: real name + followers + bio
     "tiktok_advanced_intel": 0.88,       # TikTok oEmbed API + __NEXT_DATA__: real name + followers
-    "linkedin_name_intel": 0.85,         # LinkedIn og:title: real name + job title + company
+    "linkedin_name_intel": 0.85, # LinkedIn public: real name + job title + company`r`n    "job_history_intel": 0.75,`r`n    "pastebin_intel": 0.75,`r`n    "social_proof_intel": 0.80,`r`n    "academic_research_intel": 0.80,         # LinkedIn og:title: real name + job title + company
     "huggingface_intel": 0.85,           # HuggingFace API: real name + follower count + model count
     "replit_intel": 0.80,                # Replit API: real name + bio + repl count
     "peerlist_intel": 0.85,              # Peerlist developer portfolio: real name + company + skills
@@ -1111,9 +1128,9 @@ YIELD_PRIOR = {
     "data_broker_intel": 0.72,           # Spokeo + Intelius: real name + age + location
     "real_phone_finder": 0.70,           # FastPeopleSearch + TruePeopleSearch: actual phone regex extraction
     "phone_carrier_lookup": 0.80,        # NumLookup carrier + country + line type
-    "whatsapp_intel": 0.65,              # WhatsApp Web profile check        # Instagram og:title real name + API followers + bio — highest signal!
+    "whatsapp_intel": 0.65,              # WhatsApp Web profile check        # Instagram og:title real name + API followers + bio â€” highest signal!
     "phone_number_intel": 0.75,          # NumLookupAPI carrier + Truecaller name + Sync.me reverse lookup
-    "darkweb_surface_intel": 0.80,       # IntelX + BreachDirectory + DeHashed + LeakCheck — dark web exposure count
+    "darkweb_surface_intel": 0.80,       # IntelX + BreachDirectory + DeHashed + LeakCheck â€” dark web exposure count
     "mass_account_checker": 0.85,        # Gravatar hash + Gravatar JSON linked accounts + Spotify + GitHub + Reddit
     "phone_from_email_intel": 0.60,      # EmailRep phone field + FastPeopleSearch + TruePeopleSearch + DDG dork
     "social_graph_account_intel": 0.75,  # 6-platform handle check: Twitter/Instagram/TikTok/YouTube/Reddit/GitHub
@@ -1158,7 +1175,7 @@ YIELD_PRIOR = {
     "dating_social_intel": 0.30,         # OkCupid + Zoosk (real name when exposed)
     "music_production_intel": 0.65,      # SoundCloud (real name!) + Bandcamp + ReverbNation + Audiomack
     "video_streaming_intel": 0.55,       # Rumble + Odysee + PeerTube (real name via API!)
-    "academic_research_intel": 0.70,     # ResearchGate (real name!) + Academia.edu
+    "academic_research_intel": 0.85,     # Google Scholar + Semantic Scholar + ORCID + OpenAlex: institution + citations!
     "finance_investing_intel": 0.50,     # Seeking Alpha + StockTwits API (real name!)
     "diy_maker_intel": 0.60,             # Instructables (real name!) + Thingiverse + Hackster + Hackaday
     "gaming_platform_intel": 0.60,       # Xbox gamertag + PSN + Twitch (real name!)
@@ -1185,7 +1202,7 @@ YIELD_PRIOR = {
     "professional_networking_intel": 0.75, # Wellfound (real name!), Crunchbase (name!), Xing (name!), Viadeo
     "cryptocurrency_intel": 0.60,       # Coinbase Pay (name!), Crypto.com, Binance Feed, Etherscan ENS
     "podcast_platforms_intel": 0.65,    # Spotify show, Apple Podcasts (name!), Anchor (name!), Podchaser
-    "political_donation_intel": 0.90,   # FEC Schedule A (real name + employer + city + amount!) — very high signal!
+    "political_donation_intel": 0.90,   # FEC Schedule A (real name + employer + city + amount!) â€” very high signal!
     "job_posting_intel": 0.70,          # Himalayas (name!), Wellfound (name!), Indeed profile, LinkedIn jobs
     "discord_community_intel": 0.40,     # Disboard + Top.gg Discord communities
     "email_header_intel": 0.75,          # EmailRep.io (reputation + profiles!) + MXToolbox
@@ -1198,6 +1215,12 @@ YIELD_PRIOR = {
     "twitter_advanced_intel": 0.75,      # X/Twitter og:title (real name!) + bio email
     "snapchat_intel": 0.55,              # Snapchat public profile (real name!)
     "pinterest_deep_intel2": 0.60,       # Pinterest og:title (real name!)
+    # --- New 8 arms ---
+    "india_identity_intel_new": 0.72,    # Naukri + Internshala + Shiksha + Workat.tech Indian professional profiles
+    "pastebin_intel": 0.75,              # Pastebin + PSBDMP + Ghostbin + Dpaste paste site email mentions
+    "social_proof_intel": 0.80,          # About.me + Linktree + Carrd + Campsite + bio.link real name + linked accounts
+    # New modules: replit, huggingface, opensea/web3, peerlist, matrix/fediverse, wattpad, academic research, job history
+    "job_history_intel": 0.85,          # LinkedIn og:title (name+title+company!) + Wellfound + Crunchbase
 }
 
 DEFAULT_PRIOR = 0.35
@@ -1257,3 +1280,4 @@ def jobs_for(node_kind: str, arms) -> list:
 def orphans(arms) -> list:
     """Arms with no domain. Empty is the only acceptable answer; a test asserts it."""
     return [a for a in arms if a not in ARM_DOMAIN]
+

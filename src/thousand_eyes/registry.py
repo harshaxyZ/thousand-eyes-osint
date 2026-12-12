@@ -520,6 +520,7 @@ def _load():
     from .modules.email_account_discovery import email_account_discovery
     from .modules.hibp_breach_intel import hibp_breach_intel
     from .modules.instagram_advanced_intel import instagram_advanced_intel
+    from .modules.job_history_intel import job_history_intel
     from .modules.data_broker_intel import data_broker_intel
     from .modules.google_account_intel import google_account_intel
     from .modules.huggingface_intel import huggingface_intel
@@ -1084,6 +1085,7 @@ def _load():
         ModuleSpec("japanese_platform_intel", ("handle",), japanese_platform_intel, "identity", weight=2),
         ModuleSpec("open_corporate_intel", ("handle",), open_corporate_intel, "identity", weight=2),
         ModuleSpec("instagram_deep_intel", ("handle",), instagram_deep_intel, "identity", weight=3),
+        ModuleSpec("job_history_intel", ("handle",), job_history_intel, "identity", weight=2),
         ModuleSpec("instagram_advanced_intel", ("handle",), instagram_advanced_intel, "identity", weight=2),
         ModuleSpec("tiktok_advanced_intel", ("handle",), tiktok_advanced_intel, "identity", weight=2),
         ModuleSpec("linkedin_name_intel", ("handle",), linkedin_name_intel, "identity", weight=2),
@@ -1235,12 +1237,22 @@ def _load():
         ModuleSpec("identity_verification_intel", ("email",), identity_verification_intel, "identity", weight=2),
         ModuleSpec("document_sharing_intel", ("handle",), document_sharing_intel, "identity", weight=2),
         ModuleSpec("lifestyle_interest_intel", ("handle",), lifestyle_interest_intel, "identity", weight=2),
+        # --- New 8 arms ---
+        ModuleSpec("india_identity_intel_new", ("email", "handle"), india_identity_intel_new, "identity", weight=2),
+        ModuleSpec("whatsapp_intel", ("phone",), whatsapp_intel, "identity", weight=2),
+        ModuleSpec("phone_carrier_lookup", ("phone",), phone_carrier_lookup, "identity", weight=2),
+        ModuleSpec("real_phone_finder", ("email",), real_phone_finder, "phone", weight=3),
+        ModuleSpec("google_account_intel", ("email",), google_account_intel, "identity", weight=2),
+        ModuleSpec("data_broker_intel", ("email",), data_broker_intel, "exposure", weight=3),
+        ModuleSpec("pastebin_intel", ("email",), pastebin_intel, "exposure", weight=2),
+        ModuleSpec("social_proof_intel", ("email", "handle"), social_proof_intel, "identity", weight=2),
     ]
 
 
 MODULES = _load()
 SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone", "ip")
 BY_NAME = {m.name: m for m in MODULES}
+
 
 
 
