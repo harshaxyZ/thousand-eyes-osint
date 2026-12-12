@@ -1141,7 +1141,18 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "bolter_intel", "dakkadakka_intel", "tga_intel", "reddit_rpg_intel",
                 "critical_role_intel", "nerdist_intel",
                 # --- data_science_intel ---
-                "paperswithcode_intel", "wandb_intel", "roboflow_intel", "colab_intel", "datahub_intel", "data_world_intel", "mode_analytics_intel", "hex_intel", "deepnote_intel", "observable_intel", "neptune_ai_intel", "mlflow_intel", "towards_data_science_intel"]
+                "paperswithcode_intel", "wandb_intel", "roboflow_intel", "colab_intel", "datahub_intel", "data_world_intel", "mode_analytics_intel", "hex_intel", "deepnote_intel", "observable_intel", "neptune_ai_intel", "mlflow_intel", "towards_data_science_intel",
+                # --- outdoor_adventure_intel.py: 15 outdoor/climbing/hiking/skiing arms ---
+                "mountain_project_intel", "theCrag_intel", "summit_post_intel",
+                "peakbagger_deep_intel", "hikr_org_intel", "gaiagps_intel",
+                "outdooractive_intel", "trailhead_intel", "backcountry_intel",
+                "rei_intel", "bivouac_intel", "snowbrains_intel",
+                "powder_intel", "surfline_intel", "gripped_intel",
+                # --- photo_sharing_intel.py: 15 photo sharing/photography community arms ---
+                "fivehundredpx_intel", "flickr_deep_intel", "smugmug_intel",
+                "zenfolio_intel", "photo_net_intel", "onex_intel", "gurushots_intel",
+                "lomography_intel", "dpreview_intel", "photographytalk_intel",
+                "digitalrev_intel", "pixelz_intel", "gopro_intel", "dji_intel", "natgeo_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

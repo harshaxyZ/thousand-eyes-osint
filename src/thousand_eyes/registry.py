@@ -1255,6 +1255,21 @@ def _load():
         autosport_intel, speedhive_intel, pitskill_intel,
         simresults_intel, traxion_intel,
     )
+    # --- video_creator_intel.py: 15 video creator/YouTube/streaming arms ---
+    from .modules.video_creator_intel import (
+        youtube_deep_intel, vimeo_creator_intel, dailymotion_deep_intel,
+        streamlabs_intel, streamelements_intel, clips_intel,
+        medal_intel, outplayed_intel, nimo_intel,
+        bigo_intel, trovo_intel, caffeine_intel,
+        theta_intel, coil_intel, radiopublic_intel,
+    )
+    # --- photo_sharing_intel.py: 15 photo sharing/photography community arms ---
+    from .modules.photo_sharing_intel import (
+        fivehundredpx_intel, flickr_deep_intel, smugmug_intel,
+        zenfolio_intel, photo_net_intel, onex_intel, gurushots_intel,
+        lomography_intel, dpreview_intel, photographytalk_intel,
+        digitalrev_intel, pixelz_intel, gopro_intel, dji_intel, natgeo_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -3103,6 +3118,38 @@ def _load():
         ModuleSpec("reddit_rpg_intel", ("handle",), reddit_rpg_intel, "account", weight=1),
         ModuleSpec("critical_role_intel", ("handle",), critical_role_intel, "account", weight=1),
         ModuleSpec("nerdist_intel", ("handle",), nerdist_intel, "account", weight=1),
+        # --- video_creator_intel.py: 15 video creator/YouTube/streaming arms ---
+        ModuleSpec("youtube_deep_intel", ("handle",), youtube_deep_intel, "account", weight=2),
+        ModuleSpec("vimeo_creator_intel", ("handle",), vimeo_creator_intel, "account", weight=2),
+        ModuleSpec("dailymotion_deep_intel", ("handle",), dailymotion_deep_intel, "account", weight=2),
+        ModuleSpec("streamlabs_intel", ("handle",), streamlabs_intel, "account", weight=1),
+        ModuleSpec("streamelements_intel", ("handle",), streamelements_intel, "account", weight=1),
+        ModuleSpec("clips_intel", ("handle",), clips_intel, "account", weight=2),
+        ModuleSpec("medal_intel", ("handle",), medal_intel, "account", weight=1),
+        ModuleSpec("outplayed_intel", ("handle",), outplayed_intel, "account", weight=1),
+        ModuleSpec("nimo_intel", ("handle",), nimo_intel, "account", weight=1),
+        ModuleSpec("bigo_intel", ("handle",), bigo_intel, "account", weight=1),
+        ModuleSpec("trovo_intel", ("handle",), trovo_intel, "account", weight=1),
+        ModuleSpec("caffeine_intel", ("handle",), caffeine_intel, "account", weight=1),
+        ModuleSpec("theta_intel", ("handle",), theta_intel, "account", weight=1),
+        ModuleSpec("coil_intel", ("handle",), coil_intel, "account", weight=1),
+        ModuleSpec("radiopublic_intel", ("handle",), radiopublic_intel, "account", weight=1),
+        # --- photo_sharing_intel.py: 15 photo sharing/photography community arms ---
+        ModuleSpec("fivehundredpx_intel", ("handle",), fivehundredpx_intel, "account", weight=1),
+        ModuleSpec("flickr_deep_intel", ("handle",), flickr_deep_intel, "account", weight=2),
+        ModuleSpec("smugmug_intel", ("handle",), smugmug_intel, "account", weight=1),
+        ModuleSpec("zenfolio_intel", ("handle",), zenfolio_intel, "account", weight=1),
+        ModuleSpec("photo_net_intel", ("handle",), photo_net_intel, "account", weight=1),
+        ModuleSpec("onex_intel", ("handle",), onex_intel, "account", weight=1),
+        ModuleSpec("gurushots_intel", ("handle",), gurushots_intel, "account", weight=1),
+        ModuleSpec("lomography_intel", ("handle",), lomography_intel, "account", weight=1),
+        ModuleSpec("dpreview_intel", ("handle",), dpreview_intel, "account", weight=1),
+        ModuleSpec("photographytalk_intel", ("handle",), photographytalk_intel, "account", weight=1),
+        ModuleSpec("digitalrev_intel", ("handle",), digitalrev_intel, "account", weight=1),
+        ModuleSpec("pixelz_intel", ("handle",), pixelz_intel, "account", weight=1),
+        ModuleSpec("gopro_intel", ("handle",), gopro_intel, "account", weight=1),
+        ModuleSpec("dji_intel", ("handle",), dji_intel, "account", weight=2),
+        ModuleSpec("natgeo_intel", ("handle",), natgeo_intel, "account", weight=1),
     ]
 
 

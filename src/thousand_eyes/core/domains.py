@@ -2255,6 +2255,38 @@ ARM_DOMAIN = {
     "neptune_ai_intel": "work",
     "mlflow_intel": "work",
     "towards_data_science_intel": "work",
+    # --- outdoor_adventure_intel.py: 15 outdoor/climbing/hiking/skiing arms ---
+    "mountain_project_intel": "social",
+    "theCrag_intel": "social",
+    "summit_post_intel": "social",
+    "peakbagger_deep_intel": "social",
+    "hikr_org_intel": "social",
+    "gaiagps_intel": "social",
+    "outdooractive_intel": "social",
+    "trailhead_intel": "social",
+    "backcountry_intel": "social",
+    "rei_intel": "social",
+    "bivouac_intel": "social",
+    "snowbrains_intel": "social",
+    "powder_intel": "social",
+    "surfline_intel": "social",
+    "gripped_intel": "social",
+    # --- photo_sharing_intel.py: 15 photo sharing/photography community arms ---
+    "fivehundredpx_intel": "social",
+    "flickr_deep_intel": "social",
+    "smugmug_intel": "social",
+    "zenfolio_intel": "social",
+    "photo_net_intel": "social",
+    "onex_intel": "social",
+    "gurushots_intel": "social",
+    "lomography_intel": "social",
+    "dpreview_intel": "social",
+    "photographytalk_intel": "social",
+    "digitalrev_intel": "social",
+    "pixelz_intel": "social",
+    "gopro_intel": "social",
+    "dji_intel": "social",
+    "natgeo_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4595,6 +4627,38 @@ YIELD_PRIOR = {
     "neptune_ai_intel": 0.68,
     "mlflow_intel": 0.68,
     "towards_data_science_intel": 0.68,
+    # --- outdoor_adventure_intel.py: 15 outdoor/climbing/hiking/skiing arms ---
+    "mountain_project_intel": 0.68,  # Mountain Project climber og:title
+    "theCrag_intel": 0.65,           # theCrag.com climber og:title
+    "summit_post_intel": 0.65,       # SummitPost mountaineer og:title
+    "peakbagger_deep_intel": 0.63,   # Peakbagger climber og:title
+    "hikr_org_intel": 0.62,          # Hikr.org hiking trails user og:title
+    "gaiagps_intel": 0.63,           # Gaia GPS tracks user og:title
+    "outdooractive_intel": 0.65,     # Outdooractive author og:title
+    "trailhead_intel": 0.62,         # REI Trailhead community og:title
+    "backcountry_intel": 0.62,       # Backcountry.com contributor og:title
+    "rei_intel": 0.63,               # REI expert blog og:title
+    "bivouac_intel": 0.63,           # Bivouac.com mountaineering og:title
+    "snowbrains_intel": 0.62,        # Snowbrains skiing author og:title
+    "powder_intel": 0.62,            # Powder Magazine ski author og:title
+    "surfline_intel": 0.62,          # Surfline surf news author og:title
+    "gripped_intel": 0.60,           # Gripped climbing magazine author og:title
+    # --- photo_sharing_intel.py: 15 photo sharing/photography community arms ---
+    "fivehundredpx_intel": 0.68,     # 500px photographer og:title
+    "flickr_deep_intel": 0.68,       # Flickr photo stream og:title
+    "smugmug_intel": 0.65,           # SmugMug gallery og:title
+    "zenfolio_intel": 0.65,          # Zenfolio gallery og:title
+    "photo_net_intel": 0.63,         # Photo.net portfolio og:title
+    "onex_intel": 0.65,              # 1X.com photographer og:title
+    "gurushots_intel": 0.63,         # GuruShots competition og:title
+    "lomography_intel": 0.62,        # Lomography community og:title
+    "dpreview_intel": 0.65,          # DPReview forum og:title
+    "photographytalk_intel": 0.62,   # PhotographyTalk og:title
+    "digitalrev_intel": 0.63,        # DigitalRev photographer og:title
+    "pixelz_intel": 0.63,            # Pixelz.com photo editor og:title
+    "gopro_intel": 0.65,             # GoPro community og:title
+    "dji_intel": 0.68,               # DJI SkyPixel drone og:title
+    "natgeo_intel": 0.70,            # National Geographic photographer og:title
 }
 
 DEFAULT_PRIOR = 0.35

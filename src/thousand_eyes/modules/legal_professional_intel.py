@@ -62,7 +62,10 @@ async def avvo_intel(client: Client, seed: str) -> ModuleResult:
 async def martindale_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.martindale.com/attorney-search.cfm?search={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -85,7 +88,10 @@ async def martindale_intel(client: Client, seed: str) -> ModuleResult:
 async def findlaw_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://lawyers.findlaw.com/{h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -108,7 +114,10 @@ async def findlaw_intel(client: Client, seed: str) -> ModuleResult:
 async def justia_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://lawyers.justia.com/{h}/"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _strip(_og(r.text), " | Justia")
@@ -131,7 +140,10 @@ async def justia_intel(client: Client, seed: str) -> ModuleResult:
 async def law_com_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.law.com/author/profile/{h}/"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _strip(_og(r.text), " | Law.com")
@@ -154,7 +166,10 @@ async def law_com_intel(client: Client, seed: str) -> ModuleResult:
 async def above_law_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://abovethelaw.com/author/{h}/"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _strip(_og(r.text), " | Above the Law")
@@ -177,7 +192,10 @@ async def above_law_intel(client: Client, seed: str) -> ModuleResult:
 async def lexology_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.lexology.com/contributors/{h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -200,7 +218,10 @@ async def lexology_intel(client: Client, seed: str) -> ModuleResult:
 async def courtlistener_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.courtlistener.com/?q={h}&type=p"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -222,7 +243,10 @@ async def courtlistener_intel(client: Client, seed: str) -> ModuleResult:
 async def recap_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.courtlistener.com/docket/?q={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -244,7 +268,10 @@ async def recap_intel(client: Client, seed: str) -> ModuleResult:
 async def casetext_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://casetext.com/search#query={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -266,7 +293,10 @@ async def casetext_intel(client: Client, seed: str) -> ModuleResult:
 async def patent_full_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://patents.google.com/xhr/query?url=inventor%3D{h}&exp=&download=false"
-    r = await client.get(url, headers={**_UA, "Accept": "application/json"})
+    try:
+        r = await client.get(url, headers={**_UA, "Accept": "application/json"})
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -296,7 +326,10 @@ async def patent_full_intel(client: Client, seed: str) -> ModuleResult:
 async def trademark_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://tsdr.uspto.gov/#caseNumber={h}&caseType=US_APPLICATION&searchType=statusSearch"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -318,7 +351,10 @@ async def trademark_intel(client: Client, seed: str) -> ModuleResult:
 async def open_secrets_pac_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://www.opensecrets.org/donor-lookup/results?name={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
@@ -340,7 +376,10 @@ async def open_secrets_pac_intel(client: Client, seed: str) -> ModuleResult:
 async def npi_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://npiregistry.cms.hhs.gov/api/?number={h}&version=2.1"
-    r = await client.get(url, headers={**_UA, "Accept": "application/json"})
+    try:
+        r = await client.get(url, headers={**_UA, "Accept": "application/json"})
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -379,7 +418,10 @@ async def npi_intel(client: Client, seed: str) -> ModuleResult:
 async def license_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     url = f"https://lic.oha.wa.gov/pls/licc/f?p=100:5:0::NO::P5_NAMELAST:{h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     title = _og(r.text)
