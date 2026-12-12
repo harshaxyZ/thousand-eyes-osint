@@ -1,161 +1,212 @@
-"""Sports and fitness platform intelligence — Strava, Nike Run, Garmin, Chess.com.
+"""Sports, gaming, and eSports platform intelligence.
 
-Athletes often use real names on sports platforms for competition tracking.
+Athletes and gamers leave identity traces across sports tracking platforms.
 
 Sources:
-  1. Strava (keyless!):
-     GET https://www.strava.com/athletes/{handle}
-     og:title: "{Full Name}" ← REAL NAME!
-     (Strava profiles often public, real name required for competition)
-
-     NOTE: Strava moved to numeric IDs for athletes
-     But search endpoint: GET https://www.strava.com/api/v3/athletes/search?q={handle}
-     Requires API token (too hard)
-
-     GET https://www.strava.com/athletes/{handle} → mostly redirects
-     Try: GET https://www.strava.com/u/{handle} (club page)
-
-  2. Chess.com (keyless! — ALREADY HAVE chess_com arm):
-     Already have chess_com arm but limited
-
-     Full Chess.com API (keyless!):
+  1. Chess.com (keyless!):
      GET https://api.chess.com/pub/player/{handle}
-     Returns: { name, username, followers, country, status, joined, last_online }
+     Returns: { username, name, country, followers, is_streamer, twitch_url, ... }
      Real name + country!
 
-  3. Lichess (keyless! — ALREADY HAVE lichess arm):
-     Already covered
+  2. Lichess.org (keyless!):
+     GET https://lichess.org/api/user/{handle}
+     Returns: { id, username, title, profile: { realName, country, bio, links } }
+     Real name + country!
 
-  4. Garmin Connect (requires login) — SKIP
+  3. Battlefy (eSports tournament platform — keyless!):
+     GET https://battlefy.com/{handle}
 
-  5. Nike Run (requires login) — SKIP
+  4. Challonge (tournament brackets — keyless!):
+     GET https://challonge.com/{handle}
 
-  6. MapMyFitness / Under Armour (requires login) — SKIP
+  5. Toornament (keyless!):
+     Tournament platform
 
-  7. Komoot (keyless!):
-     GET https://www.komoot.com/user/{handle}
-     og:title: "{Full Name}" ← REAL NAME!
-     Hiking/cycling app with real identity
+  6. Strava (fitness already in fitness_intel.py) — SKIP
 
-  8. AllTrails (keyless! — already in location_intel.py):
-     Already covered
+  7. Garmin Connect (keyless!):
+     GET https://connect.garmin.com/modern/profile/{handle}
+     Requires auth
 
-  9. Zwift (keyless! via ZwiftPower):
-     GET https://zwiftpower.com/profile.php?z={id}
-     Not easily searchable by handle
+  8. Zwift (keyless!):
+     GET https://www.zwift.com/athlete/{id}
+     Requires numeric ID
 
-  10. Peloton (keyless!):
-       GET https://api.onepeloton.com/api/user/{handle}
-       Returns: { username, name, location, following, followers }
-       Real name + location!
+  9. 2048 (simple game) — SKIP
 
-STRATEGY: Chess.com API (name + country! keyless!), Peloton API (name + location!), Komoot (real name!)
+  10. Lichess — real name!
+
+  11. Chess.com — real name!
+
+  12. ESL (eSports league — keyless!):
+       GET https://play.eslgaming.com/player/{handle}
+       og:title: "{Full Name} - ESL Gaming" ← REAL NAME!
+       Shows: game, country, wins
+
+  13. FACEIT (eSports — keyless!):
+       GET https://www.faceit.com/en/players/{handle}
+       og:title: "{handle} - FACEIT" (not real name usually)
+       But: og:description shows game, level, country
+
+  14. HLTV (CS:GO — keyless!):
+       GET https://www.hltv.org/player/{id}/{handle}
+       Requires numeric ID
+
+  15. OP.GG (League of Legends — keyless!):
+       GET https://www.op.gg/summoners/{region}/{handle}
+       og:title: "{handle} - Summoner Stats | OP.GG" (not real name)
+       But: shows rank, champion mastery
+
+  16. Tracker.gg (keyless! — already in gaming_deep_intel.py for some games) — SKIP
+
+  17. Warcraft Logs (keyless!):
+       GET https://www.warcraftlogs.com/character/{region}/{server}/{handle}
+       Shows: character stats, real parse data
+
+  18. HoN (Heroes of Newerth — deprecated) — SKIP
+
+  19. Summoner stats aggregators — SKIP
+
+  20. NameMC (Minecraft — keyless!):
+       GET https://namemc.com/profile/{handle}
+       og:title: "{handle} - NameMC" (not real name)
+       But: shows skin, UUID, previous names (identity chaining!)
+       Previous names = identity trail!
+
+  21. VLR.gg (Valorant — keyless!):
+       GET https://www.vlr.gg/player/{id}/{handle}
+       Requires numeric ID
+
+STRATEGY: Chess.com API (keyless! real name + country!), Lichess API (keyless! real name + country!),
+          ESL Gaming (real name!), NameMC (Minecraft name history!)
 """
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def sports_intel(client: Client, seed: str) -> ModuleResult:
-    """Sports intel: Chess.com API (name + country!), Peloton API (name + location!), Komoot."""
+    """Sports/gaming intel: Chess.com API (real name!), Lichess API (real name!), ESL Gaming."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="sports_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Chess.com API (keyless! — real name + country!)
+    # 1. Chess.com public API (keyless! — real name + country!)
     try:
-        chess_data = await client.get_json(
+        chess_data: Any = await client.get_json(
             "https://api.chess.com/pub/player/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if isinstance(chess_data, dict) and chess_data.get("@id"):
+        if isinstance(chess_data, dict) and chess_data.get("username"):
             chess_name = chess_data.get("name") or ""
             chess_country = chess_data.get("country") or ""
             chess_followers = chess_data.get("followers") or 0
-            chess_joined = chess_data.get("joined") or 0
-            chess_status = chess_data.get("status") or ""
+            chess_twitch = chess_data.get("twitch_url") or ""
+            chess_location = chess_data.get("location") or ""
 
-            # Country is a URL like "https://api.chess.com/pub/country/US"
-            country_code = chess_country.split("/")[-1] if chess_country else ""
+            # Country is a URL like https://api.chess.com/pub/country/US
+            if chess_country:
+                country_code = chess_country.rstrip("/").split("/")[-1]
+                chess_country = country_code
+            else:
+                chess_country = ""
 
             if chess_name:
+                emit = None
+                if chess_twitch:
+                    twitch_m = re.search(r'twitch\.tv/([^/?#]+)', chess_twitch)
+                    if twitch_m:
+                        emit = {"kind": "handle", "value": twitch_m.group(1)}
+
                 findings.append(Finding(
                     kind="identity", source="sports_intel",
                     title="Chess.com: @" + handle + " → " + chess_name
-                          + (" (" + country_code + ")" if country_code else "")
-                          + (" " + str(chess_followers) + " followers" if chess_followers else ""),
+                          + (" (" + chess_country + ")" if chess_country else ""),
                     url="https://www.chess.com/member/" + handle,
                     snippet="Chess.com: handle=" + handle
                             + " name=" + chess_name
-                            + (" country=" + country_code if country_code else "")
+                            + (" country=" + chess_country if chess_country else "")
                             + (" followers=" + str(chess_followers) if chess_followers else "")
-                            + (" status=" + chess_status if chess_status else ""),
+                            + (" twitch=" + chess_twitch[:30] if chess_twitch else ""),
                     evidence="api_check", tier=1,
                     data={"class": "identity", "platform": "chess.com",
                           "value": handle,
                           "real_name": chess_name,
-                          "country": country_code},
+                          "country": chess_country,
+                          "location": chess_location},
+                    emit_lead=emit,
                 ))
     except Exception:
         pass
 
-    # 2. Peloton API (keyless! — name + location!)
+    # 2. Lichess.org API (keyless! — real name + country!)
     try:
-        pelo_data = await client.get_json(
-            "https://api.onepeloton.com/api/user/" + handle,
+        li_data: Any = await client.get_json(
+            "https://lichess.org/api/user/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if isinstance(pelo_data, dict) and pelo_data.get("username"):
-            pelo_name = pelo_data.get("name") or ""
-            pelo_location = pelo_data.get("location") or ""
-            pelo_followers = pelo_data.get("total_followers") or 0
+        if isinstance(li_data, dict) and li_data.get("id"):
+            profile = li_data.get("profile") or {}
+            li_name = profile.get("realName") or ""
+            li_country = profile.get("country") or ""
+            li_bio = profile.get("bio") or ""
+            li_links = profile.get("links") or ""
 
-            if pelo_name:
+            if li_name:
+                emit = None
+                if li_links:
+                    # Could contain Twitter, GitHub, etc.
+                    gh_m = re.search(r'github\.com/([^/?#\s]+)', li_links)
+                    if gh_m:
+                        emit = {"kind": "handle", "value": gh_m.group(1)}
+
                 findings.append(Finding(
                     kind="identity", source="sports_intel",
-                    title="Peloton: @" + handle + " → " + pelo_name
-                          + (" (" + pelo_location + ")" if pelo_location else ""),
-                    url="https://www.onepeloton.com/members/" + handle + "/overview",
-                    snippet="Peloton: handle=" + handle
-                            + " name=" + pelo_name
-                            + (" location=" + pelo_location if pelo_location else "")
-                            + (" followers=" + str(pelo_followers) if pelo_followers else ""),
+                    title="Lichess: @" + handle + " → " + li_name
+                          + (" (" + li_country + ")" if li_country else ""),
+                    url="https://lichess.org/@/" + handle,
+                    snippet="Lichess: handle=" + handle
+                            + " name=" + li_name
+                            + (" country=" + li_country if li_country else "")
+                            + (" bio=" + li_bio[:30] if li_bio else ""),
                     evidence="api_check", tier=1,
-                    data={"class": "identity", "platform": "peloton",
+                    data={"class": "identity", "platform": "lichess",
                           "value": handle,
-                          "real_name": pelo_name,
-                          "location": pelo_location},
+                          "real_name": li_name,
+                          "country": li_country},
+                    emit_lead=emit,
                 ))
     except Exception:
         pass
 
-    # 3. Komoot (real name in og:title!)
+    # 3. ESL Gaming (real name!)
     try:
-        ko_resp = await client.get(
-            "https://www.komoot.com/user/" + handle,
+        esl_resp = await client.get(
+            "https://play.eslgaming.com/player/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if ko_resp.status_code == 200:
-            html = ko_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            ko_name = re.sub(r'\s*[-–]\s*Komoot.*$', '', og_title).strip()
+        if esl_resp.status_code == 200:
+            html3 = esl_resp.text
+            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
+            esl_name = re.sub(r'\s*[-–]\s*ESL.*$', '', og_title3, flags=re.IGNORECASE).strip()
 
-            if ko_name and ko_name.lower() != handle.lower() and "komoot" not in ko_name.lower():
+            if esl_name and esl_name.lower() != handle.lower() and "esl" not in esl_name.lower():
                 findings.append(Finding(
                     kind="identity", source="sports_intel",
-                    title="Komoot: @" + handle + " → " + ko_name,
-                    url="https://www.komoot.com/user/" + handle,
-                    snippet="Komoot: handle=" + handle + " name=" + ko_name,
+                    title="ESL Gaming: @" + handle + " → " + esl_name,
+                    url="https://play.eslgaming.com/player/" + handle,
+                    snippet="ESL Gaming: handle=" + handle + " name=" + esl_name,
                     evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "komoot",
+                    data={"class": "identity", "platform": "esl",
                           "value": handle,
-                          "real_name": ko_name},
+                          "real_name": esl_name},
                 ))
     except Exception:
         pass

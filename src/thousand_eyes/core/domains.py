@@ -403,6 +403,9 @@ ARM_DOMAIN = {
     "podcast_intel": "social",
     "marketplace_intel": "social",
     "academic_intel": "work",
+    "sports_intel": "social",
+    "food_recipe_intel": "social",
+    "gov_records_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -805,6 +808,9 @@ YIELD_PRIOR = {
     "podcast_intel": 0.55,            # iTunes search API (real name!), Mixcloud (real name!), Audiomack
     "marketplace_intel": 0.55,        # Redbubble (real name!), Society6 (real name!), Payhip (real name!)
     "academic_intel": 0.60,           # Semantic Scholar API (real name + institution!), DBLP (CS), Coursera instructor
+    "sports_intel": 0.65,             # Chess.com API (real name + country!), Lichess API (real name + links!), ESL Gaming
+    "food_recipe_intel": 0.40,        # Allrecipes (real name!), Tasty (real name!), Bon Appétit (real name!)
+    "gov_records_intel": 0.35,        # FEC API (candidate!), FCC licenses (name + address!), EDGAR filings
 }
 
 DEFAULT_PRIOR = 0.35
