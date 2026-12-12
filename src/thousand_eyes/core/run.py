@@ -466,6 +466,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "lingq_intel", "memrise_intel",
                "duolingo_intel", "anki_shared_intel",
                "pons_intel", "hello_talk_intel", "preply_intel",
+               # wellness_mindfulness_intel.py
+               "headspace_intel", "calm_intel", "insight_timer_intel",
+               "habitica_intel", "streaks_intel", "bereal_intel",
+               "notion_intel", "obsidian_publish_intel", "roam_research_intel",
+               "logseq_intel", "goodreads_intel", "librarything_intel",
+               "bookshop_intel", "storygraph_intel",
                # Security and hacker community (security_hacker_intel.py)
                "hackerone_intel", "bugcrowd_intel",
                "intigriti_intel", "ctftime_intel",
