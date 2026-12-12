@@ -446,6 +446,12 @@ ARM_DOMAIN = {
     "realworld_identity_intel": "work",
     "video_streaming_intel": "social",
     "dating_app_intel": "personal",
+    "science_research_intel": "work",
+    "political_civic_intel": "work",
+    "coding_challenge_intel": "work",
+    "homeservices_intel": "work",
+    "anime_manga_intel": "social",
+    "book_reading_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -891,6 +897,12 @@ YIELD_PRIOR = {
     "realworld_identity_intel": 0.40,    # Xing (real name + job!), PeoplePerHour (real name!), Thumbtack
     "video_streaming_intel": 0.45,       # Rumble (real name!), Dailymotion (real name!), Trovo (real name!)
     "dating_app_intel": 0.35,            # Couchsurfing (real name!), InterNations (real name + nationality!)
+    "science_research_intel": 0.55,      # ResearchGate (real name + h-index!), Academia.edu (real name!)
+    "political_civic_intel": 0.30,       # Ballotpedia (real name + party!), GovTrack (real name + votes!)
+    "coding_challenge_intel": 0.60,      # HackerRank (real name!), CodeChef (real name + institution!), Kattis
+    "homeservices_intel": 0.35,          # Zillow agent (real name!), BiggerPockets (real name!), Realtor.com
+    "anime_manga_intel": 0.45,           # AniList (real name + country!), Kitsu (real name!), Crunchyroll
+    "book_reading_intel": 0.40,          # LibraryThing (real name!), StoryGraph (real name!), BookBub
 }
 
 DEFAULT_PRIOR = 0.35

@@ -452,6 +452,12 @@ def _load():
     from .modules.realworld_identity_intel import realworld_identity_intel
     from .modules.video_streaming_intel import video_streaming_intel
     from .modules.dating_app_intel import dating_app_intel
+    from .modules.science_research_intel import science_research_intel
+    from .modules.political_civic_intel import political_civic_intel
+    from .modules.coding_challenge_intel import coding_challenge_intel
+    from .modules.homeservices_intel import homeservices_intel
+    from .modules.anime_manga_intel import anime_manga_intel
+    from .modules.book_reading_intel import book_reading_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -874,6 +880,12 @@ def _load():
         ModuleSpec("realworld_identity_intel", ("handle",), realworld_identity_intel, "identity", weight=2),
         ModuleSpec("video_streaming_intel", ("handle",), video_streaming_intel, "identity", weight=2),
         ModuleSpec("dating_app_intel", ("handle",), dating_app_intel, "identity", weight=2),
+        ModuleSpec("science_research_intel", ("handle",), science_research_intel, "identity", weight=2),
+        ModuleSpec("political_civic_intel", ("handle",), political_civic_intel, "identity", weight=2),
+        ModuleSpec("coding_challenge_intel", ("handle",), coding_challenge_intel, "identity", weight=2),
+        ModuleSpec("homeservices_intel", ("handle",), homeservices_intel, "identity", weight=2),
+        ModuleSpec("anime_manga_intel", ("handle",), anime_manga_intel, "identity", weight=2),
+        ModuleSpec("book_reading_intel", ("handle",), book_reading_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
