@@ -519,6 +519,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Network privacy intel (network_privacy_intel.py)
                "ipapi_intel", "proxycheck_intel", "tor_exit_intel",
                "cloudflare_radar_intel", "greynoise_intel", "ipwhois_intel",
+               # Gaming identity intel (gaming_identity_intel.py)
+               "steamspy_intel", "faceit_intel", "esea_intel",
+               "op_gg_intel", "tracker_gg_intel", "aternos_intel", "namemc_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",
