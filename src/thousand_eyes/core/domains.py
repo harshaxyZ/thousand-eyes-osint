@@ -790,6 +790,10 @@ ARM_DOMAIN = {
     "tiktok_deep_intel": "social", "kick_intel": "social",
     "rumble_intel": "social", "odysee_intel": "social",
     "dailymotion_intel": "social", "vimeo_deep_intel": "social",
+    # --- Milestone arms (messaging + social) ---
+    "pinterest_deep_intel": "social", "snapchat_intel": "social",
+    "telegram_deep": "social", "discord_profile_intel": "social",
+    "whatsapp_business_intel": "personal", "line_intel": "social",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1918,6 +1922,10 @@ YIELD_PRIOR = {
     "solidgigs_profile": 0.50,      # SolidGigs: curated freelance leads profiles
     "truelancer_profile": 0.60,     # Truelancer: global freelance marketplace profiles
     "hirable_profile": 0.55,        # Hirable: developer career platform profiles
+    # milestone messaging + social arms
+    "pinterest_deep_intel": 0.75, "snapchat_intel": 0.65,
+    "telegram_deep": 0.65, "discord_profile_intel": 0.60,
+    "whatsapp_business_intel": 0.50, "line_intel": 0.45,
 }
 
 DEFAULT_PRIOR = 0.35

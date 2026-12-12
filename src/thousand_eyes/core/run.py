@@ -463,7 +463,22 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "youtube_deep_intel", "twitch_deep_intel",
                "tiktok_deep_intel", "kick_intel",
                "rumble_intel", "odysee_intel",
-               "dailymotion_intel", "vimeo_deep_intel"]
+               "dailymotion_intel", "vimeo_deep_intel",
+               # --- New job board arms ---
+               "indeed_profile", "ziprecruiter_profile", "careerbuilder_profile",
+               "monster_profile", "dice_profile", "simplyhired_profile",
+               "lemon_io_profile", "braintrust_profile", "gun_io_profile",
+               "remoteok_profile", "weworkremotely_profile", "flexjobs_profile",
+               "powertofly_profile", "authentic_jobs_profile", "jooble_profile",
+               # --- New freelance platform arms ---
+               "freelancer_com_profile", "designcrowd_profile", "themeforest_profile",
+               "creativemarket_profile", "microverse_profile", "workingnotworking_profile",
+               "codecanyon_profile", "graphicriver_profile", "envato_elements_profile",
+               "solidgigs_profile", "truelancer_profile", "hirable_profile",
+               # Milestone: messaging + social (milestone_arms.py)
+               "pinterest_deep_intel", "snapchat_intel",
+               "telegram_deep", "discord_profile_intel",
+               "whatsapp_business_intel", "line_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
