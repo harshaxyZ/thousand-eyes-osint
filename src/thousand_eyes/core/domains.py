@@ -496,6 +496,18 @@ ARM_DOMAIN = {
     "instagram_advanced_intel": "social",
     "tiktok_advanced_intel": "social",
     "linkedin_name_intel": "work",
+    "huggingface_intel": "work",
+    "replit_intel": "work",
+    "peerlist_intel": "work",
+    "opensea_web3_intel": "social",
+    "wattpad_bookshelf_intel": "social",
+    "matrix_fediverse_intel": "social",
+    "india_identity_intel": "biodata",
+    "google_account_intel": "biodata",
+    "data_broker_intel": "biodata",
+    "real_phone_finder": "biodata",
+    "phone_carrier_lookup": "biodata",
+    "whatsapp_intel": "biodata",
     "phone_number_intel": "biodata",
     "chess_deep_intel": "social",
     "letterboxd_intel": "social",
@@ -1087,7 +1099,19 @@ YIELD_PRIOR = {
     "instagram_deep_intel": 0.90,
     "instagram_advanced_intel": 0.92,    # Instagram mobile API + og:title: real name + followers + bio
     "tiktok_advanced_intel": 0.88,       # TikTok oEmbed API + __NEXT_DATA__: real name + followers
-    "linkedin_name_intel": 0.85,         # LinkedIn og:title: real name + job title + company        # Instagram og:title real name + API followers + bio — highest signal!
+    "linkedin_name_intel": 0.85,         # LinkedIn og:title: real name + job title + company
+    "huggingface_intel": 0.85,           # HuggingFace API: real name + follower count + model count
+    "replit_intel": 0.80,                # Replit API: real name + bio + repl count
+    "peerlist_intel": 0.85,              # Peerlist developer portfolio: real name + company + skills
+    "opensea_web3_intel": 0.70,          # OpenSea API: real name + ETH address + collections
+    "wattpad_bookshelf_intel": 0.75,     # Wattpad + AO3 + FanFiction: author name + story count
+    "matrix_fediverse_intel": 0.70,      # Keybase + Matrix: linked social proofs
+    "india_identity_intel": 0.70,        # Naukri + Internshala + Workat.tech Indian professional profiles
+    "google_account_intel": 0.75,        # Google account existence + YouTube channel link
+    "data_broker_intel": 0.72,           # Spokeo + Intelius: real name + age + location
+    "real_phone_finder": 0.70,           # FastPeopleSearch + TruePeopleSearch: actual phone regex extraction
+    "phone_carrier_lookup": 0.80,        # NumLookup carrier + country + line type
+    "whatsapp_intel": 0.65,              # WhatsApp Web profile check        # Instagram og:title real name + API followers + bio — highest signal!
     "phone_number_intel": 0.75,          # NumLookupAPI carrier + Truecaller name + Sync.me reverse lookup
     "darkweb_surface_intel": 0.80,       # IntelX + BreachDirectory + DeHashed + LeakCheck — dark web exposure count
     "mass_account_checker": 0.85,        # Gravatar hash + Gravatar JSON linked accounts + Spotify + GitHub + Reddit

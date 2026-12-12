@@ -62,7 +62,7 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "breach_exposure_intel", "paste_leak_intel", "dark_patterns_intel",
               "social_media_account_check", "real_identity_pivot", "google_dork_intel",
               "darkweb_surface_intel", "mass_account_checker", "phone_from_email_intel",
-              "gravatar_full_intel", "email_account_discovery", "hibp_breach_intel",
+              "gravatar_full_intel", "email_account_discovery", "hibp_breach_intel", "india_identity_intel", "google_account_intel", "data_broker_intel", "real_phone_finder",
               "legal_public_intel",
               "education_email_intel", "volunteering_intel", "local_community_intel",
               "political_donation_intel", "job_posting_intel",
@@ -217,7 +217,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "freelance_marketplace_intel", "competitive_coding_intel",
                "speaker_conference_intel", "video_alt_intel",
                "japanese_platform_intel", "open_corporate_intel",
-               "instagram_deep_intel", "instagram_advanced_intel", "tiktok_advanced_intel", "linkedin_name_intel", "social_graph_account_intel",
+               "instagram_deep_intel", "instagram_advanced_intel", "tiktok_advanced_intel", "linkedin_name_intel", "huggingface_intel", "replit_intel", "peerlist_intel", "opensea_web3_intel", "wattpad_bookshelf_intel", "matrix_fediverse_intel", "social_graph_account_intel",
                "chess_deep_intel", "letterboxd_intel", "gig_economy_intel",
                "coding_platform_intel",
                "goodreads_intel", "travel_nomad_intel", "music_deep_intel",
@@ -278,8 +278,7 @@ DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
 IP_ARMS = ["ip_intel", "ip_geolocation", "internet_identity", "ip_intel_deep", "ip_intel_deep2", "iot_intel", "geospatial_intel", "ip_deep_intel"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
-            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel", "phone_carrier_intel", "phone_deep2", "phone_deep_intel",
-                      "phone_lookup_intel", "phone_social_intel", "phone_number_intel"],
+            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel", "phone_carrier_intel", "phone_deep2", "phone_deep_intel", "phone_lookup_intel", "phone_social_intel", "phone_number_intel", "phone_carrier_lookup", "whatsapp_intel"],
             "url": URL_ARMS, "ip": IP_ARMS}
 
 MAX_JOBS = 120
@@ -745,5 +744,8 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             "budget": b.to_dict(),
             "llm_calls": _llm_calls, "llm_tokens": _llm_tokens}
     return Dossier.from_investigation(inv, seed_email=email, meta=meta)
+
+
+
 
 

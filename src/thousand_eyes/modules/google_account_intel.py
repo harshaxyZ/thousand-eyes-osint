@@ -33,53 +33,37 @@ async def google_account_intel(client: Client, seed: str) -> ModuleResult:
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     }
 
-    # 1. Google Account lookup — POST to accountlookup endpoint
+    # 1. Google Account lookup — POST to accountlookup endpoint (JSON body)
     #    Returns whether the account exists (used by Google's sign-in page)
     account_exists = False
     try:
-        post_headers = {
-            **headers,
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Origin": "https://accounts.google.com",
-            "Referer": "https://accounts.google.com/",
-        }
-        post_data = "Email=" + quote(email) + "&action=lookup"
-        r = await client.post(
+        r = await client.get(
             "https://accounts.google.com/_/lookup/accountlookup",
-            data=post_data,
-            headers=post_headers,
+            json_body={"Email": email},
+            method="POST",
+            cache=False,
+            headers={**headers, "Content-Type": "application/json",
+                     "Origin": "https://accounts.google.com"},
         )
         body = r.text or ""
-        # Google returns different responses for existing vs non-existing accounts
         if r.status_code == 200:
-            # A valid account makes Google ask for the password
-            if '"gf.identifiertoken"' in body or '"gf.accountlookup"' in body or "password" in body.lower():
+            if '"identifiertoken"' in body or '"alloc"' in body or "password" in body.lower():
                 account_exists = True
-            # Also look for the "afritaab" error (account not found)
             if "INVALID_USERNAME" in body or "USERNAME_RECOVERY" in body:
                 account_exists = False
-            elif '"identifiertoken"' in body or '"alloc"' in body:
-                account_exists = True
     except Exception:
         pass
 
-    # Fallback: probe via Google's signup page which rejects taken emails
+    # Fallback: keyless gxlu probe
     if not account_exists:
         try:
-            check_url = ("https://accounts.google.com/signup/v2/webcreateaccount"
-                         "?flowName=GlifWebSignIn&flowEntry=SignUp")
-            r = await client.get(check_url, headers=headers)
-            # This just loads the page — we can't check without JS
-            # Try the simpler /_/branding/email probe instead
             r2 = await client.get(
                 "https://mail.google.com/mail/gxlu?email=" + quote(email),
                 headers=headers,
             )
-            # 200 + non-empty body → account exists (gxlu is a keyless presence check)
             if r2.status_code == 200 and len(r2.text or "") > 10:
                 account_exists = True
             elif r2.status_code in (301, 302, 307, 308):
-                # Redirect to sign-in can mean account found
                 account_exists = True
         except Exception:
             pass

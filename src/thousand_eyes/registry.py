@@ -520,6 +520,18 @@ def _load():
     from .modules.email_account_discovery import email_account_discovery
     from .modules.hibp_breach_intel import hibp_breach_intel
     from .modules.instagram_advanced_intel import instagram_advanced_intel
+    from .modules.data_broker_intel import data_broker_intel
+    from .modules.google_account_intel import google_account_intel
+    from .modules.huggingface_intel import huggingface_intel
+    from .modules.india_identity_intel import india_identity_intel
+    from .modules.matrix_fediverse_intel import matrix_fediverse_intel
+    from .modules.opensea_web3_intel import opensea_web3_intel
+    from .modules.peerlist_intel import peerlist_intel
+    from .modules.phone_carrier_lookup import phone_carrier_lookup
+    from .modules.real_phone_finder import real_phone_finder
+    from .modules.replit_intel import replit_intel
+    from .modules.wattpad_bookshelf_intel import wattpad_bookshelf_intel
+    from .modules.whatsapp_intel import whatsapp_intel
     from .modules.tiktok_advanced_intel import tiktok_advanced_intel
     from .modules.linkedin_name_intel import linkedin_name_intel
     from .modules.goodreads_intel import goodreads_intel
@@ -591,6 +603,14 @@ def _load():
     from .modules.twitter_advanced_intel import twitter_advanced_intel
     from .modules.snapchat_intel import snapchat_intel
     from .modules.pinterest_deep_intel2 import pinterest_deep_intel2
+    from .modules.india_identity_intel import india_identity_intel as india_identity_intel_new
+    from .modules.whatsapp_intel import whatsapp_intel
+    from .modules.phone_carrier_lookup import phone_carrier_lookup
+    from .modules.real_phone_finder import real_phone_finder
+    from .modules.google_account_intel import google_account_intel
+    from .modules.data_broker_intel import data_broker_intel
+    from .modules.pastebin_intel import pastebin_intel
+    from .modules.social_proof_intel import social_proof_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1067,6 +1087,18 @@ def _load():
         ModuleSpec("instagram_advanced_intel", ("handle",), instagram_advanced_intel, "identity", weight=2),
         ModuleSpec("tiktok_advanced_intel", ("handle",), tiktok_advanced_intel, "identity", weight=2),
         ModuleSpec("linkedin_name_intel", ("handle",), linkedin_name_intel, "identity", weight=2),
+        ModuleSpec("huggingface_intel", ("handle",), huggingface_intel, "identity", weight=2),
+        ModuleSpec("replit_intel", ("handle",), replit_intel, "identity", weight=2),
+        ModuleSpec("peerlist_intel", ("handle",), peerlist_intel, "identity", weight=2),
+        ModuleSpec("opensea_web3_intel", ("handle",), opensea_web3_intel, "identity", weight=2),
+        ModuleSpec("wattpad_bookshelf_intel", ("handle",), wattpad_bookshelf_intel, "identity", weight=2),
+        ModuleSpec("matrix_fediverse_intel", ("handle",), matrix_fediverse_intel, "identity", weight=2),
+        ModuleSpec("india_identity_intel", ("email",), india_identity_intel, "identity", weight=2),
+        ModuleSpec("google_account_intel", ("email",), google_account_intel, "identity", weight=2),
+        ModuleSpec("data_broker_intel", ("email",), data_broker_intel, "identity", weight=2),
+        ModuleSpec("real_phone_finder", ("email",), real_phone_finder, "phone", weight=2),
+        ModuleSpec("phone_carrier_lookup", ("phone",), phone_carrier_lookup, "phone", weight=2),
+        ModuleSpec("whatsapp_intel", ("phone",), whatsapp_intel, "identity", weight=2),
         ModuleSpec("phone_number_intel", ("phone",), phone_number_intel, "phone", weight=2),
         ModuleSpec("breach_exposure_intel", ("email",), breach_exposure_intel, "exposure", weight=2),
         ModuleSpec("paste_leak_intel", ("email",), paste_leak_intel, "exposure", weight=2),
@@ -1209,6 +1241,7 @@ def _load():
 MODULES = _load()
 SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone", "ip")
 BY_NAME = {m.name: m for m in MODULES}
+
 
 
 
