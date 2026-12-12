@@ -678,7 +678,30 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "google_maps_intel", "google_play_deep", "gmail_check_intel",
                "google_calendar_intel", "google_sites_intel", "blogger_intel",
                "google_groups_intel", "picasa_intel", "google_classroom_intel",
-               "google_meet_intel", "google_drive_intel", "google_myactivity_intel"]
+               "google_meet_intel", "google_drive_intel", "google_myactivity_intel",
+               # --- music_streaming_intel.py: 15 new music platform arms ---
+               "spotify_artist_intel", "apple_music_intel",
+               "soundcloud_deep_intel", "bandcamp_deep_intel",
+               "audiomack_deep_intel", "reverbnation_deep_intel",
+               "genius_artist_intel", "setlistfm_deep_intel",
+               "discogs_deep_intel", "rateyourmusic_intel",
+               "last_fm_deep_intel", "musicbrainz_intel",
+               "allmusic_intel", "jamendo_deep_intel", "mixcloud_deep_intel",
+               # --- education_mooc_intel.py: 15 education/MOOC arms ---
+               "coursera_deep_intel", "edx_intel", "udemy_intel",
+               "khan_academy_intel", "codecademy_deep_intel",
+               "pluralsight_intel", "linkedin_learning_intel",
+               "skillshare_intel", "teachable_deep_intel", "udacity_intel",
+               "brilliant_intel", "datacamp_intel",
+               "leetcode_deep_intel", "hackerrank_deep_intel",
+               "codeforces_deep_intel",
+               # --- nonprofit_activism_intel.py: 15 nonprofit/activism arms ---
+               "change_org_deep_intel", "moveon_intel", "meetup_intel",
+               "eventbrite_intel", "donatekindly_intel", "globalgiving_intel",
+               "idealist_intel", "volunteermatch_deep_intel",
+               "catchafire_intel", "united_way_intel", "habitat_intel",
+               "amnesty_intel", "oxfam_intel", "redcross_intel",
+               "rotary_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

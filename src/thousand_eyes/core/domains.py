@@ -1272,6 +1272,100 @@ ARM_DOMAIN = {
     "google_meet_intel": "work",
     "google_drive_intel": "personal",
     "google_myactivity_intel": "personal",
+    # --- music_streaming_intel.py: 15 new music platform arms ---
+    "spotify_artist_intel": "social",
+    "apple_music_intel": "social",
+    "soundcloud_deep_intel": "social",
+    "bandcamp_deep_intel": "social",
+    "audiomack_deep_intel": "social",
+    "reverbnation_deep_intel": "social",
+    "genius_artist_intel": "social",
+    "setlistfm_deep_intel": "social",
+    "discogs_deep_intel": "social",
+    "rateyourmusic_intel": "social",
+    "last_fm_deep_intel": "social",
+    "musicbrainz_intel": "social",
+    "allmusic_intel": "social",
+    "jamendo_deep_intel": "social",
+    "mixcloud_deep_intel": "social",
+    # --- education_mooc_intel.py: 15 education/MOOC arms ---
+    "coursera_deep_intel": "work",
+    "edx_intel": "work",
+    "udemy_intel": "work",
+    "khan_academy_intel": "work",
+    "codecademy_deep_intel": "work",
+    "pluralsight_intel": "work",
+    "linkedin_learning_intel": "work",
+    "skillshare_intel": "work",
+    "teachable_deep_intel": "work",
+    "udacity_intel": "work",
+    "brilliant_intel": "work",
+    "datacamp_intel": "work",
+    "leetcode_deep_intel": "work",
+    "hackerrank_deep_intel": "work",
+    "codeforces_deep_intel": "work",
+    # --- nonprofit_activism_intel.py: 15 nonprofit/activism arms ---
+    "change_org_deep_intel": "personal",
+    "moveon_intel": "personal",
+    "meetup_intel": "personal",
+    "eventbrite_intel": "personal",
+    "donatekindly_intel": "personal",
+    "globalgiving_intel": "personal",
+    "idealist_intel": "personal",
+    "volunteermatch_deep_intel": "personal",
+    "catchafire_intel": "personal",
+    "united_way_intel": "personal",
+    "habitat_intel": "personal",
+    "amnesty_intel": "personal",
+    "oxfam_intel": "personal",
+    "redcross_intel": "personal",
+    "rotary_intel": "personal",
+    # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
+    "socialblade_intel": "social",
+    "socialblade_twitter_intel": "social",
+    "socialblade_instagram_intel": "social",
+    "socialblade_tiktok_intel": "social",
+    "hypeauditor_intel": "social",
+    "not_just_analytics_intel": "social",
+    "influencermarketinghub_intel": "social",
+    "klear_intel": "social",
+    "traackr_intel": "social",
+    "modash_intel": "social",
+    "phlanx_intel": "social",
+    "followerwonk_intel": "social",
+    "tweetreach_intel": "social",
+    "mention_intel": "social",
+    "brand24_intel": "social",
+    # --- content_creator_intel.py: 13 new content creator arms (creator_economy_intel + gumroad_intel already registered) ---
+    "stan_store_intel": "social",
+    "fourthwall_intel": "social",
+    "whop_intel": "social",
+    "circle_so_intel": "social",
+    "kajabi_intel": "social",
+    "teachable_intel": "social",
+    "thinkific_intel": "social",
+    "podia_intel": "social",
+    "mighty_networks_intel": "social",
+    "discourse_intel": "social",
+    "substack_deep_intel": "social",
+    "ghost_deep_intel": "social",
+    "beehiiv_deep_intel": "social",
+    # --- sports_esports_intel.py: 15 sports and esports arms ---
+    "mlb_intel": "social",
+    "nfl_intel": "social",
+    "nba_intel": "social",
+    "espn_intel": "social",
+    "sofascore_intel": "social",
+    "whoscored_intel": "social",
+    "transfermarkt_intel": "social",
+    "sportsreference_intel": "social",
+    "liquipedia_intel": "social",
+    "vlr_gg_intel": "social",
+    "hltv_intel": "social",
+    "aoeelo_intel": "social",
+    "chess_speed_intel": "social",
+    "esportsearnings_intel": "social",
+    "gamersrdy_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2588,6 +2682,100 @@ YIELD_PRIOR = {
     "google_meet_intel": 0.60,         # Google Meet: scheduled public meetings check
     "google_drive_intel": 0.60,        # Google Drive: public shared files via DDG
     "google_myactivity_intel": 0.60,   # Google My Activity: public activity signals
+    # --- music_streaming_intel.py: 15 new music platform arms ---
+    "spotify_artist_intel": 0.60,      # Spotify open user profile og:title
+    "apple_music_intel": 0.55,         # Apple Music artist search og:title
+    "soundcloud_deep_intel": 0.65,     # SoundCloud og:title + follower count
+    "bandcamp_deep_intel": 0.60,       # Bandcamp subdomain og:title + search
+    "audiomack_deep_intel": 0.60,      # AudioMack JSON API + og:title
+    "reverbnation_deep_intel": 0.60,   # ReverbNation og:title + genre + city
+    "genius_artist_intel": 0.60,       # Genius artist page og:title
+    "setlistfm_deep_intel": 0.55,      # Setlist.fm artist search + setlist count
+    "discogs_deep_intel": 0.60,        # Discogs artist og:title + release count
+    "rateyourmusic_intel": 0.55,       # RateYourMusic artist page og:title
+    "last_fm_deep_intel": 0.60,        # Last.fm user og:title + scrobble count
+    "musicbrainz_intel": 0.65,         # MusicBrainz JSON API: artist name + country
+    "allmusic_intel": 0.55,            # AllMusic artist page og:title
+    "jamendo_deep_intel": 0.55,        # Jamendo artist page og:title + track count
+    "mixcloud_deep_intel": 0.65,       # Mixcloud JSON API: mix count + follower count
+    # --- education_mooc_intel.py: 15 education/MOOC arms ---
+    "coursera_deep_intel": 0.60,       # Coursera learner/instructor og:title
+    "edx_intel": 0.55,                 # edX learner profile og:title
+    "udemy_intel": 0.65,               # Udemy instructor og:title + course count
+    "khan_academy_intel": 0.55,        # Khan Academy learner og:title
+    "codecademy_deep_intel": 0.55,     # Codecademy learner og:title
+    "pluralsight_intel": 0.60,         # Pluralsight author og:title
+    "linkedin_learning_intel": 0.60,   # LinkedIn Learning instructor og:title
+    "skillshare_intel": 0.55,          # Skillshare teacher og:title + class count
+    "teachable_deep_intel": 0.55,      # Teachable instructor og:title
+    "udacity_intel": 0.50,             # Udacity course og:title
+    "brilliant_intel": 0.55,           # Brilliant.org profile og:title
+    "datacamp_intel": 0.60,            # DataCamp learner og:title
+    "leetcode_deep_intel": 0.65,       # LeetCode profile + contest rating extraction
+    "hackerrank_deep_intel": 0.60,     # HackerRank og:title + badge count
+    "codeforces_deep_intel": 0.65,     # Codeforces JSON API: rating + rank + country
+    # --- nonprofit_activism_intel.py: 15 nonprofit/activism arms ---
+    "change_org_deep_intel": 0.60,     # Change.org petition og:title + signature count
+    "moveon_intel": 0.55,              # MoveOn.org petition og:title
+    "meetup_intel": 0.60,              # Meetup group og:title + member count
+    "eventbrite_intel": 0.60,          # Eventbrite organizer og:title + event count
+    "donatekindly_intel": 0.50,        # DonateKindly charity og:title
+    "globalgiving_intel": 0.55,        # GlobalGiving project search og:title
+    "idealist_intel": 0.55,            # Idealist volunteer og:title
+    "volunteermatch_deep_intel": 0.55, # VolunteerMatch org search og:title
+    "catchafire_intel": 0.55,          # Catchafire volunteer og:title
+    "united_way_intel": 0.50,          # United Way volunteer og:title
+    "habitat_intel": 0.50,             # Habitat for Humanity og:title
+    "amnesty_intel": 0.50,             # Amnesty International author search
+    "oxfam_intel": 0.55,               # Oxfam community og:title
+    "redcross_intel": 0.50,            # Red Cross volunteer og:title
+    "rotary_intel": 0.55,              # Rotary International member og:title
+    # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
+    "socialblade_intel": 0.55,
+    "socialblade_twitter_intel": 0.55,
+    "socialblade_instagram_intel": 0.55,
+    "socialblade_tiktok_intel": 0.55,
+    "hypeauditor_intel": 0.55,
+    "not_just_analytics_intel": 0.45,
+    "influencermarketinghub_intel": 0.45,
+    "klear_intel": 0.45,
+    "traackr_intel": 0.40,
+    "modash_intel": 0.45,
+    "phlanx_intel": 0.45,
+    "followerwonk_intel": 0.50,
+    "tweetreach_intel": 0.45,
+    "mention_intel": 0.45,
+    "brand24_intel": 0.45,
+    # --- content_creator_intel.py: 13 new content creator arms ---
+    "stan_store_intel": 0.55,
+    "fourthwall_intel": 0.55,
+    "whop_intel": 0.50,
+    "circle_so_intel": 0.50,
+    "kajabi_intel": 0.55,
+    "teachable_intel": 0.55,
+    "thinkific_intel": 0.55,
+    "podia_intel": 0.50,
+    "mighty_networks_intel": 0.50,
+    "discourse_intel": 0.55,
+    "substack_deep_intel": 0.60,
+    "ghost_deep_intel": 0.60,
+    "beehiiv_deep_intel": 0.55,
+    # --- sports_esports_intel.py: 15 sports and esports arms ---
+    "mlb_intel": 0.55,
+    "nfl_intel": 0.55,
+    "nba_intel": 0.55,
+    "espn_intel": 0.50,
+    "sofascore_intel": 0.60,
+    "whoscored_intel": 0.55,
+    "transfermarkt_intel": 0.60,
+    "sportsreference_intel": 0.55,
+    "liquipedia_intel": 0.65,
+    "vlr_gg_intel": 0.65,
+    "hltv_intel": 0.65,
+    "aoeelo_intel": 0.60,
+    "chess_speed_intel": 0.65,
+    "esportsearnings_intel": 0.60,
+    "gamersrdy_intel": 0.50,
 }
 
 DEFAULT_PRIOR = 0.35
