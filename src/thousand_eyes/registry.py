@@ -508,6 +508,10 @@ def _load():
     from .modules.mass_account_checker import mass_account_checker
     from .modules.phone_from_email_intel import phone_from_email_intel
     from .modules.social_graph_account_intel import social_graph_account_intel
+    from .modules.chess_deep_intel import chess_deep_intel
+    from .modules.letterboxd_intel import letterboxd_intel
+    from .modules.gig_economy_intel import gig_economy_intel
+    from .modules.coding_platform_intel import coding_platform_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -988,6 +992,10 @@ def _load():
         ModuleSpec("mass_account_checker", ("email",), mass_account_checker, "account", weight=2),
         ModuleSpec("phone_from_email_intel", ("email",), phone_from_email_intel, "phone", weight=2),
         ModuleSpec("social_graph_account_intel", ("handle",), social_graph_account_intel, "account", weight=2),
+        ModuleSpec("chess_deep_intel", ("handle",), chess_deep_intel, "identity", weight=2),
+        ModuleSpec("letterboxd_intel", ("handle",), letterboxd_intel, "identity", weight=2),
+        ModuleSpec("gig_economy_intel", ("handle",), gig_economy_intel, "identity", weight=2),
+        ModuleSpec("coding_platform_intel", ("handle",), coding_platform_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

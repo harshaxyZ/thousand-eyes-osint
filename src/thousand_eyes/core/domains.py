@@ -494,6 +494,20 @@ ARM_DOMAIN = {
     "open_corporate_intel": "work",
     "instagram_deep_intel": "social",
     "phone_number_intel": "biodata",
+    "chess_deep_intel": "social",
+    "letterboxd_intel": "social",
+    "gig_economy_intel": "work",
+    "coding_platform_intel": "work",
+    "breach_exposure_intel": "biodata",
+    "paste_leak_intel": "biodata",
+    "dark_patterns_intel": "biodata",
+    "social_media_account_check": "social",
+    "real_identity_pivot": "biodata",
+    "google_dork_intel": "personal",
+    "darkweb_surface_intel": "biodata",
+    "mass_account_checker": "social",
+    "phone_from_email_intel": "biodata",
+    "social_graph_account_intel": "social",
     "darkweb_surface_intel": "biodata",
     "mass_account_checker": "social",
     "phone_from_email_intel": "biodata",
@@ -1010,6 +1024,10 @@ YIELD_PRIOR = {
     "social_media_account_check": 0.90,  # Microsoft NS + Gravatar real name/avatar + GitHub email search
     "real_identity_pivot": 0.70,         # FastPeopleSearch/TruePeopleSearch/PeopleFinder real name+phone
     "google_dork_intel": 0.65,           # DDG HTML dork for phone/resume/CV + DDG instant answer
+    "chess_deep_intel": 0.85,            # Chess.com API (real name + rating + country!) + Lichess open API
+    "letterboxd_intel": 0.80,            # Letterboxd (real name + film count!) + Trakt + MyAnimeList
+    "gig_economy_intel": 0.70,           # Fiverr (real name!) + Contra + PeoplePerHour + Guru
+    "coding_platform_intel": 0.85,       # LeetCode Next.js (real name + company!) + Codeforces API (real name + country!)
 }
 
 DEFAULT_PRIOR = 0.35
