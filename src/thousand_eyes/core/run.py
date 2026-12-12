@@ -212,7 +212,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "freelance_marketplace_intel", "competitive_coding_intel",
                "speaker_conference_intel", "video_alt_intel",
                "japanese_platform_intel", "open_corporate_intel",
-               "instagram_deep_intel"]
+               "instagram_deep_intel", "social_graph_account_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
