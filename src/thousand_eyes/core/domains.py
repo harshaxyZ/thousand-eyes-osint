@@ -389,6 +389,10 @@ ARM_DOMAIN = {
     "qa_forum_intel": "social",
     "livestream_intel": "social",
     "legal_intel": "work",
+    "music_artist_intel": "social",
+    "photo_meta_intel": "social",
+    "political_intel": "work",
+    "software_registry_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -777,6 +781,10 @@ YIELD_PRIOR = {
     "qa_forum_intel": 0.70,        # Lobste.rs API (GitHub + Twitter + homepage links!), Hackernoon, DZone
     "livestream_intel": 0.65,      # Rumble (real name!), Throne wishlist (real name!), StreamElements API
     "legal_intel": 0.70,           # OpenCorporates API (business registration!), ProPublica Nonprofits, MuckRock
+    "music_artist_intel": 0.70,    # MusicBrainz API (real name + country!), Genius (real name!), ReverbNation
+    "photo_meta_intel": 0.60,      # Glass photo (real name!), Pixelfed (real name!), ViewBug (real name!)
+    "political_intel": 0.50,       # Ballotpedia (politician real name!), The Hill, Politico (journalist!)
+    "software_registry_intel": 0.80, # RubyGems API (name + links!), crates.io (name + GitHub!), CocoaPods (name + email!)
 }
 
 DEFAULT_PRIOR = 0.35
