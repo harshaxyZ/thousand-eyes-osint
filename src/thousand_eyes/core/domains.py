@@ -510,13 +510,27 @@ ARM_DOMAIN = {
     "mass_account_checker": "social",
     "phone_from_email_intel": "biodata",
     "social_graph_account_intel": "social",
-    "darkweb_surface_intel": "biodata",
-    "mass_account_checker": "social",
+    "goodreads_intel": "social",
+    "travel_nomad_intel": "personal",
+    "music_deep_intel": "social",
+    "knowledge_sharing_intel": "work",
+    "niche_social_intel": "social",
+    "ecommerce_seller_deep_intel": "social",
+    "portfolio_site_intel": "work",
+    "review_intel_deep": "work",
     "phone_from_email_intel": "biodata",
     "social_graph_account_intel": "social",
     "breach_exposure_intel": "biodata", "paste_leak_intel": "biodata",
     "dark_patterns_intel": "biodata", "social_media_account_check": "social",
     "real_identity_pivot": "personal", "google_dork_intel": "personal",
+    "speedrun_gaming_intel": "social",
+    "crypto_web3_intel": "social",
+    "podcast_host_intel": "social",
+    "open_source_intel": "work",
+    "volunteer_nonprofit_intel": "social",
+    "location_checkin_intel": "social",
+    "gaming_esports_deep_intel": "social",
+    "professional_learning_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     "darkweb_surface_intel": "biodata", "mass_account_checker": "social",
     "phone_from_email_intel": "biodata", "social_graph_account_intel": "social",
@@ -1032,6 +1046,22 @@ YIELD_PRIOR = {
     "coding_platform_intel": 0.85,       # LeetCode Next.js (real name + company!) + Codeforces API (real name + country!)
     "gravatar_full_intel": 0.95,         # Gravatar JSON: ALL linked accounts + real name + phone numbers!
     "email_account_discovery": 0.90,     # Gravatar links + Microsoft namespace + Spotify + GitHub email pivot
+    "goodreads_intel": 0.50,           # Goodreads (real name!) + Wattpad (real name!) + LibraryThing
+    "travel_nomad_intel": 0.45,        # Nomadlist (real name + location!) + iNaturalist + Couchsurfing
+    "music_deep_intel": 0.65,          # SoundCloud oEmbed (real name keyless!) + Bandcamp + Mixcloud
+    "knowledge_sharing_intel": 0.60,   # SlideShare (real name!) + ResearchGate + Academia.edu
+    "niche_social_intel": 0.35,        # Ello + Minds + GETTR alternative social
+    "ecommerce_seller_deep_intel": 0.55, # Etsy (real name!) + Poshmark + Depop seller profiles
+    "portfolio_site_intel": 0.70,      # Behance (real name!) + Dribbble (real name!) + ArtStation
+    "review_intel_deep": 0.55,         # Trustpilot (real name!) + G2 (real name!) + Capterra
+    "speedrun_gaming_intel": 0.75,     # Speedrun.com API (real name + country + links!) + start.gg
+    "crypto_web3_intel": 0.50,         # Mirror.xyz + Foundation.app + Zora real names
+    "podcast_host_intel": 0.55,        # Podchaser (real name!) + Anchor + Buzzsprout
+    "open_source_intel": 0.80,         # npm profile + crates.io API (real name!) + RubyGems + PyPI
+    "volunteer_nonprofit_intel": 0.60, # Ko-fi (real name!) + OpenCollective + BMAC + Patreon
+    "location_checkin_intel": 0.50,    # Foursquare (real name!) + AllTrails + komoot
+    "gaming_esports_deep_intel": 0.60, # FACEIT (real name!) + ESL + Battlefy esports profiles
+    "professional_learning_intel": 0.55, # Coursera instructor + edX + Pluralsight + Udemy profiles
 }
 
 DEFAULT_PRIOR = 0.35
