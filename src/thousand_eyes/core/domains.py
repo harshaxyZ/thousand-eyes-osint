@@ -828,6 +828,10 @@ ARM_DOMAIN = {
     "whitepages_intel": "personal", "intelius_intel": "personal",
     "peekyou_intel": "personal", "radaris_intel": "personal",
     "beenverified_intel": "personal", "truepeoplesearch_intel": "personal",
+    # --- Email deep intel arms ---
+    "hunter_io_intel": "personal", "emailrep_intel": "personal",
+    "snov_io_intel": "personal", "mailboxvalidator_intel": "personal",
+    "gravatar_email_deep": "personal", "fullcontact_intel": "personal",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -2066,6 +2070,10 @@ YIELD_PRIOR = {
     "whitepages_intel": 0.60, "intelius_intel": 0.55,
     "peekyou_intel": 0.65, "radaris_intel": 0.60,
     "beenverified_intel": 0.60, "truepeoplesearch_intel": 0.60,
+    # email deep intel arms
+    "hunter_io_intel": 0.65, "emailrep_intel": 0.75,
+    "snov_io_intel": 0.60, "mailboxvalidator_intel": 0.60,
+    "gravatar_email_deep": 0.80, "fullcontact_intel": 0.70,
     # --- Sports analytics intel arms (sports_analytics_intel.py) ---
     "sports_analytics_intel": 0.60,  # Strava segments, VeloViewer, Zwift, TrainingPeaks, Lichess JSON real name
     # --- Maker / DIY community arms (maker_diy_intel.py) ---

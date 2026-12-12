@@ -507,6 +507,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "pipl_intel", "spokeo_intel", "whitepages_intel",
                "intelius_intel", "peekyou_intel", "radaris_intel",
                "beenverified_intel", "truepeoplesearch_intel",
+               # Email deep intel (email_deep_intel.py)
+               "hunter_io_intel", "emailrep_intel", "snov_io_intel",
+               "mailboxvalidator_intel", "gravatar_email_deep", "fullcontact_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",
