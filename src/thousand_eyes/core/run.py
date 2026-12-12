@@ -513,6 +513,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Phone deep intel (phone_deep_intel.py)
                "numverify_intel", "phoneinfoga_intel", "twilio_carrier_intel",
                "phonevalidator_intel", "sync_me_intel", "truecaller_intel",
+               # Image search intel (image_search_intel.py)
+               "google_images_intel", "tineye_intel", "yandex_images_intel",
+               "bing_images_intel", "google_lens_intel", "pimeyes_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",
@@ -552,6 +555,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "patreon_intel", "buymeacoffee_intel", "kofi_intel", "gofundme_intel",
                "streamlabs_intel", "throne_intel", "boosty_intel", "subscribestar_intel",
                "fanbox_intel", "benevity_intel",
+               # --- Home / interior design arms (home_design_intel.py) ---
+               "houzz_intel", "apartment_therapy_intel", "room_intel",
+               "home_design_intel_base", "pinterest_home_intel", "roomsketcher_intel",
+               "homeaway_intel", "airbnb_host_intel", "couchsurfing_deep_intel",
+               "hipcamp_intel", "hipflat_intel", "fixya_intel",
+               "instructables_home_intel", "bhg_circle_intel", "dwell_intel",
                # --- Health & wellness arms (health_wellness_intel.py) ---
                "health_wellness_intel",
                "strava_health_intel", "fitbit_intel", "garmin_connect_intel",

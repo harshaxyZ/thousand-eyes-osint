@@ -836,6 +836,10 @@ ARM_DOMAIN = {
     "numverify_intel": "personal", "phoneinfoga_intel": "personal",
     "twilio_carrier_intel": "personal", "phonevalidator_intel": "personal",
     "sync_me_intel": "personal", "truecaller_intel": "personal",
+    # --- Image search intel arms ---
+    "google_images_intel": "personal", "tineye_intel": "personal",
+    "yandex_images_intel": "personal", "bing_images_intel": "personal",
+    "google_lens_intel": "personal", "pimeyes_intel": "personal",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1060,6 +1064,15 @@ ARM_DOMAIN = {
     "streamlabs_intel": "personal", "throne_intel": "personal",
     "boosty_intel": "personal", "subscribestar_intel": "personal",
     "fanbox_intel": "personal", "benevity_intel": "personal",
+    # --- Home / interior design arms (home_design_intel.py) ---
+    "houzz_intel": "personal", "apartment_therapy_intel": "social",
+    "room_intel": "social", "home_design_intel_base": "personal",
+    "pinterest_home_intel": "social", "roomsketcher_intel": "personal",
+    "homeaway_intel": "personal", "airbnb_host_intel": "personal",
+    "couchsurfing_deep_intel": "personal", "hipcamp_intel": "personal",
+    "hipflat_intel": "personal", "fixya_intel": "social",
+    "instructables_home_intel": "social", "bhg_circle_intel": "social",
+    "dwell_intel": "social",
     # --- Health & wellness arms (health_wellness_intel.py) ---
     "strava_health_intel": "personal", "fitbit_intel": "personal",
     "garmin_connect_intel": "personal", "myfitnesspal_deep_intel": "personal",
@@ -1080,6 +1093,33 @@ ARM_DOMAIN = {
     "psychology_today_intel": "work", "sevencups_intel": "social",
     "forums_mentalhealth_intel": "social", "mind_org_intel": "social",
     "reachout_intel": "social", "nami_community_intel": "social",
+    # --- Fashion & beauty arms (fashion_beauty_intel.py) ---
+    "instagram_fashion_intel": "social", "pinterest_fashion_intel": "social",
+    "polyvore_intel": "social", "lookbook_intel": "social",
+    "chicisimo_intel": "social", "fashiolista_intel": "social",
+    "stylewe_intel": "social", "depop_fashion_intel": "social",
+    "vinted_fashion_intel": "social", "poshmark_fashion_intel": "social",
+    "sephora_intel": "social", "beautylish_intel": "social",
+    "influenster_intel": "social", "beautytalk_intel": "social",
+    "covetfashion_intel": "social",
+    # --- Home & interior design arms (home_design_intel.py) ---
+    "houzz_intel": "personal", "apartment_therapy_intel": "personal",
+    "room_intel": "personal", "home_design_intel_base": "personal",
+    "pinterest_home_intel": "personal", "roomsketcher_intel": "personal",
+    "homeaway_intel": "personal", "airbnb_host_intel": "personal",
+    "couchsurfing_deep_intel": "personal", "hipcamp_intel": "personal",
+    "hipflat_intel": "personal", "fixya_intel": "personal",
+    "instructables_home_intel": "personal", "bhg_circle_intel": "personal",
+    "dwell_intel": "personal",
+    # --- Arts & crafts arms (arts_crafts_intel.py) ---
+    "ravelry_intel": "social", "craftsy_intel": "social",
+    "etsy_maker_intel": "social", "spoonflower_intel": "social",
+    "zazzle_intel": "social", "redbubble_maker_intel": "social",
+    "society6_intel": "social", "deviantart_maker_intel": "social",
+    "artsy_intel": "social", "artstation_maker_intel": "social",
+    "behance_deep_maker_intel": "social", "dribbble_maker_intel": "social",
+    "creativefabrica_intel": "social", "cricut_intel": "social",
+    "silhouette_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2082,6 +2122,10 @@ YIELD_PRIOR = {
     "numverify_intel": 0.65, "phoneinfoga_intel": 0.60,
     "twilio_carrier_intel": 0.65, "phonevalidator_intel": 0.60,
     "sync_me_intel": 0.60, "truecaller_intel": 0.65,
+    # image search intel arms
+    "google_images_intel": 0.55, "tineye_intel": 0.60,
+    "yandex_images_intel": 0.65, "bing_images_intel": 0.50,
+    "google_lens_intel": 0.60, "pimeyes_intel": 0.65,
     # --- Sports analytics intel arms (sports_analytics_intel.py) ---
     "sports_analytics_intel": 0.60,  # Strava segments, VeloViewer, Zwift, TrainingPeaks, Lichess JSON real name
     # --- Maker / DIY community arms (maker_diy_intel.py) ---
@@ -2169,6 +2213,15 @@ YIELD_PRIOR = {
     "subscribestar_intel": 0.60,    # SubscribeStar creator
     "fanbox_intel": 0.60,           # Pixiv Fanbox creator
     "benevity_intel": 0.55,         # Benevity charity search
+    # --- Home / interior design arms (home_design_intel.py) ---
+    "houzz_intel": 0.65, "apartment_therapy_intel": 0.55,
+    "room_intel": 0.55, "home_design_intel_base": 0.55,
+    "pinterest_home_intel": 0.55, "roomsketcher_intel": 0.50,
+    "homeaway_intel": 0.60, "airbnb_host_intel": 0.65,
+    "couchsurfing_deep_intel": 0.60, "hipcamp_intel": 0.55,
+    "hipflat_intel": 0.50, "fixya_intel": 0.50,
+    "instructables_home_intel": 0.55, "bhg_circle_intel": 0.50,
+    "dwell_intel": 0.50,
     # --- Health & wellness arms (health_wellness_intel.py) ---
     "strava_health_intel": 0.65,    # Strava fitness profile: real name + location
     "fitbit_intel": 0.55,           # Fitbit community profile
