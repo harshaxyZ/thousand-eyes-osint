@@ -219,7 +219,10 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "goodreads_intel", "travel_nomad_intel", "music_deep_intel",
                "knowledge_sharing_intel", "niche_social_intel",
                "ecommerce_seller_deep_intel", "portfolio_site_intel",
-               "review_intel_deep"]
+               "review_intel_deep",
+               "speedrun_gaming_intel", "crypto_web3_intel", "podcast_host_intel",
+               "open_source_intel", "volunteer_nonprofit_intel", "location_checkin_intel",
+               "gaming_esports_deep_intel", "professional_learning_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
