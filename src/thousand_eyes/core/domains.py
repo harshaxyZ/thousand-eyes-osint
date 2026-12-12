@@ -2319,6 +2319,13 @@ ARM_DOMAIN = {
     "chronicling_intel": "personal", "fold3_intel": "personal",
     "newspapers_intel": "personal", "archives_intel": "personal",
     "familyecho_intel": "personal",
+    # food_cooking_intel.py: 15 arms
+    "bon_appetit_intel": "social",
+    "food_network_intel": "social",
+    "tasty_intel": "social",
+    "yummly_intel": "social",
+    "spoonacular_intel": "social",
+    "tripadvisor_food_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4730,6 +4737,13 @@ YIELD_PRIOR = {
     "newspapers_intel": 0.63,       # Newspapers.com contributor og:title
     "archives_intel": 0.63,         # Archives.com profile og:title
     "familyecho_intel": 0.68,       # Family Echo tree og:title
+    # food_cooking_intel.py: 15 arms
+    "bon_appetit_intel": 0.63,
+    "food_network_intel": 0.63,
+    "tasty_intel": 0.63,
+    "yummly_intel": 0.63,
+    "spoonacular_intel": 0.63,
+    "tripadvisor_food_intel": 0.63,
 }
 
 DEFAULT_PRIOR = 0.35

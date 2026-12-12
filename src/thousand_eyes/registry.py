@@ -1319,6 +1319,12 @@ def _load():
         hypebeast_intel, hypebae_intel, highsnobiety_intel, complex_intel,
         depop_intel, poshmark_intel, thredup_intel,
     )
+    from .modules.food_cooking_intel import (
+        allrecipes_intel, food_com_intel, epicurious_intel, seriouseats_intel,
+        bon_appetit_intel, food_network_intel, tasty_intel, yummly_intel,
+        cookpad_intel, spoonacular_intel, yelp_deep_intel, opentable_intel,
+        zomato_intel, tripadvisor_food_intel, vivino_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -2972,6 +2978,14 @@ def _load():
         ModuleSpec("strava_intel_deep", ("handle",), strava_intel_deep, "account", weight=1),
         # --- professional_niche_intel.py: 15 niche professional networking arms ---
 # music_dj_intel
+# food_cooking_intel
+        ModuleSpec("food_com_intel", ("handle",), food_com_intel, "account", weight=2),
+        ModuleSpec("bon_appetit_intel", ("handle",), bon_appetit_intel, "account", weight=2),
+        ModuleSpec("food_network_intel", ("handle",), food_network_intel, "account", weight=2),
+        ModuleSpec("tasty_intel", ("handle",), tasty_intel, "account", weight=2),
+        ModuleSpec("yummly_intel", ("handle",), yummly_intel, "account", weight=2),
+        ModuleSpec("spoonacular_intel", ("handle",), spoonacular_intel, "account", weight=2),
+        ModuleSpec("tripadvisor_food_intel", ("handle",), tripadvisor_food_intel, "account", weight=2),
         ModuleSpec("discogs_deep_intel", ("handle",), discogs_deep_intel, "account", weight=2),
         ModuleSpec("rateyourmusic_intel", ("handle",), rateyourmusic_intel, "account", weight=2),
         ModuleSpec("soundcloud_deep_intel", ("handle",), soundcloud_deep_intel, "account", weight=2),

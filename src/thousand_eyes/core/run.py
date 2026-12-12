@@ -1166,7 +1166,9 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "ancestry_intel", "findagrave_intel", "wikitree_intel", "familysearch_intel",
                 "geni_intel", "myheritage_intel", "werelate_intel", "billiongraves_intel",
                 "geneanet_intel", "gramps_intel", "chronicling_intel", "fold3_intel",
-                "newspapers_intel", "archives_intel", "familyecho_intel"]
+                "newspapers_intel", "archives_intel", "familyecho_intel",
+                # --- food_cooking_intel ---
+                "bon_appetit_intel", "food_network_intel", "tasty_intel", "yummly_intel", "spoonacular_intel", "tripadvisor_food_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
