@@ -564,6 +564,20 @@ def _load():
         chess_com_deep_intel, lichess_deep_intel,
         faceit_deep_intel, op_gg_deep_intel, trackmania_intel,
     )
+    from .modules.security_research_intel import (
+        hackerone_intel, bugcrowd_intel, intigriti_intel,
+        ctftime_intel, vulnhub_intel, exploit_db_intel,
+        shodan_intel, virustotal_intel, snyk_intel,
+        securitytrails_intel, pwnedlabs_intel, tryhackme_intel,
+        hackthebox_intel, root_me_intel, pwn_college_intel,
+    )
+    from .modules.government_public_intel import (
+        govinfo_intel, opensecrets_intel, fec_intel, congress_intel,
+        whitehouse_intel, govtrack_intel, ballot_pedia_intel,
+        open_data_intel, uk_parliament_intel, eu_parliament_intel,
+        world_bank_intel, transparency_intel, open_corporates_deep_intel,
+        sanction_list_intel, integrity_watch_intel,
+    )
     from .modules.niche_social_intel import niche_social_intel
     from .modules.ecommerce_seller_deep_intel import ecommerce_seller_deep_intel
     from .modules.portfolio_site_intel import portfolio_site_intel
@@ -2084,6 +2098,38 @@ def _load():
         ModuleSpec("faceit_deep_intel", ("handle",), faceit_deep_intel, "account", weight=2),
         ModuleSpec("op_gg_deep_intel", ("handle",), op_gg_deep_intel, "account", weight=1),
         ModuleSpec("trackmania_intel", ("handle",), trackmania_intel, "account", weight=1),
+        # --- government_public_intel.py: 15 government/public records arms ---
+        ModuleSpec("govinfo_intel", ("handle",), govinfo_intel, "account", weight=1),
+        ModuleSpec("opensecrets_intel", ("handle",), opensecrets_intel, "account", weight=1),
+        ModuleSpec("fec_intel", ("handle",), fec_intel, "account", weight=1),
+        ModuleSpec("congress_intel", ("handle",), congress_intel, "account", weight=1),
+        ModuleSpec("whitehouse_intel", ("handle",), whitehouse_intel, "account", weight=1),
+        ModuleSpec("govtrack_intel", ("handle",), govtrack_intel, "account", weight=1),
+        ModuleSpec("ballot_pedia_intel", ("handle",), ballot_pedia_intel, "account", weight=1),
+        ModuleSpec("open_data_intel", ("handle",), open_data_intel, "account", weight=1),
+        ModuleSpec("uk_parliament_intel", ("handle",), uk_parliament_intel, "account", weight=1),
+        ModuleSpec("eu_parliament_intel", ("handle",), eu_parliament_intel, "account", weight=1),
+        ModuleSpec("world_bank_intel", ("handle",), world_bank_intel, "account", weight=1),
+        ModuleSpec("transparency_intel", ("handle",), transparency_intel, "account", weight=1),
+        ModuleSpec("open_corporates_deep_intel", ("handle",), open_corporates_deep_intel, "account", weight=1),
+        ModuleSpec("sanction_list_intel", ("handle",), sanction_list_intel, "breach", weight=2),
+        ModuleSpec("integrity_watch_intel", ("handle",), integrity_watch_intel, "account", weight=1),
+        # security_research_intel
+        ModuleSpec("hackerone_intel", ("handle",), hackerone_intel, "account", weight=2),
+        ModuleSpec("bugcrowd_intel", ("handle",), bugcrowd_intel, "account", weight=1),
+        ModuleSpec("intigriti_intel", ("handle",), intigriti_intel, "account", weight=1),
+        ModuleSpec("ctftime_intel", ("handle",), ctftime_intel, "account", weight=2),
+        ModuleSpec("vulnhub_intel", ("handle",), vulnhub_intel, "account", weight=1),
+        ModuleSpec("exploit_db_intel", ("handle",), exploit_db_intel, "account", weight=2),
+        ModuleSpec("shodan_intel", ("handle",), shodan_intel, "account", weight=1),
+        ModuleSpec("virustotal_intel", ("handle",), virustotal_intel, "account", weight=1),
+        ModuleSpec("snyk_intel", ("handle",), snyk_intel, "account", weight=1),
+        ModuleSpec("securitytrails_intel", ("handle",), securitytrails_intel, "account", weight=1),
+        ModuleSpec("pwnedlabs_intel", ("handle",), pwnedlabs_intel, "account", weight=1),
+        ModuleSpec("tryhackme_intel", ("handle",), tryhackme_intel, "account", weight=2),
+        ModuleSpec("hackthebox_intel", ("handle",), hackthebox_intel, "account", weight=1),
+        ModuleSpec("root_me_intel", ("handle",), root_me_intel, "account", weight=1),
+        ModuleSpec("pwn_college_intel", ("handle",), pwn_college_intel, "account", weight=1),
     ]
 
 

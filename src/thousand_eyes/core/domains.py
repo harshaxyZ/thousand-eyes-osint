@@ -1725,6 +1725,15 @@ ARM_DOMAIN = {
     "vera_intel": "personal",
     "wink_intel": "personal",
     "particle_intel": "personal",
+    # security research / bug bounty / CTF
+    "hackerone_intel": "social", "bugcrowd_intel": "social",
+    "intigriti_intel": "social", "ctftime_intel": "social",
+    "vulnhub_intel": "social", "exploit_db_intel": "social",
+    "shodan_intel": "personal", "virustotal_intel": "personal",
+    "snyk_intel": "work", "securitytrails_intel": "work",
+    "pwnedlabs_intel": "social", "tryhackme_intel": "social",
+    "hackthebox_intel": "social", "root_me_intel": "social",
+    "pwn_college_intel": "social",
     # sports celebrity
     "espn_athlete_intel": "social", "sofascore_intel": "social",
     "transfermarkt_intel": "social", "sports_reference_intel": "social",
@@ -1732,6 +1741,22 @@ ARM_DOMAIN = {
     "chess_com_deep_intel": "social", "lichess_deep_intel": "social",
     "faceit_deep_intel": "social", "op_gg_deep_intel": "social",
     "trackmania_intel": "social",
+    # government_public_intel.py: 15 government/public records arms
+    "govinfo_intel": "personal",
+    "opensecrets_intel": "personal",
+    "fec_intel": "personal",
+    "congress_intel": "personal",
+    "whitehouse_intel": "personal",
+    "govtrack_intel": "personal",
+    "ballot_pedia_intel": "personal",
+    "open_data_intel": "personal",
+    "uk_parliament_intel": "personal",
+    "eu_parliament_intel": "personal",
+    "world_bank_intel": "personal",
+    "transparency_intel": "personal",
+    "open_corporates_deep_intel": "personal",
+    "sanction_list_intel": "personal",
+    "integrity_watch_intel": "personal",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3512,6 +3537,38 @@ YIELD_PRIOR = {
     "faceit_deep_intel": 0.70,           # FACEIT JSON API → ELO + level
     "op_gg_deep_intel": 0.65,            # OP.GG LoL rank profile
     "trackmania_intel": 0.65,            # Trackmania.io JSON API → trophies
+    # government_public_intel.py: 15 government/public records arms
+    "govinfo_intel": 0.65,              # USA.gov jobs JSON API → title + org
+    "opensecrets_intel": 0.60,          # OpenSecrets og:title → politician name
+    "fec_intel": 0.70,                  # FEC JSON API → candidate name + party
+    "congress_intel": 0.55,             # Congress.gov og:title → member name
+    "whitehouse_intel": 0.55,           # WhiteHouse.gov og:title search result
+    "govtrack_intel": 0.60,             # GovTrack.us og:title → legislator
+    "ballot_pedia_intel": 0.55,         # Ballotpedia og:title → politician
+    "open_data_intel": 0.65,            # Data.gov JSON API → dataset count
+    "uk_parliament_intel": 0.60,        # UK Parliament og:title → MP name
+    "eu_parliament_intel": 0.60,        # EU Parliament og:title → MEP name
+    "world_bank_intel": 0.65,           # World Bank JSON API → project count
+    "transparency_intel": 0.65,         # USASpending.gov JSON → agency name
+    "open_corporates_deep_intel": 0.70, # OpenCorporates JSON → officer + company
+    "sanction_list_intel": 0.70,        # OFAC SDN JSON API → sanction entity
+    "integrity_watch_intel": 0.60,      # EU Integrity Watch MEP transparency
+    # security_research_intel.py: 15 arms
+    "hackerone_intel": 0.72,             # HackerOne JSON API → rep/rank
+    "bugcrowd_intel": 0.65,              # Bugcrowd profile og:title + points
+    "intigriti_intel": 0.60,             # Intigriti researcher profile
+    "ctftime_intel": 0.70,               # CTFtime JSON API → team + country
+    "vulnhub_intel": 0.50,               # VulnHub og:title search
+    "exploit_db_intel": 0.68,            # Exploit-DB JSON API → exploit count
+    "shodan_intel": 0.65,                # Shodan community profile
+    "virustotal_intel": 0.65,            # VirusTotal community profile
+    "snyk_intel": 0.55,                  # Snyk advisor og:title
+    "securitytrails_intel": 0.55,        # SecurityTrails blog author
+    "pwnedlabs_intel": 0.55,             # PwnedLabs profile
+    "tryhackme_intel": 0.72,             # TryHackMe JSON API → existence check
+    "hackthebox_intel": 0.65,            # HackTheBox profile og:title
+    "root_me_intel": 0.65,               # Root-Me profile + score
+    "pwn_college_intel": 0.60,           # pwn.college profile
 }
 
 DEFAULT_PRIOR = 0.35

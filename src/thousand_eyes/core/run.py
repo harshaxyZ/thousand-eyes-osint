@@ -889,7 +889,19 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "espn_athlete_intel", "sofascore_intel", "transfermarkt_intel",
                "sports_reference_intel", "nba_intel", "fifa_intel",
                "chess_com_deep_intel", "lichess_deep_intel",
-               "faceit_deep_intel", "op_gg_deep_intel", "trackmania_intel"]
+               "faceit_deep_intel", "op_gg_deep_intel", "trackmania_intel",
+               # --- government_public_intel.py: 15 government/public records arms ---
+               "govinfo_intel", "opensecrets_intel", "fec_intel", "congress_intel",
+               "whitehouse_intel", "govtrack_intel", "ballot_pedia_intel",
+               "open_data_intel", "uk_parliament_intel", "eu_parliament_intel",
+               "world_bank_intel", "transparency_intel", "open_corporates_deep_intel",
+               "sanction_list_intel", "integrity_watch_intel",
+               # --- security_research_intel.py: 15 security/CTF arms ---
+               "hackerone_intel", "bugcrowd_intel", "intigriti_intel",
+               "ctftime_intel", "vulnhub_intel", "exploit_db_intel",
+               "shodan_intel", "virustotal_intel", "snyk_intel",
+               "securitytrails_intel", "pwnedlabs_intel", "tryhackme_intel",
+               "hackthebox_intel", "root_me_intel", "pwn_college_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
