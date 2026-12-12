@@ -72,7 +72,10 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "academic_research_intel", "job_history_intel",
               "glassdoor_deep_intel", "naukri_deep_intel",
               "darkweb_mention_intel", "credential_exposure_intel", "paste_full_intel",
-              "url_proof_enricher"]
+              "url_proof_enricher", "email_to_profile_linker",
+              "bing_dork_engine", "duckduckgo_dork", "google_dork",
+              "social_dork_deep", "dorks_aggregator",
+              "llm_profile_extractor", "llm_breach_extractor"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -260,6 +263,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "matrix_fediverse_intel", "wattpad_bookshelf_intel",
                "academic_research_intel", "job_history_intel",
                "llm_profile_scraper",
+               "llm_profile_extractor",
+               "llm_bio_extractor",
                "username_intelligence",
                # --- New 8 professional identity arms ---
                "glassdoor_deep_intel", "crunchbase_person_intel", "angellist_intel",
@@ -269,7 +274,68 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "discord_deep_intel", "behance_intel", "substack_intel",
                "mastodon_intel", "flickr_intel", "vk_intel",
                "telegram_channel_intel",
-               "mega_account_check"]
+               "mega_account_check",
+               # Domain registration and news mention arms
+               "domain_intel", "news_mention_intel",
+               # Gaming platforms deep
+               "faceit_intel", "speedrun_com_intel",
+               "itch_io_intel", "backloggd_intel",
+               "psnprofiles_intel", "retroachievements_intel",
+               "myanimelist_intel", "letterboxd_intel",
+               "trakt_tv_intel", "goodreads_intel",
+               "producthunt_intel", "indiehackers_intel",
+               "wellfound_intel",
+               # Creative platforms
+               "vsco_intel", "deviantart_intel",
+               "artstation_intel", "behance_intel",
+               "dribbble_intel", "redbubble_intel",
+               "patreon_intel", "ko_fi_intel",
+               "gumroad_intel", "soundcloud_deep_intel",
+               "bandlab_intel", "musescore_intel",
+               "substack_intel", "ghost_blog_intel",
+               "linktree_intel", "carrd_intel",
+               # --- New gaming platform arms ---
+               "riot_games", "battle_net", "epic_games",
+               "ubisoft_connect", "gog_galaxy", "itch_io_deep",
+               "faceit_deep", "chess_deep", "speedrun_com", "gamertag_lookup",
+               # --- New fitness / health arms ---
+               "strava_athlete", "garmin_connect", "mapmyrun",
+               "alltrails", "polarsteps", "wikiloc", "couchsurfing",
+               # --- New entertainment tracking arms ---
+               "goodreads", "letterboxd", "trakt_tv",
+               "simkl", "myanimelist", "tripadvisor_profile",
+               # --- New developer registry arms ---
+               "cargo_crates", "nuget_profile", "rubygems",
+               "hex_pm", "packagist",
+               # --- New social platform arms ---
+               "producthunt", "indiehackers", "angel_co",
+               "wellfound", "mastodon_social", "bluesky_deep",
+               "threads_deep", "bereal_profile", "vsco",
+               "tumblr_deep", "deviantart_deep", "artstation_deep",
+               # --- New creator economy arms ---
+               "behance_deep", "dribbble_deep", "fiverr_deep",
+               "upwork_deep", "etsy_shop", "redbubble",
+               "patreon_deep", "ko_fi", "buymeacoffee",
+               "gumroad", "substack_deep", "ghost_blog",
+               # --- New music platform arms ---
+               "soundcloud_deep", "audiomack", "jamendo",
+               "musescore", "bandlab",
+               # --- New crypto / NFT arms ---
+               "etherscan_ens", "opensea", "rarible",
+               # --- New regional / fediverse arms ---
+               "vk_deep", "rumble_deep", "odysee_deep",
+               "kick_deep", "minds_deep", "mewe_deep",
+               "diaspora_deep", "pixelfed_deep", "peertube_deep",
+               "lemmy_deep", "kbin_deep",
+               # --- New dating platform arms ---
+               "okcupid_deep", "zoosk_deep", "plenty_of_fish", "match_deep",
+               # --- New food / lifestyle arms ---
+               "yelp_deep", "untappd_deep", "vivino_deep",
+               "ratebeer_deep", "strava_club",
+               # --- New professional platform arms ---
+               "xing_profile", "researchgate_deep", "academia_edu",
+               "speakerdeck_deep", "sessionize_deep", "slideshare_deep",
+               "about_me_deep", "gravatar_profile"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

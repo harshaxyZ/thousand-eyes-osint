@@ -240,6 +240,9 @@ ARM_DOMAIN = {
     "domain_history": "work",
     "llm_enrichment": "personal",
     "llm_profile_scraper": "social",
+    "llm_profile_extractor": "personal",
+    "llm_bio_extractor": "personal",
+    "llm_breach_extractor": "biodata",
     "people_intel": "personal",
     "instagram_deep2": "social",
     "tiktok_deep2": "social",
@@ -681,8 +684,173 @@ ARM_DOMAIN = {
     "darkweb_mention_intel": "biodata",
     "credential_exposure_intel": "biodata",
     "paste_full_intel": "biodata",
-    # --- url_proof_enricher: confirms real profile URLs ---
+    # --- url_proof_enricher / email_to_profile_linker: confirms real profile URLs ---
     "url_proof_enricher": "social",
+    "email_to_profile_linker": "social",
+    # --- gaming platforms deep ---
+    "faceit_intel": "social", "speedrun_com_intel": "social",
+    "itch_io_intel": "social", "backloggd_intel": "social",
+    "psnprofiles_intel": "social", "retroachievements_intel": "social",
+    "myanimelist_intel": "social", "letterboxd_intel": "social",
+    "trakt_tv_intel": "social", "goodreads_intel": "social",
+    "producthunt_intel": "social", "indiehackers_intel": "social",
+    "wellfound_intel": "social",
+    # --- creative platforms ---
+    "vsco_intel": "social", "deviantart_intel": "social",
+    "artstation_intel": "social", "behance_intel": "social",
+    "dribbble_intel": "social", "redbubble_intel": "social",
+    "patreon_intel": "social", "ko_fi_intel": "social",
+    "gumroad_intel": "social", "soundcloud_deep_intel": "social",
+    "bandlab_intel": "social", "musescore_intel": "social",
+    "substack_intel": "social", "ghost_blog_intel": "social",
+    "linktree_intel": "social", "carrd_intel": "social",
+    # --- developer registry arms ---
+    "crates_io_deep": "work", "hex_pm_intel": "work",
+    "nuget_intel": "work", "rubygems_intel": "work",
+    "codewars_intel": "work", "exercism_intel": "work",
+    "duolingo_intel": "social", "coursera_intel": "work",
+    "kaggle_intel": "work", "stackoverflow_teams_intel": "work",
+    # --- dorking arms: Bing/DDG/Google/social dork engines ---
+    "bing_dork_engine": "personal",
+    "duckduckgo_dork": "personal",
+    "google_dork": "personal",
+    "social_dork_deep": "personal",
+    "dorks_aggregator": "personal",
+    # --- Gaming platform arms (new) ---
+    "riot_games": "social",
+    "battle_net": "social",
+    "epic_games": "social",
+    "ubisoft_connect": "social",
+    "gog_galaxy": "social",
+    "itch_io_deep": "social",
+    "faceit_deep": "social",
+    "chess_deep": "social",
+    "speedrun_com": "social",
+    "gamertag_lookup": "social",
+    # --- Fitness / health arms (new) ---
+    "strava_athlete": "personal",
+    "garmin_connect": "personal",
+    "mapmyrun": "personal",
+    "alltrails": "personal",
+    "polarsteps": "personal",
+    "wikiloc": "personal",
+    "couchsurfing": "personal",
+    # --- Entertainment tracking arms (new) ---
+    "goodreads": "social",
+    "letterboxd": "social",
+    "trakt_tv": "social",
+    "simkl": "social",
+    "myanimelist": "social",
+    "tripadvisor_profile": "personal",
+    # --- Developer registry arms (new) ---
+    "cargo_crates": "work",
+    "nuget_profile": "work",
+    "rubygems": "work",
+    "hex_pm": "work",
+    "packagist": "work",
+    # --- Social platform arms (new) ---
+    "producthunt": "work",
+    "indiehackers": "social",
+    "angel_co": "work",
+    "wellfound": "work",
+    "mastodon_social": "social",
+    "bluesky_deep": "social",
+    "threads_deep": "social",
+    "bereal_profile": "social",
+    "vsco": "social",
+    "tumblr_deep": "social",
+    "deviantart_deep": "social",
+    "artstation_deep": "social",
+    # --- Creator economy arms (new) ---
+    "behance_deep": "social",
+    "dribbble_deep": "social",
+    "fiverr_deep": "work",
+    "upwork_deep": "work",
+    "etsy_shop": "social",
+    "redbubble": "social",
+    "patreon_deep": "social",
+    "ko_fi": "social",
+    "buymeacoffee": "social",
+    "gumroad": "social",
+    "substack_deep": "social",
+    "ghost_blog": "social",
+    # --- Music platform arms (new) ---
+    "soundcloud_deep": "social",
+    "audiomack": "social",
+    "jamendo": "social",
+    "musescore": "social",
+    "bandlab": "social",
+    # --- Crypto / NFT arms (new) ---
+    "etherscan_ens": "social",
+    "opensea": "social",
+    "rarible": "social",
+    # --- Regional / fediverse arms (new) ---
+    "vk_deep": "social",
+    "rumble_deep": "social",
+    "odysee_deep": "social",
+    "kick_deep": "social",
+    "minds_deep": "social",
+    "mewe_deep": "social",
+    "diaspora_deep": "social",
+    "pixelfed_deep": "social",
+    "peertube_deep": "social",
+    "lemmy_deep": "social",
+    "kbin_deep": "social",
+    # --- Dating platform arms (new) ---
+    "okcupid_deep": "personal",
+    "zoosk_deep": "personal",
+    "plenty_of_fish": "personal",
+    "match_deep": "personal",
+    # --- Food / lifestyle arms (new) ---
+    "yelp_deep": "personal",
+    "untappd_deep": "social",
+    "vivino_deep": "social",
+    "ratebeer_deep": "social",
+    "strava_club": "personal",
+    # --- Professional platforms (new) ---
+    "xing_profile": "work",
+    "researchgate_deep": "work",
+    "academia_edu": "work",
+    "speakerdeck_deep": "work",
+    "sessionize_deep": "work",
+    "slideshare_deep": "work",
+    "about_me_deep": "personal",
+    "gravatar_profile": "biodata",
+    # --- Developer package registry arms (new 150-arm batch) ---
+    "crates_io_deep": "work", "nuget_gallery": "work", "rubygems_deep": "work",
+    "hex_packages": "work", "maven_central": "work", "conda_forge": "work",
+    "pub_dev": "work",
+    # --- Education platform arms ---
+    "coursera_profile": "work", "edx_profile": "work", "udemy_profile": "work",
+    "khan_academy": "social", "duolingo_profile": "social", "codecademy_profile": "work",
+    "codewars_profile": "work", "exercism_profile": "work", "brilliant_org": "work",
+    "pluralsight_profile": "work",
+    # --- Crypto / blockchain social arms ---
+    "opensea_profile": "social", "rarible_user": "social", "foundation_app": "social",
+    "zora_profile": "social", "lens_protocol": "social", "farcaster_profile": "social",
+    "coinmarketcap_user": "social", "etherscan_ens": "social",
+    # --- Art / creative platform arms ---
+    "artfol_profile": "social", "cara_app": "social", "newgrounds_user": "social",
+    "inkblot_art": "social", "redbubble_deep": "social", "society6_shop": "social",
+    "zazzle_shop": "social", "spreadshirt": "social",
+    # --- Professional network deep arms ---
+    "toptal_profile": "work", "hired_profile": "work", "contra_profile": "work",
+    "malt_profile": "work", "coroflot_profile": "work", "designhill_designer": "work",
+    # --- Gaming tracker platform arms ---
+    "ign_user": "social", "gamespot_user": "social", "destructoid_user": "social",
+    "backloggd": "social", "howlongtobeat": "social", "giantbomb_user": "social",
+    "raptr_profile": "social", "exophase": "social", "psn_profiles_deep": "social",
+    "truetrophies": "social", "trueachievements": "social", "retroachievements": "social",
+    # --- Music / audio deep arms ---
+    "setlist_fm": "social", "discogs_profile": "social", "rateyourmusic": "social",
+    "musicbrainz_user": "social", "allmusic_artist": "social", "genius_user": "social",
+    # --- Local places / community arms ---
+    "yelp_user": "personal", "foursquare_user": "personal", "zomato_user": "personal",
+    "tripadvisor_member": "personal", "airbnb_user": "personal",
+    # --- Misc link / bio page arms ---
+    "about_me_profile": "personal", "linktree_deep": "social", "taplink": "social",
+    "carrd_site": "personal", "notion_public": "personal", "bio_link": "social",
+    "beacons_ai": "social", "milkshake_app": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -911,6 +1079,9 @@ YIELD_PRIOR = {
     "domain_history": 0.80,        # HackerTarget WHOIS, Wayback first crawl, ICANN RDAP
     "llm_enrichment": 0.90,        # Groq LLM bio parsing + regex fallback; always extracts facts
     "llm_profile_scraper": 0.80,  # LLM extracts real name from Instagram/LinkedIn HTML
+    "llm_profile_extractor": 0.75, # LLM extracts structured data from personal websites
+    "llm_bio_extractor": 0.80,     # LLM extracts fields from GitHub/Twitter bios
+    "llm_breach_extractor": 0.70,  # LLM identifies breach metadata from paste sites
     "people_intel": 0.70,          # Wikipedia/Wikidata, OpenSanctions PEPs, Companies House UK, SEC
     "instagram_deep2": 0.80,       # Instagram og:title fullname, bio links, Social Blade
     "tiktok_deep2": 0.80,          # TikTok oEmbed name (keyless!), og:title, bio links
@@ -1356,6 +1527,162 @@ YIELD_PRIOR = {
     "credential_exposure_intel": 0.85,  # LeakCheck.io + LeakCheck.net + Enzoic + Hudson Rock infostealer DB
     "paste_full_intel": 0.75,           # PSBDMP aggregator + Ghostbin + SearX pastebin dork + credential pattern check
     "url_proof_enricher": 0.70,         # Active HTTP check: confirms profile URLs for handles derived from email
+    "email_to_profile_linker": 0.80,   # Derives handle candidates from email, confirms on 30+ platforms
+    # --- dorking arms: Bing/DDG/Google/social dork engines ---
+    "bing_dork_engine": 0.65,           # Bing HTML dorks: 5 patterns → LinkedIn/Instagram/GitHub/docs
+    "duckduckgo_dork": 0.60,            # DDG HTML dorks: 4 patterns → email mentions + profile search
+    "google_dork": 0.55,                # Google HTML dorks: 3 patterns (rate-limited) → email/LinkedIn/personal
+    "social_dork_deep": 0.65,           # Nitter + Reddit + GitHub + Pastebin platform search
+    "dorks_aggregator": 0.70,           # Multi-engine (Bing+DDG) × 5 patterns, deduplicated
+    # gaming platforms deep
+    "faceit_intel": 0.55, "speedrun_com_intel": 0.50,
+    "itch_io_intel": 0.55, "backloggd_intel": 0.45,
+    "psnprofiles_intel": 0.55, "retroachievements_intel": 0.50,
+    "myanimelist_intel": 0.55, "letterboxd_intel": 0.55,
+    "trakt_tv_intel": 0.50, "goodreads_intel": 0.55,
+    "producthunt_intel": 0.60, "indiehackers_intel": 0.60,
+    "wellfound_intel": 0.55,
+    # creative platforms
+    "vsco_intel": 0.55, "deviantart_intel": 0.55,
+    "artstation_intel": 0.60, "behance_intel": 0.60,
+    "dribbble_intel": 0.60, "redbubble_intel": 0.45,
+    "patreon_intel": 0.55, "ko_fi_intel": 0.50,
+    "gumroad_intel": 0.50, "soundcloud_deep_intel": 0.60,
+    "bandlab_intel": 0.45, "musescore_intel": 0.45,
+    "substack_intel": 0.65, "ghost_blog_intel": 0.50,
+    "linktree_intel": 0.70, "carrd_intel": 0.50,
+    # --- New gaming platform arms ---
+    "riot_games": 0.60, "battle_net": 0.55, "epic_games": 0.55,
+    "ubisoft_connect": 0.50, "gog_galaxy": 0.50, "itch_io_deep": 0.55,
+    "faceit_deep": 0.55, "chess_deep": 0.60, "speedrun_com": 0.55,
+    "gamertag_lookup": 0.55,
+    # --- New fitness / health arms ---
+    "strava_athlete": 0.60, "garmin_connect": 0.50, "mapmyrun": 0.50,
+    "alltrails": 0.55, "polarsteps": 0.50, "wikiloc": 0.45,
+    "couchsurfing": 0.50,
+    # --- New entertainment tracking arms ---
+    "goodreads": 0.50, "letterboxd": 0.55, "trakt_tv": 0.50,
+    "simkl": 0.45, "myanimelist": 0.55, "tripadvisor_profile": 0.50,
+    # --- New developer registry arms ---
+    "cargo_crates": 0.65, "nuget_profile": 0.55, "rubygems": 0.60,
+    "hex_pm": 0.60, "packagist": 0.50,
+    # --- New social platform arms ---
+    "producthunt": 0.65, "indiehackers": 0.60, "angel_co": 0.65,
+    "wellfound": 0.65, "mastodon_social": 0.55, "bluesky_deep": 0.60,
+    "threads_deep": 0.60, "bereal_profile": 0.45, "vsco": 0.50,
+    "tumblr_deep": 0.55, "deviantart_deep": 0.55, "artstation_deep": 0.60,
+    # --- New creator economy arms ---
+    "behance_deep": 0.60, "dribbble_deep": 0.60, "fiverr_deep": 0.55,
+    "upwork_deep": 0.55, "etsy_shop": 0.55, "redbubble": 0.50,
+    "patreon_deep": 0.55, "ko_fi": 0.50, "buymeacoffee": 0.50,
+    "gumroad": 0.50, "substack_deep": 0.60, "ghost_blog": 0.50,
+    # --- New music platform arms ---
+    "soundcloud_deep": 0.60, "audiomack": 0.50, "jamendo": 0.45,
+    "musescore": 0.45, "bandlab": 0.45,
+    # --- New crypto / NFT arms ---
+    "etherscan_ens": 0.55, "opensea": 0.55, "rarible": 0.50,
+    # --- New regional / fediverse arms ---
+    "vk_deep": 0.60, "rumble_deep": 0.50, "odysee_deep": 0.50,
+    "kick_deep": 0.50, "minds_deep": 0.45, "mewe_deep": 0.45,
+    "diaspora_deep": 0.40, "pixelfed_deep": 0.45, "peertube_deep": 0.40,
+    "lemmy_deep": 0.45, "kbin_deep": 0.40,
+    # --- New dating platform arms ---
+    "okcupid_deep": 0.45, "zoosk_deep": 0.40, "plenty_of_fish": 0.40,
+    "match_deep": 0.40,
+    # --- New food / lifestyle arms ---
+    "yelp_deep": 0.50, "untappd_deep": 0.50, "vivino_deep": 0.45,
+    "ratebeer_deep": 0.45, "strava_club": 0.45,
+    # --- New professional platform arms ---
+    "xing_profile": 0.60, "researchgate_deep": 0.65, "academia_edu": 0.60,
+    "speakerdeck_deep": 0.60, "sessionize_deep": 0.55, "slideshare_deep": 0.55,
+    "about_me_deep": 0.55, "gravatar_profile": 0.70,
+    # --- New 70-arm batch: developer registries, education, crypto, art, professional,
+    #     gaming trackers, music audio, local places, misc link platforms ---
+    # Developer package registries
+    "crates_io_deep": 0.70,    # crates.io JSON API: Rust author login + name (keyless!)
+    "nuget_gallery": 0.60,     # NuGet og:title: .NET package author display name
+    "rubygems_deep": 0.65,     # RubyGems profile og:title: Ruby gem author name
+    "hex_packages": 0.70,      # Hex.pm JSON API: Elixir author username + email (keyless!)
+    "maven_central": 0.55,     # Maven Central search: Java package count by artifactId
+    "conda_forge": 0.60,       # Anaconda.org og:title: Python data science author name
+    "pub_dev": 0.55,           # pub.dev publisher page: Dart/Flutter package author
+    # Education platforms
+    "coursera_profile": 0.60,  # Coursera og:title: learner/instructor real name
+    "edx_profile": 0.55,       # edX og:title: learner name (requires public profile)
+    "udemy_profile": 0.65,     # Udemy og:title: instructor real name + course count
+    "khan_academy": 0.55,      # Khan Academy og:title: student name + badges
+    "duolingo_profile": 0.70,  # Duolingo JSON API: username + display name + XP (keyless!)
+    "codecademy_profile": 0.55,# Codecademy og:title: learner/pro subscriber name
+    "codewars_profile": 0.70,  # Codewars JSON API: username + real name + honor (keyless!)
+    "exercism_profile": 0.60,  # Exercism og:title: learner/mentor profile name
+    "brilliant_org": 0.60,     # Brilliant.org og:title: STEM learner name
+    "pluralsight_profile": 0.60, # Pluralsight og:title: tech skills author/learner
+    # Crypto / blockchain social
+    "opensea_profile": 0.60,   # OpenSea og:title: NFT collector/artist display name
+    "rarible_user": 0.55,      # Rarible og:title: NFT artist/collector display name
+    "foundation_app": 0.60,    # Foundation.app og:title: NFT artist display name
+    "zora_profile": 0.55,      # Zora og:title: NFT creator display name
+    "lens_protocol": 0.60,     # Lens/Hey.xyz og:title: decentralized social name
+    "farcaster_profile": 0.60, # Farcaster/Warpcast og:title: Web3 social display name
+    "coinmarketcap_user": 0.55,# CMC community og:title: crypto enthusiast name
+    "etherscan_ens": 0.65,     # ENS .eth resolve: Ethereum address + Twitter/GitHub links
+    # Art / creative platforms
+    "artfol_profile": 0.55,    # Artfol og:title: artist portfolio name
+    "cara_app": 0.60,          # Cara.app og:title: anti-AI artist platform name
+    "newgrounds_user": 0.60,   # Newgrounds og:title: animation/art/game creator name
+    "inkblot_art": 0.50,       # Inkblot.art og:title: art sharing platform name
+    "redbubble_deep": 0.60,    # Redbubble og:title: print-on-demand artist/shop name
+    "society6_shop": 0.55,     # Society6 og:title: artist marketplace shop name
+    "zazzle_shop": 0.50,       # Zazzle og:title: custom product designer name
+    "spreadshirt": 0.50,       # Spreadshirt og:title: custom apparel store name
+    # Professional network deep
+    "toptal_profile": 0.65,    # Toptal og:title: elite freelancer real name + skills
+    "hired_profile": 0.55,     # Hired.com 200/404: tech job marketplace candidate
+    "contra_profile": 0.60,    # Contra og:title: commission-free freelancer name
+    "malt_profile": 0.60,      # Malt og:title: European freelance marketplace name
+    "coroflot_profile": 0.60,  # Coroflot og:title: design portfolio network name
+    "designhill_designer": 0.55, # Designhill og:title: graphic design marketplace name
+    # Gaming tracker platforms
+    "ign_user": 0.45,          # IGN og:title: gaming media user profile
+    "gamespot_user": 0.45,     # GameSpot og:title: gaming media user profile
+    "destructoid_user": 0.40,  # Destructoid member page: gaming blog community
+    "backloggd": 0.55,         # Backloggd og:title: game collection tracker name
+    "howlongtobeat": 0.55,     # HowLongToBeat og:title: game completion tracker real name
+    "giantbomb_user": 0.45,    # Giant Bomb og:title: gaming wiki community name
+    "raptr_profile": 0.40,     # Raptr legacy profile: gaming social network
+    "exophase": 0.60,          # Exophase og:title: multi-platform achievement real name
+    "psn_profiles_deep": 0.65, # PSNProfiles og:title: PlayStation trophy tracker real name
+    "truetrophies": 0.60,      # TrueTrophies og:title: Xbox community real name
+    "trueachievements": 0.65,  # TrueAchievements og:title: Xbox achievement real name
+    "retroachievements": 0.60, # RetroAchievements JSON API: retro gaming username + points
+    # Music / audio deep
+    "setlist_fm": 0.55,        # Setlist.fm user profile: concert tracker name
+    "discogs_profile": 0.65,   # Discogs og:title: music marketplace collector/seller name
+    "rateyourmusic": 0.55,     # RateYourMusic og:title: music review profile name
+    "musicbrainz_user": 0.60,  # MusicBrainz og:title: open music database editor name
+    "allmusic_artist": 0.55,   # AllMusic og:title: music database artist entry
+    "genius_user": 0.60,       # Genius og:title: lyrics/annotation user/artist name
+    # Local places / community
+    "yelp_user": 0.55,         # Yelp user_details og:title: local reviewer real name
+    "foursquare_user": 0.55,   # Foursquare og:title: location check-in profile name
+    "zomato_user": 0.55,       # Zomato og:title: food review profile name
+    "tripadvisor_member": 0.60,# TripAdvisor members og:title: travel reviewer real name
+    "airbnb_user": 0.60,       # Airbnb users/show og:title: host/guest profile name
+    # Misc link / bio page platforms
+    "about_me_profile": 0.70,  # About.me og:title: personal landing page real name + bio
+    "linktree_deep": 0.75,     # Linktree og:title + embedded links: ALL platform handles!
+    "taplink": 0.60,           # Taplink og:title: mobile link-in-bio creator name
+    "carrd_site": 0.65,        # Carrd subdomain og:title: personal site builder name
+    "notion_public": 0.55,     # Notion @handle og:title: public workspace/profile name
+    "bio_link": 0.65,          # Bio.link og:title: creator link page name
+    "beacons_ai": 0.65,        # Beacons.ai og:title: creator link-in-bio name
+    "milkshake_app": 0.55,     # Milkshake og:title: mobile creator site name
+    # developer registry arms
+    "crates_io_deep": 0.55, "hex_pm_intel": 0.50,
+    "nuget_intel": 0.55, "rubygems_intel": 0.55,
+    "codewars_intel": 0.60, "exercism_intel": 0.50,
+    "duolingo_intel": 0.55, "coursera_intel": 0.50,
+    "kaggle_intel": 0.60, "stackoverflow_teams_intel": 0.60,
 }
 
 DEFAULT_PRIOR = 0.35

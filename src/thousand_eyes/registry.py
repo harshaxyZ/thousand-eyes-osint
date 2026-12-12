@@ -246,6 +246,9 @@ def _load():
     from .modules.domain_history import domain_history
     from .modules.llm_enrichment import llm_enrichment
     from .modules.llm_profile_scraper import llm_profile_scraper
+    from .modules.llm_profile_extractor import llm_profile_extractor
+    from .modules.llm_bio_extractor import llm_bio_extractor
+    from .modules.llm_breach_extractor import llm_breach_extractor
     from .modules.people_intel import people_intel
     from .modules.instagram_deep2 import instagram_deep2
     from .modules.tiktok_deep2 import tiktok_deep2
@@ -652,6 +655,11 @@ def _load():
     from .modules.credential_exposure_intel import credential_exposure_intel
     from .modules.paste_full_intel import paste_full_intel
     from .modules.url_proof_enricher import url_proof_enricher
+    from .modules.bing_dork_engine import bing_dork_engine
+    from .modules.duckduckgo_dork import duckduckgo_dork
+    from .modules.google_dork import google_dork
+    from .modules.social_dork_deep import social_dork_deep
+    from .modules.dorks_aggregator import dorks_aggregator
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -883,6 +891,9 @@ def _load():
         ModuleSpec("domain_history", ("domain",), domain_history, "signal", weight=2),
         ModuleSpec("llm_enrichment", ("handle", "email", "name"), llm_enrichment, "signal", weight=1),
         ModuleSpec("llm_profile_scraper", ("handle",), llm_profile_scraper, "profile", weight=3),
+        ModuleSpec("llm_profile_extractor", ("handle", "email"), llm_profile_extractor, "profile", weight=2),
+        ModuleSpec("llm_bio_extractor", ("handle",), llm_bio_extractor, "signal", weight=2),
+        ModuleSpec("llm_breach_extractor", ("email",), llm_breach_extractor, "breach", weight=2),
         ModuleSpec("people_intel", ("name",), people_intel, "identity", weight=2),
         ModuleSpec("instagram_deep2", ("handle",), instagram_deep2, "account", weight=2),
         ModuleSpec("tiktok_deep2", ("handle",), tiktok_deep2, "account", weight=2),
@@ -1338,6 +1349,12 @@ def _load():
         ModuleSpec("paste_full_intel", ("email",), paste_full_intel, "breach", weight=1),
         # --- url_proof_enricher: confirms real profile URLs from email local-part ---
         ModuleSpec("url_proof_enricher", ("email",), url_proof_enricher, "account", weight=1),
+        # --- dorking arms: Bing/DDG/Google/social dork engines ---
+        ModuleSpec("bing_dork_engine", ("email",), bing_dork_engine, "exposure", weight=3),
+        ModuleSpec("duckduckgo_dork", ("email",), duckduckgo_dork, "exposure", weight=3),
+        ModuleSpec("google_dork", ("email",), google_dork, "exposure", weight=3),
+        ModuleSpec("social_dork_deep", ("email", "handle"), social_dork_deep, "exposure", weight=2),
+        ModuleSpec("dorks_aggregator", ("email",), dorks_aggregator, "exposure", weight=3),
     ]
 
 
