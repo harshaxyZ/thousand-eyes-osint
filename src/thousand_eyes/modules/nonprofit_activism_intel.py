@@ -1,7 +1,23 @@
-"""Nonprofit, activism, and civic platform intelligence.
+"""Nonprofit, activism, charity, and civic engagement platform intelligence.
 
-Activists, volunteers, and community organizers often use real names on
-civic engagement platforms — high-value identity pivot points.
+Covers 15 platforms where people reveal identity through charitable work,
+fundraising, volunteering, and civic activism:
+
+  1.  Idealist.org — volunteer and nonprofit profiles
+  2.  VolunteerMatch — volunteer profiles
+  3.  GlobalGiving — fundraiser profiles
+  4.  GoFundMe (CrowdRise) — personal fundraiser pages
+  5.  JustGiving — UK charity fundraiser profiles
+  6.  Virgin Money Giving — UK charitable fundraiser pages
+  7.  Razoo — fundraising team pages
+  8.  Rally.org — cause fundraiser pages
+  9.  Causes.com — cause/campaigner profiles
+ 10.  ActBlue — political fundraiser pages
+ 11.  Fundly — fundraiser pages
+ 12.  MightyCause — nonprofit user profiles
+ 13.  Charity Navigator — EIN-based nonprofit lookup
+ 14.  GuideStar/Candid — nonprofit profiles by EIN/handle
+ 15.  CauseIQ — nonprofit data via JSON search
 """
 from __future__ import annotations
 
@@ -21,7 +37,7 @@ def _og(html: str) -> str:
     m = re.search(
         r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
         r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
-        html, re.I
+        html, re.I,
     )
     return (m.group(1) or m.group(2) or "").strip() if m else ""
 
@@ -32,374 +48,413 @@ def _strip(title: str, *suffixes: str) -> str:
     return title
 
 
-async def change_org_deep_intel(client: Client, seed: str) -> ModuleResult:
-    """Change.org petition or profile lookup — og:title extraction."""
+async def idealist_intel(client: Client, seed: str) -> ModuleResult:
+    """Idealist.org volunteer/nonprofit profile."""
     h = _h(seed)
-    # Try petition URL first
-    url = f"https://www.change.org/p/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        # Try profile URL
-        url = f"https://www.change.org/u/{h}"
-        r = await client.get(url, headers=_UA)
-        if r.status_code != 200 or len(r.text) < 500:
-            return ModuleResult()
-    title = _strip(_og(r.text), " | Change.org", " - Change.org")
-    if not title or "change.org" in title.lower():
-        return ModuleResult()
-    snippet = f"Change.org: {title}"
-    signatures_m = re.search(r'([\d,]+)\s+signatures?', r.text, re.I)
-    if signatures_m:
-        snippet += f" — {signatures_m.group(1)} signatures"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="change_org_deep_intel",
-        title=f"Change.org: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "change_org", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="idealist_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.idealist.org/en/profile/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Idealist")
+            if title and title.lower() not in {h.lower(), "idealist"}:
+                findings.append(Finding(
+                    kind="account", source="idealist_intel",
+                    title=f"Idealist: {title}",
+                    url=f"https://www.idealist.org/en/profile/{h}",
+                    snippet=f"Idealist og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "idealist"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def moveon_intel(client: Client, seed: str) -> ModuleResult:
-    """MoveOn.org petition creator lookup — og:title extraction."""
+async def volunteermatch_intel(client: Client, seed: str) -> ModuleResult:
+    """VolunteerMatch.org volunteer profile."""
     h = _h(seed)
-    url = f"https://front.moveon.org/petition/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        url = f"https://petitions.moveon.org/sign/{h}.html"
-        r = await client.get(url, headers=_UA)
-        if r.status_code != 200 or len(r.text) < 500:
-            return ModuleResult()
-    title = _strip(_og(r.text), " — MoveOn Petitions", " - MoveOn", " | MoveOn")
-    if not title or "moveon" in title.lower():
-        return ModuleResult()
-    snippet = f"MoveOn petition: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="moveon_intel",
-        title=f"MoveOn: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="page_check", tier=2,
-        data={"class": "account", "platform": "moveon", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-async def meetup_intel(client: Client, seed: str) -> ModuleResult:
-    """Meetup.com group lookup — og:title + member count."""
-    h = _h(seed)
-    url = f"https://www.meetup.com/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Meetup", "- Meetup", " | Meetup")
-    if not title or "meetup" in title.lower():
-        return ModuleResult()
-    snippet = f"Meetup group: {title}"
-    members_m = re.search(r'([\d,]+)\s+members?', r.text, re.I)
-    if members_m:
-        snippet += f" — {members_m.group(1)} members"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="meetup_intel",
-        title=f"Meetup: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "meetup", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-async def eventbrite_intel(client: Client, seed: str) -> ModuleResult:
-    """Eventbrite organizer profile — og:title + event count."""
-    h = _h(seed)
-    url = f"https://www.eventbrite.com/o/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Eventbrite", "- Eventbrite", " | Eventbrite")
-    if not title or "eventbrite" in title.lower():
-        return ModuleResult()
-    snippet = f"Eventbrite organizer: {title}"
-    events_m = re.search(r'([\d,]+)\s+events?', r.text, re.I)
-    if events_m:
-        snippet += f" — {events_m.group(1)} events"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="eventbrite_intel",
-        title=f"Eventbrite: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "eventbrite", "value": h,
-              "url": url, "display_name": title},
-    )])
-
-
-async def donatekindly_intel(client: Client, seed: str) -> ModuleResult:
-    """DonateKindly charity profile lookup — og:title extraction."""
-    h = _h(seed)
-    url = f"https://www.donatekindly.org/charity/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| DonateKindly", "- DonateKindly")
-    if not title or "donatekindly" in title.lower():
-        return ModuleResult()
-    snippet = f"DonateKindly charity: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="donatekindly_intel",
-        title=f"DonateKindly: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "donatekindly", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="volunteermatch_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.volunteermatch.org/volunteers/vp.jsp?v={h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | VolunteerMatch", " - VolunteerMatch")
+            if title and title.lower() not in {h.lower(), "volunteermatch"}:
+                findings.append(Finding(
+                    kind="account", source="volunteermatch_intel",
+                    title=f"VolunteerMatch: {title}",
+                    url=f"https://www.volunteermatch.org/volunteers/vp.jsp?v={h}",
+                    snippet=f"VolunteerMatch og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "volunteermatch"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
 async def globalgiving_intel(client: Client, seed: str) -> ModuleResult:
-    """GlobalGiving project search — og:title extraction."""
+    """GlobalGiving fundraiser profile."""
     h = _h(seed)
-    url = f"https://www.globalgiving.org/search/?q={h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    # Find project/org names in search results
-    m = re.search(r'<h2[^>]*class="[^"]*title[^"]*"[^>]*>\s*<a[^>]+>([^<]+)</a>', r.text)
-    if not m:
-        m = re.search(r'"projectTitle"\s*:\s*"([^"]+)"', r.text)
-    if not m:
-        return ModuleResult()
-    name = m.group(1).strip()
-    if not name:
-        return ModuleResult()
-    snippet = f"GlobalGiving project: {name}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="globalgiving_intel",
-        title=f"GlobalGiving: {name}",
-        url=url,
-        snippet=snippet,
-        evidence="page_check", tier=2,
-        data={"class": "account", "platform": "globalgiving", "value": h,
-              "url": url, "display_name": name},
-    )])
+    if not h:
+        return ModuleResult(skipped="globalgiving_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.globalgiving.org/author/{h}/",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | GlobalGiving")
+            if title and title.lower() not in {h.lower(), "globalgiving"}:
+                findings.append(Finding(
+                    kind="account", source="globalgiving_intel",
+                    title=f"GlobalGiving: {title}",
+                    url=f"https://www.globalgiving.org/author/{h}/",
+                    snippet=f"GlobalGiving og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "globalgiving"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def idealist_intel(client: Client, seed: str) -> ModuleResult:
-    """Idealist.org volunteer profile lookup — og:title extraction."""
+async def crowdrise_intel(client: Client, seed: str) -> ModuleResult:
+    """GoFundMe/CrowdRise fundraiser page."""
     h = _h(seed)
-    url = f"https://www.idealist.org/en/volunteer/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Idealist", "- Idealist", " | Idealist")
-    if not title or "idealist" in title.lower():
-        return ModuleResult()
-    snippet = f"Idealist volunteer: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="idealist_intel",
-        title=f"Idealist: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "idealist", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="crowdrise_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.gofundme.com/f/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " - GoFundMe")
+            if title and title.lower() not in {h.lower(), "gofundme"}:
+                findings.append(Finding(
+                    kind="account", source="crowdrise_intel",
+                    title=f"GoFundMe: {title}",
+                    url=f"https://www.gofundme.com/f/{h}",
+                    snippet=f"GoFundMe og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "gofundme"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def volunteermatch_deep_intel(client: Client, seed: str) -> ModuleResult:
-    """VolunteerMatch organization search — og:title extraction."""
+async def justgiving_intel(client: Client, seed: str) -> ModuleResult:
+    """JustGiving UK charity fundraiser profile."""
     h = _h(seed)
-    url = f"https://www.volunteermatch.org/search/orgs.jsp?v=true&q={h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    # Look for organization name in results
-    m = re.search(r'<span[^>]*class="[^"]*orgName[^"]*"[^>]*>([^<]+)<', r.text)
-    if not m:
-        m = re.search(r'"organizationName"\s*:\s*"([^"]+)"', r.text)
-    if not m:
-        title = _strip(_og(r.text), "| VolunteerMatch", "- VolunteerMatch")
-        if not title or "volunteermatch" in title.lower():
-            return ModuleResult()
-        m_name = title
-    else:
-        m_name = m.group(1).strip()
-    if not m_name:
-        return ModuleResult()
-    snippet = f"VolunteerMatch org: {m_name}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="volunteermatch_deep_intel",
-        title=f"VolunteerMatch: {m_name}",
-        url=url,
-        snippet=snippet,
-        evidence="page_check", tier=2,
-        data={"class": "account", "platform": "volunteermatch", "value": h,
-              "url": url, "display_name": m_name},
-    )])
+    if not h:
+        return ModuleResult(skipped="justgiving_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.justgiving.com/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | JustGiving")
+            if title and title.lower() not in {h.lower(), "justgiving"}:
+                findings.append(Finding(
+                    kind="account", source="justgiving_intel",
+                    title=f"JustGiving: {title}",
+                    url=f"https://www.justgiving.com/{h}",
+                    snippet=f"JustGiving og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "justgiving"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def catchafire_intel(client: Client, seed: str) -> ModuleResult:
-    """Catchafire skills volunteer profile — og:title extraction."""
+async def virgin_money_giving_intel(client: Client, seed: str) -> ModuleResult:
+    """Virgin Money Giving charitable fundraiser page."""
     h = _h(seed)
-    url = f"https://www.catchafire.org/profiles/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Catchafire", "- Catchafire", " | Catchafire")
-    if not title or "catchafire" in title.lower():
-        return ModuleResult()
-    snippet = f"Catchafire volunteer: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="catchafire_intel",
-        title=f"Catchafire: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "catchafire", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="virgin_money_giving_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://uk.virginmoneygiving.com/fundraiser-display/showROFundraiserPage.action?userUrl={h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Virgin Money Giving", " - Virgin Money Giving")
+            if title and title.lower() not in {h.lower(), "virgin money giving"}:
+                findings.append(Finding(
+                    kind="account", source="virgin_money_giving_intel",
+                    title=f"Virgin Money Giving: {title}",
+                    url=f"https://uk.virginmoneygiving.com/fundraiser-display/showROFundraiserPage.action?userUrl={h}",
+                    snippet=f"Virgin Money Giving og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "virgin_money_giving"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def united_way_intel(client: Client, seed: str) -> ModuleResult:
-    """United Way volunteer profile lookup — og:title extraction."""
+async def razoo_intel(client: Client, seed: str) -> ModuleResult:
+    """Razoo.com fundraising team page."""
     h = _h(seed)
-    url = f"https://www.unitedway.org/volunteers/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| United Way", "- United Way", " | United Way Worldwide")
-    if not title or "united way" in title.lower():
-        return ModuleResult()
-    snippet = f"United Way volunteer: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="united_way_intel",
-        title=f"United Way: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "united_way", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="razoo_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.razoo.com/team/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Razoo", " - Razoo")
+            if title and title.lower() not in {h.lower(), "razoo"}:
+                findings.append(Finding(
+                    kind="account", source="razoo_intel",
+                    title=f"Razoo: {title}",
+                    url=f"https://www.razoo.com/team/{h}",
+                    snippet=f"Razoo og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "razoo"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def habitat_intel(client: Client, seed: str) -> ModuleResult:
-    """Habitat for Humanity affiliate or volunteer lookup — og:title extraction."""
+async def rally_intel(client: Client, seed: str) -> ModuleResult:
+    """Rally.org cause fundraiser page."""
     h = _h(seed)
-    url = f"https://www.habitat.org/volunteer/find-volunteer-opportunity?q={h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Habitat for Humanity", "- Habitat for Humanity")
-    if not title or "habitat" in title.lower():
-        return ModuleResult()
-    snippet = f"Habitat for Humanity: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="habitat_intel",
-        title=f"Habitat for Humanity: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="page_check", tier=2,
-        data={"class": "account", "platform": "habitat", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="rally_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.rally.org/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Rally", " - Rally")
+            if title and title.lower() not in {h.lower(), "rally"}:
+                findings.append(Finding(
+                    kind="account", source="rally_intel",
+                    title=f"Rally: {title}",
+                    url=f"https://www.rally.org/{h}",
+                    snippet=f"Rally og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "rally"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def amnesty_intel(client: Client, seed: str) -> ModuleResult:
-    """Amnesty International member/activist lookup — og:title."""
+async def causes_intel(client: Client, seed: str) -> ModuleResult:
+    """Causes.com campaigner profile."""
     h = _h(seed)
-    url = f"https://www.amnesty.org/en/search/{h}/"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    # Look for author/contributor name in search results
-    m = re.search(r'<span[^>]*class="[^"]*author[^"]*"[^>]*>([^<]+)<', r.text)
-    if not m:
-        m = re.search(r'"author"\s*:\s*"([^"]+)"', r.text)
-    if not m:
-        return ModuleResult()
-    name = m.group(1).strip()
-    if not name or "amnesty" in name.lower():
-        return ModuleResult()
-    snippet = f"Amnesty International: {name}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="amnesty_intel",
-        title=f"Amnesty International: {name}",
-        url=url,
-        snippet=snippet,
-        evidence="page_check", tier=2,
-        data={"class": "account", "platform": "amnesty", "value": h,
-              "url": url, "display_name": name},
-    )])
+    if not h:
+        return ModuleResult(skipped="causes_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.causes.com/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Causes", " - Causes")
+            if title and title.lower() not in {h.lower(), "causes"}:
+                findings.append(Finding(
+                    kind="account", source="causes_intel",
+                    title=f"Causes: {title}",
+                    url=f"https://www.causes.com/{h}",
+                    snippet=f"Causes og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "causes"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def oxfam_intel(client: Client, seed: str) -> ModuleResult:
-    """Oxfam volunteer community search — og:title."""
+async def actblue_intel(client: Client, seed: str) -> ModuleResult:
+    """ActBlue political fundraiser page."""
     h = _h(seed)
-    url = f"https://community.oxfam.org/users/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Oxfam Community", "- Oxfam", " | Oxfam")
-    if not title or "oxfam" in title.lower():
-        return ModuleResult()
-    snippet = f"Oxfam community: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="oxfam_intel",
-        title=f"Oxfam Community: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "oxfam", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="actblue_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.actblue.com/fundraisers/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | ActBlue", " - ActBlue")
+            if title and title.lower() not in {h.lower(), "actblue"}:
+                findings.append(Finding(
+                    kind="account", source="actblue_intel",
+                    title=f"ActBlue: {title}",
+                    url=f"https://www.actblue.com/fundraisers/{h}",
+                    snippet=f"ActBlue og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "actblue"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def redcross_intel(client: Client, seed: str) -> ModuleResult:
-    """Red Cross volunteer profile lookup — og:title extraction."""
+async def fundly_intel(client: Client, seed: str) -> ModuleResult:
+    """Fundly.com fundraiser page."""
     h = _h(seed)
-    url = f"https://www.redcross.org/volunteer/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Red Cross", "- Red Cross", " | American Red Cross")
-    if not title or "red cross" in title.lower():
-        return ModuleResult()
-    snippet = f"Red Cross volunteer: {title}"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="redcross_intel",
-        title=f"Red Cross: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=2,
-        data={"class": "account", "platform": "redcross", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="fundly_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://fundly.com/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Fundly", " - Fundly")
+            if title and title.lower() not in {h.lower(), "fundly"}:
+                findings.append(Finding(
+                    kind="account", source="fundly_intel",
+                    title=f"Fundly: {title}",
+                    url=f"https://fundly.com/{h}",
+                    snippet=f"Fundly og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "fundly"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
 
 
-async def rotary_intel(client: Client, seed: str) -> ModuleResult:
-    """Rotary International member profile — og:title extraction."""
+async def mightycause_intel(client: Client, seed: str) -> ModuleResult:
+    """MightyCause.com nonprofit user profile."""
     h = _h(seed)
-    url = f"https://my.rotary.org/en/user/{h}"
-    r = await client.get(url, headers=_UA)
-    if r.status_code != 200 or len(r.text) < 500:
-        return ModuleResult()
-    title = _strip(_og(r.text), "| Rotary International", "- Rotary", " | My Rotary")
-    if not title or "rotary" in title.lower():
-        return ModuleResult()
-    snippet = f"Rotary International member: {title}"
-    # Try to get club name
-    club_m = re.search(r'Rotary Club of ([^<"]+)', r.text)
-    if club_m:
-        snippet += f" (Rotary Club of {club_m.group(1).strip()})"
-    return ModuleResult(findings=[Finding(
-        kind="account", source="rotary_intel",
-        title=f"Rotary: {title}",
-        url=url,
-        snippet=snippet,
-        evidence="profile_page", tier=1,
-        data={"class": "account", "platform": "rotary", "value": h,
-              "url": url, "display_name": title},
-    )])
+    if not h:
+        return ModuleResult(skipped="mightycause_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.mightycause.com/user/profile/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | MightyCause", " - MightyCause")
+            if title and title.lower() not in {h.lower(), "mightycause"}:
+                findings.append(Finding(
+                    kind="account", source="mightycause_intel",
+                    title=f"MightyCause: {title}",
+                    url=f"https://www.mightycause.com/user/profile/{h}",
+                    snippet=f"MightyCause og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "mightycause"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
+
+
+async def charity_navigator_intel(client: Client, seed: str) -> ModuleResult:
+    """Charity Navigator EIN-based nonprofit lookup."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="charity_navigator_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.charitynavigator.org/ein/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Charity Navigator", " - Charity Navigator")
+            if title and title.lower() not in {h.lower(), "charity navigator"}:
+                findings.append(Finding(
+                    kind="account", source="charity_navigator_intel",
+                    title=f"Charity Navigator: {title}",
+                    url=f"https://www.charitynavigator.org/ein/{h}",
+                    snippet=f"Charity Navigator og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "charity_navigator"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
+
+
+async def guidestar_intel(client: Client, seed: str) -> ModuleResult:
+    """GuideStar/Candid nonprofit profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="guidestar_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.guidestar.org/profile/{h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | GuideStar", " - GuideStar", " | Candid", " - Candid")
+            if title and title.lower() not in {h.lower(), "guidestar", "candid"}:
+                findings.append(Finding(
+                    kind="account", source="guidestar_intel",
+                    title=f"GuideStar: {title}",
+                    url=f"https://www.guidestar.org/profile/{h}",
+                    snippet=f"GuideStar og:title={title}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "guidestar"},
+                ))
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)
+
+
+async def causeiq_intel(client: Client, seed: str) -> ModuleResult:
+    """CauseIQ nonprofit data via JSON search by EIN."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="causeiq_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(
+            f"https://www.causeiq.com/api/organizations/?ein={h}",
+            headers=_UA,
+        )
+        if r.status_code == 200:
+            try:
+                data = r.json()
+                results = data.get("results") or data.get("organizations") or []
+                if isinstance(results, list) and results:
+                    org = results[0]
+                    name = org.get("name") or org.get("organization_name") or ""
+                    if name and name.lower() not in {h.lower(), "causeiq"}:
+                        findings.append(Finding(
+                            kind="account", source="causeiq_intel",
+                            title=f"CauseIQ: {name}",
+                            url=f"https://www.causeiq.com/organizations/view/{h}/",
+                            snippet=f"CauseIQ JSON name={name}",
+                            evidence="api_response", tier=1,
+                            data={"class": "account", "platform": "causeiq", "name": name},
+                        ))
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return ModuleResult(findings=findings)

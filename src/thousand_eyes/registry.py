@@ -1003,6 +1003,12 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.medical_health_intel import (
+        healthgrades_intel, zocdoc_intel, doximity_intel, ratemds_intel,
+        vitals_intel, webmd_intel, patients_like_me_intel, iherb_intel,
+        examine_intel, practo_intel, medscape_intel, allnurses_intel,
+        pharmacy_intel,
+    )
     from .modules.real_estate_intel import (
         zillow_intel, trulia_intel, realtor_com_intel, redfin_intel,
         apartments_intel, loopnet_intel, costar_intel, biggerpockets_intel,
@@ -1131,7 +1137,15 @@ def _load():
         webtoons_intel, amazon_author_intel, smashwords_intel,
         draft2digital_intel,
     )
-    # --- professional_niche_intel.py: 15 niche professional networking arms ---
+    # --- outdoor_adventure_intel.py: 15 outdoor/climbing/hiking/skiing arms ---
+    from .modules.outdoor_adventure_intel import (
+        mountain_project_intel, theCrag_intel, summit_post_intel,
+        peakbagger_deep_intel, hikr_org_intel, gaiagps_intel,
+        outdooractive_intel, trailhead_intel, backcountry_intel,
+        rei_intel, bivouac_intel, snowbrains_intel,
+        powder_intel, surfline_intel, gripped_intel,
+    )
+        # --- professional_niche_intel.py: 15 niche professional networking arms ---
     from .modules.professional_niche_intel import (
         xing_intel, viadeo_intel, alignable_deep_intel,
         bark_deep_intel,  # noqa: F811
@@ -1152,9 +1166,17 @@ def _load():
     from .modules.nonprofit_activism_intel import (
         change_org_deep_intel, moveon_intel, meetup_intel,
         eventbrite_intel, donatekindly_intel, globalgiving_intel,
-        idealist_intel, volunteermatch_deep_intel,
-        catchafire_intel, united_way_intel, habitat_intel,
-        amnesty_intel, oxfam_intel, redcross_intel, rotary_intel,
+        idealist_intel, volunteermatch_deep_intel, catchafire_intel,
+        united_way_intel, habitat_intel, amnesty_intel,
+        oxfam_intel, redcross_intel, rotary_intel,
+    )
+    # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
+    from .modules.indian_subcontinent_intel import (
+        sharechat_intel, moj_intel, chingari_intel,
+        roposo_intel, koo_intel, naukri_intel,
+        shine_intel, internshala_intel, iimjobs_intel,
+        glassdoor_india_intel, indiamart_intel, quora_india_intel,
+        scroll_in_intel, the_wire_intel, ndtv_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2575,6 +2597,20 @@ def _load():
         ModuleSpec("ieee_spectrum_intel", ("handle",), ieee_spectrum_intel, "account", weight=2),
         ModuleSpec("science_daily_intel", ("handle",), science_daily_intel, "account", weight=2),
 # real_estate_intel
+# medical_health_intel
+        ModuleSpec("healthgrades_intel", ("handle",), healthgrades_intel, "account", weight=2),
+        ModuleSpec("zocdoc_intel", ("handle",), zocdoc_intel, "account", weight=2),
+        ModuleSpec("doximity_intel", ("handle",), doximity_intel, "account", weight=2),
+        ModuleSpec("ratemds_intel", ("handle",), ratemds_intel, "account", weight=2),
+        ModuleSpec("vitals_intel", ("handle",), vitals_intel, "account", weight=2),
+        ModuleSpec("webmd_intel", ("handle",), webmd_intel, "account", weight=2),
+        ModuleSpec("patients_like_me_intel", ("handle",), patients_like_me_intel, "account", weight=2),
+        ModuleSpec("iherb_intel", ("handle",), iherb_intel, "account", weight=2),
+        ModuleSpec("examine_intel", ("handle",), examine_intel, "account", weight=2),
+        ModuleSpec("practo_intel", ("handle",), practo_intel, "account", weight=2),
+        ModuleSpec("medscape_intel", ("handle",), medscape_intel, "account", weight=2),
+        ModuleSpec("allnurses_intel", ("handle",), allnurses_intel, "account", weight=2),
+        ModuleSpec("pharmacy_intel", ("handle",), pharmacy_intel, "account", weight=2),
         ModuleSpec("zillow_intel", ("handle",), zillow_intel, "account", weight=2),
         ModuleSpec("trulia_intel", ("handle",), trulia_intel, "account", weight=2),
         ModuleSpec("realtor_com_intel", ("handle",), realtor_com_intel, "account", weight=2),
@@ -2795,6 +2831,38 @@ def _load():
         ModuleSpec("oxfam_intel", ("handle",), oxfam_intel, "account", weight=1),
         ModuleSpec("redcross_intel", ("handle",), redcross_intel, "account", weight=1),
         ModuleSpec("rotary_intel", ("handle",), rotary_intel, "account", weight=1),
+        # --- outdoor_adventure_intel.py: 15 outdoor/climbing/hiking/skiing arms ---
+        ModuleSpec("mountain_project_intel", ("handle",), mountain_project_intel, "account", weight=1),
+        ModuleSpec("theCrag_intel", ("handle",), theCrag_intel, "account", weight=1),
+        ModuleSpec("summit_post_intel", ("handle",), summit_post_intel, "account", weight=1),
+        ModuleSpec("peakbagger_deep_intel", ("handle",), peakbagger_deep_intel, "account", weight=1),
+        ModuleSpec("hikr_org_intel", ("handle",), hikr_org_intel, "account", weight=1),
+        ModuleSpec("gaiagps_intel", ("handle",), gaiagps_intel, "account", weight=1),
+        ModuleSpec("outdooractive_intel", ("handle",), outdooractive_intel, "account", weight=1),
+        ModuleSpec("trailhead_intel", ("handle",), trailhead_intel, "account", weight=1),
+        ModuleSpec("backcountry_intel", ("handle",), backcountry_intel, "account", weight=1),
+        ModuleSpec("rei_intel", ("handle",), rei_intel, "account", weight=1),
+        ModuleSpec("bivouac_intel", ("handle",), bivouac_intel, "account", weight=1),
+        ModuleSpec("snowbrains_intel", ("handle",), snowbrains_intel, "account", weight=1),
+        ModuleSpec("powder_intel", ("handle",), powder_intel, "account", weight=1),
+        ModuleSpec("surfline_intel", ("handle",), surfline_intel, "account", weight=1),
+        ModuleSpec("gripped_intel", ("handle",), gripped_intel, "account", weight=1),
+        # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
+        ModuleSpec("sharechat_intel", ("handle",), sharechat_intel, "account", weight=2),
+        ModuleSpec("moj_intel", ("handle",), moj_intel, "account", weight=2),
+        ModuleSpec("chingari_intel", ("handle",), chingari_intel, "account", weight=2),
+        ModuleSpec("roposo_intel", ("handle",), roposo_intel, "account", weight=2),
+        ModuleSpec("koo_intel", ("handle",), koo_intel, "account", weight=2),
+        ModuleSpec("naukri_intel", ("handle",), naukri_intel, "account", weight=2),
+        ModuleSpec("shine_intel", ("handle",), shine_intel, "account", weight=2),
+        ModuleSpec("internshala_intel", ("handle",), internshala_intel, "account", weight=2),
+        ModuleSpec("iimjobs_intel", ("handle",), iimjobs_intel, "account", weight=2),
+        ModuleSpec("glassdoor_india_intel", ("handle",), glassdoor_india_intel, "account", weight=2),
+        ModuleSpec("indiamart_intel", ("handle",), indiamart_intel, "account", weight=2),
+        ModuleSpec("quora_india_intel", ("handle",), quora_india_intel, "account", weight=2),
+        ModuleSpec("scroll_in_intel", ("handle",), scroll_in_intel, "account", weight=2),
+        ModuleSpec("the_wire_intel", ("handle",), the_wire_intel, "account", weight=2),
+        ModuleSpec("ndtv_intel", ("handle",), ndtv_intel, "account", weight=2),
     ]
 
 

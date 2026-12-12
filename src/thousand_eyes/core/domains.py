@@ -1402,22 +1402,6 @@ ARM_DOMAIN = {
     "leetcode_deep_intel": "work",
     "hackerrank_deep_intel": "work",
     "codeforces_deep_intel": "work",
-    # --- nonprofit_activism_intel.py: 15 nonprofit/activism arms ---
-    "change_org_deep_intel": "personal",
-    "moveon_intel": "personal",
-    "meetup_intel": "personal",
-    "eventbrite_intel": "personal",
-    "donatekindly_intel": "personal",
-    "globalgiving_intel": "personal",
-    "idealist_intel": "personal",
-    "volunteermatch_deep_intel": "personal",
-    "catchafire_intel": "personal",
-    "united_way_intel": "personal",
-    "habitat_intel": "personal",
-    "amnesty_intel": "personal",
-    "oxfam_intel": "personal",
-    "redcross_intel": "personal",
-    "rotary_intel": "personal",
     # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
     "socialblade_intel": "social",
     "socialblade_twitter_intel": "social",
@@ -2103,6 +2087,45 @@ ARM_DOMAIN = {
     "rightmove_intel": "work",
     "zoopla_intel": "work",
     "domain_com_au_intel": "work",
+    # medical_health_intel.py: 13 arms
+    "healthgrades_intel": "work",
+    "zocdoc_intel": "work",
+    "doximity_intel": "work",
+    "ratemds_intel": "work",
+    "vitals_intel": "work",
+    "webmd_intel": "work",
+    "patients_like_me_intel": "work",
+    "iherb_intel": "work",
+    "examine_intel": "work",
+    "practo_intel": "work",
+    "medscape_intel": "work",
+    "allnurses_intel": "work",
+    "pharmacy_intel": "work",
+    # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
+    "sharechat_intel": "social",
+    "moj_intel": "social",
+    "chingari_intel": "social",
+    "roposo_intel": "social",
+    "koo_intel": "social",
+    "naukri_intel": "social",
+    "shine_intel": "social",
+    "internshala_intel": "social",
+    "iimjobs_intel": "social",
+    "glassdoor_india_intel": "social",
+    "indiamart_intel": "social",
+    "quora_india_intel": "social",
+    "scroll_in_intel": "social",
+    "the_wire_intel": "social",
+    "ndtv_intel": "social",
+    # african_middleeast_intel
+    "telegram_channel_intel": "social", "wechat_intel": "social",
+    "vk_deep_intel": "social", "ok_ru_intel": "social",
+    "nairaland_intel": "social", "jiji_intel": "social",
+    "jumia_intel": "social", "konga_intel": "social",
+    "olx_nigeria_intel": "social", "bayt_intel": "social",
+    "naukrigulf_intel": "social", "wuzzuf_intel": "social",
+    "waseet_intel": "social", "dubizzle_intel": "social",
+    "souq_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3490,22 +3513,6 @@ YIELD_PRIOR = {
     "leetcode_deep_intel": 0.65,       # LeetCode profile + contest rating extraction
     "hackerrank_deep_intel": 0.60,     # HackerRank og:title + badge count
     "codeforces_deep_intel": 0.65,     # Codeforces JSON API: rating + rank + country
-    # --- nonprofit_activism_intel.py: 15 nonprofit/activism arms ---
-    "change_org_deep_intel": 0.60,     # Change.org petition og:title + signature count
-    "moveon_intel": 0.55,              # MoveOn.org petition og:title
-    "meetup_intel": 0.60,              # Meetup group og:title + member count
-    "eventbrite_intel": 0.60,          # Eventbrite organizer og:title + event count
-    "donatekindly_intel": 0.50,        # DonateKindly charity og:title
-    "globalgiving_intel": 0.55,        # GlobalGiving project search og:title
-    "idealist_intel": 0.55,            # Idealist volunteer og:title
-    "volunteermatch_deep_intel": 0.55, # VolunteerMatch org search og:title
-    "catchafire_intel": 0.55,          # Catchafire volunteer og:title
-    "united_way_intel": 0.50,          # United Way volunteer og:title
-    "habitat_intel": 0.50,             # Habitat for Humanity og:title
-    "amnesty_intel": 0.50,             # Amnesty International author search
-    "oxfam_intel": 0.55,               # Oxfam community og:title
-    "redcross_intel": 0.50,            # Red Cross volunteer og:title
-    "rotary_intel": 0.55,              # Rotary International member og:title
     # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
     "socialblade_intel": 0.55,
     "socialblade_twitter_intel": 0.55,
@@ -4292,6 +4299,45 @@ YIELD_PRIOR = {
     "rightmove_intel": 0.62,
     "zoopla_intel": 0.62,
     "domain_com_au_intel": 0.62,
+    # medical_health_intel.py: 13 arms
+    "healthgrades_intel": 0.68,
+    "zocdoc_intel": 0.68,
+    "doximity_intel": 0.68,
+    "ratemds_intel": 0.68,
+    "vitals_intel": 0.68,
+    "webmd_intel": 0.68,
+    "patients_like_me_intel": 0.68,
+    "iherb_intel": 0.68,
+    "examine_intel": 0.68,
+    "practo_intel": 0.68,
+    "medscape_intel": 0.68,
+    "allnurses_intel": 0.68,
+    "pharmacy_intel": 0.68,
+    # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
+    "sharechat_intel": 0.62,
+    "moj_intel": 0.60,
+    "chingari_intel": 0.60,
+    "roposo_intel": 0.60,
+    "koo_intel": 0.62,
+    "naukri_intel": 0.68,
+    "shine_intel": 0.65,
+    "internshala_intel": 0.65,
+    "iimjobs_intel": 0.66,
+    "glassdoor_india_intel": 0.65,
+    "indiamart_intel": 0.64,
+    "quora_india_intel": 0.63,
+    "scroll_in_intel": 0.62,
+    "the_wire_intel": 0.62,
+    "ndtv_intel": 0.62,
+    # african_middleeast_intel
+    "telegram_channel_intel": 0.60, "wechat_intel": 0.58,
+    "vk_deep_intel": 0.62, "ok_ru_intel": 0.60,
+    "nairaland_intel": 0.60, "jiji_intel": 0.60,
+    "jumia_intel": 0.60, "konga_intel": 0.60,
+    "olx_nigeria_intel": 0.60, "bayt_intel": 0.62,
+    "naukrigulf_intel": 0.62, "wuzzuf_intel": 0.62,
+    "waseet_intel": 0.60, "dubizzle_intel": 0.62,
+    "souq_intel": 0.68,
 }
 
 DEFAULT_PRIOR = 0.35

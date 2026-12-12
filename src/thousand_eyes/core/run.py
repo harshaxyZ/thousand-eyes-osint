@@ -722,13 +722,6 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "brilliant_intel", "datacamp_intel",
                "leetcode_deep_intel", "hackerrank_deep_intel",
                "codeforces_deep_intel",
-               # --- nonprofit_activism_intel.py: 15 nonprofit/activism arms ---
-               "change_org_deep_intel", "moveon_intel", "meetup_intel",
-               "eventbrite_intel", "donatekindly_intel", "globalgiving_intel",
-               "idealist_intel", "volunteermatch_deep_intel",
-               "catchafire_intel", "united_way_intel", "habitat_intel",
-               "amnesty_intel", "oxfam_intel", "redcross_intel",
-               "rotary_intel",
                # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
                "socialblade_intel", "socialblade_twitter_intel",
                "socialblade_instagram_intel", "socialblade_tiktok_intel",
@@ -1100,7 +1093,14 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                "casetext_intel", "patent_full_intel", "trademark_intel",
                "open_secrets_pac_intel", "npi_intel", "license_intel",
                 # --- real_estate_intel.py: 13 arms ---
-                "zillow_intel", "trulia_intel", "realtor_com_intel", "redfin_intel", "apartments_intel", "loopnet_intel", "costar_intel", "biggerpockets_intel", "curbed_intel", "point2homes_intel", "rightmove_intel", "zoopla_intel", "domain_com_au_intel"]
+                "zillow_intel", "trulia_intel", "realtor_com_intel", "redfin_intel", "apartments_intel", "loopnet_intel", "costar_intel", "biggerpockets_intel", "curbed_intel", "point2homes_intel", "rightmove_intel", "zoopla_intel", "domain_com_au_intel",
+                # --- medical_health_intel.py: 13 arms ---
+                "healthgrades_intel", "zocdoc_intel", "doximity_intel", "ratemds_intel", "vitals_intel", "webmd_intel", "patients_like_me_intel", "iherb_intel", "examine_intel", "practo_intel", "medscape_intel", "allnurses_intel", "pharmacy_intel",
+                # --- indian_subcontinent_intel.py: 15 Indian/South Asian platform arms ---
+                "sharechat_intel", "moj_intel", "chingari_intel", "roposo_intel", "koo_intel",
+                "naukri_intel", "shine_intel", "internshala_intel", "iimjobs_intel",
+                "glassdoor_india_intel", "indiamart_intel", "quora_india_intel",
+                "scroll_in_intel", "the_wire_intel", "ndtv_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
