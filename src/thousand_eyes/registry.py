@@ -413,7 +413,7 @@ def _load():
     from .modules.qa_forum_intel import qa_forum_intel
     from .modules.livestream_intel import livestream_intel
     from .modules.legal_intel import legal_intel
-    from .modules.music_artist_intel import music_artist_intel
+    from .modules.music_artist_intel import spotify_artist_deep_intel as music_artist_intel
     from .modules.photo_meta_intel import photo_meta_intel
     from .modules.political_intel import political_intel
     from .modules.software_registry_intel import software_registry_intel
@@ -459,7 +459,7 @@ def _load():
     from .modules.travel_location_intel import tripadvisor_profile_intel as travel_location_intel
     from .modules.finance_crypto_intel import finance_crypto_intel
     from .modules.volunteer_nonprofit_intel import github_sponsors_intel as volunteer_nonprofit_intel
-    from .modules.music_artist_intel import music_artist_intel
+    from .modules.music_artist_intel import spotify_artist_deep_intel as music_artist_intel
     from .modules.fitness_sports_intel import fitness_sports_intel
     from .modules.diy_maker_intel import diy_maker_intel
     from .modules.language_learning_intel import busuu_intel as language_learning_intel
