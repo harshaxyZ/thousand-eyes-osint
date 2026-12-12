@@ -494,10 +494,16 @@ ARM_DOMAIN = {
     "open_corporate_intel": "work",
     "instagram_deep_intel": "social",
     "phone_number_intel": "biodata",
+    "darkweb_surface_intel": "biodata",
+    "mass_account_checker": "social",
+    "phone_from_email_intel": "biodata",
+    "social_graph_account_intel": "social",
     "breach_exposure_intel": "biodata", "paste_leak_intel": "biodata",
     "dark_patterns_intel": "biodata", "social_media_account_check": "social",
     "real_identity_pivot": "personal", "google_dork_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
+    "darkweb_surface_intel": "biodata", "mass_account_checker": "social",
+    "phone_from_email_intel": "biodata", "social_graph_account_intel": "social",
     "pwned_password": "biodata", "circadian": "personal", "ransomware": "work",
     "ahmia": "biodata", "naver": "personal", "yandex_reverse": "personal",
     "brave_dorks": "personal", "searx": "personal", "companies_house": "work",
@@ -994,6 +1000,10 @@ YIELD_PRIOR = {
     "open_corporate_intel": 0.40,        # Lobsters (real name!), G2 (company role!), Trustpilot (location!)
     "instagram_deep_intel": 0.90,        # Instagram og:title real name + API followers + bio — highest signal!
     "phone_number_intel": 0.75,          # NumLookupAPI carrier + Truecaller name + Sync.me reverse lookup
+    "darkweb_surface_intel": 0.80,       # IntelX + BreachDirectory + DeHashed + LeakCheck — dark web exposure count
+    "mass_account_checker": 0.85,        # Gravatar hash + Gravatar JSON linked accounts + Spotify + GitHub + Reddit
+    "phone_from_email_intel": 0.60,      # EmailRep phone field + FastPeopleSearch + TruePeopleSearch + DDG dork
+    "social_graph_account_intel": 0.75,  # 6-platform handle check: Twitter/Instagram/TikTok/YouTube/Reddit/GitHub
     "breach_exposure_intel": 0.85,       # XposedOrNot fields+counts + EmailRep breach flag + BreachDirectory
     "paste_leak_intel": 0.80,            # PSBDMP paste dump + XposedOrNot pastes + Grep.app code exposure
     "dark_patterns_intel": 0.75,         # IntelligenceX index count + Phonebook.cz pivot + LeakPeek + HudsonRock

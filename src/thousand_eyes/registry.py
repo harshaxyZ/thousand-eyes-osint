@@ -504,6 +504,10 @@ def _load():
     from .modules.social_media_account_check import social_media_account_check
     from .modules.real_identity_pivot import real_identity_pivot
     from .modules.google_dork_intel import google_dork_intel
+    from .modules.darkweb_surface_intel import darkweb_surface_intel
+    from .modules.mass_account_checker import mass_account_checker
+    from .modules.phone_from_email_intel import phone_from_email_intel
+    from .modules.social_graph_account_intel import social_graph_account_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -980,6 +984,10 @@ def _load():
         ModuleSpec("social_media_account_check", ("email",), social_media_account_check, "account", weight=2),
         ModuleSpec("real_identity_pivot", ("email",), real_identity_pivot, "identity", weight=2),
         ModuleSpec("google_dork_intel", ("email",), google_dork_intel, "exposure", weight=2),
+        ModuleSpec("darkweb_surface_intel", ("email",), darkweb_surface_intel, "exposure", weight=2),
+        ModuleSpec("mass_account_checker", ("email",), mass_account_checker, "account", weight=2),
+        ModuleSpec("phone_from_email_intel", ("email",), phone_from_email_intel, "phone", weight=2),
+        ModuleSpec("social_graph_account_intel", ("handle",), social_graph_account_intel, "account", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
