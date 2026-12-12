@@ -431,7 +431,7 @@ def _load():
     from .modules.food_recipe_intel import food_recipe_intel
     from .modules.gov_records_intel import gov_records_intel
     from .modules.people_search_intel import people_search_intel
-    from .modules.phone_deep_intel import phone_deep_intel
+    from .modules.phone_deep_intel import numverify_intel as phone_deep_intel
     from .modules.people_search_intel import people_search_intel
     from .modules.link_aggregator_deep_intel import link_aggregator_deep_intel
     from .modules.exposure_aggregator_intel import exposure_aggregator_intel
@@ -456,7 +456,7 @@ def _load():
     from .modules.art_creative_intel import art_creative_intel
     from .modules.real_estate_intel import real_estate_intel
     from .modules.legal_public_intel import legal_public_intel
-    from .modules.travel_location_intel import travel_location_intel
+    from .modules.travel_location_intel import tripadvisor_profile_intel as travel_location_intel
     from .modules.finance_crypto_intel import finance_crypto_intel
     from .modules.volunteer_nonprofit_intel import github_sponsors_intel as volunteer_nonprofit_intel
     from .modules.music_artist_intel import music_artist_intel
@@ -468,7 +468,7 @@ def _load():
     from .modules.activist_legal_intel import activist_legal_intel
     from .modules.gaming_esports_intel import gaming_esports_intel
     from .modules.journalism_media_intel import journalism_media_intel
-    from .modules.photography_visual_intel import flickr_deep_intel as photography_visual_intel
+    from .modules.photography_visual_intel import flickr_intel as photography_visual_intel
     from .modules.tech_forum_intel import tech_forum_intel
     from .modules.crowdfunding_intel import crowdfunding_intel
     from .modules.realworld_identity_intel import realworld_identity_intel
@@ -490,7 +490,7 @@ def _load():
     from .modules.academia_scholar_intel import academia_scholar_intel
     from .modules.podcast_audio_intel import podcast_audio_intel
     from .modules.elearning_course_intel import elearning_course_intel
-    from .modules.community_forum_intel import community_forum_intel
+    from .modules.community_forum_intel import discourse_intel as community_forum_intel
     from .modules.domain_blogger_intel import domain_blogger_intel
     from .modules.art_design_intel import art_design_intel
     from .modules.finance_investing_intel import finance_investing_intel
@@ -540,7 +540,7 @@ def _load():
     from .modules.xon_breach_detail import xon_breach_detail
     from .modules.instagram_advanced_intel import instagram_advanced_intel
     from .modules.job_history_intel import job_history_intel
-    from .modules.data_broker_intel import data_broker_intel
+    from .modules.data_broker_intel import pipl_intel as data_broker_intel
     from .modules.google_account_intel import google_account_intel
     from .modules.huggingface_intel import huggingface_intel
     from .modules.india_identity_intel import india_identity_intel
