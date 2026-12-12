@@ -135,26 +135,23 @@ async def email_provider_intel(client: Client, seed: str) -> ModuleResult:
             pass
 
     # 3. Google account check via gxlu endpoint
-    # Note: gxlu returns HTTP 200 + Location header if Google account found
+    # With follow_redirects=True (default), 200 response after redirect confirms Google account
     try:
         gxlu_resp = await client.get(
             "https://mail.google.com/mail/gxlu?email=" + seed_clean,
             headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=False,
         )
-        # 302 or 301 means Google account found
-        if gxlu_resp.status_code in (301, 302):
-            location_header = gxlu_resp.headers.get("location") or ""
-            if "accounts.google.com" in location_header or "mail.google.com" in location_header:
-                findings.append(Finding(
-                    kind="exposure", source="email_provider_intel",
-                    title="Google account CONFIRMED: " + seed_clean,
-                    url="https://mail.google.com/",
-                    snippet="Gmail gxlu: redirect=" + str(gxlu_resp.status_code)
-                            + " → Google account confirmed",
-                    evidence="api_check", tier=1,
-                    data={"class": "email", "value": seed_clean, "provider": "google"},
-                ))
+        # After following redirects: if final URL contains accounts.google.com, confirmed
+        final_url = str(gxlu_resp.url) if hasattr(gxlu_resp, "url") else ""
+        if "accounts.google.com" in final_url or "myaccount.google.com" in final_url:
+            findings.append(Finding(
+                kind="exposure", source="email_provider_intel",
+                title="Google account CONFIRMED: " + seed_clean,
+                url="https://mail.google.com/",
+                snippet="Gmail gxlu: redirect to accounts.google.com → Google account confirmed",
+                evidence="api_check", tier=1,
+                data={"class": "email", "value": seed_clean, "provider": "google"},
+            ))
     except Exception:
         pass
 

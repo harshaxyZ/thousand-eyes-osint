@@ -336,6 +336,11 @@ def _load():
     from .modules.professional_intel import professional_intel
     from .modules.location_intel import location_intel
     from .modules.email_provider_intel import email_provider_intel
+    from .modules.namecheck_intel import namecheck_intel
+    from .modules.newsletter_deep_intel import newsletter_deep_intel
+    from .modules.opensource_intel import opensource_intel
+    from .modules.social_graph_deep import social_graph_deep
+    from .modules.iot_intel import iot_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -660,6 +665,11 @@ def _load():
         ModuleSpec("professional_intel", ("handle",), professional_intel, "identity", weight=2),
         ModuleSpec("location_intel", ("handle",), location_intel, "identity", weight=2),
         ModuleSpec("email_provider_intel", ("email",), email_provider_intel, "exposure", weight=2),
+        ModuleSpec("namecheck_intel", ("handle",), namecheck_intel, "identity", weight=2),
+        ModuleSpec("newsletter_deep_intel", ("handle",), newsletter_deep_intel, "identity", weight=2),
+        ModuleSpec("opensource_intel", ("handle",), opensource_intel, "identity", weight=2),
+        ModuleSpec("social_graph_deep", ("handle",), social_graph_deep, "signal", weight=2),
+        ModuleSpec("iot_intel", ("ip", "domain"), iot_intel, "signal", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

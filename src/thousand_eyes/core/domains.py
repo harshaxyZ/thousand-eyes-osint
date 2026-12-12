@@ -330,6 +330,11 @@ ARM_DOMAIN = {
     "professional_intel": "work",
     "location_intel": "personal",
     "email_provider_intel": "personal",
+    "namecheck_intel": "social",
+    "newsletter_deep_intel": "social",
+    "opensource_intel": "work",
+    "social_graph_deep": "social",
+    "iot_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -659,6 +664,11 @@ YIELD_PRIOR = {
     "professional_intel": 0.70,    # MuckRack (journalist name + title!), Crunchbase, Fiverr, Upwork (name + title!)
     "location_intel": 0.65,        # AllTrails (real name!), Foursquare (name + city!), TripAdvisor, Strava
     "email_provider_intel": 0.85,  # ProtonMail key check (confirmed!), Microsoft realm (Managed/Federated!), Gmail gxlu
+    "namecheck_intel": 0.70,       # Ko-fi (real name!), Read.cv (name + bio!), Peerlist, Replit
+    "newsletter_deep_intel": 0.70, # Patreon (real name!), Gumroad (real name!), Leanpub (author + readers!), BMAC
+    "opensource_intel": 0.80,      # RubyGems (email + name!), CPAN (author name!), Packagist, npm author
+    "social_graph_deep": 0.75,     # GitHub org memberships (employer!), GitHub following, Bluesky graph
+    "iot_intel": 0.70,             # AlienVault OTX (threat reputation!), GreyNoise (scanner?), URLhaus (malware?)
 }
 
 DEFAULT_PRIOR = 0.35
