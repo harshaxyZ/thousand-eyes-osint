@@ -217,7 +217,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "freelance_marketplace_intel", "competitive_coding_intel",
                "speaker_conference_intel", "video_alt_intel",
                "japanese_platform_intel", "open_corporate_intel",
-               "instagram_deep_intel", "social_graph_account_intel",
+               "instagram_deep_intel", "instagram_advanced_intel", "tiktok_advanced_intel", "linkedin_name_intel", "social_graph_account_intel",
                "chess_deep_intel", "letterboxd_intel", "gig_economy_intel",
                "coding_platform_intel",
                "goodreads_intel", "travel_nomad_intel", "music_deep_intel",
@@ -745,4 +745,5 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             "budget": b.to_dict(),
             "llm_calls": _llm_calls, "llm_tokens": _llm_tokens}
     return Dossier.from_investigation(inv, seed_email=email, meta=meta)
+
 

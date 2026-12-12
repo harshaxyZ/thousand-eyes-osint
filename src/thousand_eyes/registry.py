@@ -519,6 +519,9 @@ def _load():
     from .modules.gravatar_full_intel import gravatar_full_intel
     from .modules.email_account_discovery import email_account_discovery
     from .modules.hibp_breach_intel import hibp_breach_intel
+    from .modules.instagram_advanced_intel import instagram_advanced_intel
+    from .modules.tiktok_advanced_intel import tiktok_advanced_intel
+    from .modules.linkedin_name_intel import linkedin_name_intel
     from .modules.goodreads_intel import goodreads_intel
     from .modules.travel_nomad_intel import travel_nomad_intel
     from .modules.music_deep_intel import music_deep_intel
@@ -1061,6 +1064,9 @@ def _load():
         ModuleSpec("japanese_platform_intel", ("handle",), japanese_platform_intel, "identity", weight=2),
         ModuleSpec("open_corporate_intel", ("handle",), open_corporate_intel, "identity", weight=2),
         ModuleSpec("instagram_deep_intel", ("handle",), instagram_deep_intel, "identity", weight=3),
+        ModuleSpec("instagram_advanced_intel", ("handle",), instagram_advanced_intel, "identity", weight=2),
+        ModuleSpec("tiktok_advanced_intel", ("handle",), tiktok_advanced_intel, "identity", weight=2),
+        ModuleSpec("linkedin_name_intel", ("handle",), linkedin_name_intel, "identity", weight=2),
         ModuleSpec("phone_number_intel", ("phone",), phone_number_intel, "phone", weight=2),
         ModuleSpec("breach_exposure_intel", ("email",), breach_exposure_intel, "exposure", weight=2),
         ModuleSpec("paste_leak_intel", ("email",), paste_leak_intel, "exposure", weight=2),
@@ -1203,6 +1209,7 @@ def _load():
 MODULES = _load()
 SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone", "ip")
 BY_NAME = {m.name: m for m in MODULES}
+
 
 
 
