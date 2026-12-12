@@ -992,7 +992,18 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "pluralsight_intel", "skillshare_intel", "khan_academy_intel",
                "codecademy_intel", "treehouse_intel", "freeCodeCamp_intel",
                "sololearn_intel", "brilliant_intel", "quizlet_intel",
-               "open_university_intel", "futurelearn_intel", "credly_intel"]
+               "open_university_intel", "futurelearn_intel", "credly_intel",
+               # --- east_asian_intel.py: 15 Japanese/Korean/Chinese platform arms ---
+               "niconico_intel", "pixiv_intel", "booth_pm_intel",
+               "fantia_intel", "skeb_intel", "marshmallow_qa_intel",
+               "naver_intel", "kakao_story_intel", "weibo_cn_intel",
+               "zhihu_cn_intel", "bilibili_space_intel", "douyin_user_intel",
+               "vtuber_wiki_intel", "twitter_ja_intel", "line_at_intel",
+               # --- spiritual_wellness_intel.py: 10 new spiritual/wellness arms ---
+               "insight_timer_deep_intel", "headspace_community_intel",
+               "calm_intel_deep", "mindbodyonline_intel", "yoga_journal_intel",
+               "gaia_intel", "eckharttv_intel", "chopra_intel",
+               "sound_cloud_spiritual", "patreon_spiritual"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

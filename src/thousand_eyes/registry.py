@@ -1003,6 +1003,12 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.fintech_analyst_intel import (
+        seeking_alpha_intel, motley_fool_intel, investopedia_intel,
+        tradingview_deep_intel, stocktwits_intel, marketwatch_intel,
+        coingecko_deep_intel, coinmarketcap_intel, messari_intel,
+        morning_star_intel, bloomberg_intel, forbes_intel, yahoo_finance_intel,
+    )
     from .modules.photography_art_intel import (
         vsco_deep_intel, unsplash_deep_intel, pexels_intel, pixabay_intel,
         artstation_deep_intel, behance_deep_intel, society6_intel,
@@ -1022,6 +1028,14 @@ def _load():
         ford_forum_intel, miata_net_intel, caranddriver_intel,
         topgear_intel, jalopnik_intel, hemmings_intel,
         bring_a_trailer_intel, rennlist_intel,
+    )
+    # --- health_fitness_intel.py: 15 health/nutrition/fitness tracking arms ---
+    from .modules.health_fitness_intel import (
+        myfitnesspal_intel, cronometer_intel, loseit_intel,
+        fitbit_intel, garmin_connect_intel, polar_intel,
+        wahoo_intel, trainerroad_intel, zwift_intel,
+        peloton_intel, crossfit_intel, wodify_intel,
+        runkeeper_intel, mapmyfitness_intel, strava_intel_deep,
     )
     from .modules.local_business_intel import (
         yelp_deep_intel, google_maps_intel, tripadvisor_deep_intel,
@@ -1080,6 +1094,14 @@ def _load():
         codecademy_intel, treehouse_intel, freeCodeCamp_intel,
         sololearn_intel, brilliant_intel, quizlet_intel,
         open_university_intel, futurelearn_intel, credly_intel,
+    )
+    # --- east_asian_intel.py: 15 Japanese/Korean/Chinese platform arms ---
+    from .modules.east_asian_intel import (
+        niconico_intel, pixiv_intel, booth_pm_intel,
+        fantia_intel, skeb_intel, marshmallow_qa_intel,
+        naver_intel, kakao_story_intel, weibo_cn_intel,
+        zhihu_cn_intel, bilibili_space_intel, douyin_user_intel,
+        vtuber_wiki_intel, twitter_ja_intel, line_at_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2472,6 +2494,20 @@ def _load():
         ModuleSpec("adobe_stock_intel", ("handle",), adobe_stock_intel, "account", weight=2),
         ModuleSpec("canva_intel", ("handle",), canva_intel, "account", weight=2),
         ModuleSpec("envato_intel", ("handle",), envato_intel, "account", weight=2),
+        # fintech_analyst_intel
+        ModuleSpec("seeking_alpha_intel", ("handle",), seeking_alpha_intel, "account", weight=2),
+        ModuleSpec("motley_fool_intel", ("handle",), motley_fool_intel, "account", weight=2),
+        ModuleSpec("investopedia_intel", ("handle",), investopedia_intel, "account", weight=2),
+        ModuleSpec("tradingview_deep_intel", ("handle",), tradingview_deep_intel, "account", weight=2),
+        ModuleSpec("stocktwits_intel", ("handle",), stocktwits_intel, "account", weight=2),
+        ModuleSpec("marketwatch_intel", ("handle",), marketwatch_intel, "account", weight=2),
+        ModuleSpec("coingecko_deep_intel", ("handle",), coingecko_deep_intel, "account", weight=2),
+        ModuleSpec("coinmarketcap_intel", ("handle",), coinmarketcap_intel, "account", weight=2),
+        ModuleSpec("messari_intel", ("handle",), messari_intel, "account", weight=2),
+        ModuleSpec("morning_star_intel", ("handle",), morning_star_intel, "account", weight=2),
+        ModuleSpec("bloomberg_intel", ("handle",), bloomberg_intel, "account", weight=2),
+        ModuleSpec("forbes_intel", ("handle",), forbes_intel, "account", weight=2),
+        ModuleSpec("yahoo_finance_intel", ("handle",), yahoo_finance_intel, "account", weight=2),
         # --- local_business_intel.py: 15 local business directory arms ---
         ModuleSpec("yelp_deep_intel", ("handle",), yelp_deep_intel, "account", weight=1),
         ModuleSpec("google_maps_intel", ("handle",), google_maps_intel, "account", weight=1),
@@ -2568,6 +2604,38 @@ def _load():
         ModuleSpec("open_university_intel", ("handle",), open_university_intel, "account", weight=1),
         ModuleSpec("futurelearn_intel", ("handle",), futurelearn_intel, "account", weight=1),
         ModuleSpec("credly_intel", ("handle",), credly_intel, "account", weight=2),
+        # --- east_asian_intel.py: 15 Japanese/Korean/Chinese platform arms ---
+        ModuleSpec("niconico_intel", ("handle",), niconico_intel, "account", weight=1),
+        ModuleSpec("pixiv_intel", ("handle",), pixiv_intel, "account", weight=1),
+        ModuleSpec("booth_pm_intel", ("handle",), booth_pm_intel, "account", weight=1),
+        ModuleSpec("fantia_intel", ("handle",), fantia_intel, "account", weight=1),
+        ModuleSpec("skeb_intel", ("handle",), skeb_intel, "account", weight=1),
+        ModuleSpec("marshmallow_qa_intel", ("handle",), marshmallow_qa_intel, "account", weight=1),
+        ModuleSpec("naver_intel", ("handle",), naver_intel, "account", weight=1),
+        ModuleSpec("kakao_story_intel", ("handle",), kakao_story_intel, "account", weight=1),
+        ModuleSpec("weibo_cn_intel", ("handle",), weibo_cn_intel, "account", weight=1),
+        ModuleSpec("zhihu_cn_intel", ("handle",), zhihu_cn_intel, "account", weight=1),
+        ModuleSpec("bilibili_space_intel", ("handle",), bilibili_space_intel, "account", weight=1),
+        ModuleSpec("douyin_user_intel", ("handle",), douyin_user_intel, "account", weight=1),
+        ModuleSpec("vtuber_wiki_intel", ("handle",), vtuber_wiki_intel, "account", weight=1),
+        ModuleSpec("twitter_ja_intel", ("handle",), twitter_ja_intel, "account", weight=1),
+        ModuleSpec("line_at_intel", ("handle",), line_at_intel, "account", weight=1),
+        # --- health_fitness_intel.py: 15 health/nutrition/fitness tracking arms ---
+        ModuleSpec("myfitnesspal_intel", ("handle",), myfitnesspal_intel, "account", weight=1),
+        ModuleSpec("cronometer_intel", ("handle",), cronometer_intel, "account", weight=1),
+        ModuleSpec("loseit_intel", ("handle",), loseit_intel, "account", weight=1),
+        ModuleSpec("fitbit_intel", ("handle",), fitbit_intel, "account", weight=1),
+        ModuleSpec("garmin_connect_intel", ("handle",), garmin_connect_intel, "account", weight=1),
+        ModuleSpec("polar_intel", ("handle",), polar_intel, "account", weight=1),
+        ModuleSpec("wahoo_intel", ("handle",), wahoo_intel, "account", weight=1),
+        ModuleSpec("trainerroad_intel", ("handle",), trainerroad_intel, "account", weight=1),
+        ModuleSpec("zwift_intel", ("handle",), zwift_intel, "account", weight=1),
+        ModuleSpec("peloton_intel", ("handle",), peloton_intel, "account", weight=1),
+        ModuleSpec("crossfit_intel", ("handle",), crossfit_intel, "account", weight=1),
+        ModuleSpec("wodify_intel", ("handle",), wodify_intel, "account", weight=1),
+        ModuleSpec("runkeeper_intel", ("handle",), runkeeper_intel, "account", weight=1),
+        ModuleSpec("mapmyfitness_intel", ("handle",), mapmyfitness_intel, "account", weight=1),
+        ModuleSpec("strava_intel_deep", ("handle",), strava_intel_deep, "account", weight=1),
     ]
 
 

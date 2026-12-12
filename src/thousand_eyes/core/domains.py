@@ -1354,6 +1354,20 @@ ARM_DOMAIN = {
     "adobe_stock_intel": "social",
     "canva_intel": "social",
     "envato_intel": "social",
+    # fintech_analyst_intel.py: 13 arms
+    "seeking_alpha_intel": "work",
+    "motley_fool_intel": "work",
+    "investopedia_intel": "work",
+    "tradingview_deep_intel": "work",
+    "stocktwits_intel": "work",
+    "marketwatch_intel": "work",
+    "coingecko_deep_intel": "work",
+    "coinmarketcap_intel": "work",
+    "messari_intel": "work",
+    "morning_star_intel": "work",
+    "bloomberg_intel": "work",
+    "forbes_intel": "work",
+    "yahoo_finance_intel": "work",
     "musicbrainz_intel": "social",
     "allmusic_intel": "social",
     "jamendo_deep_intel": "social",
@@ -4055,6 +4069,36 @@ YIELD_PRIOR = {
     "open_university_intel": 0.65,         # Open University learner og:title
     "futurelearn_intel": 0.65,             # FutureLearn learner og:title
     "credly_intel": 0.72,                  # Credly badge profile og:title (real name + certs!)
+    # --- east_asian_intel.py: 15 Japanese/Korean/Chinese platform arms ---
+    "niconico_intel": 0.60,               # NicoNico JP video user og:title
+    "pixiv_intel": 0.62,                  # Pixiv JP art user og:title
+    "booth_pm_intel": 0.60,              # Booth.pm JP indie store og:title
+    "fantia_intel": 0.58,                 # Fantia JP creator fanclub og:title
+    "skeb_intel": 0.60,                   # Skeb.jp JP commission og:title
+    "marshmallow_qa_intel": 0.58,        # Marshmallow.qa anonymous Q&A og:title
+    "naver_intel": 0.55,                  # Naver KR portal blog og:title
+    "kakao_story_intel": 0.60,           # Kakao Story KR social og:title
+    "weibo_cn_intel": 0.62,              # Weibo CN microblog og:title
+    "zhihu_cn_intel": 0.60,             # Zhihu CN Q&A og:title
+    "bilibili_space_intel": 0.62,       # Bilibili CN video space og:title
+    "douyin_user_intel": 0.60,          # Douyin TikTok CN user og:title
+    "vtuber_wiki_intel": 0.57,          # VTuber Wiki user og:title
+    "twitter_ja_intel": 0.60,           # Twitter/X JP alias og:title
+    "line_at_intel": 0.58,              # LINE Official account og:title
+    # fintech_analyst_intel.py: 13 arms
+    "seeking_alpha_intel": 0.68,
+    "motley_fool_intel": 0.68,
+    "investopedia_intel": 0.68,
+    "tradingview_deep_intel": 0.68,
+    "stocktwits_intel": 0.68,
+    "marketwatch_intel": 0.68,
+    "coingecko_deep_intel": 0.68,
+    "coinmarketcap_intel": 0.68,
+    "messari_intel": 0.68,
+    "morning_star_intel": 0.68,
+    "bloomberg_intel": 0.68,
+    "forbes_intel": 0.68,
+    "yahoo_finance_intel": 0.68,
 }
 
 DEFAULT_PRIOR = 0.35
