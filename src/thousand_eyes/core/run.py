@@ -656,6 +656,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "censys_intel", "ipinfo_intel", "maxmind_intel",
                "ipqualityscore_intel", "fraud_labs_intel", "apivoid_intel",
                "blocklist_de_intel", "spamhaus_intel", "mxtoolbox_intel",
+               # travel_location_intel.py
+               "tripadvisor_profile_intel", "airbnb_host_intel",
+               "booking_intel", "vrbo_intel", "couchsurfing_intel",
+               "nomadlist_intel", "tripit_intel", "polarsteps_intel",
+               "komoot_intel", "alltrails_intel", "mapillary_intel",
+               "openstreetmap_intel", "geocaching_intel",
                # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
                "wayback_machine_intel", "wayback_snapshots_intel", "archive_today_intel",
                "cachedview_intel", "timetravel_mementos_intel", "googlecache_intel",
@@ -701,7 +707,26 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "idealist_intel", "volunteermatch_deep_intel",
                "catchafire_intel", "united_way_intel", "habitat_intel",
                "amnesty_intel", "oxfam_intel", "redcross_intel",
-               "rotary_intel"]
+               "rotary_intel",
+               # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
+               "socialblade_intel", "socialblade_twitter_intel",
+               "socialblade_instagram_intel", "socialblade_tiktok_intel",
+               "hypeauditor_intel", "not_just_analytics_intel",
+               "influencermarketinghub_intel", "klear_intel",
+               "traackr_intel", "modash_intel", "phlanx_intel",
+               "followerwonk_intel", "tweetreach_intel", "mention_intel", "brand24_intel",
+               # --- content_creator_intel.py: 15 content creator arms ---
+               "creator_economy_intel", "gumroad_intel", "stan_store_intel",
+               "fourthwall_intel", "whop_intel", "circle_so_intel",
+               "kajabi_intel", "teachable_intel", "thinkific_intel", "podia_intel",
+               "mighty_networks_intel", "discourse_intel",
+               "substack_deep_intel", "ghost_deep_intel", "beehiiv_deep_intel",
+               # --- sports_esports_intel.py: 15 sports and esports arms ---
+               "mlb_intel", "nfl_intel", "nba_intel", "espn_intel",
+               "sofascore_intel", "whoscored_intel", "transfermarkt_intel",
+               "sportsreference_intel", "liquipedia_intel", "vlr_gg_intel",
+               "hltv_intel", "aoeelo_intel", "chess_speed_intel",
+               "esportsearnings_intel", "gamersrdy_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

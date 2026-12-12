@@ -1219,6 +1219,14 @@ ARM_DOMAIN = {
     "blocklist_de_intel": "personal",
     "spamhaus_intel": "personal",
     "mxtoolbox_intel": "personal",
+    # --- travel_location_intel.py ---
+    "tripadvisor_profile_intel": "personal", "airbnb_host_intel": "personal",
+    "booking_intel": "personal", "vrbo_intel": "personal",
+    "couchsurfing_intel": "personal", "nomadlist_intel": "personal",
+    "tripit_intel": "personal", "travello_intel": "personal",
+    "polarsteps_intel": "personal", "komoot_intel": "personal",
+    "alltrails_intel": "personal", "mapillary_intel": "personal",
+    "openstreetmap_intel": "personal", "geocaching_intel": "personal",
     # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
     "wayback_machine_intel": "work",
     "wayback_snapshots_intel": "work",
@@ -1366,6 +1374,54 @@ ARM_DOMAIN = {
     "chess_speed_intel": "social",
     "esportsearnings_intel": "social",
     "gamersrdy_intel": "social",
+    # --- indian_platforms_intel.py: 15 India-specific platform arms ---
+    "moj_intel": "social",
+    "josh_intel": "social",
+    "sharechat_intel": "social",
+    "koo_intel": "social",
+    "naukri_intel": "social",
+    "shine_intel": "social",
+    "acres_99_intel": "social",
+    "magicbricks_intel": "social",
+    "flipkart_profile_intel": "social",
+    "meesho_intel": "social",
+    "snapdeal_intel": "social",
+    "zomato_profile_intel": "social",
+    "swiggy_intel": "social",
+    "paytm_intel": "social",
+    "phonepe_intel": "social",
+    # --- chinese_platforms_intel.py: 15 Chinese/Asian platform arms ---
+    "weibo_deep_intel": "social",
+    "wechat_intel": "social",
+    "bilibili_intel": "social",
+    "douyin_intel": "social",
+    "zhihu_intel": "social",
+    "tiktok_global_intel": "social",
+    "xhs_intel": "social",
+    "kuaishou_intel": "social",
+    "line_deep_intel": "social",
+    "kakao_intel": "social",
+    "naver_blog_intel": "social",
+    "naver_cafe_intel": "social",
+    "cyworld_intel": "social",
+    "twitter_jp_intel": "social",
+    "mixi_intel": "social",
+    # --- russian_platforms_intel.py: 15 Russian/Eastern European platform arms ---
+    "vk_deep_intel": "social",
+    "ok_ru_deep_intel": "social",
+    "telegram_public_intel": "social",
+    "yandex_map_intel": "social",
+    "habr_intel": "social",
+    "pikabu_intel": "social",
+    "livejournal_intel": "social",
+    "myspace_russia_intel": "social",
+    "mail_ru_intel": "social",
+    "zveronline_intel": "social",
+    "avito_intel": "social",
+    "cian_intel": "social",
+    "hh_ru_intel": "social",
+    "superjob_intel": "social",
+    "linkedin_russia_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2629,6 +2685,14 @@ YIELD_PRIOR = {
     "blocklist_de_intel": 0.70,        # Blocklist.de SSH/spam attack reports
     "spamhaus_intel": 0.70,            # Spamhaus ZEN DNSBL listing check
     "mxtoolbox_intel": 0.65,           # MXToolBox DNS blacklist check
+    # --- travel_location_intel.py ---
+    "tripadvisor_profile_intel": 0.60, "airbnb_host_intel": 0.65,
+    "booking_intel": 0.60, "vrbo_intel": 0.60,
+    "couchsurfing_intel": 0.65, "nomadlist_intel": 0.70,
+    "tripit_intel": 0.60, "travello_intel": 0.55,
+    "polarsteps_intel": 0.60, "komoot_intel": 0.65,
+    "alltrails_intel": 0.65, "mapillary_intel": 0.65,
+    "openstreetmap_intel": 0.65, "geocaching_intel": 0.60,
     # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
     "wayback_machine_intel": 0.65,     # Wayback Machine CDX API: snapshot count + earliest/latest URL
     "wayback_snapshots_intel": 0.65,   # Wayback CDX: last 5 snapshots with timestamps

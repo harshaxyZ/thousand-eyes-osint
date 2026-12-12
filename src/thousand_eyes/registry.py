@@ -837,6 +837,29 @@ def _load():
         google_groups_intel, picasa_intel, google_classroom_intel,
         google_meet_intel, google_drive_intel, google_myactivity_intel,
     )
+    # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
+    from .modules.influencer_analytics_intel import (
+        socialblade_intel, socialblade_twitter_intel, socialblade_instagram_intel,
+        socialblade_tiktok_intel, hypeauditor_intel, not_just_analytics_intel,
+        influencermarketinghub_intel, klear_intel, traackr_intel, modash_intel,
+        phlanx_intel, followerwonk_intel, tweetreach_intel, mention_intel, brand24_intel,
+    )
+    # --- content_creator_intel.py: 15 content creator arms ---
+    from .modules.content_creator_intel import (
+        creator_economy_intel as creator_economy_intel_v2,
+        gumroad_intel as gumroad_intel_v2,
+        stan_store_intel, fourthwall_intel, whop_intel, circle_so_intel,
+        kajabi_intel, teachable_intel, thinkific_intel, podia_intel,
+        mighty_networks_intel, discourse_intel,
+        substack_deep_intel, ghost_deep_intel, beehiiv_deep_intel,
+    )
+    # --- sports_esports_intel.py: 15 sports and esports arms ---
+    from .modules.sports_esports_intel import (
+        mlb_intel, nfl_intel, nba_intel, espn_intel,
+        sofascore_intel, whoscored_intel, transfermarkt_intel, sportsreference_intel,
+        liquipedia_intel, vlr_gg_intel, hltv_intel,
+        aoeelo_intel, chess_speed_intel, esportsearnings_intel, gamersrdy_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1853,6 +1876,54 @@ def _load():
         ModuleSpec("blocklist_de_intel", ("ip",), blocklist_de_intel, "exposure", weight=2),
         ModuleSpec("spamhaus_intel", ("ip",), spamhaus_intel, "exposure", weight=2),
         ModuleSpec("mxtoolbox_intel", ("domain", "email", "ip"), mxtoolbox_intel, "exposure", weight=2),
+        # --- influencer_analytics_intel.py: 15 influencer analytics arms ---
+        ModuleSpec("socialblade_intel", ("handle",), socialblade_intel, "account", weight=1),
+        ModuleSpec("socialblade_twitter_intel", ("handle",), socialblade_twitter_intel, "account", weight=1),
+        ModuleSpec("socialblade_instagram_intel", ("handle",), socialblade_instagram_intel, "account", weight=1),
+        ModuleSpec("socialblade_tiktok_intel", ("handle",), socialblade_tiktok_intel, "account", weight=1),
+        ModuleSpec("hypeauditor_intel", ("handle",), hypeauditor_intel, "account", weight=1),
+        ModuleSpec("not_just_analytics_intel", ("handle",), not_just_analytics_intel, "account", weight=1),
+        ModuleSpec("influencermarketinghub_intel", ("handle",), influencermarketinghub_intel, "account", weight=1),
+        ModuleSpec("klear_intel", ("handle",), klear_intel, "account", weight=1),
+        ModuleSpec("traackr_intel", ("handle",), traackr_intel, "account", weight=1),
+        ModuleSpec("modash_intel", ("handle",), modash_intel, "account", weight=1),
+        ModuleSpec("phlanx_intel", ("handle",), phlanx_intel, "account", weight=1),
+        ModuleSpec("followerwonk_intel", ("handle",), followerwonk_intel, "account", weight=1),
+        ModuleSpec("tweetreach_intel", ("handle",), tweetreach_intel, "account", weight=1),
+        ModuleSpec("mention_intel", ("handle",), mention_intel, "account", weight=1),
+        ModuleSpec("brand24_intel", ("handle",), brand24_intel, "account", weight=1),
+        # --- content_creator_intel.py: 15 content creator arms ---
+        ModuleSpec("creator_economy_intel", ("handle",), creator_economy_intel_v2, "account", weight=1),
+        ModuleSpec("gumroad_intel", ("handle",), gumroad_intel_v2, "account", weight=1),
+        ModuleSpec("stan_store_intel", ("handle",), stan_store_intel, "account", weight=1),
+        ModuleSpec("fourthwall_intel", ("handle",), fourthwall_intel, "account", weight=1),
+        ModuleSpec("whop_intel", ("handle",), whop_intel, "account", weight=1),
+        ModuleSpec("circle_so_intel", ("handle",), circle_so_intel, "account", weight=1),
+        ModuleSpec("kajabi_intel", ("handle",), kajabi_intel, "account", weight=1),
+        ModuleSpec("teachable_intel", ("handle",), teachable_intel, "account", weight=1),
+        ModuleSpec("thinkific_intel", ("handle",), thinkific_intel, "account", weight=1),
+        ModuleSpec("podia_intel", ("handle",), podia_intel, "account", weight=1),
+        ModuleSpec("mighty_networks_intel", ("handle",), mighty_networks_intel, "account", weight=1),
+        ModuleSpec("discourse_intel", ("handle",), discourse_intel, "account", weight=1),
+        ModuleSpec("substack_deep_intel", ("handle",), substack_deep_intel, "account", weight=1),
+        ModuleSpec("ghost_deep_intel", ("handle",), ghost_deep_intel, "account", weight=1),
+        ModuleSpec("beehiiv_deep_intel", ("handle",), beehiiv_deep_intel, "account", weight=1),
+        # --- sports_esports_intel.py: 15 sports and esports arms ---
+        ModuleSpec("mlb_intel", ("handle",), mlb_intel, "account", weight=1),
+        ModuleSpec("nfl_intel", ("handle",), nfl_intel, "account", weight=1),
+        ModuleSpec("nba_intel", ("handle",), nba_intel, "account", weight=1),
+        ModuleSpec("espn_intel", ("handle",), espn_intel, "account", weight=1),
+        ModuleSpec("sofascore_intel", ("handle",), sofascore_intel, "account", weight=1),
+        ModuleSpec("whoscored_intel", ("handle",), whoscored_intel, "account", weight=1),
+        ModuleSpec("transfermarkt_intel", ("handle",), transfermarkt_intel, "account", weight=1),
+        ModuleSpec("sportsreference_intel", ("handle",), sportsreference_intel, "account", weight=1),
+        ModuleSpec("liquipedia_intel", ("handle",), liquipedia_intel, "account", weight=1),
+        ModuleSpec("vlr_gg_intel", ("handle",), vlr_gg_intel, "account", weight=1),
+        ModuleSpec("hltv_intel", ("handle",), hltv_intel, "account", weight=1),
+        ModuleSpec("aoeelo_intel", ("handle",), aoeelo_intel, "account", weight=1),
+        ModuleSpec("chess_speed_intel", ("handle",), chess_speed_intel, "account", weight=1),
+        ModuleSpec("esportsearnings_intel", ("handle",), esportsearnings_intel, "account", weight=1),
+        ModuleSpec("gamersrdy_intel", ("handle",), gamersrdy_intel, "account", weight=1),
     ]
 
 
