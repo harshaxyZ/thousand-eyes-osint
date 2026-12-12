@@ -522,6 +522,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Gaming identity intel (gaming_identity_intel.py)
                "steamspy_intel", "faceit_intel", "esea_intel",
                "op_gg_intel", "tracker_gg_intel", "aternos_intel", "namemc_intel",
+               # Startup tech ecosystem (startup_tech_intel.py)
+               "techcrunch_intel", "ycombinator_intel", "f6s_intel",
+               "startupschool_intel", "founder_institute_intel",
+               "github_sponsors_deep_intel", "devpost_intel",
+               "angel_co_startup_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",

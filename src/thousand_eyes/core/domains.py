@@ -849,6 +849,11 @@ ARM_DOMAIN = {
     "esea_intel": "social", "op_gg_intel": "social",
     "tracker_gg_intel": "social", "aternos_intel": "social",
     "namemc_intel": "social",
+    # --- Startup and tech ecosystem arms ---
+    "techcrunch_intel": "work", "ycombinator_intel": "work",
+    "f6s_intel": "work", "startupschool_intel": "work",
+    "founder_institute_intel": "work", "github_sponsors_deep_intel": "work",
+    "devpost_intel": "work", "angel_co_startup_intel": "work",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -2240,6 +2245,11 @@ YIELD_PRIOR = {
     "esea_intel": 0.60, "op_gg_intel": 0.65,
     "tracker_gg_intel": 0.65, "aternos_intel": 0.50,
     "namemc_intel": 0.60,
+    # startup and tech ecosystem arms
+    "techcrunch_intel": 0.60, "ycombinator_intel": 0.70,
+    "f6s_intel": 0.60, "startupschool_intel": 0.60,
+    "founder_institute_intel": 0.60, "github_sponsors_deep_intel": 0.65,
+    "devpost_intel": 0.60, "angel_co_startup_intel": 0.65,
     # --- Sports analytics intel arms (sports_analytics_intel.py) ---
     "sports_analytics_intel": 0.60,  # Strava segments, VeloViewer, Zwift, TrainingPeaks, Lichess JSON real name
     # --- Maker / DIY community arms (maker_diy_intel.py) ---
