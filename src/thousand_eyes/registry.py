@@ -512,6 +512,24 @@ def _load():
     from .modules.letterboxd_intel import letterboxd_intel
     from .modules.gig_economy_intel import gig_economy_intel
     from .modules.coding_platform_intel import coding_platform_intel
+    from .modules.gravatar_full_intel import gravatar_full_intel
+    from .modules.email_account_discovery import email_account_discovery
+    from .modules.goodreads_intel import goodreads_intel
+    from .modules.travel_nomad_intel import travel_nomad_intel
+    from .modules.music_deep_intel import music_deep_intel
+    from .modules.knowledge_sharing_intel import knowledge_sharing_intel
+    from .modules.niche_social_intel import niche_social_intel
+    from .modules.ecommerce_seller_deep_intel import ecommerce_seller_deep_intel
+    from .modules.portfolio_site_intel import portfolio_site_intel
+    from .modules.review_intel_deep import review_intel_deep
+    from .modules.speedrun_gaming_intel import speedrun_gaming_intel
+    from .modules.crypto_web3_intel import crypto_web3_intel
+    from .modules.podcast_host_intel import podcast_host_intel
+    from .modules.open_source_intel import open_source_intel
+    from .modules.volunteer_nonprofit_intel import volunteer_nonprofit_intel
+    from .modules.location_checkin_intel import location_checkin_intel
+    from .modules.gaming_esports_deep_intel import gaming_esports_deep_intel
+    from .modules.professional_learning_intel import professional_learning_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -996,6 +1014,16 @@ def _load():
         ModuleSpec("letterboxd_intel", ("handle",), letterboxd_intel, "identity", weight=2),
         ModuleSpec("gig_economy_intel", ("handle",), gig_economy_intel, "identity", weight=2),
         ModuleSpec("coding_platform_intel", ("handle",), coding_platform_intel, "identity", weight=2),
+        ModuleSpec("gravatar_full_intel", ("email",), gravatar_full_intel, "identity", weight=1),
+        ModuleSpec("email_account_discovery", ("email",), email_account_discovery, "account", weight=2),
+        ModuleSpec("goodreads_intel", ("handle",), goodreads_intel, "identity", weight=2),
+        ModuleSpec("travel_nomad_intel", ("handle",), travel_nomad_intel, "identity", weight=2),
+        ModuleSpec("music_deep_intel", ("handle",), music_deep_intel, "identity", weight=2),
+        ModuleSpec("knowledge_sharing_intel", ("handle",), knowledge_sharing_intel, "identity", weight=2),
+        ModuleSpec("niche_social_intel", ("handle",), niche_social_intel, "identity", weight=2),
+        ModuleSpec("ecommerce_seller_deep_intel", ("handle",), ecommerce_seller_deep_intel, "identity", weight=2),
+        ModuleSpec("portfolio_site_intel", ("handle",), portfolio_site_intel, "identity", weight=2),
+        ModuleSpec("review_intel_deep", ("handle",), review_intel_deep, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

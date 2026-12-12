@@ -1,0 +1,46 @@
+# Batch 73 Registration — add to registry.py, domains.py, run.py
+
+# registry.py imports (add inside _load()):
+from .modules.goodreads_intel import goodreads_intel
+from .modules.travel_nomad_intel import travel_nomad_intel
+from .modules.music_deep_intel import music_deep_intel
+from .modules.knowledge_sharing_intel import knowledge_sharing_intel
+from .modules.niche_social_intel import niche_social_intel
+from .modules.ecommerce_seller_deep_intel import ecommerce_seller_deep_intel
+from .modules.portfolio_site_intel import portfolio_site_intel
+from .modules.review_intel_deep import review_intel_deep
+
+# registry.py ModuleSpec entries (add before the closing ]):
+ModuleSpec("goodreads_intel", ("handle",), goodreads_intel, "identity", weight=2),
+ModuleSpec("travel_nomad_intel", ("handle",), travel_nomad_intel, "identity", weight=2),
+ModuleSpec("music_deep_intel", ("handle",), music_deep_intel, "identity", weight=2),
+ModuleSpec("knowledge_sharing_intel", ("handle",), knowledge_sharing_intel, "identity", weight=2),
+ModuleSpec("niche_social_intel", ("handle",), niche_social_intel, "identity", weight=2),
+ModuleSpec("ecommerce_seller_deep_intel", ("handle",), ecommerce_seller_deep_intel, "identity", weight=2),
+ModuleSpec("portfolio_site_intel", ("handle",), portfolio_site_intel, "identity", weight=2),
+ModuleSpec("review_intel_deep", ("handle",), review_intel_deep, "identity", weight=2),
+
+# domains.py ARM_DOMAIN entries:
+"goodreads_intel": "social",
+"travel_nomad_intel": "personal",
+"music_deep_intel": "social",
+"knowledge_sharing_intel": "work",
+"niche_social_intel": "social",
+"ecommerce_seller_deep_intel": "social",
+"portfolio_site_intel": "work",
+"review_intel_deep": "work",
+
+# domains.py YIELD_PRIOR entries:
+"goodreads_intel": 0.50,           # Goodreads (real name!) + Wattpad (real name!) + LibraryThing
+"travel_nomad_intel": 0.45,        # Nomadlist (real name + location!) + iNaturalist + Couchsurfing
+"music_deep_intel": 0.65,          # SoundCloud oEmbed (real name keyless!) + Bandcamp + Mixcloud
+"knowledge_sharing_intel": 0.60,   # SlideShare (real name!) + ResearchGate + Academia.edu
+"niche_social_intel": 0.35,        # Ello + Minds + GETTR alternative social
+"ecommerce_seller_deep_intel": 0.55, # Etsy (real name!) + Poshmark + Depop seller profiles
+"portfolio_site_intel": 0.70,      # Behance (real name!) + Dribbble (real name!) + ArtStation
+"review_intel_deep": 0.55,         # Trustpilot (real name!) + G2 (real name!) + Capterra
+
+# run.py HANDLE_ARMS additions (add to the list):
+"goodreads_intel", "travel_nomad_intel", "music_deep_intel",
+"knowledge_sharing_intel", "niche_social_intel", "ecommerce_seller_deep_intel",
+"portfolio_site_intel", "review_intel_deep",

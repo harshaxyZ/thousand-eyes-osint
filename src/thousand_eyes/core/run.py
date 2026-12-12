@@ -61,7 +61,8 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "phone_discovery_intel", "people_search_intel", "email_phone_pivot",
               "breach_exposure_intel", "paste_leak_intel", "dark_patterns_intel",
               "social_media_account_check", "real_identity_pivot", "google_dork_intel",
-              "darkweb_surface_intel", "mass_account_checker", "phone_from_email_intel"]
+              "darkweb_surface_intel", "mass_account_checker", "phone_from_email_intel",
+              "gravatar_full_intel", "email_account_discovery"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",

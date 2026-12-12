@@ -498,6 +498,8 @@ ARM_DOMAIN = {
     "letterboxd_intel": "social",
     "gig_economy_intel": "work",
     "coding_platform_intel": "work",
+    "gravatar_full_intel": "biodata",
+    "email_account_discovery": "social",
     "breach_exposure_intel": "biodata",
     "paste_leak_intel": "biodata",
     "dark_patterns_intel": "biodata",
@@ -1028,6 +1030,8 @@ YIELD_PRIOR = {
     "letterboxd_intel": 0.80,            # Letterboxd (real name + film count!) + Trakt + MyAnimeList
     "gig_economy_intel": 0.70,           # Fiverr (real name!) + Contra + PeoplePerHour + Guru
     "coding_platform_intel": 0.85,       # LeetCode Next.js (real name + company!) + Codeforces API (real name + country!)
+    "gravatar_full_intel": 0.95,         # Gravatar JSON: ALL linked accounts + real name + phone numbers!
+    "email_account_discovery": 0.90,     # Gravatar links + Microsoft namespace + Spotify + GitHub email pivot
 }
 
 DEFAULT_PRIOR = 0.35
