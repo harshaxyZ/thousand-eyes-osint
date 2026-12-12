@@ -495,7 +495,11 @@ ARM_DOMAIN = {
     "instagram_deep_intel": "social",
     "instagram_advanced_intel": "social",
     "tiktok_advanced_intel": "social",
-    "linkedin_name_intel": "work",`r`n    "job_history_intel": "work",`r`n    "pastebin_intel": "biodata",`r`n    "social_proof_intel": "social",`r`n    "academic_research_intel": "work",
+    "linkedin_name_intel": "work",
+    "job_history_intel": "work",
+    "pastebin_intel": "biodata",
+    "social_proof_intel": "social",
+    "academic_research_intel": "work",
     "huggingface_intel": "work",
     "replit_intel": "work",
     "peerlist_intel": "work",
@@ -1116,7 +1120,11 @@ YIELD_PRIOR = {
     "instagram_deep_intel": 0.90,
     "instagram_advanced_intel": 0.92,    # Instagram mobile API + og:title: real name + followers + bio
     "tiktok_advanced_intel": 0.88,       # TikTok oEmbed API + __NEXT_DATA__: real name + followers
-    "linkedin_name_intel": 0.85, # LinkedIn public: real name + job title + company`r`n    "job_history_intel": 0.75,`r`n    "pastebin_intel": 0.75,`r`n    "social_proof_intel": 0.80,`r`n    "academic_research_intel": 0.80,         # LinkedIn og:title: real name + job title + company
+    "linkedin_name_intel": 0.85,            # LinkedIn og:title: real name + job title + company
+    "job_history_intel": 0.75,
+    "pastebin_intel": 0.75,
+    "social_proof_intel": 0.80,
+    "academic_research_intel": 0.80,
     "huggingface_intel": 0.85,           # HuggingFace API: real name + follower count + model count
     "replit_intel": 0.80,                # Replit API: real name + bio + repl count
     "peerlist_intel": 0.85,              # Peerlist developer portfolio: real name + company + skills

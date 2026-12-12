@@ -605,13 +605,16 @@ def _load():
     from .modules.snapchat_intel import snapchat_intel
     from .modules.pinterest_deep_intel2 import pinterest_deep_intel2
     from .modules.india_identity_intel import india_identity_intel as india_identity_intel_new
-    from .modules.whatsapp_intel import whatsapp_intel
-    from .modules.phone_carrier_lookup import phone_carrier_lookup
-    from .modules.real_phone_finder import real_phone_finder
-    from .modules.google_account_intel import google_account_intel
-    from .modules.data_broker_intel import data_broker_intel
     from .modules.pastebin_intel import pastebin_intel
     from .modules.social_proof_intel import social_proof_intel
+    from .modules.replit_intel import replit_intel
+    from .modules.huggingface_intel import huggingface_intel as huggingface_intel_deep
+    from .modules.opensea_web3_intel import opensea_web3_intel
+    from .modules.peerlist_intel import peerlist_intel as peerlist_intel_deep
+    from .modules.matrix_fediverse_intel import matrix_fediverse_intel
+    from .modules.wattpad_bookshelf_intel import wattpad_bookshelf_intel
+    from .modules.academic_research_intel import academic_research_intel
+    from .modules.job_history_intel import job_history_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1246,6 +1249,15 @@ def _load():
         ModuleSpec("data_broker_intel", ("email",), data_broker_intel, "exposure", weight=3),
         ModuleSpec("pastebin_intel", ("email",), pastebin_intel, "exposure", weight=2),
         ModuleSpec("social_proof_intel", ("email", "handle"), social_proof_intel, "identity", weight=2),
+        # New arms: replit, huggingface deep, opensea/web3, peerlist deep, matrix/fediverse, wattpad/fanfic, academic research, job history
+        ModuleSpec("replit_intel", ("handle",), replit_intel, "identity", weight=2),
+        ModuleSpec("huggingface_intel", ("handle",), huggingface_intel_deep, "identity", weight=2),
+        ModuleSpec("opensea_web3_intel", ("handle",), opensea_web3_intel, "identity", weight=2),
+        ModuleSpec("peerlist_intel", ("handle",), peerlist_intel_deep, "identity", weight=2),
+        ModuleSpec("matrix_fediverse_intel", ("handle",), matrix_fediverse_intel, "identity", weight=2),
+        ModuleSpec("wattpad_bookshelf_intel", ("handle",), wattpad_bookshelf_intel, "identity", weight=2),
+        ModuleSpec("academic_research_intel", ("handle", "email"), academic_research_intel, "identity", weight=2),
+        ModuleSpec("job_history_intel", ("handle", "email"), job_history_intel, "identity", weight=2),
     ]
 
 
