@@ -996,6 +996,13 @@ def _load():
         mongo_intel, redis_intel, cypress_intel,
         sentry_intel, postman_community_intel,
     )
+    from .modules.music_audio_deep_intel import (
+        bandcamp_deep_intel, reverbnation_intel, audiomack_intel,
+        soundclick_intel, last_fm_deep_intel, genius_intel,
+        musixmatch_intel, setlist_fm_intel, discogs_intel,
+        rateyourmusic_intel, soundtrap_intel, splice_intel,
+        looperman_intel, gigsalad_music_intel,
+    )
     from .modules.automotive_intel import (
         edmunds_intel, cars_com_intel, autotrader_intel,
         motorsport_intel, f1_fantasy_intel, bimmerpost_intel,

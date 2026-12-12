@@ -3264,6 +3264,11 @@ YIELD_PRIOR = {
     "discogs_deep_intel": 0.60,        # Discogs artist og:title + release count
     "rateyourmusic_intel": 0.55,       # RateYourMusic artist page og:title
     "last_fm_deep_intel": 0.60,        # Last.fm user og:title + scrobble count
+    "soundclick_intel": 0.60,
+    "genius_intel": 0.72, "musixmatch_intel": 0.68,
+    "setlist_fm_intel": 0.70, "discogs_intel": 0.75,
+    "soundtrap_intel": 0.68, "splice_intel": 0.70,
+    "looperman_intel": 0.65, "gigsalad_music_intel": 0.68,
     "musicbrainz_intel": 0.65,         # MusicBrainz JSON API: artist name + country
     "allmusic_intel": 0.55,            # AllMusic artist page og:title
     "jamendo_deep_intel": 0.55,        # Jamendo artist page og:title + track count
