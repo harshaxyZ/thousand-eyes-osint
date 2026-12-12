@@ -1003,6 +1003,12 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.tech_media_intel import (
+        techcrunch_intel, the_verge_intel, wired_intel, ars_technica_intel,
+        engadget_intel, gizmodo_intel, mit_tech_review_intel, zdnet_intel,
+        computerworld_intel, infoworld_intel, ieee_spectrum_intel,
+        science_daily_intel, new_scientist_intel,
+    )
     from .modules.fintech_analyst_intel import (
         seeking_alpha_intel, motley_fool_intel, investopedia_intel,
         tradingview_deep_intel, stocktwits_intel, marketwatch_intel,
@@ -1095,6 +1101,14 @@ def _load():
         sololearn_intel, brilliant_intel, quizlet_intel,
         open_university_intel, futurelearn_intel, credly_intel,
     )
+    # --- podcast_media_intel.py: 15 podcast/video/audio media arms ---
+    from .modules.podcast_media_intel import (
+        anchor_fm_intel, buzzsprout_intel, spreaker_intel,
+        transistorfm_intel, castos_intel, captivate_intel,
+        libsyn_intel, podchaser_intel, listen_notes_intel,
+        podcast_index_intel, vimeo_deep_intel, dailymotion_intel,
+        rumble_intel, odysee_intel, bitchute_intel,
+    )
     # --- east_asian_intel.py: 15 Japanese/Korean/Chinese platform arms ---
     from .modules.east_asian_intel import (
         niconico_intel, pixiv_intel, booth_pm_intel,
@@ -1102,6 +1116,15 @@ def _load():
         naver_intel, kakao_story_intel, weibo_cn_intel,
         zhihu_cn_intel, bilibili_space_intel, douyin_user_intel,
         vtuber_wiki_intel, twitter_ja_intel, line_at_intel,
+    )
+    # --- professional_niche_intel.py: 15 niche professional networking arms ---
+    from .modules.professional_niche_intel import (
+        xing_intel, viadeo_intel, alignable_deep_intel,
+        bark_deep_intel,  # noqa: F811
+        experts_exchange_intel, codeproject_intel,
+        dzone_intel, infoq_intel, techrepublic_intel,
+        smashing_magazine_intel, css_tricks_intel, uxdesign_intel,
+        product_hunt_deep_intel, indie_hackers_intel, betalist_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2508,6 +2531,20 @@ def _load():
         ModuleSpec("bloomberg_intel", ("handle",), bloomberg_intel, "account", weight=2),
         ModuleSpec("forbes_intel", ("handle",), forbes_intel, "account", weight=2),
         ModuleSpec("yahoo_finance_intel", ("handle",), yahoo_finance_intel, "account", weight=2),
+        # tech_media_intel
+        ModuleSpec("techcrunch_intel", ("handle",), techcrunch_intel, "account", weight=2),
+        ModuleSpec("the_verge_intel", ("handle",), the_verge_intel, "account", weight=2),
+        ModuleSpec("wired_intel", ("handle",), wired_intel, "account", weight=2),
+        ModuleSpec("ars_technica_intel", ("handle",), ars_technica_intel, "account", weight=2),
+        ModuleSpec("engadget_intel", ("handle",), engadget_intel, "account", weight=2),
+        ModuleSpec("gizmodo_intel", ("handle",), gizmodo_intel, "account", weight=2),
+        ModuleSpec("mit_tech_review_intel", ("handle",), mit_tech_review_intel, "account", weight=2),
+        ModuleSpec("zdnet_intel", ("handle",), zdnet_intel, "account", weight=2),
+        ModuleSpec("computerworld_intel", ("handle",), computerworld_intel, "account", weight=2),
+        ModuleSpec("infoworld_intel", ("handle",), infoworld_intel, "account", weight=2),
+        ModuleSpec("ieee_spectrum_intel", ("handle",), ieee_spectrum_intel, "account", weight=2),
+        ModuleSpec("science_daily_intel", ("handle",), science_daily_intel, "account", weight=2),
+        ModuleSpec("new_scientist_intel", ("handle",), new_scientist_intel, "account", weight=2),
         # --- local_business_intel.py: 15 local business directory arms ---
         ModuleSpec("yelp_deep_intel", ("handle",), yelp_deep_intel, "account", weight=1),
         ModuleSpec("google_maps_intel", ("handle",), google_maps_intel, "account", weight=1),
@@ -2604,6 +2641,22 @@ def _load():
         ModuleSpec("open_university_intel", ("handle",), open_university_intel, "account", weight=1),
         ModuleSpec("futurelearn_intel", ("handle",), futurelearn_intel, "account", weight=1),
         ModuleSpec("credly_intel", ("handle",), credly_intel, "account", weight=2),
+        # --- podcast_media_intel.py: 15 podcast/video/audio media arms ---
+        ModuleSpec("anchor_fm_intel", ("handle",), anchor_fm_intel, "account", weight=1),
+        ModuleSpec("buzzsprout_intel", ("handle",), buzzsprout_intel, "account", weight=1),
+        ModuleSpec("spreaker_intel", ("handle",), spreaker_intel, "account", weight=1),
+        ModuleSpec("transistorfm_intel", ("handle",), transistorfm_intel, "account", weight=1),
+        ModuleSpec("castos_intel", ("handle",), castos_intel, "account", weight=1),
+        ModuleSpec("captivate_intel", ("handle",), captivate_intel, "account", weight=1),
+        ModuleSpec("libsyn_intel", ("handle",), libsyn_intel, "account", weight=1),
+        ModuleSpec("podchaser_intel", ("handle",), podchaser_intel, "account", weight=1),
+        ModuleSpec("listen_notes_intel", ("handle",), listen_notes_intel, "account", weight=1),
+        ModuleSpec("podcast_index_intel", ("handle",), podcast_index_intel, "account", weight=1),
+        ModuleSpec("vimeo_deep_intel", ("handle",), vimeo_deep_intel, "account", weight=1),
+        ModuleSpec("dailymotion_intel", ("handle",), dailymotion_intel, "account", weight=1),
+        ModuleSpec("rumble_intel", ("handle",), rumble_intel, "account", weight=1),
+        ModuleSpec("odysee_intel", ("handle",), odysee_intel, "account", weight=1),
+        ModuleSpec("bitchute_intel", ("handle",), bitchute_intel, "account", weight=1),
         # --- east_asian_intel.py: 15 Japanese/Korean/Chinese platform arms ---
         ModuleSpec("niconico_intel", ("handle",), niconico_intel, "account", weight=1),
         ModuleSpec("pixiv_intel", ("handle",), pixiv_intel, "account", weight=1),
@@ -2636,6 +2689,22 @@ def _load():
         ModuleSpec("runkeeper_intel", ("handle",), runkeeper_intel, "account", weight=1),
         ModuleSpec("mapmyfitness_intel", ("handle",), mapmyfitness_intel, "account", weight=1),
         ModuleSpec("strava_intel_deep", ("handle",), strava_intel_deep, "account", weight=1),
+        # --- professional_niche_intel.py: 15 niche professional networking arms ---
+        ModuleSpec("xing_intel", ("handle",), xing_intel, "account", weight=1),
+        ModuleSpec("viadeo_intel", ("handle",), viadeo_intel, "account", weight=1),
+        ModuleSpec("alignable_deep_intel", ("handle",), alignable_deep_intel, "account", weight=1),
+        ModuleSpec("bark_deep_intel", ("handle",), bark_deep_intel, "account", weight=1),
+        ModuleSpec("experts_exchange_intel", ("handle",), experts_exchange_intel, "account", weight=1),
+        ModuleSpec("codeproject_intel", ("handle",), codeproject_intel, "account", weight=1),
+        ModuleSpec("dzone_intel", ("handle",), dzone_intel, "account", weight=1),
+        ModuleSpec("infoq_intel", ("handle",), infoq_intel, "account", weight=1),
+        ModuleSpec("techrepublic_intel", ("handle",), techrepublic_intel, "account", weight=1),
+        ModuleSpec("smashing_magazine_intel", ("handle",), smashing_magazine_intel, "account", weight=1),
+        ModuleSpec("css_tricks_intel", ("handle",), css_tricks_intel, "account", weight=1),
+        ModuleSpec("uxdesign_intel", ("handle",), uxdesign_intel, "account", weight=1),
+        ModuleSpec("product_hunt_deep_intel", ("handle",), product_hunt_deep_intel, "account", weight=1),
+        ModuleSpec("indie_hackers_intel", ("handle",), indie_hackers_intel, "account", weight=1),
+        ModuleSpec("betalist_intel", ("handle",), betalist_intel, "account", weight=1),
     ]
 
 

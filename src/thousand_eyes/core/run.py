@@ -1009,7 +1009,13 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "bark_deep_intel", "experts_exchange_intel", "codeproject_intel",
                "dzone_intel", "infoq_intel", "techrepublic_intel",
                "smashing_magazine_intel", "css_tricks_intel", "uxdesign_intel",
-               "product_hunt_deep_intel", "indie_hackers_intel", "betalist_intel"]
+               "product_hunt_deep_intel", "indie_hackers_intel", "betalist_intel",
+               # --- podcast_media_intel.py: 15 podcast/video/audio media arms ---
+               "anchor_fm_intel", "buzzsprout_intel", "spreaker_intel",
+               "transistorfm_intel", "castos_intel", "captivate_intel",
+               "libsyn_intel", "podchaser_intel", "listen_notes_intel",
+               "podcast_index_intel", "vimeo_deep_intel", "dailymotion_intel",
+               "rumble_intel", "odysee_intel", "bitchute_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -1060,7 +1066,21 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                "morning_star_intel",
                "bloomberg_intel",
                "forbes_intel",
-               "yahoo_finance_intel"]
+               "yahoo_finance_intel",
+               # --- tech_media_intel.py: 13 arms ---
+               "techcrunch_intel",
+               "the_verge_intel",
+               "wired_intel",
+               "ars_technica_intel",
+               "engadget_intel",
+               "gizmodo_intel",
+               "mit_tech_review_intel",
+               "zdnet_intel",
+               "computerworld_intel",
+               "infoworld_intel",
+               "ieee_spectrum_intel",
+               "science_daily_intel",
+               "new_scientist_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

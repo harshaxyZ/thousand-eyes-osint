@@ -1368,6 +1368,20 @@ ARM_DOMAIN = {
     "bloomberg_intel": "work",
     "forbes_intel": "work",
     "yahoo_finance_intel": "work",
+    # tech_media_intel.py: 13 arms
+    "techcrunch_intel": "work",
+    "the_verge_intel": "work",
+    "wired_intel": "work",
+    "ars_technica_intel": "work",
+    "engadget_intel": "work",
+    "gizmodo_intel": "work",
+    "mit_tech_review_intel": "work",
+    "zdnet_intel": "work",
+    "computerworld_intel": "work",
+    "infoworld_intel": "work",
+    "ieee_spectrum_intel": "work",
+    "science_daily_intel": "work",
+    "new_scientist_intel": "work",
     "musicbrainz_intel": "social",
     "allmusic_intel": "social",
     "jamendo_deep_intel": "social",
@@ -2028,6 +2042,21 @@ ARM_DOMAIN = {
     "product_hunt_deep_intel": "work",
     "indie_hackers_intel": "work",
     "betalist_intel": "work",
+    # --- podcast_media_intel.py: 15 podcast/video/audio media arms ---
+    "spreaker_intel": "social",
+    "captivate_intel": "social",
+    "libsyn_intel": "social",
+    "podcast_index_intel": "social",
+    # --- book_author_intel.py: 13 book/author/fiction platform arms ---
+    "leafmarks_intel": "social",
+    "wattpad_deep_intel": "social",
+    "archiveofourown_intel": "social",
+    "inkitt_intel": "social",
+    "tapas_intel": "social",
+    "webtoons_intel": "social",
+    "amazon_author_intel": "social",
+    "smashwords_intel": "social",
+    "draft2digital_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4131,6 +4160,46 @@ YIELD_PRIOR = {
     "product_hunt_deep_intel": 0.68, # Product Hunt maker og:title
     "indie_hackers_intel": 0.70,     # Indie Hackers founder og:title
     "betalist_intel": 0.60,          # BetaList startup founder og:title
+    # --- podcast_media_intel.py: 15 podcast/video/audio media arms ---
+    "anchor_fm_intel": 0.60,         # Anchor.fm/Spotify podcast host og:title
+    "buzzsprout_intel": 0.60,        # Buzzsprout podcast host og:title
+    "spreaker_intel": 0.60,          # Spreaker radio/podcast og:title
+    "transistorfm_intel": 0.60,      # Transistor.fm podcast show og:title
+    "castos_intel": 0.55,            # Castos podcast platform og:title
+    "captivate_intel": 0.60,         # Captivate.fm podcast og:title
+    "libsyn_intel": 0.60,            # Libsyn podcast host subdomain og:title
+    "podchaser_intel": 0.65,         # Podchaser podcast creator og:title
+    "listen_notes_intel": 0.55,      # Listen Notes podcast directory og:title
+    "podcast_index_intel": 0.65,     # Podcast Index JSON title from first result
+    "vimeo_deep_intel": 0.60,        # Vimeo video creator og:title
+    "dailymotion_intel": 0.60,       # Dailymotion video channel og:title
+    "rumble_intel": 0.60,            # Rumble video platform og:title
+    "odysee_intel": 0.60,            # Odysee/LBRY decentralized video og:title
+    "bitchute_intel": 0.55,          # BitChute video platform og:title
+    # tech_media_intel.py: 13 arms
+    "techcrunch_intel": 0.68,
+    "the_verge_intel": 0.68,
+    "wired_intel": 0.68,
+    "ars_technica_intel": 0.68,
+    "engadget_intel": 0.68,
+    "gizmodo_intel": 0.68,
+    "mit_tech_review_intel": 0.68,
+    "zdnet_intel": 0.68,
+    "computerworld_intel": 0.68,
+    "infoworld_intel": 0.68,
+    "ieee_spectrum_intel": 0.68,
+    "science_daily_intel": 0.68,
+    "new_scientist_intel": 0.68,
+    # --- book_author_intel.py: 13 book/author/fiction platform arms ---
+    "leafmarks_intel": 0.65,         # Leafmarks book tracker og:title
+    "wattpad_deep_intel": 0.68,      # Wattpad stories: og:title strips " | Wattpad"
+    "archiveofourown_intel": 0.70,   # AO3 author: og:title strips " - Archive of Our Own"
+    "inkitt_intel": 0.65,            # Inkitt fiction author og:title
+    "tapas_intel": 0.65,             # Tapas comics/stories: og:title strips " | Tapas"
+    "webtoons_intel": 0.65,          # Webtoon Canvas creator og:title
+    "amazon_author_intel": 0.72,     # Amazon Author Central: og:title strips " - Amazon.com"
+    "smashwords_intel": 0.65,        # Smashwords indie publisher og:title
+    "draft2digital_intel": 0.65,     # Draft2Digital indie author og:title
 }
 
 DEFAULT_PRIOR = 0.35
