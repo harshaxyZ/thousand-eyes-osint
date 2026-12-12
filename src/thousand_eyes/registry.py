@@ -403,6 +403,12 @@ def _load():
     from .modules.finance_trading_intel import finance_trading_intel
     from .modules.federated_intel import federated_intel
     from .modules.micro_blogging_intel import micro_blogging_intel
+    from .modules.devops_intel import devops_intel
+    from .modules.encyclopedia_intel import encyclopedia_intel
+    from .modules.media_aggregation_intel import media_aggregation_intel
+    from .modules.podcast_intel import podcast_intel
+    from .modules.marketplace_intel import marketplace_intel
+    from .modules.academic_intel import academic_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -776,6 +782,12 @@ def _load():
         ModuleSpec("finance_trading_intel", ("handle",), finance_trading_intel, "identity", weight=2),
         ModuleSpec("federated_intel", ("handle",), federated_intel, "identity", weight=2),
         ModuleSpec("micro_blogging_intel", ("handle",), micro_blogging_intel, "identity", weight=2),
+        ModuleSpec("devops_intel", ("handle",), devops_intel, "identity", weight=2),
+        ModuleSpec("encyclopedia_intel", ("handle",), encyclopedia_intel, "identity", weight=2),
+        ModuleSpec("media_aggregation_intel", ("handle",), media_aggregation_intel, "identity", weight=2),
+        ModuleSpec("podcast_intel", ("handle",), podcast_intel, "identity", weight=2),
+        ModuleSpec("marketplace_intel", ("handle",), marketplace_intel, "identity", weight=2),
+        ModuleSpec("academic_intel", ("handle",), academic_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

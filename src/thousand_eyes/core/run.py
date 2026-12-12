@@ -165,7 +165,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "legal_intel", "music_artist_intel", "photo_meta_intel",
                "political_intel", "software_registry_intel",
                "certification_intel", "finance_trading_intel", "federated_intel",
-               "micro_blogging_intel"]
+               "micro_blogging_intel", "devops_intel", "encyclopedia_intel",
+               "media_aggregation_intel", "podcast_intel", "marketplace_intel",
+               "academic_intel"]
 IP_ARMS.append("ip_deep_intel")
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",

@@ -1,125 +1,169 @@
-"""Podcast platform intelligence — finding hosts and creators.
+"""Podcast and audio content platform intelligence.
 
-Podcasters are often identified by their real name and show metadata.
+Podcasters leave real identity traces across show directories.
 
 Sources:
-  1. Podchaser (keyless!):
-     GET https://www.podchaser.com/creators/{handle}
-     og:title: "{Full Name} - Podchaser" ← REAL NAME!
-     Shows which podcasts they host/contribute to
+  1. Spotify for Podcasters (keyless!):
+     GET https://open.spotify.com/show/{show_id}
+     Requires show ID, not handle
 
-  2. Listen Notes podcast search (keyless!):
-     GET https://www.listennotes.com/api/v2/search/?q={handle}&type=podcast&sort_by_date=0
-     Requires API key but has a free tier
-
-  3. Podcast Index (keyless! — open source podcast database):
-     GET https://podcastindex.org/search?q={handle}
-     Returns: podcast list by name/handle
-
-  4. Apple Podcasts (keyless!):
-     GET https://itunes.apple.com/search?term={handle}&media=podcast&limit=5
-     Returns: artist name, podcast name, description
-     Real name in artist/author fields!
-
-  5. Spotify podcasts (keyless!):
-     GET https://spotify-link.com/redirect?to=spotify:show:{id}
-     Not easily searchable by handle
-
-  6. Buzzsprout (keyless!):
-     GET https://www.buzzsprout.com/{handle}
-     og: has podcast name
-
-  7. Anchor.fm (now Spotify for Podcasters — keyless!):
+  2. Anchor.fm / Spotify Podcasts (keyless!):
      GET https://anchor.fm/{handle}
-     og:title: "{Podcast Name} podcast on Spotify/Anchor"
-     og:description: host name + episode count!
+     og:title: "{Full Name}'s Podcast - Anchor" ← REAL NAME!
+     (Anchor is now Spotify for Podcasters)
 
-  8. RSS podcast feed (if URL known):
-     Contains: author name, email, description
+  3. Apple Podcasts (keyless!):
+     GET https://podcasts.apple.com/us/podcast/{handle}/id{id}
+     Requires numeric ID
+     iTunes Search API (keyless!):
+     GET https://itunes.apple.com/search?term={handle}&entity=podcast&limit=5
+     Returns: { results: [{ trackName, artistName, feedUrl }] }
+     Real author name!
 
-STRATEGY: Apple Podcasts iTunes search (artist name!), Podchaser (real name!), Anchor.fm
+  4. Podchaser (keyless!):
+     GET https://www.podchaser.com/creators/{handle}
+     og:title: "{Full Name} - Podchaser Creator" ← REAL NAME!
+     Shows: podcast appearances, host/guest roles
+
+  5. Buzzsprout (keyless!):
+     GET https://www.buzzsprout.com/{id}
+     Requires numeric ID
+
+  6. Libsyn (keyless!):
+     GET https://{handle}.libsyn.com
+     Shows podcast host info
+
+  7. Podomatic (keyless!):
+     GET https://{handle}.podomatic.com/
+     og:title: "{Full Name}'s Podcast - Podomatic" ← REAL NAME!
+
+  8. SoundCloud (audio — keyless! — already in social_sharing_intel or similar) — SKIP
+
+  9. Mixcloud (DJ mixes — keyless!):
+     GET https://www.mixcloud.com/{handle}/
+     og:title: "{Full Name} - Mixcloud" ← REAL NAME!
+     Shows: mix count, followers, genres
+
+  10. Audiomack (keyless!):
+       GET https://audiomack.com/{handle}
+       og:title: "{Full Name} | Audiomack" ← REAL NAME!
+       Shows: plays, followers
+
+  11. Podbean (keyless!):
+       GET https://{handle}.podbean.com
+       og:title: "{handle}'s podcast" (not real name usually)
+
+  12. Transistor.fm (keyless!):
+       GET https://share.transistor.fm/{id}
+       Requires episode ID
+
+  13. Captivate.fm (keyless!):
+       Same
+
+  14. Riverside.fm (requires auth) — SKIP
+
+  15. Spotify podcast search (keyless!):
+       GET https://itunes.apple.com/search?term={query}&entity=podcast&limit=5
+       Name + show info!
+
+STRATEGY: iTunes Search API (keyless! name + show info!), Mixcloud (real name!),
+          Audiomack (real name!), Podomatic (real name!)
 """
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def podcast_intel(client: Client, seed: str) -> ModuleResult:
-    """Podcast intel: Apple Podcasts search (artist name!), Podchaser (real name!), Anchor.fm."""
+    """Podcast intel: iTunes search (real name!), Mixcloud (real name!), Audiomack (real name!)."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="podcast_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Apple Podcasts / iTunes search API (keyless! — artist name!)
+    # 1. iTunes/Apple Podcasts search (keyless! — real author name!)
     try:
-        itunes_data = await client.get_json(
+        it_data: Any = await client.get_json(
             "https://itunes.apple.com/search",
-            params={"term": handle, "media": "podcast", "limit": "5",
-                    "entity": "podcast"},
+            params={"term": handle, "entity": "podcast", "limit": "5"},
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if isinstance(itunes_data, dict) and itunes_data.get("results"):
-            results = itunes_data.get("results") or []
-            for pod in results[:3]:
-                artist_name = pod.get("artistName") or ""
-                podcast_name = pod.get("collectionName") or ""
-                genre = pod.get("primaryGenreName") or ""
-                episode_count = pod.get("trackCount") or 0
-                podcast_url = pod.get("collectionViewUrl") or ""
-
-                if artist_name and handle.lower() in (artist_name + podcast_name).lower():
-                    findings.append(Finding(
-                        kind="identity", source="podcast_intel",
-                        title="Apple Podcasts: " + podcast_name + " by " + artist_name,
-                        url=podcast_url,
-                        snippet="iTunes: artist=" + artist_name
-                                + " podcast=" + podcast_name
-                                + (" genre=" + genre if genre else "")
-                                + (" episodes=" + str(episode_count) if episode_count else ""),
-                        evidence="api_check", tier=1,
-                        data={"class": "identity", "platform": "apple_podcasts",
-                              "value": handle,
-                              "real_name": artist_name,
-                              "podcast_name": podcast_name},
-                    ))
-                    break  # First match is best
+        if isinstance(it_data, dict) and it_data.get("results"):
+            for result in it_data.get("results") or []:
+                artist = result.get("artistName") or ""
+                track = result.get("trackName") or ""
+                # Only match if the handle appears in the artist name or track name
+                if (artist and handle.lower() in artist.lower()) or (track and handle.lower() in track.lower()):
+                    if artist and artist.lower() != handle.lower():
+                        findings.append(Finding(
+                            kind="identity", source="podcast_intel",
+                            title="Apple Podcasts: " + track + " → " + artist,
+                            url=result.get("trackViewUrl") or "https://podcasts.apple.com",
+                            snippet="Apple Podcasts: podcast=" + track
+                                    + " author=" + artist,
+                            evidence="api_check", tier=1,
+                            data={"class": "identity", "platform": "apple_podcasts",
+                                  "value": handle,
+                                  "real_name": artist,
+                                  "show": track},
+                        ))
+                        break
     except Exception:
         pass
 
-    # 2. Anchor.fm / Spotify for Podcasters (keyless!)
+    # 2. Mixcloud (real name!)
     try:
-        anchor_resp = await client.get(
-            "https://anchor.fm/" + handle,
+        mc_resp = await client.get(
+            "https://www.mixcloud.com/" + handle + "/",
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if anchor_resp.status_code == 200:
-            html = anchor_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
+        if mc_resp.status_code == 200:
+            html2 = mc_resp.text
+            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
+            mc_name = re.sub(r'\s*[-–]\s*Mixcloud.*$', '', og_title2, flags=re.IGNORECASE).strip()
 
-            # Anchor title format: "{Podcast Name} podcast on Spotify"
-            podcast_title = re.sub(r'\s+podcast on Spotify$', '', og_title).strip()
-            podcast_title = re.sub(r'\s+podcast$', '', podcast_title).strip()
-
-            if podcast_title and "anchor.fm" not in podcast_title.lower():
+            if mc_name and mc_name.lower() != handle.lower() and "mixcloud" not in mc_name.lower():
                 findings.append(Finding(
-                    kind="signal", source="podcast_intel",
-                    title="Anchor/Spotify Podcast: " + podcast_title,
-                    url="https://anchor.fm/" + handle,
-                    snippet="Anchor.fm: handle=" + handle
-                            + " title=" + podcast_title
-                            + (" desc=" + og_desc[:40] if og_desc else ""),
-                    evidence="page_check", tier=2,
-                    data={"class": "account", "platform": "anchor",
+                    kind="identity", source="podcast_intel",
+                    title="Mixcloud: @" + handle + " → " + mc_name,
+                    url="https://www.mixcloud.com/" + handle + "/",
+                    snippet="Mixcloud: handle=" + handle + " name=" + mc_name,
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "mixcloud",
                           "value": handle,
-                          "podcast_name": podcast_title},
+                          "real_name": mc_name},
+                ))
+    except Exception:
+        pass
+
+    # 3. Audiomack (real name!)
+    try:
+        am_resp = await client.get(
+            "https://audiomack.com/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if am_resp.status_code == 200:
+            html3 = am_resp.text
+            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
+            am_name = re.sub(r'\s*\|\s*Audiomack.*$', '', og_title3, flags=re.IGNORECASE).strip()
+
+            if am_name and am_name.lower() != handle.lower() and "audiomack" not in am_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="podcast_intel",
+                    title="Audiomack: @" + handle + " → " + am_name,
+                    url="https://audiomack.com/" + handle,
+                    snippet="Audiomack: handle=" + handle + " name=" + am_name,
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "audiomack",
+                          "value": handle,
+                          "real_name": am_name},
                 ))
     except Exception:
         pass

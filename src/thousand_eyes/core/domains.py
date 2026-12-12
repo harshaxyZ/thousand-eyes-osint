@@ -397,6 +397,12 @@ ARM_DOMAIN = {
     "finance_trading_intel": "work",
     "federated_intel": "social",
     "micro_blogging_intel": "social",
+    "devops_intel": "work",
+    "encyclopedia_intel": "personal",
+    "media_aggregation_intel": "social",
+    "podcast_intel": "social",
+    "marketplace_intel": "social",
+    "academic_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -793,6 +799,12 @@ YIELD_PRIOR = {
     "finance_trading_intel": 0.65, # StockTwits API (real name + location! keyless!), Seeking Alpha, Motley Fool
     "federated_intel": 0.70,       # Mastodon lookup API (real name + profile fields!), Lemmy API (name + website!)
     "micro_blogging_intel": 0.75,  # Bluesky AT Protocol API (real name!), Threads (real name!), Clubhouse (real name!)
+    "devops_intel": 0.75,          # Hashnode GraphQL API (real name + social links!), DigitalOcean, Gitea API (email!)
+    "encyclopedia_intel": 0.45,    # Wikipedia existence (notable person marker!), Britannica, Geneanet (genealogy)
+    "media_aggregation_intel": 0.60,  # Flipboard (real name!), Wakelet (real name!), Scoop.it (real name!)
+    "podcast_intel": 0.55,            # iTunes search API (real name!), Mixcloud (real name!), Audiomack
+    "marketplace_intel": 0.55,        # Redbubble (real name!), Society6 (real name!), Payhip (real name!)
+    "academic_intel": 0.60,           # Semantic Scholar API (real name + institution!), DBLP (CS), Coursera instructor
 }
 
 DEFAULT_PRIOR = 0.35
