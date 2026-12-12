@@ -358,6 +358,10 @@ def _load():
     from .modules.quora_intel import quora_intel
     from .modules.url_intel import url_intel
     from .modules.photo_sharing_intel import photo_sharing_intel
+    from .modules.video_platform_intel import video_platform_intel
+    from .modules.music_streaming_intel import music_streaming_intel
+    from .modules.sports_intel import sports_intel
+    from .modules.podcast_intel import podcast_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -686,6 +690,10 @@ def _load():
         ModuleSpec("quora_intel", ("handle",), quora_intel, "identity", weight=2),
         ModuleSpec("url_intel", ("url",), url_intel, "signal", weight=1),
         ModuleSpec("photo_sharing_intel", ("handle",), photo_sharing_intel, "identity", weight=2),
+        ModuleSpec("video_platform_intel", ("handle",), video_platform_intel, "identity", weight=2),
+        ModuleSpec("music_streaming_intel", ("handle",), music_streaming_intel, "identity", weight=2),
+        ModuleSpec("sports_intel", ("handle",), sports_intel, "identity", weight=2),
+        ModuleSpec("podcast_intel", ("handle",), podcast_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

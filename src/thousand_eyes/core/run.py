@@ -150,7 +150,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "hobby_intel", "telegram_deep_intel", "instagram_deep4",
                "geospatial_intel", "crypto_deep_intel", "snapchat_deep_intel",
                "medium_deep_intel", "youtube_deep_intel", "tiktok_deep4",
-               "pinterest_deep_intel", "quora_intel", "photo_sharing_intel"]
+               "pinterest_deep_intel", "quora_intel", "photo_sharing_intel",
+               "video_platform_intel", "music_streaming_intel", "sports_intel",
+               "podcast_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

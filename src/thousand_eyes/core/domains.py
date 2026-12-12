@@ -352,6 +352,10 @@ ARM_DOMAIN = {
     "quora_intel": "social",
     "url_intel": "personal",
     "photo_sharing_intel": "social",
+    "video_platform_intel": "social",
+    "music_streaming_intel": "social",
+    "sports_intel": "social",
+    "podcast_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -703,6 +707,10 @@ YIELD_PRIOR = {
     "quora_intel": 0.85,           # Quora always uses real names → og:title is reliable identity!
     "url_intel": 0.95,             # URL profile pivot: extract handle + platform + og: metadata
     "photo_sharing_intel": 0.75,   # Flickr + 500px + Unsplash all use real names in og:title!
+    "video_platform_intel": 0.80,  # Vimeo v2 API (name + location!), Dailymotion API (fullname + country!)
+    "music_streaming_intel": 0.85, # SoundCloud v2 resolve (full_name + city + country! keyless!)
+    "sports_intel": 0.75,          # Chess.com API (name + country!), Peloton API (name + location!)
+    "podcast_intel": 0.70,         # Apple Podcasts iTunes search (artist name!), Anchor.fm show metadata
 }
 
 DEFAULT_PRIOR = 0.35
