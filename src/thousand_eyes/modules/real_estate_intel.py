@@ -1,114 +1,131 @@
-"""Real estate and property platform intelligence (passive / public only).
-
-Real estate agents and property professionals have public profiles with real names.
-
-Sources:
-  1. Zillow (keyless!):
-     GET https://www.zillow.com/profile/{handle}
-     og:title: "{Full Name} - Zillow Real Estate Agent" ← REAL NAME!
-     Shows: listings, reviews, specialties
-
-  2. Realtor.com (keyless!):
-     GET https://www.realtor.com/realestateagents/{handle}
-     og:title: "{Full Name}, Real Estate Agent - Realtor.com" ← REAL NAME!
-     Shows: agency, years of experience, reviews
-
-  3. Redfin (keyless!):
-     GET https://www.redfin.com/real-estate-agents/{handle}
-     og:title: "{Full Name} | Redfin" ← REAL NAME!
-     Shows: homes sold, reviews, locations served
-"""
+﻿"""Real estate, property, and housing platform arms."""
 from __future__ import annotations
-
 import re
-
 from ..http import Client
 from ..models import Finding, ModuleResult
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+def _h(seed): return seed.split("@")[0].lower() if "@" in seed else seed.lower()
+def _og(html):
+    m = re.search(r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])', html, re.I)
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
+def _strip(title, *suffixes):
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
 
+async def zillow_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.zillow.com/profile/{h}/", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Zillow", " - Zillow")
+    if not og: return ModuleResult()
+    url = f"https://www.zillow.com/profile/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="zillow_intel", title=f"Zillow: {og}", url=url, snippet=f"Zillow: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "zillow", "value": h, "url": url, "display_name": og})])
 
-async def real_estate_intel(client: Client, seed: str) -> ModuleResult:
-    """Real estate intel: Zillow (real name!), Realtor.com, Redfin agent profiles."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="real_estate_intel: no handle")
+async def trulia_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.trulia.com/real_estate_agents/{h}/", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Trulia", " - Trulia")
+    if not og: return ModuleResult()
+    url = f"https://www.trulia.com/real_estate_agents/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="trulia_intel", title=f"Trulia: {og}", url=url, snippet=f"Trulia: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "trulia", "value": h, "url": url, "display_name": og})])
 
-    findings: list[Finding] = []
+async def realtor_com_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.realtor.com/realestateagents/{h}", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | realtor.com", " - realtor.com")
+    if not og: return ModuleResult()
+    url = f"https://www.realtor.com/realestateagents/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="realtor_com_intel", title=f"Realtor.com: {og}", url=url, snippet=f"Realtor.com: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "realtor_com", "value": h, "url": url, "display_name": og})])
 
-    # 1. Zillow agent profile (real name!)
-    try:
-        zl_resp = await client.get(
-            "https://www.zillow.com/profile/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if zl_resp.status_code == 200:
-            html = zl_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            zl_name = re.sub(r'\s*[-–|,]\s*(?:Zillow|Real Estate Agent|Realtor).*$', '', og_title, flags=re.IGNORECASE).strip()
+async def redfin_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.redfin.com/real-estate-agents/{h}", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Redfin", " - Redfin")
+    if not og: return ModuleResult()
+    url = f"https://www.redfin.com/real-estate-agents/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="redfin_intel", title=f"Redfin: {og}", url=url, snippet=f"Redfin: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "redfin", "value": h, "url": url, "display_name": og})])
 
-            if zl_name and zl_name.lower() not in {handle.lower(), "zillow", ""} and "zillow" not in zl_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="real_estate_intel",
-                    title="Zillow: @" + handle + " → " + zl_name,
-                    url="https://www.zillow.com/profile/" + handle,
-                    snippet="Zillow: handle=" + handle + " name=" + zl_name + " [real estate agent]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "zillow",
-                          "value": handle, "real_name": zl_name},
-                ))
-    except Exception:
-        pass
+async def apartments_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.apartments.com/renter/{h}/", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Apartments.com", " - Apartments.com")
+    if not og: return ModuleResult()
+    url = f"https://www.apartments.com/renter/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="apartments_intel", title=f"Apartments.com: {og}", url=url, snippet=f"Apartments.com: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "apartments", "value": h, "url": url, "display_name": og})])
 
-    # 2. Realtor.com agent profile
-    try:
-        rc_resp = await client.get(
-            "https://www.realtor.com/realestateagents/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if rc_resp.status_code == 200:
-            html2 = rc_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            rc_name = re.sub(r'\s*[-–|,]\s*(?:Realtor\.com|Real Estate Agent|Realty).*$', '', og_title2, flags=re.IGNORECASE).strip()
+async def loopnet_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.loopnet.com/profile/{h}/", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | LoopNet", " - LoopNet")
+    if not og: return ModuleResult()
+    url = f"https://www.loopnet.com/profile/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="loopnet_intel", title=f"LoopNet: {og}", url=url, snippet=f"LoopNet: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "loopnet", "value": h, "url": url, "display_name": og})])
 
-            if rc_name and rc_name.lower() not in {handle.lower(), "realtor", "realtor.com", ""} and "realtor" not in rc_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="real_estate_intel",
-                    title="Realtor.com: @" + handle + " → " + rc_name,
-                    url="https://www.realtor.com/realestateagents/" + handle,
-                    snippet="Realtor.com: handle=" + handle + " name=" + rc_name + " [licensed real estate agent]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "realtor_com",
-                          "value": handle, "real_name": rc_name},
-                ))
-    except Exception:
-        pass
+async def costar_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.costar.com/member/{h}", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | CoStar", " - CoStar")
+    if not og: return ModuleResult()
+    url = f"https://www.costar.com/member/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="costar_intel", title=f"CoStar: {og}", url=url, snippet=f"CoStar: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "costar", "value": h, "url": url, "display_name": og})])
 
-    # 3. Redfin agent profile
-    try:
-        rf_resp = await client.get(
-            "https://www.redfin.com/real-estate-agents/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if rf_resp.status_code == 200:
-            html3 = rf_resp.text
-            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
-            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
-            rf_name = re.sub(r'\s*[-–|]\s*Redfin.*$', '', og_title3, flags=re.IGNORECASE).strip()
+async def biggerpockets_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.biggerpockets.com/users/{h}", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | BiggerPockets", " - BiggerPockets")
+    if not og: return ModuleResult()
+    url = f"https://www.biggerpockets.com/users/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="biggerpockets_intel", title=f"BiggerPockets: {og}", url=url, snippet=f"BiggerPockets: {og}", evidence="profile_page", tier=1, data={"class": "account", "platform": "biggerpockets", "value": h, "url": url, "display_name": og})])
 
-            if rf_name and rf_name.lower() not in {handle.lower(), "redfin", ""} and "redfin" not in rf_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="real_estate_intel",
-                    title="Redfin: @" + handle + " → " + rf_name,
-                    url="https://www.redfin.com/real-estate-agents/" + handle,
-                    snippet="Redfin: handle=" + handle + " name=" + rf_name + " [real estate agent]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "redfin",
-                          "value": handle, "real_name": rf_name},
-                ))
-    except Exception:
-        pass
+async def curbed_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.curbed.com/author/{h}", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Curbed", " - Curbed")
+    if not og: return ModuleResult()
+    url = f"https://www.curbed.com/author/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="curbed_intel", title=f"Curbed: {og}", url=url, snippet=f"Curbed: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "curbed", "value": h, "url": url, "display_name": og})])
 
-    if not findings:
-        return ModuleResult(error="real_estate_intel: no data for @" + handle)
-    return ModuleResult(findings=findings)
+async def point2homes_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.point2homes.com/real-estate-agents/{h}.html", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Point2", " - Point2")
+    if not og: return ModuleResult()
+    url = f"https://www.point2homes.com/real-estate-agents/{h}.html"
+    return ModuleResult(findings=[Finding(kind="account", source="point2homes_intel", title=f"Point2: {og}", url=url, snippet=f"Point2: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "point2homes", "value": h, "url": url, "display_name": og})])
+
+async def rightmove_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.rightmove.co.uk/estate-agents/{h}/", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Rightmove", " - Rightmove")
+    if not og: return ModuleResult()
+    url = f"https://www.rightmove.co.uk/estate-agents/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="rightmove_intel", title=f"Rightmove: {og}", url=url, snippet=f"Rightmove: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "rightmove", "value": h, "url": url, "display_name": og})])
+
+async def zoopla_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.zoopla.co.uk/find-agents/{h}/", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Zoopla", " - Zoopla")
+    if not og: return ModuleResult()
+    url = f"https://www.zoopla.co.uk/find-agents/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="zoopla_intel", title=f"Zoopla: {og}", url=url, snippet=f"Zoopla: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "zoopla", "value": h, "url": url, "display_name": og})])
+
+async def domain_com_au_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(f"https://www.domain.com.au/real-estate-agencies/{h}/", headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Domain", " - Domain")
+    if not og: return ModuleResult()
+    url = f"https://www.domain.com.au/real-estate-agencies/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="domain_com_au_intel", title=f"Domain AU: {og}", url=url, snippet=f"Domain AU: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "domain_com_au", "value": h, "url": url, "display_name": og})])

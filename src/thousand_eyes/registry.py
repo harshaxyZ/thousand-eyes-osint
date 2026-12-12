@@ -454,7 +454,7 @@ def _load():
     from .modules.ecommerce_seller_intel import ecommerce_seller_intel
     from .modules.finance_intel import finance_intel
     from .modules.art_creative_intel import art_creative_intel
-    from .modules.real_estate_intel import real_estate_intel
+    from .modules.real_estate_intel import zillow_intel as real_estate_intel
     from .modules.legal_public_intel import legal_public_intel
     from .modules.travel_location_intel import tripadvisor_profile_intel as travel_location_intel
     from .modules.finance_crypto_intel import finance_crypto_intel
@@ -1150,11 +1150,11 @@ def _load():
     )
     # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
     from .modules.nonprofit_activism_intel import (
-        idealist_intel, volunteermatch_intel, globalgiving_intel,
-        crowdrise_intel, justgiving_intel, virgin_money_giving_intel,
-        razoo_intel, rally_intel, causes_intel,
-        actblue_intel, fundly_intel, mightycause_intel,
-        charity_navigator_intel, guidestar_intel, causeiq_intel,
+        change_org_deep_intel, moveon_intel, meetup_intel,
+        eventbrite_intel, donatekindly_intel, globalgiving_intel,
+        idealist_intel, volunteermatch_deep_intel,
+        catchafire_intel, united_way_intel, habitat_intel,
+        amnesty_intel, oxfam_intel, redcross_intel, rotary_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2780,21 +2780,21 @@ def _load():
         ModuleSpec("npi_intel", ("handle",), npi_intel, "account", weight=2),
         ModuleSpec("license_intel", ("handle",), license_intel, "account", weight=2),
         # --- nonprofit_activism_intel.py: 15 nonprofit/activism/charity arms ---
-        ModuleSpec("idealist_intel", ("handle",), idealist_intel, "account", weight=1),
-        ModuleSpec("volunteermatch_intel", ("handle",), volunteermatch_intel, "account", weight=1),
+        ModuleSpec("change_org_deep_intel", ("handle",), change_org_deep_intel, "account", weight=1),
+        ModuleSpec("moveon_intel", ("handle",), moveon_intel, "account", weight=1),
+        ModuleSpec("meetup_intel", ("handle",), meetup_intel, "account", weight=1),
+        ModuleSpec("eventbrite_intel", ("handle",), eventbrite_intel, "account", weight=1),
+        ModuleSpec("donatekindly_intel", ("handle",), donatekindly_intel, "account", weight=1),
         ModuleSpec("globalgiving_intel", ("handle",), globalgiving_intel, "account", weight=1),
-        ModuleSpec("crowdrise_intel", ("handle",), crowdrise_intel, "account", weight=1),
-        ModuleSpec("justgiving_intel", ("handle",), justgiving_intel, "account", weight=1),
-        ModuleSpec("virgin_money_giving_intel", ("handle",), virgin_money_giving_intel, "account", weight=1),
-        ModuleSpec("razoo_intel", ("handle",), razoo_intel, "account", weight=1),
-        ModuleSpec("rally_intel", ("handle",), rally_intel, "account", weight=1),
-        ModuleSpec("causes_intel", ("handle",), causes_intel, "account", weight=1),
-        ModuleSpec("actblue_intel", ("handle",), actblue_intel, "account", weight=1),
-        ModuleSpec("fundly_intel", ("handle",), fundly_intel, "account", weight=1),
-        ModuleSpec("mightycause_intel", ("handle",), mightycause_intel, "account", weight=1),
-        ModuleSpec("charity_navigator_intel", ("handle",), charity_navigator_intel, "account", weight=1),
-        ModuleSpec("guidestar_intel", ("handle",), guidestar_intel, "account", weight=1),
-        ModuleSpec("causeiq_intel", ("handle",), causeiq_intel, "account", weight=1),
+        ModuleSpec("idealist_intel", ("handle",), idealist_intel, "account", weight=1),
+        ModuleSpec("volunteermatch_deep_intel", ("handle",), volunteermatch_deep_intel, "account", weight=1),
+        ModuleSpec("catchafire_intel", ("handle",), catchafire_intel, "account", weight=1),
+        ModuleSpec("united_way_intel", ("handle",), united_way_intel, "account", weight=1),
+        ModuleSpec("habitat_intel", ("handle",), habitat_intel, "account", weight=1),
+        ModuleSpec("amnesty_intel", ("handle",), amnesty_intel, "account", weight=1),
+        ModuleSpec("oxfam_intel", ("handle",), oxfam_intel, "account", weight=1),
+        ModuleSpec("redcross_intel", ("handle",), redcross_intel, "account", weight=1),
+        ModuleSpec("rotary_intel", ("handle",), rotary_intel, "account", weight=1),
     ]
 
 
