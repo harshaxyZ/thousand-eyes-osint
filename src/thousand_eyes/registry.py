@@ -448,9 +448,9 @@ def _load():
     from .modules.music_artist_intel import music_artist_intel
     from .modules.fitness_sports_intel import fitness_sports_intel
     from .modules.diy_maker_intel import diy_maker_intel
-    from .modules.language_learning_intel import language_learning_intel
+    from .modules.language_learning_intel import busuu_intel as language_learning_intel
     from .modules.architecture_design_intel import architecture_design_intel
-    from .modules.parenting_family_intel import parenting_family_intel
+    from .modules.parenting_family_intel import parenting_family_intel  # noqa: F811
     from .modules.activist_legal_intel import activist_legal_intel
     from .modules.gaming_esports_intel import gaming_esports_intel
     from .modules.journalism_media_intel import journalism_media_intel
@@ -559,7 +559,7 @@ def _load():
     from .modules.dev_community_intel import dev_community_intel
     from .modules.art_design_intel import art_design_intel
     from .modules.sports_fitness_intel import sports_fitness_intel
-    from .modules.language_learning_intel import language_learning_intel
+    from .modules.language_learning_intel import busuu_intel as language_learning_intel
     from .modules.crowdfunding_intel import crowdfunding_intel
     from .modules.photography_intel import photography_intel
     from .modules.news_blogging_intel import news_blogging_intel
