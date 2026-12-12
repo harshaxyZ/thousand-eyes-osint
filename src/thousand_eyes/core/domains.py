@@ -484,7 +484,24 @@ ARM_DOMAIN = {
     "phone_social_intel": "biodata",
     "email_phone_pivot": "biodata",
     "open_data_email": "work",
+    "india_social_intel": "social",
+    "entertainment_tracking_intel": "social",
+    "freelance_marketplace_intel": "work",
+    "competitive_coding_intel": "work",
+    "speaker_conference_intel": "work",
+    "video_alt_intel": "social",
+    "japanese_platform_intel": "social",
+    "open_corporate_intel": "work",
+    "instagram_deep_intel": "social",
+    "phone_number_intel": "biodata",
+    "breach_exposure_intel": "biodata", "paste_leak_intel": "biodata",
+    "dark_patterns_intel": "biodata", "social_media_account_check": "social",
+    "real_identity_pivot": "personal", "google_dork_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
+    "pwned_password": "biodata", "circadian": "personal", "ransomware": "work",
+    "ahmia": "biodata", "naver": "personal", "yandex_reverse": "personal",
+    "brave_dorks": "personal", "searx": "personal", "companies_house": "work",
+    "sec_fulltext": "work", "gleif": "work", "gdelt": "personal", "courtlistener": "work",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
     "stackexchange": "work", "huggingface": "work", "hackerone": "work",
@@ -967,6 +984,22 @@ YIELD_PRIOR = {
     "email_phone_pivot": 0.40,           # GitHub bio + Gravatar + Keybase phone extraction
     "maker_tools_link": 0.55,            # Linktree/Beacons from email lead
     "open_data_email": 0.45,             # Kaggle/HuggingFace from email lead
+    "india_social_intel": 0.30,          # Koo (real name!), ShareChat (real name!), Naukri (real name!), Internshala
+    "entertainment_tracking_intel": 0.45, # Letterboxd (real name!), Trakt (real name!), MAL (real name!), Simkl
+    "freelance_marketplace_intel": 0.55, # Fiverr (real name!), Upwork (real name + rate!), Contra, Codementor
+    "competitive_coding_intel": 0.60,    # LeetCode (real name!), Codeforces (real name + country!), CodePen, AtCoder
+    "speaker_conference_intel": 0.50,    # Sessionize (real name!), SpeakerDeck (real name!), Luma (location!)
+    "video_alt_intel": 0.35,             # Kick (real name!), Odysee (real name!), BitChute, Rumble
+    "japanese_platform_intel": 0.40,     # Qiita (real name!), Zenn (real name!), Note.com (real name!), BOOTH
+    "open_corporate_intel": 0.40,        # Lobsters (real name!), G2 (company role!), Trustpilot (location!)
+    "instagram_deep_intel": 0.90,        # Instagram og:title real name + API followers + bio — highest signal!
+    "phone_number_intel": 0.75,          # NumLookupAPI carrier + Truecaller name + Sync.me reverse lookup
+    "breach_exposure_intel": 0.85,       # XposedOrNot fields+counts + EmailRep breach flag + BreachDirectory
+    "paste_leak_intel": 0.80,            # PSBDMP paste dump + XposedOrNot pastes + Grep.app code exposure
+    "dark_patterns_intel": 0.75,         # IntelligenceX index count + Phonebook.cz pivot + LeakPeek + HudsonRock
+    "social_media_account_check": 0.90,  # Microsoft NS + Gravatar real name/avatar + GitHub email search
+    "real_identity_pivot": 0.70,         # FastPeopleSearch/TruePeopleSearch/PeopleFinder real name+phone
+    "google_dork_intel": 0.65,           # DDG HTML dork for phone/resume/CV + DDG instant answer
 }
 
 DEFAULT_PRIOR = 0.35

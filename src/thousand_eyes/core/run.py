@@ -58,7 +58,9 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "github_code_search", "email_dns_intel",
               "email_account_intel", "email_forensics",
               "email_deep_pivot_intel", "exposure_aggregator_intel",
-              "phone_discovery_intel", "people_search_intel", "email_phone_pivot"]
+              "phone_discovery_intel", "people_search_intel", "email_phone_pivot",
+              "breach_exposure_intel", "paste_leak_intel", "dark_patterns_intel",
+              "social_media_account_check", "real_identity_pivot", "google_dork_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -204,7 +206,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "localized_social_intel", "professional_cert_intel",
                "gaming_tabletop_intel", "genealogy_heritage_intel",
                "maker_tools_intel", "collab_project_intel",
-               "final_sweep_intel"]
+               "final_sweep_intel",
+               "india_social_intel", "entertainment_tracking_intel",
+               "freelance_marketplace_intel", "competitive_coding_intel",
+               "speaker_conference_intel", "video_alt_intel",
+               "japanese_platform_intel", "open_corporate_intel",
+               "instagram_deep_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -238,7 +245,7 @@ URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pin
 IP_ARMS = ["ip_intel", "ip_geolocation", "internet_identity", "ip_intel_deep", "ip_intel_deep2", "iot_intel", "geospatial_intel", "ip_deep_intel"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
             "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel", "phone_carrier_intel", "phone_deep2", "phone_deep_intel",
-                      "phone_lookup_intel", "phone_social_intel"],
+                      "phone_lookup_intel", "phone_social_intel", "phone_number_intel"],
             "url": URL_ARMS, "ip": IP_ARMS}
 
 MAX_JOBS = 120

@@ -488,6 +488,22 @@ def _load():
     from .modules.people_search_intel import people_search_intel
     from .modules.phone_social_intel import phone_social_intel
     from .modules.email_phone_pivot import email_phone_pivot
+    from .modules.india_social_intel import india_social_intel
+    from .modules.entertainment_tracking_intel import entertainment_tracking_intel
+    from .modules.freelance_marketplace_intel import freelance_marketplace_intel
+    from .modules.competitive_coding_intel import competitive_coding_intel
+    from .modules.speaker_conference_intel import speaker_conference_intel
+    from .modules.video_alt_intel import video_alt_intel
+    from .modules.japanese_platform_intel import japanese_platform_intel
+    from .modules.open_corporate_intel import open_corporate_intel
+    from .modules.instagram_deep_intel import instagram_deep_intel
+    from .modules.phone_number_intel import phone_number_intel
+    from .modules.breach_exposure_intel import breach_exposure_intel
+    from .modules.paste_leak_intel import paste_leak_intel
+    from .modules.dark_patterns_intel import dark_patterns_intel
+    from .modules.social_media_account_check import social_media_account_check
+    from .modules.real_identity_pivot import real_identity_pivot
+    from .modules.google_dork_intel import google_dork_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -948,6 +964,22 @@ def _load():
         ModuleSpec("people_search_intel", ("email",), people_search_intel, "phone", weight=2),
         ModuleSpec("phone_social_intel", ("phone",), phone_social_intel, "phone", weight=2),
         ModuleSpec("email_phone_pivot", ("email",), email_phone_pivot, "phone", weight=2),
+        ModuleSpec("india_social_intel", ("handle",), india_social_intel, "identity", weight=2),
+        ModuleSpec("entertainment_tracking_intel", ("handle",), entertainment_tracking_intel, "identity", weight=2),
+        ModuleSpec("freelance_marketplace_intel", ("handle",), freelance_marketplace_intel, "identity", weight=2),
+        ModuleSpec("competitive_coding_intel", ("handle",), competitive_coding_intel, "identity", weight=2),
+        ModuleSpec("speaker_conference_intel", ("handle",), speaker_conference_intel, "identity", weight=2),
+        ModuleSpec("video_alt_intel", ("handle",), video_alt_intel, "identity", weight=2),
+        ModuleSpec("japanese_platform_intel", ("handle",), japanese_platform_intel, "identity", weight=2),
+        ModuleSpec("open_corporate_intel", ("handle",), open_corporate_intel, "identity", weight=2),
+        ModuleSpec("instagram_deep_intel", ("handle",), instagram_deep_intel, "identity", weight=3),
+        ModuleSpec("phone_number_intel", ("phone",), phone_number_intel, "phone", weight=2),
+        ModuleSpec("breach_exposure_intel", ("email",), breach_exposure_intel, "exposure", weight=2),
+        ModuleSpec("paste_leak_intel", ("email",), paste_leak_intel, "exposure", weight=2),
+        ModuleSpec("dark_patterns_intel", ("email",), dark_patterns_intel, "exposure", weight=2),
+        ModuleSpec("social_media_account_check", ("email",), social_media_account_check, "account", weight=2),
+        ModuleSpec("real_identity_pivot", ("email",), real_identity_pivot, "identity", weight=2),
+        ModuleSpec("google_dork_intel", ("email",), google_dork_intel, "exposure", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
