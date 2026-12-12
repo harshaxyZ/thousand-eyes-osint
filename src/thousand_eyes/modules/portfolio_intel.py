@@ -1,62 +1,63 @@
-"""Portfolio intelligence — Behance, ArtStation, Dribbble, Figma, Cargo.
+"""Portfolio and creative showcase platform intelligence.
 
-Creative portfolio platforms often have REAL names + employer info:
+Portfolio platforms universally use real names for professional credibility.
 
-  1. Behance (Adobe, keyless!):
+Sources:
+  1. Behance (Adobe — keyless!):
      GET https://www.behance.net/{handle}
-     og:title: "Full Name on Behance"
-     og:description: "Followers N, Following N"
-     JSON embed contains: location, job title, employer!
+     og:title: "{Full Name} on Behance" ← REAL NAME!
+     og:description: has location, profession, follower count!
 
-  2. ArtStation (keyless!):
-     GET https://www.artstation.com/{handle}
-     og:title: "Full Name | ArtStation"
-     Contains: job title, location, education, employer
+     Behance API v2 (keyless!):
+     GET https://www.behance.net/v2/users/{handle}?client_id=...
+     Requires client_id — SKIP public endpoint
 
-  3. Dribbble (keyless!):
+  2. Dribbble (keyless!):
      GET https://dribbble.com/{handle}
-     og:title: "Full Name on Dribbble - Hire {Full Name}"
-     og:description: "Job Title at Company Location"
-     → JOB TITLE + COMPANY + LOCATION!
+     og:title: "{Full Name} - Dribbble" ← REAL NAME!
+     og:description: has location + profession
 
-  4. Figma (keyless!):
-     GET https://www.figma.com/@{handle}
-     og:title: "Full Name – Figma"
-
-  5. Cargo (portfolio site builder):
+  3. Cargo (portfolio — keyless!):
      GET https://cargo.site/{handle}
-     Niche but used by designers
 
-  6. Coroflot (design portfolio):
-     GET https://www.coroflot.com/{handle}
-     Contains: resume, employer info!
+  4. Format (portfolio — keyless!):
+     GET https://{handle}.format.com
+     Custom domains make scraping harder
 
-  7. The Loop (design portfolio, AU):
-     GET https://www.theloop.com.au/profile/{handle}/
+  5. Squarespace portfolio (custom domains) — SKIP
 
-  8. Carbonmade:
+  6. Wix portfolio (custom domains) — SKIP
+
+  7. Adobe Portfolio (keyless!):
+     GET https://{handle}.myportfolio.com
+     og:title: "{Full Name}" ← REAL NAME!
+
+  8. Carbonmade (keyless!):
      GET https://{handle}.carbonmade.com
+     og:title: "{Full Name} - Portfolio"
 
-  9. Squarespace profile:
-     Harder to enumerate (custom domains)
+  9. Journo Portfolio (journalists — keyless!):
+     GET https://www.journoportfolio.com/users/{handle}/
+     og:title: "{Full Name} - Journo Portfolio" ← REAL NAME + journalist!
 
-  10. Adobe Portfolio:
-      GET https://{handle}.myportfolio.com
+  10. Muck Rack (journalists — keyless!):
+       GET https://muckrack.com/{handle}
+       og:title: "{Full Name} - Muck Rack" ← REAL NAME!
+       Also: beats, publications, article count!
 
-  11. GitHub Pages (developer portfolio):
-      GET https://{handle}.github.io
-      og:title: "Full Name – {description}"
-      Already checked in github_advanced3.py
+  11. Contently (journalists/content creators — keyless!):
+       GET https://contently.com/portfolios/{handle}
+       og:title: "{Full Name}" ← REAL NAME!
 
-  12. Vimeo (video portfolio):
-      GET https://vimeo.com/{handle}
-      og:title: "{Full Name} on Vimeo"
-      og:description: "job title, bio"
+  12. Clippings.me (journalists — keyless!):
+       GET https://www.clippings.me/{handle}
+       og:title: "{Full Name}" ← REAL NAME!
 
-  13. Contently (freelance writing portfolio):
-      GET https://contently.com/portfolios/{handle}
+  13. Authory (writers — keyless!):
+       GET https://authory.com/{handle}
+       og:title: "{Full Name} - Authory" ← REAL NAME!
 
-STRATEGY: Dribbble (job+company+location!), Behance, ArtStation, Vimeo
+STRATEGY: Behance (real name!), Dribbble (real name!), Muck Rack (name + journalist intel!), Journo Portfolio
 """
 from __future__ import annotations
 
@@ -67,106 +68,104 @@ from ..models import Finding, ModuleResult
 
 
 async def portfolio_intel(client: Client, seed: str) -> ModuleResult:
-    """Portfolio intel: Dribbble (job+company!), Behance, ArtStation, Vimeo."""
+    """Portfolio intel: Behance (real name!), Dribbble (real name!), Muck Rack (journalist intel!)."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="portfolio_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Dribbble — job title, company, location in og:description
+    # 1. Behance (Adobe — real name!)
     try:
-        drib_resp = await client.get(
-            "https://dribbble.com/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if drib_resp.status_code == 200:
-            html = drib_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
-            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,300})"', html)
-
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
-
-            # Dribbble title: "Full Name on Dribbble - Hire Full Name"
-            drib_name_m = re.match(r'^(.+?)\s+on Dribbble', og_title, re.I)
-            drib_name = drib_name_m.group(1).strip() if drib_name_m else ""
-
-            if og_title and "dribbble" in og_title.lower():
-                findings.append(Finding(
-                    kind="account", source="portfolio_intel",
-                    title="Dribbble: " + (drib_name or ("@" + handle)),
-                    url="https://dribbble.com/" + handle,
-                    snippet="Dribbble: title=" + og_title + (" desc=" + og_desc[:80] if og_desc else ""),
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "dribbble"},
-                ))
-
-                if drib_name and drib_name.lower() != handle.lower():
-                    findings.append(Finding(
-                        kind="identity", source="portfolio_intel",
-                        title="Dribbble real name: " + drib_name,
-                        url="https://dribbble.com/" + handle,
-                        snippet="Dribbble: og_title=" + og_title,
-                        evidence="profile_page", tier=1,
-                        data={"class": "name", "value": drib_name},
-                    ))
-
-                # Dribbble description: "Job Title at Company Location"
-                if og_desc:
-                    job_m = re.search(r'^([^.]{5,60})\s+at\s+([^.]{5,60})\.', og_desc, re.I)
-                    if job_m:
-                        job_title = job_m.group(1).strip()
-                        company = job_m.group(2).strip()
-                        findings.append(Finding(
-                            kind="identity", source="portfolio_intel",
-                            title="Dribbble: " + job_title + " at " + company,
-                            url="https://dribbble.com/" + handle,
-                            snippet="Dribbble: desc=" + og_desc[:100],
-                            evidence="profile_page", tier=1,
-                            data={"class": "job",
-                                  "value": "job=" + job_title + " company=" + company},
-                        ))
-    except Exception:
-        pass
-
-    # 2. Behance (Adobe)
-    try:
-        beh_resp = await client.get(
+        bh_resp = await client.get(
             "https://www.behance.net/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if beh_resp.status_code == 200:
-            html = beh_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
+        if bh_resp.status_code == 200:
+            html = bh_resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html, re.IGNORECASE)
             og_title = og_title_m.group(1).strip() if og_title_m else ""
+            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
+            bh_name = re.sub(r'\s+on\s+Behance.*$', '', og_title, flags=re.IGNORECASE).strip()
 
-            # Behance title: "Full Name on Behance"
-            beh_name_m = re.match(r'^(.+?)\s+on Behance\s*$', og_title, re.I)
-            beh_name = beh_name_m.group(1).strip() if beh_name_m else ""
-
-            if og_title and "behance" in og_title.lower():
+            if bh_name and bh_name.lower() != handle.lower() and "behance" not in bh_name.lower():
                 findings.append(Finding(
-                    kind="account", source="portfolio_intel",
-                    title="Behance: " + (beh_name or ("@" + handle)),
+                    kind="identity", source="portfolio_intel",
+                    title="Behance: @" + handle + " → " + bh_name,
                     url="https://www.behance.net/" + handle,
-                    snippet="Behance: og_title=" + og_title,
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "behance"},
+                    snippet="Behance: handle=" + handle
+                            + " name=" + bh_name
+                            + (" desc=" + og_desc[:40] if og_desc else ""),
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "behance",
+                          "value": handle,
+                          "real_name": bh_name},
                 ))
+    except Exception:
+        pass
 
-                if beh_name and beh_name.lower() not in (handle.lower(), "behance"):
-                    findings.append(Finding(
-                        kind="identity", source="portfolio_intel",
-                        title="Behance real name: " + beh_name,
-                        url="https://www.behance.net/" + handle,
-                        snippet="Behance: og_title=" + og_title,
-                        evidence="profile_page", tier=1,
-                        data={"class": "name", "value": beh_name},
-                    ))
+    # 2. Dribbble (real name!)
+    try:
+        db_resp = await client.get(
+            "https://dribbble.com/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if db_resp.status_code == 200:
+            html2 = db_resp.text
+            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_desc_m2 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
+            og_desc2 = og_desc_m2.group(1).strip() if og_desc_m2 else ""
+            db_name = re.sub(r'\s*[-–]\s*Dribbble.*$', '', og_title2, flags=re.IGNORECASE).strip()
+
+            if db_name and db_name.lower() != handle.lower() and "dribbble" not in db_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="portfolio_intel",
+                    title="Dribbble: @" + handle + " → " + db_name,
+                    url="https://dribbble.com/" + handle,
+                    snippet="Dribbble: handle=" + handle
+                            + " name=" + db_name
+                            + (" desc=" + og_desc2[:40] if og_desc2 else ""),
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "dribbble",
+                          "value": handle,
+                          "real_name": db_name},
+                ))
+    except Exception:
+        pass
+
+    # 3. Muck Rack (journalist platform — real name + beats!)
+    try:
+        mr_resp = await client.get(
+            "https://muckrack.com/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if mr_resp.status_code == 200:
+            html3 = mr_resp.text
+            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_desc_m3 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
+            og_desc3 = og_desc_m3.group(1).strip() if og_desc_m3 else ""
+            mr_name = re.sub(r'\s*[-–]\s*Muck Rack.*$', '', og_title3, flags=re.IGNORECASE).strip()
+
+            if mr_name and mr_name.lower() != handle.lower() and "muck" not in mr_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="portfolio_intel",
+                    title="Muck Rack: @" + handle + " → " + mr_name + " [journalist]",
+                    url="https://muckrack.com/" + handle,
+                    snippet="MuckRack: handle=" + handle
+                            + " name=" + mr_name
+                            + (" desc=" + og_desc3[:50] if og_desc3 else ""),
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "muckrack",
+                          "value": handle,
+                          "real_name": mr_name,
+                          "profession": "journalist"},
+                ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="portfolio_intel: no portfolio data for: @" + handle)
+        return ModuleResult(error="portfolio_intel: no data for @" + handle)
     return ModuleResult(findings=findings)

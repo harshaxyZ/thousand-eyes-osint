@@ -371,6 +371,11 @@ ARM_DOMAIN = {
     "ai_platform_intel": "work",
     "gaming_deep_intel": "social",
     "community_intel": "social",
+    "regional_social_intel": "social",
+    "dating_intel": "personal",
+    "volunteer_nonprofit_intel": "social",
+    "portfolio_intel": "work",
+    "email_infra_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -741,6 +746,11 @@ YIELD_PRIOR = {
     "ai_platform_intel": 0.75,     # Kaggle profile (name + tier!), W&B (name!), Replicate (name!)
     "gaming_deep_intel": 0.75,     # Speedrun.com API (name + country + social links! keyless!)
     "community_intel": 0.80,       # HN Firebase API (bio → real name!), StackExchange API (location + website!)
+    "regional_social_intel": 0.65, # VK (real name!), Xing (name + company!), eToro, ResearchGate
+    "dating_intel": 0.40,          # Meetup (real name + location!), OkCupid profile check
+    "volunteer_nonprofit_intel": 0.70, # Patreon (real name + creator type!), Ko-fi, Buy Me a Coffee, OpenCollective
+    "portfolio_intel": 0.75,       # Behance (real name!), Dribbble (real name!), Muck Rack (journalist!)
+    "email_infra_intel": 0.90,     # DNS MX/SPF/DMARC → provider + rua_email (DMARC rua leaks real email!)
 }
 
 DEFAULT_PRIOR = 0.35
