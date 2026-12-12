@@ -154,7 +154,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "video_platform_intel", "music_streaming_intel", "sports_intel",
                "podcast_intel", "developer_identity_intel", "food_intel",
                "ecommerce_intel", "education_intel", "gov_records_intel",
-               "financial_intel"]
+               "financial_intel", "career_intel", "newsletter_creator_intel",
+               "review_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

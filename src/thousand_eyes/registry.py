@@ -370,6 +370,9 @@ def _load():
     from .modules.domain_history_intel import domain_history_intel
     from .modules.financial_intel import financial_intel
     from .modules.healthcare_intel import healthcare_intel
+    from .modules.career_intel import career_intel
+    from .modules.newsletter_creator_intel import newsletter_creator_intel
+    from .modules.review_intel import review_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -710,6 +713,9 @@ def _load():
         ModuleSpec("domain_history_intel", ("domain",), domain_history_intel, "signal", weight=2),
         ModuleSpec("financial_intel", ("handle",), financial_intel, "identity", weight=2),
         ModuleSpec("healthcare_intel", ("name", "handle"), healthcare_intel, "identity", weight=3),
+        ModuleSpec("career_intel", ("handle",), career_intel, "identity", weight=2),
+        ModuleSpec("newsletter_creator_intel", ("handle",), newsletter_creator_intel, "identity", weight=2),
+        ModuleSpec("review_intel", ("handle",), review_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

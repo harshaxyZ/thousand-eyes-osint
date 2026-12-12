@@ -364,6 +364,9 @@ ARM_DOMAIN = {
     "domain_history_intel": "work",
     "financial_intel": "work",
     "healthcare_intel": "work",
+    "career_intel": "work",
+    "newsletter_creator_intel": "social",
+    "review_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -727,6 +730,9 @@ YIELD_PRIOR = {
     "domain_history_intel": 0.70,  # SimilarWeb (traffic rank!), BuiltWith (tech stack!), Netcraft (hosting!)
     "financial_intel": 0.75,       # Wellfound (role + company!), Kickstarter (name!), YC (batch + company!)
     "healthcare_intel": 0.70,      # Doximity (name + specialty!), Healthgrades (doctor search)
+    "career_intel": 0.75,          # Speakerdeck (real name!), SlideShare (real name!), Notist (speaker platform!)
+    "newsletter_creator_intel": 0.85, # Substack API (subscriber count + name! keyless!), Beehiiv
+    "review_intel": 0.70,          # Trustpilot (real name + location!), G2 (real name + product usage!)
 }
 
 DEFAULT_PRIOR = 0.35
