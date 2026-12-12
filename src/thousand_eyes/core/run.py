@@ -578,7 +578,28 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "mental_health_intel",
                "talkspace_intel", "betterhelp_intel", "psychology_today_intel",
                "sevencups_intel", "forums_mentalhealth_intel",
-               "mind_org_intel", "reachout_intel", "nami_community_intel"]
+               "mind_org_intel", "reachout_intel", "nami_community_intel",
+               # --- Fashion & beauty arms (fashion_beauty_intel.py) ---
+               "instagram_fashion_intel", "pinterest_fashion_intel",
+               "polyvore_intel", "lookbook_intel", "chicisimo_intel",
+               "fashiolista_intel", "stylewe_intel", "depop_fashion_intel",
+               "vinted_fashion_intel", "poshmark_fashion_intel",
+               "sephora_intel", "beautylish_intel", "influenster_intel",
+               "beautytalk_intel", "covetfashion_intel",
+               # --- Home & interior design arms (home_design_intel.py) ---
+               "houzz_intel", "apartment_therapy_intel", "room_intel",
+               "home_design_intel_base", "pinterest_home_intel",
+               "roomsketcher_intel", "homeaway_intel", "airbnb_host_intel",
+               "couchsurfing_deep_intel", "hipcamp_intel", "hipflat_intel",
+               "fixya_intel", "instructables_home_intel", "bhg_circle_intel",
+               "dwell_intel",
+               # --- Arts & crafts arms (arts_crafts_intel.py) ---
+               "ravelry_intel", "craftsy_intel", "etsy_maker_intel",
+               "spoonflower_intel", "zazzle_intel", "redbubble_maker_intel",
+               "society6_intel", "deviantart_maker_intel", "artsy_intel",
+               "artstation_maker_intel", "behance_deep_maker_intel",
+               "dribbble_maker_intel", "creativefabrica_intel",
+               "cricut_intel", "silhouette_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

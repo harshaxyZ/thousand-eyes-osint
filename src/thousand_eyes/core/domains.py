@@ -2257,6 +2257,33 @@ YIELD_PRIOR = {
     "mind_org_intel": 0.50,         # Mind.org UK community
     "reachout_intel": 0.55,         # ReachOut Australia community
     "nami_community_intel": 0.50,   # NAMI mental health community
+    # --- Fashion & beauty arms (fashion_beauty_intel.py) ---
+    "instagram_fashion_intel": 0.60, "pinterest_fashion_intel": 0.60,
+    "polyvore_intel": 0.55, "lookbook_intel": 0.60,
+    "chicisimo_intel": 0.60, "fashiolista_intel": 0.60,
+    "stylewe_intel": 0.55, "depop_fashion_intel": 0.60,
+    "vinted_fashion_intel": 0.60, "poshmark_fashion_intel": 0.60,
+    "sephora_intel": 0.60, "beautylish_intel": 0.60,
+    "influenster_intel": 0.60, "beautytalk_intel": 0.55,
+    "covetfashion_intel": 0.55,
+    # --- Home & interior design arms (home_design_intel.py) ---
+    "houzz_intel": 0.60, "apartment_therapy_intel": 0.60,
+    "room_intel": 0.55, "home_design_intel_base": 0.55,
+    "pinterest_home_intel": 0.60, "roomsketcher_intel": 0.55,
+    "homeaway_intel": 0.60, "airbnb_host_intel": 0.65,
+    "couchsurfing_deep_intel": 0.60, "hipcamp_intel": 0.55,
+    "hipflat_intel": 0.55, "fixya_intel": 0.55,
+    "instructables_home_intel": 0.60, "bhg_circle_intel": 0.55,
+    "dwell_intel": 0.60,
+    # --- Arts & crafts arms (arts_crafts_intel.py) ---
+    "ravelry_intel": 0.65, "craftsy_intel": 0.60,
+    "etsy_maker_intel": 0.65, "spoonflower_intel": 0.60,
+    "zazzle_intel": 0.60, "redbubble_maker_intel": 0.60,
+    "society6_intel": 0.60, "deviantart_maker_intel": 0.60,
+    "artsy_intel": 0.60, "artstation_maker_intel": 0.65,
+    "behance_deep_maker_intel": 0.65, "dribbble_maker_intel": 0.65,
+    "creativefabrica_intel": 0.60, "cricut_intel": 0.55,
+    "silhouette_intel": 0.55,
 }
 
 DEFAULT_PRIOR = 0.35
