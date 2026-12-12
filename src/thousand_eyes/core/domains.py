@@ -1227,6 +1227,14 @@ ARM_DOMAIN = {
     "polarsteps_intel": "personal", "komoot_intel": "personal",
     "alltrails_intel": "personal", "mapillary_intel": "personal",
     "openstreetmap_intel": "personal", "geocaching_intel": "personal",
+    # --- devtools_cloud_intel.py ---
+    "vercel_intel": "work", "netlify_intel": "work", "heroku_intel": "work",
+    "digitalocean_intel": "work", "cloudflare_community_intel": "work",
+    "aws_community_intel": "work", "postman_intel": "work",
+    "jsfiddle_intel": "work", "codesandbox_intel": "work",
+    "stackblitz_intel": "work", "gitpod_intel": "work",
+    "railway_intel": "work", "supabase_intel": "work",
+    "planetscale_intel": "work",
     # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
     "wayback_machine_intel": "work",
     "wayback_snapshots_intel": "work",
@@ -2693,6 +2701,14 @@ YIELD_PRIOR = {
     "polarsteps_intel": 0.60, "komoot_intel": 0.65,
     "alltrails_intel": 0.65, "mapillary_intel": 0.65,
     "openstreetmap_intel": 0.65, "geocaching_intel": 0.60,
+    # devtools_cloud_intel.py
+    "vercel_intel": 0.65, "netlify_intel": 0.65, "heroku_intel": 0.60,
+    "digitalocean_intel": 0.65, "cloudflare_community_intel": 0.65,
+    "aws_community_intel": 0.60, "postman_intel": 0.65,
+    "jsfiddle_intel": 0.65, "codesandbox_intel": 0.65,
+    "stackblitz_intel": 0.60, "gitpod_intel": 0.60,
+    "railway_intel": 0.60, "supabase_intel": 0.60,
+    "planetscale_intel": 0.55,
     # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
     "wayback_machine_intel": 0.65,     # Wayback Machine CDX API: snapshot count + earliest/latest URL
     "wayback_snapshots_intel": 0.65,   # Wayback CDX: last 5 snapshots with timestamps
@@ -2840,6 +2856,54 @@ YIELD_PRIOR = {
     "chess_speed_intel": 0.65,
     "esportsearnings_intel": 0.60,
     "gamersrdy_intel": 0.50,
+    # --- indian_platforms_intel.py: 15 India-specific platform arms ---
+    "moj_intel": 0.60,          # Moj short video: og:title real name (India's TikTok)
+    "josh_intel": 0.60,         # Josh short video: og:title real name
+    "sharechat_intel": 0.60,    # ShareChat: og:title real name (Indian vernacular social)
+    "koo_intel": 0.60,          # Koo microblog: og:title real name (Indian Twitter)
+    "naukri_intel": 0.60,       # Naukri.com: og:title professional name
+    "shine_intel": 0.60,        # Shine.com: og:title professional name
+    "acres_99_intel": 0.60,     # 99Acres: og:title property agent/seller name
+    "magicbricks_intel": 0.60,  # MagicBricks: og:title agent name
+    "flipkart_profile_intel": 0.60, # Flipkart: og:title user display name
+    "meesho_intel": 0.60,       # Meesho: og:title social commerce seller
+    "snapdeal_intel": 0.60,     # Snapdeal: og:title seller name
+    "zomato_profile_intel": 0.60, # Zomato: og:title food user profile
+    "swiggy_intel": 0.60,       # Swiggy: og:title user profile
+    "paytm_intel": 0.60,        # Paytm: og:title merchant/user profile
+    "phonepe_intel": 0.60,      # PhonePe: og:title merchant profile
+    # --- chinese_platforms_intel.py: 15 Chinese/Asian platform arms ---
+    "weibo_deep_intel": 0.60,   # Weibo: og:title real name (Chinese Twitter)
+    "wechat_intel": 0.60,       # WeChat public: Sogou search result name
+    "bilibili_intel": 0.60,     # Bilibili: JSON API uname + uid (keyless)
+    "douyin_intel": 0.60,       # Douyin: og:title real name (Chinese TikTok)
+    "zhihu_intel": 0.60,        # Zhihu: og:title real name (Chinese Quora)
+    "tiktok_global_intel": 0.60, # TikTok global: oEmbed author_name
+    "xhs_intel": 0.60,          # Xiaohongshu (RED): og:title real name
+    "kuaishou_intel": 0.60,     # Kuaishou: og:title real name
+    "line_deep_intel": 0.60,    # LINE timeline: og:title real name
+    "kakao_intel": 0.60,        # KakaoStory: og:title real name
+    "naver_blog_intel": 0.60,   # Naver Blog: og:title real name
+    "naver_cafe_intel": 0.60,   # Naver Cafe: og:title community name
+    "cyworld_intel": 0.60,      # Cyworld: og:title Korean SNS name
+    "twitter_jp_intel": 0.60,   # Twitter JP: oEmbed + JP char detection
+    "mixi_intel": 0.60,         # Mixi: og:title Japanese SNS name
+    # --- russian_platforms_intel.py: 15 Russian/Eastern European platform arms ---
+    "vk_deep_intel": 0.60,      # VK: og:title real name + friends count
+    "ok_ru_deep_intel": 0.60,   # Odnoklassniki: og:title real name
+    "telegram_public_intel": 0.60, # Telegram public channel: title + subscriber count
+    "yandex_map_intel": 0.60,   # Yandex Maps: og:title contributor name
+    "habr_intel": 0.60,         # Habr.com: JSON API fullname + karma
+    "pikabu_intel": 0.60,       # Pikabu.ru: og:title community user
+    "livejournal_intel": 0.60,  # LiveJournal: og:title blog name
+    "myspace_russia_intel": 0.60, # MySpace: og:title legacy profile
+    "mail_ru_intel": 0.60,      # Mail.ru My World: og:title social name
+    "zveronline_intel": 0.60,   # ZverOnline: og:title Russian classifieds
+    "avito_intel": 0.60,        # Avito: og:title Russian classifieds seller
+    "cian_intel": 0.60,         # CIAN: og:title real estate agent
+    "hh_ru_intel": 0.60,        # HH.ru: og:title job profile
+    "superjob_intel": 0.60,     # SuperJob: og:title job profile
+    "linkedin_russia_intel": 0.60, # LinkedIn (CIS market): og:title + Cyrillic detection
 }
 
 DEFAULT_PRIOR = 0.35

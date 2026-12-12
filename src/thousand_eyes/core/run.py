@@ -662,6 +662,13 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "nomadlist_intel", "tripit_intel", "polarsteps_intel",
                "komoot_intel", "alltrails_intel", "mapillary_intel",
                "openstreetmap_intel", "geocaching_intel",
+               # devtools_cloud_intel.py
+               "vercel_intel", "netlify_intel", "heroku_intel",
+               "digitalocean_intel", "cloudflare_community_intel",
+               "aws_community_intel", "postman_intel",
+               "jsfiddle_intel", "codesandbox_intel",
+               "stackblitz_intel", "gitpod_intel",
+               "railway_intel", "supabase_intel", "planetscale_intel",
                # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
                "wayback_machine_intel", "wayback_snapshots_intel", "archive_today_intel",
                "cachedview_intel", "timetravel_mementos_intel", "googlecache_intel",
@@ -726,7 +733,23 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "sofascore_intel", "whoscored_intel", "transfermarkt_intel",
                "sportsreference_intel", "liquipedia_intel", "vlr_gg_intel",
                "hltv_intel", "aoeelo_intel", "chess_speed_intel",
-               "esportsearnings_intel", "gamersrdy_intel"]
+               "esportsearnings_intel", "gamersrdy_intel",
+               # --- indian_platforms_intel.py: 15 India-specific platform arms ---
+               "moj_intel", "josh_intel", "sharechat_intel", "koo_intel",
+               "naukri_intel", "shine_intel", "acres_99_intel", "magicbricks_intel",
+               "flipkart_profile_intel", "meesho_intel", "snapdeal_intel",
+               "zomato_profile_intel", "swiggy_intel", "paytm_intel", "phonepe_intel",
+               # --- chinese_platforms_intel.py: 15 Chinese/Asian platform arms ---
+               "weibo_deep_intel", "wechat_intel", "bilibili_intel", "douyin_intel",
+               "zhihu_intel", "tiktok_global_intel", "xhs_intel", "kuaishou_intel",
+               "line_deep_intel", "kakao_intel", "naver_blog_intel", "naver_cafe_intel",
+               "cyworld_intel", "twitter_jp_intel", "mixi_intel",
+               # --- russian_platforms_intel.py: 15 Russian/Eastern European platform arms ---
+               "vk_deep_intel", "ok_ru_deep_intel", "telegram_public_intel",
+               "yandex_map_intel", "habr_intel", "pikabu_intel", "livejournal_intel",
+               "myspace_russia_intel", "mail_ru_intel", "zveronline_intel",
+               "avito_intel", "cian_intel", "hh_ru_intel", "superjob_intel",
+               "linkedin_russia_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

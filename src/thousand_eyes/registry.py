@@ -860,6 +860,28 @@ def _load():
         liquipedia_intel, vlr_gg_intel, hltv_intel,
         aoeelo_intel, chess_speed_intel, esportsearnings_intel, gamersrdy_intel,
     )
+    # --- indian_platforms_intel.py: 15 India-specific platform arms ---
+    from .modules.indian_platforms_intel import (
+        moj_intel, josh_intel, sharechat_intel, koo_intel,
+        naukri_intel, shine_intel, acres_99_intel, magicbricks_intel,
+        flipkart_profile_intel, meesho_intel, snapdeal_intel,
+        zomato_profile_intel, swiggy_intel, paytm_intel, phonepe_intel,
+    )
+    # --- chinese_platforms_intel.py: 15 Chinese/Asian platform arms ---
+    from .modules.chinese_platforms_intel import (
+        weibo_deep_intel, wechat_intel, bilibili_intel, douyin_intel,
+        zhihu_intel, tiktok_global_intel, xhs_intel, kuaishou_intel,
+        line_deep_intel, kakao_intel, naver_blog_intel, naver_cafe_intel,
+        cyworld_intel, twitter_jp_intel, mixi_intel,
+    )
+    # --- russian_platforms_intel.py: 15 Russian/Eastern European platform arms ---
+    from .modules.russian_platforms_intel import (
+        vk_deep_intel, ok_ru_deep_intel, telegram_public_intel,
+        yandex_map_intel, habr_intel, pikabu_intel, livejournal_intel,
+        myspace_russia_intel, mail_ru_intel, zveronline_intel,
+        avito_intel, cian_intel, hh_ru_intel, superjob_intel,
+        linkedin_russia_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1924,6 +1946,54 @@ def _load():
         ModuleSpec("chess_speed_intel", ("handle",), chess_speed_intel, "account", weight=1),
         ModuleSpec("esportsearnings_intel", ("handle",), esportsearnings_intel, "account", weight=1),
         ModuleSpec("gamersrdy_intel", ("handle",), gamersrdy_intel, "account", weight=1),
+        # --- indian_platforms_intel.py: 15 India-specific platform arms ---
+        ModuleSpec("moj_intel", ("handle",), moj_intel, "account", weight=1),
+        ModuleSpec("josh_intel", ("handle",), josh_intel, "account", weight=1),
+        ModuleSpec("sharechat_intel", ("handle",), sharechat_intel, "account", weight=1),
+        ModuleSpec("koo_intel", ("handle",), koo_intel, "account", weight=1),
+        ModuleSpec("naukri_intel", ("handle",), naukri_intel, "identity", weight=2),
+        ModuleSpec("shine_intel", ("handle",), shine_intel, "identity", weight=2),
+        ModuleSpec("acres_99_intel", ("handle",), acres_99_intel, "identity", weight=1),
+        ModuleSpec("magicbricks_intel", ("handle",), magicbricks_intel, "identity", weight=1),
+        ModuleSpec("flipkart_profile_intel", ("handle",), flipkart_profile_intel, "account", weight=1),
+        ModuleSpec("meesho_intel", ("handle",), meesho_intel, "account", weight=1),
+        ModuleSpec("snapdeal_intel", ("handle",), snapdeal_intel, "account", weight=1),
+        ModuleSpec("zomato_profile_intel", ("handle",), zomato_profile_intel, "account", weight=1),
+        ModuleSpec("swiggy_intel", ("handle",), swiggy_intel, "account", weight=1),
+        ModuleSpec("paytm_intel", ("handle",), paytm_intel, "account", weight=1),
+        ModuleSpec("phonepe_intel", ("handle",), phonepe_intel, "account", weight=1),
+        # --- chinese_platforms_intel.py: 15 Chinese/Asian platform arms ---
+        ModuleSpec("weibo_deep_intel", ("handle",), weibo_deep_intel, "account", weight=1),
+        ModuleSpec("wechat_intel", ("handle",), wechat_intel, "account", weight=1),
+        ModuleSpec("bilibili_intel", ("handle",), bilibili_intel, "account", weight=2),
+        ModuleSpec("douyin_intel", ("handle",), douyin_intel, "account", weight=1),
+        ModuleSpec("zhihu_intel", ("handle",), zhihu_intel, "account", weight=1),
+        ModuleSpec("tiktok_global_intel", ("handle",), tiktok_global_intel, "account", weight=2),
+        ModuleSpec("xhs_intel", ("handle",), xhs_intel, "account", weight=1),
+        ModuleSpec("kuaishou_intel", ("handle",), kuaishou_intel, "account", weight=1),
+        ModuleSpec("line_deep_intel", ("handle",), line_deep_intel, "account", weight=1),
+        ModuleSpec("kakao_intel", ("handle",), kakao_intel, "account", weight=1),
+        ModuleSpec("naver_blog_intel", ("handle",), naver_blog_intel, "account", weight=1),
+        ModuleSpec("naver_cafe_intel", ("handle",), naver_cafe_intel, "account", weight=1),
+        ModuleSpec("cyworld_intel", ("handle",), cyworld_intel, "account", weight=1),
+        ModuleSpec("twitter_jp_intel", ("handle",), twitter_jp_intel, "account", weight=2),
+        ModuleSpec("mixi_intel", ("handle",), mixi_intel, "account", weight=1),
+        # --- russian_platforms_intel.py: 15 Russian/Eastern European platform arms ---
+        ModuleSpec("vk_deep_intel", ("handle",), vk_deep_intel, "account", weight=2),
+        ModuleSpec("ok_ru_deep_intel", ("handle",), ok_ru_deep_intel, "account", weight=1),
+        ModuleSpec("telegram_public_intel", ("handle",), telegram_public_intel, "account", weight=2),
+        ModuleSpec("yandex_map_intel", ("handle",), yandex_map_intel, "account", weight=1),
+        ModuleSpec("habr_intel", ("handle",), habr_intel, "account", weight=2),
+        ModuleSpec("pikabu_intel", ("handle",), pikabu_intel, "account", weight=1),
+        ModuleSpec("livejournal_intel", ("handle",), livejournal_intel, "account", weight=1),
+        ModuleSpec("myspace_russia_intel", ("handle",), myspace_russia_intel, "account", weight=1),
+        ModuleSpec("mail_ru_intel", ("handle",), mail_ru_intel, "account", weight=1),
+        ModuleSpec("zveronline_intel", ("handle",), zveronline_intel, "account", weight=1),
+        ModuleSpec("avito_intel", ("handle",), avito_intel, "account", weight=1),
+        ModuleSpec("cian_intel", ("handle",), cian_intel, "identity", weight=1),
+        ModuleSpec("hh_ru_intel", ("handle",), hh_ru_intel, "identity", weight=2),
+        ModuleSpec("superjob_intel", ("handle",), superjob_intel, "identity", weight=1),
+        ModuleSpec("linkedin_russia_intel", ("handle",), linkedin_russia_intel, "identity", weight=2),
     ]
 
 

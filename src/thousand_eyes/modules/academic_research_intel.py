@@ -221,3 +221,312 @@ async def ieee_xplore_intel(client: Client, seed: str) -> ModuleResult:
         data={"class": "account", "platform": "ieee_xplore", "value": h,
               "url": url, "display_name": query.title()},
     )])
+
+
+async def google_scholar_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Google Scholar: search for author and extract citation count."""
+    h = _h(seed)
+    url = f"https://scholar.google.com/scholar?q={h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    # Extract result count from "About N results"
+    count_m = re.search(r'About\s+([\d,]+)\s+results?', r.text, re.I)
+    count = count_m.group(1).replace(",", "") if count_m else ""
+    # Check profile link presence
+    profile_m = re.search(r'href="(/citations\?[^"]+)"', r.text)
+    profile_url = f"https://scholar.google.com{profile_m.group(1)}" if profile_m else url
+    snippet = f"Google Scholar: results for '{h}'"
+    if count:
+        snippet += f" — about {count} results"
+    if not count_m and not profile_m:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="google_scholar_deep_intel",
+        title=f"Google Scholar: {h}",
+        url=profile_url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "google_scholar", "value": h,
+              "url": profile_url, "result_count": count},
+    )])
+
+
+async def semantic_scholar_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Semantic Scholar JSON API: author search with paper count, citations, h-index."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://api.semanticscholar.org/graph/v1/author/search?query={h}&fields=name,paperCount,citationCount,hIndex",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    data = d.get("data") or []
+    if not data:
+        return ModuleResult()
+    first = data[0]
+    name = first.get("name") or h
+    paper_count = first.get("paperCount") or 0
+    citations = first.get("citationCount") or 0
+    h_index = first.get("hIndex") or 0
+    author_id = first.get("authorId") or ""
+    url = f"https://www.semanticscholar.org/author/{name.replace(' ', '-')}/{author_id}"
+    snippet = f"Semantic Scholar: {name}"
+    if paper_count:
+        snippet += f" — {paper_count} papers"
+    if citations:
+        snippet += f", {citations} citations"
+    if h_index:
+        snippet += f", h-index {h_index}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="semantic_scholar_deep_intel",
+        title=f"Semantic Scholar: {name}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "semantic_scholar", "value": h,
+              "url": url, "real_name": name, "paper_count": paper_count,
+              "citations": citations, "h_index": h_index},
+    )])
+
+
+async def ssrn_intel(client: Client, seed: str) -> ModuleResult:
+    """SSRN (Social Science Research Network) author profile lookup."""
+    h = _h(seed)
+    url = f"https://papers.ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id={h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " :: SSRN", " - SSRN")
+    if not title or "ssrn" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="ssrn_intel",
+        title=f"SSRN: {h}",
+        url=url, snippet=f"SSRN author: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "ssrn", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def pubmed_intel(client: Client, seed: str) -> ModuleResult:
+    """PubMed NCBI: author search, extract result count."""
+    h = _h(seed)
+    url = f"https://pubmed.ncbi.nlm.nih.gov/?term={h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    count_m = re.search(r'(\d[\d,]+)\s+results?', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = count_m.group(1).replace(",", "")
+    if int(count) == 0:
+        return ModuleResult()
+    snippet = f"PubMed: {count} publication result(s) for '{h}'"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="pubmed_intel",
+        title=f"PubMed: {h}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "pubmed", "value": h,
+              "url": url, "result_count": count},
+    )])
+
+
+async def arxiv_intel(client: Client, seed: str) -> ModuleResult:
+    """arXiv: author search via Atom/XML feed, extract result count."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://export.arxiv.org/find/all?searchtype=author&query={h}&start=0&max_results=5",
+        headers={"Accept": "application/atom+xml"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    total_m = re.search(r'<opensearch:totalResults[^>]*>(\d+)</opensearch:totalResults>', r.text)
+    count = total_m.group(1) if total_m else ""
+    if not count or int(count) == 0:
+        return ModuleResult()
+    url = f"https://arxiv.org/search/?searchtype=author&query={h}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="arxiv_intel",
+        title=f"arXiv: {h}",
+        url=url, snippet=f"arXiv: {count} paper(s) by '{h}'",
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "arxiv", "value": h,
+              "url": url, "result_count": count},
+    )])
+
+
+async def orcid_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """ORCID JSON API: researcher search with real name and work count."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://pub.orcid.org/v3.0/search?q=family-name:{h}&rows=5",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    num_found = d.get("num-found") or 0
+    if num_found == 0:
+        return ModuleResult()
+    results = d.get("result") or []
+    if not results:
+        return ModuleResult()
+    first = results[0]
+    orcid_id = (first.get("orcid-identifier") or {}).get("path") or ""
+    given = (first.get("person", {}).get("name", {}) or {}).get("given-names", {}) or {}
+    family = (first.get("person", {}).get("name", {}) or {}).get("family-name", {}) or {}
+    given_val = given.get("value") or "" if isinstance(given, dict) else ""
+    family_val = family.get("value") or "" if isinstance(family, dict) else ""
+    real_name = f"{given_val} {family_val}".strip() or h
+    url = f"https://orcid.org/{orcid_id}" if orcid_id else f"https://orcid.org/orcid-search/search?searchQuery={h}"
+    snippet = f"ORCID: {real_name} ({num_found} match(es))"
+    if orcid_id:
+        snippet += f" — ORCID: {orcid_id}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="orcid_deep_intel",
+        title=f"ORCID: {real_name}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "orcid", "value": h,
+              "url": url, "real_name": real_name, "orcid_id": orcid_id},
+    )])
+
+
+async def figshare_intel(client: Client, seed: str) -> ModuleResult:
+    """Figshare research data repository: articles by user."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://api.figshare.com/v2/account/users/{h}/articles",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or []
+    count = len(d) if isinstance(d, list) else 0
+    if count == 0:
+        return ModuleResult()
+    url = f"https://figshare.com/authors/{h}"
+    snippet = f"Figshare: {count} article(s) by '{h}'"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="figshare_intel",
+        title=f"Figshare: {h}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "figshare", "value": h,
+              "url": url, "article_count": count},
+    )])
+
+
+async def zenodo_intel(client: Client, seed: str) -> ModuleResult:
+    """Zenodo open-access research repository: search by creator name."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://zenodo.org/api/records?q=creators.name:{h}&size=5",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    hits = (d.get("hits") or {}).get("total") or 0
+    if isinstance(hits, dict):
+        hits = hits.get("value") or 0
+    if not hits:
+        return ModuleResult()
+    url = f"https://zenodo.org/search?q=creators.name%3A{h}"
+    snippet = f"Zenodo: {hits} record(s) by '{h}'"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="zenodo_intel",
+        title=f"Zenodo: {h}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "zenodo", "value": h,
+              "url": url, "hit_count": hits},
+    )])
+
+
+async def loop_frontiers_intel(client: Client, seed: str) -> ModuleResult:
+    """Loop Frontiers (Frontiers in Science) researcher profile."""
+    h = _h(seed)
+    url = f"https://loop.frontiersin.org/people/{h}/overview"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Loop", " - Loop")
+    if not title or "loop" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="loop_frontiers_intel",
+        title=f"Loop Frontiers: {h}",
+        url=url, snippet=f"Loop/Frontiers researcher: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "loop_frontiers", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def publons_intel(client: Client, seed: str) -> ModuleResult:
+    """Publons / Web of Science researcher and peer-review profile."""
+    h = _h(seed)
+    url = f"https://publons.com/researcher/{h}/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Publons", " - Publons")
+    if not title or "publons" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="publons_intel",
+        title=f"Publons: {h}",
+        url=url, snippet=f"Publons/Web of Science: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "publons", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def impactstory_intel(client: Client, seed: str) -> ModuleResult:
+    """ImpactStory academic impact metrics profile."""
+    h = _h(seed)
+    url = f"https://profiles.impactstory.org/u/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | ImpactStory", " - ImpactStory")
+    if not title or "impactstory" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="impactstory_intel",
+        title=f"ImpactStory: {h}",
+        url=url, snippet=f"ImpactStory researcher metrics: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "impactstory", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def dimensions_intel(client: Client, seed: str) -> ModuleResult:
+    """Dimensions.ai: search for researcher publications."""
+    h = _h(seed)
+    url = f"https://app.dimensions.ai/discover/publication?search_text={h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    count_m = re.search(r'([\d,]+)\s+(?:publication|result)s?', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = count_m.group(1).replace(",", "")
+    if int(count) == 0:
+        return ModuleResult()
+    snippet = f"Dimensions.ai: {count} publication(s) for '{h}'"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="dimensions_intel",
+        title=f"Dimensions.ai: {h}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "dimensions", "value": h,
+              "url": url, "result_count": count},
+    )])

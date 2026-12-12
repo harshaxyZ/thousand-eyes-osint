@@ -137,3 +137,340 @@ async def podcast_audio_intel(client: Client, seed: str) -> ModuleResult:
     if not findings:
         return ModuleResult(error="podcast_audio_intel: no data for @" + handle)
     return ModuleResult(findings=findings)
+
+
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+
+
+def _h(seed: str) -> str:
+    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
+
+
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html, re.I
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
+
+
+def _strip(title: str, *suffixes) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
+
+
+async def spotify_podcast_intel(client: Client, seed: str) -> ModuleResult:
+    """Spotify podcast show page lookup."""
+    h = _h(seed)
+    url = f"https://open.spotify.com/show/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Spotify", " - Spotify")
+    if not title or "spotify" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="spotify_podcast_intel",
+        title=f"Spotify Podcast: {h}",
+        url=url, snippet=f"Spotify podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "spotify_podcast", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def apple_podcasts_intel(client: Client, seed: str) -> ModuleResult:
+    """Apple Podcasts show page lookup."""
+    h = _h(seed)
+    url = f"https://podcasts.apple.com/us/podcast/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " on Apple Podcasts", " - Apple Podcasts")
+    if not title or "apple" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="apple_podcasts_intel",
+        title=f"Apple Podcasts: {h}",
+        url=url, snippet=f"Apple Podcasts: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "apple_podcasts", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def google_podcasts_intel(client: Client, seed: str) -> ModuleResult:
+    """Google Podcasts search page lookup."""
+    h = _h(seed)
+    url = f"https://podcasts.google.com/search/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Google Podcasts", " | Google Podcasts")
+    if not title or "google" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="google_podcasts_intel",
+        title=f"Google Podcasts: {h}",
+        url=url, snippet=f"Google Podcasts search: {title}",
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "google_podcasts", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def anchor_fm_intel(client: Client, seed: str) -> ModuleResult:
+    """Anchor.fm / Spotify for Podcasters profile: host name + episode count."""
+    h = _h(seed)
+    url = f"https://anchor.fm/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Anchor", " - Anchor", "'s Podcast")
+    if not title or "anchor" in title.lower():
+        return ModuleResult()
+    # Try to extract episode count
+    ep_m = re.search(r'(\d+)\s+episode', r.text, re.I)
+    snippet = f"Anchor.fm: {title}"
+    if ep_m:
+        snippet += f" — {ep_m.group(1)} episodes"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="anchor_fm_intel",
+        title=f"Anchor.fm: {h}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "anchor_fm", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def podchaser_intel(client: Client, seed: str) -> ModuleResult:
+    """Podchaser podcast creator profile: real name extraction."""
+    h = _h(seed)
+    url = f"https://www.podchaser.com/creators/{h}/credits"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Podchaser", " | Podchaser")
+    if not title or "podchaser" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="podchaser_intel",
+        title=f"Podchaser: {h}",
+        url=url, snippet=f"Podchaser creator: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "podchaser", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def podbean_intel(client: Client, seed: str) -> ModuleResult:
+    """Podbean podcast hosting profile."""
+    h = _h(seed)
+    url = f"https://{h}.podbean.com"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Podbean", " | Podbean")
+    if not title or "podbean" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="podbean_intel",
+        title=f"Podbean: {h}",
+        url=url, snippet=f"Podbean podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "podbean", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def simplecast_intel(client: Client, seed: str) -> ModuleResult:
+    """Simplecast podcast hosting profile."""
+    h = _h(seed)
+    url = f"https://{h}.simplecast.com"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Simplecast", " | Simplecast")
+    if not title or "simplecast" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="simplecast_intel",
+        title=f"Simplecast: {h}",
+        url=url, snippet=f"Simplecast podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "simplecast", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def buzzsprout_intel(client: Client, seed: str) -> ModuleResult:
+    """Buzzsprout podcast hosting profile."""
+    h = _h(seed)
+    url = f"https://www.buzzsprout.com/people/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Buzzsprout", " | Buzzsprout")
+    if not title or "buzzsprout" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="buzzsprout_intel",
+        title=f"Buzzsprout: {h}",
+        url=url, snippet=f"Buzzsprout podcast host: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "buzzsprout", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def transistorfm_intel(client: Client, seed: str) -> ModuleResult:
+    """Transistor.fm podcast hosting profile."""
+    h = _h(seed)
+    url = f"https://transistor.fm/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Transistor", " | Transistor")
+    if not title or "transistor" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="transistorfm_intel",
+        title=f"Transistor.fm: {h}",
+        url=url, snippet=f"Transistor.fm podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "transistorfm", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def castos_intel(client: Client, seed: str) -> ModuleResult:
+    """Castos podcast hosting profile."""
+    h = _h(seed)
+    url = f"https://castos.com/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Castos", " | Castos")
+    if not title or "castos" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="castos_intel",
+        title=f"Castos: {h}",
+        url=url, snippet=f"Castos podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "castos", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def redcircle_intel(client: Client, seed: str) -> ModuleResult:
+    """RedCircle podcast hosting profile."""
+    h = _h(seed)
+    url = f"https://redcircle.com/shows/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - RedCircle", " | RedCircle")
+    if not title or "redcircle" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="redcircle_intel",
+        title=f"RedCircle: {h}",
+        url=url, snippet=f"RedCircle podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "redcircle", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def player_fm_intel(client: Client, seed: str) -> ModuleResult:
+    """Player.fm podcast directory: profile + subscriber count."""
+    h = _h(seed)
+    url = f"https://player.fm/series/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Player FM", " | Player FM")
+    if not title or "player" in title.lower():
+        return ModuleResult()
+    sub_m = re.search(r'([\d,]+)\s+subscriber', r.text, re.I)
+    snippet = f"Player.fm: {title}"
+    if sub_m:
+        snippet += f" — {sub_m.group(1)} subscribers"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="player_fm_intel",
+        title=f"Player.fm: {h}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "player_fm", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def listen_notes_intel(client: Client, seed: str) -> ModuleResult:
+    """Listen Notes: podcast search API for podcast count."""
+    h = _h(seed)
+    url = f"https://www.listennotes.com/search/?q={h}&type=podcast"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    count_m = re.search(r'([\d,]+)\s+(?:podcast|result)s?', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = count_m.group(1).replace(",", "")
+    if int(count) == 0:
+        return ModuleResult()
+    snippet = f"Listen Notes: {count} podcast(s) matching '{h}'"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="listen_notes_intel",
+        title=f"Listen Notes: {h}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "listen_notes", "value": h,
+              "url": url, "result_count": count},
+    )])
+
+
+async def castbox_intel(client: Client, seed: str) -> ModuleResult:
+    """Castbox podcast player profile."""
+    h = _h(seed)
+    url = f"https://castbox.fm/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Castbox", " - Castbox")
+    if not title or "castbox" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="castbox_intel",
+        title=f"Castbox: {h}",
+        url=url, snippet=f"Castbox podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "castbox", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def overcast_intel(client: Client, seed: str) -> ModuleResult:
+    """Overcast podcast player profile."""
+    h = _h(seed)
+    url = f"https://overcast.fm/+{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " — Overcast", " - Overcast", " | Overcast")
+    if not title or "overcast" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="overcast_intel",
+        title=f"Overcast: {h}",
+        url=url, snippet=f"Overcast podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "overcast", "value": h,
+              "url": url, "display_name": title},
+    )])
