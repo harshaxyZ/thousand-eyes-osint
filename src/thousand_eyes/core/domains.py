@@ -819,6 +819,15 @@ ARM_DOMAIN = {
     "papercall_intel": "work", "crunchbase_intel": "work",
     "angel_list_intel": "work", "producthunt_intel": "work",
     "indiehackers_intel": "work", "makerlog_intel": "work",
+    # --- URL shortener intel arms ---
+    "bitly_intel": "personal", "rebrandly_intel": "personal",
+    "shortio_intel": "personal", "cutt_ly_intel": "personal",
+    "tinyurl_intel": "personal",
+    # --- Data broker intel arms ---
+    "pipl_intel": "personal", "spokeo_intel": "personal",
+    "whitepages_intel": "personal", "intelius_intel": "personal",
+    "peekyou_intel": "personal", "radaris_intel": "personal",
+    "beenverified_intel": "personal", "truepeoplesearch_intel": "personal",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",

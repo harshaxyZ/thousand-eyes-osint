@@ -538,7 +538,25 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # --- payment / creator monetisation arms (payment_intel.py) ---
                "patreon_intel", "buymeacoffee_intel", "kofi_intel", "gofundme_intel",
                "streamlabs_intel", "throne_intel", "boosty_intel", "subscribestar_intel",
-               "fanbox_intel", "benevity_intel"]
+               "fanbox_intel", "benevity_intel",
+               # --- Health & wellness arms (health_wellness_intel.py) ---
+               "health_wellness_intel",
+               "strava_health_intel", "fitbit_intel", "garmin_connect_intel",
+               "myfitnesspal_deep_intel", "cronometer_deep_intel",
+               "noom_intel", "headspace_intel", "calm_intel",
+               "peloton_intel", "zwift_intel", "fitocracy_intel",
+               "dailymile_intel", "sparkpeople_intel",
+               # --- Medical professional arms (medical_professional_intel.py) ---
+               "medical_professional_intel",
+               "doximity_intel", "healthgrades_intel", "vitals_intel",
+               "ratemds_intel", "practo_intel", "zocdoc_intel",
+               "webmd_doctor_intel", "pubmed_researcher_intel",
+               "orcid_deep_intel", "researchgate_deep_intel",
+               # --- Mental health arms (mental_health_intel.py) ---
+               "mental_health_intel",
+               "talkspace_intel", "betterhelp_intel", "psychology_today_intel",
+               "sevencups_intel", "forums_mentalhealth_intel",
+               "mind_org_intel", "reachout_intel", "nami_community_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
