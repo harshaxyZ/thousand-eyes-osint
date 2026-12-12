@@ -2304,6 +2304,22 @@ def _load():
         ModuleSpec("springer_intel", ("handle", "name"), springer_intel, "account", weight=2),
         ModuleSpec("wiley_intel", ("handle", "name"), wiley_intel, "account", weight=2),
         ModuleSpec("plos_intel", ("handle", "name"), plos_intel, "account", weight=2),
+        # digital_nomad_remote_intel
+        ModuleSpec("nomadlist_intel", ("handle",), nomadlist_intel, "account", weight=2),
+        ModuleSpec("remote_ok_intel", ("handle",), remote_ok_intel, "account", weight=1),
+        ModuleSpec("toptal_deep_intel", ("handle",), toptal_deep_intel, "account", weight=1),
+        ModuleSpec("malt_intel", ("handle",), malt_intel, "account", weight=1),
+        ModuleSpec("contra_intel", ("handle",), contra_intel, "account", weight=1),
+        ModuleSpec("99designs_intel", ("handle",), designs99_intel, "account", weight=1),
+        ModuleSpec("codementor_intel", ("handle",), codementor_intel, "account", weight=1),
+        ModuleSpec("reedsy_intel", ("handle",), reedsy_intel, "account", weight=1),
+        ModuleSpec("twine_intel", ("handle",), twine_intel, "account", weight=1),
+        ModuleSpec("bark_intel", ("handle",), bark_intel, "account", weight=1),
+        ModuleSpec("taskrabbit_intel", ("handle",), taskrabbit_intel, "account", weight=1),
+        ModuleSpec("gigsalad_intel", ("handle",), gigsalad_intel, "account", weight=1),
+        ModuleSpec("alignable_intel", ("handle",), alignable_intel, "account", weight=1),
+        ModuleSpec("proofhub_intel", ("handle",), proofhub_intel, "account", weight=1),
+        ModuleSpec("superpeer_intel", ("handle",), superpeer_intel, "account", weight=1),
     ]
 
 

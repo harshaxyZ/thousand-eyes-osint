@@ -151,7 +151,7 @@ async def contra_intel(client: Client, seed: str) -> ModuleResult:
     )])
 
 
-async def99designs_intel(client: Client, seed: str) -> ModuleResult:
+async def designs99_intel(client: Client, seed: str) -> ModuleResult:
     """99designs designer profile."""
     h = _h(seed)
     url = f"https://99designs.com/profiles/{h}"
