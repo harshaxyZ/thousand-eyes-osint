@@ -385,6 +385,10 @@ ARM_DOMAIN = {
     "art_design_intel": "social",
     "journalism_media_intel": "work",
     "fitness_intel": "personal",
+    "travel_intel": "personal",
+    "qa_forum_intel": "social",
+    "livestream_intel": "social",
+    "legal_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -769,6 +773,10 @@ YIELD_PRIOR = {
     "art_design_intel": 0.75,      # ArtStation API (real name + location + headline keyless!), DeviantArt, Sketchfab
     "journalism_media_intel": 0.60, # TechCrunch (real name!), The Guardian (real name!), Reuters (real name!)
     "fitness_intel": 0.65,         # AllTrails (real name + hike locations!), Runkeeper, MapMyFitness
+    "travel_intel": 0.60,          # Nomadlist (real name + city + income!), Polarsteps (name + trips!), Atlas Obscura
+    "qa_forum_intel": 0.70,        # Lobste.rs API (GitHub + Twitter + homepage links!), Hackernoon, DZone
+    "livestream_intel": 0.65,      # Rumble (real name!), Throne wishlist (real name!), StreamElements API
+    "legal_intel": 0.70,           # OpenCorporates API (business registration!), ProPublica Nonprofits, MuckRock
 }
 
 DEFAULT_PRIOR = 0.35
