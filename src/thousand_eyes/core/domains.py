@@ -798,6 +798,11 @@ ARM_DOMAIN = {
     "opensanctions_intel": "personal", "ofac_sdn_intel": "personal",
     "uk_companies_house_intel": "work", "indian_mca_intel": "work",
     "eu_vat_intel": "work", "fec_donor_intel": "personal",
+    # --- App store and developer arms ---
+    "google_play_intel": "work", "apple_developer_intel": "work",
+    "f_droid_intel": "work", "chrome_webstore_intel": "work",
+    "firefox_addons_intel": "work", "npm_deep_intel": "work",
+    "pypi_intel": "work",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1934,6 +1939,11 @@ YIELD_PRIOR = {
     "opensanctions_intel": 0.65, "ofac_sdn_intel": 0.55,
     "uk_companies_house_intel": 0.60, "indian_mca_intel": 0.55,
     "eu_vat_intel": 0.60, "fec_donor_intel": 0.60,
+    # app store and developer arms
+    "google_play_intel": 0.60, "apple_developer_intel": 0.65,
+    "f_droid_intel": 0.50, "chrome_webstore_intel": 0.55,
+    "firefox_addons_intel": 0.60, "npm_deep_intel": 0.65,
+    "pypi_intel": 0.65,
 }
 
 DEFAULT_PRIOR = 0.35

@@ -482,7 +482,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Government and public records (government_public_records.py)
                "opensanctions_intel", "ofac_sdn_intel",
                "uk_companies_house_intel", "indian_mca_intel",
-               "eu_vat_intel", "fec_donor_intel"]
+               "eu_vat_intel", "fec_donor_intel",
+               # App store and developer (app_store_intel.py)
+               "google_play_intel", "apple_developer_intel",
+               "f_droid_intel", "chrome_webstore_intel",
+               "firefox_addons_intel", "npm_deep_intel", "pypi_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
