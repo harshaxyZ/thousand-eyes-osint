@@ -412,6 +412,11 @@ def _load():
     from .modules.sports_intel import sports_intel
     from .modules.food_recipe_intel import food_recipe_intel
     from .modules.gov_records_intel import gov_records_intel
+    from .modules.people_search_intel import people_search_intel
+    from .modules.phone_deep_intel import phone_deep_intel
+    from .modules.people_search_intel import people_search_intel
+    from .modules.link_aggregator_deep_intel import link_aggregator_deep_intel
+    from .modules.exposure_aggregator_intel import exposure_aggregator_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -794,6 +799,11 @@ def _load():
         ModuleSpec("sports_intel", ("handle",), sports_intel, "identity", weight=2),
         ModuleSpec("food_recipe_intel", ("handle",), food_recipe_intel, "identity", weight=2),
         ModuleSpec("gov_records_intel", ("handle",), gov_records_intel, "identity", weight=3),
+        ModuleSpec("people_search_intel", ("handle",), people_search_intel, "identity", weight=3),
+        ModuleSpec("phone_deep_intel", ("phone",), phone_deep_intel, "identity", weight=2),
+        ModuleSpec("people_search_intel", ("handle",), people_search_intel, "identity", weight=3),
+        ModuleSpec("link_aggregator_deep_intel", ("handle",), link_aggregator_deep_intel, "identity", weight=2),
+        ModuleSpec("exposure_aggregator_intel", ("email",), exposure_aggregator_intel, "exposure", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

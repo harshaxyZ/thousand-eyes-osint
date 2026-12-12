@@ -168,7 +168,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "micro_blogging_intel", "devops_intel", "encyclopedia_intel",
                "media_aggregation_intel", "podcast_intel", "marketplace_intel",
                "academic_intel", "sports_intel", "food_recipe_intel",
-               "gov_records_intel"]
+               "gov_records_intel", "people_search_intel",
+               "link_aggregator_deep_intel"]
+EMAIL_ARMS.append("exposure_aggregator_intel")
 IP_ARMS.append("ip_deep_intel")
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
@@ -202,7 +204,7 @@ DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
 IP_ARMS = ["ip_intel", "ip_geolocation", "internet_identity", "ip_intel_deep", "ip_intel_deep2", "iot_intel", "geospatial_intel"]
 ARMS_FOR = {"handle": HANDLE_ARMS, "name": NAME_ARMS, "domain": DOMAIN_ARMS,
-            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel", "phone_carrier_intel", "phone_deep2"],
+            "email": EMAIL_ARMS, "phone": ["phone_meta", "truecaller", "phone_deep", "phone_intel", "phone_carrier_intel", "phone_deep2", "phone_deep_intel"],
             "url": URL_ARMS, "ip": IP_ARMS}
 
 MAX_JOBS = 120

@@ -406,6 +406,11 @@ ARM_DOMAIN = {
     "sports_intel": "social",
     "food_recipe_intel": "social",
     "gov_records_intel": "personal",
+    "people_search_intel": "personal",
+    "phone_deep_intel": "biodata",
+    "people_search_intel": "personal",
+    "link_aggregator_deep_intel": "social",
+    "exposure_aggregator_intel": "biodata",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -811,6 +816,11 @@ YIELD_PRIOR = {
     "sports_intel": 0.65,             # Chess.com API (real name + country!), Lichess API (real name + links!), ESL Gaming
     "food_recipe_intel": 0.40,        # Allrecipes (real name!), Tasty (real name!), Bon Appétit (real name!)
     "gov_records_intel": 0.35,        # FEC API (candidate!), FCC licenses (name + address!), EDGAR filings
+    "people_search_intel": 0.70,      # TruePeopleSearch, FastPeopleSearch, That'sThem (all public records)
+    "phone_deep_intel": 0.80,         # NumLookup API (real name from phone!), opencnam CNAM, WhoCalledMe spam
+    "people_search_intel": 0.70,      # TruePeopleSearch, FastPeopleSearch, That'sThem (all public records)
+    "link_aggregator_deep_intel": 0.80, # Carrd (real name + all links!), Bento (real name!), Solo.to
+    "exposure_aggregator_intel": 0.65,  # Have I Been Sold (data broker!), AlienVault OTX (threat intel!), GreyNoise
 }
 
 DEFAULT_PRIOR = 0.35
