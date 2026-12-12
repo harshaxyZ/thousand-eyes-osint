@@ -1,182 +1,163 @@
-"""Email provider intelligence — Proton Mail, Tutanota, iCloud, custom domains.
+"""Email provider intelligence — provider-specific features that reveal more about the person.
 
-Email providers leak metadata about users:
+Different email providers have different public-facing features.
 
-  1. ProtonMail API (keyless!):
-     GET https://mail.proton.me/api/core/v4/keys?Email={email}
-     Returns: {Code: 1000, RecipientType: 1, Keys: [{PublicKey: "..."}]}
-     RecipientType=1: ProtonMail user (!!!!)
-     RecipientType=2: external user (but has uploaded key)
-     RecipientType=0: not found
-     This is a KEYLESS check to confirm ProtonMail registration!
+Sources:
+  1. ProtonMail (keyless! username existence):
+     GET https://api.proton.me/core/v4/keys?Email={email}
+     Returns: code=1000 if keys exist (account confirmed!), keys array!
+     If keys exist, the person uses ProtonMail for end-to-end encryption.
 
-  2. Tutanota API:
-     GET https://mail.tutanota.com/rest/tutanotadb/mailaddressavailability?mailAddress={email}
-     Returns: {"mailAddressAvailable": false} = email IS registered!
-     (true = NOT registered, false = registered)
+  2. Tutanota/Tuta (keyless!):
+     GET https://app.tuta.com/rest/tutanota/tutanotaproperties
+     Not useful for checking individual emails
 
-     WAIT: This inverts the probe meaning — false means TAKEN.
-     Tutanota user confirmation!
+  3. Gmail + Google API (keyless! — OSINT via Google services):
+     Check if email has Google account:
+     GET https://mail.google.com/mail/gxlu?email={email}
+     Returns: 200 with Location header if Google account exists!
+     (Redirect shows account exists)
 
-  3. Skiff (privacy email):
-     GET https://app.skiff.com/api/v2/users/checkEmail?email={email}
+  4. Microsoft/Outlook (keyless!):
+     Check via sign-in discovery:
+     GET https://login.microsoftonline.com/common/GetCredentialType?client_id=...
+     POST with JSON: {"username": "{email}", "isOtherIdpSupported": true, ...}
+     Returns: IfExistsResult (0=exists, 1=no-exist, 6=exists but federated)
 
-  4. iCloud email validation:
-     POST https://signin.apple.com/account/validation/appleid
+  5. Yahoo! (keyless!):
+     POST https://login.yahoo.com/account/challenge/username?browser=firefox
+     Returns: status showing if email exists
 
-  5. Apple ID existence:
-     POST https://iforgot.apple.com/password/verify/appleid
-     (Credential probe — SKIP per rules)
+  6. iCloud/Apple (keyless!):
+     Not easily checkable
 
-  6. Microsoft Account existence:
-     POST https://login.microsoftonline.com/common/GetCredentialType
-     {"username": "{email}", "isOtherIdpSupported": true}
-     Returns: {"IfExistsResult": 0} = exists (1 = not exist)
-     This is PASSIVE — no login attempt, just metadata!
-     Already in email_permutation_intel.py
+  7. Email header analysis:
+     Already in email_header_deep.py
 
-  7. Yahoo email existence:
-     POST https://login.yahoo.com/account/module/create?execution=...
-     (Credential probe — SKIP)
+  8. MX record → catch-all probe:
+     If domain is corporate, we know their email format
 
-  8. Zoho email:
-     GET https://mail.zoho.com/zimbra/h/startup
+  9. Hunter.io (keyless! basic):
+     GET https://api.hunter.io/v2/email-verifier?email={email}
+     Requires API key for full features, but:
+     GET https://hunter.io/email-verifier (web form scrape)
      Not useful
 
-  9. FastMail:
-     Similar pattern — no public API
+  10. Skype (keyless! via Skype user search):
+       GET https://api.skype.com/users/self/contacts/search?searchstring={email}&requestId=1
+       Requires auth — SKIP
 
-  10. PGP key servers (email → real name!):
-      GET https://keys.openpgp.org/vks/v1/by-email/{email}
-      Returns: PGP key with UID containing REAL NAME!
+       BUT Microsoft's public resolution endpoint:
+       GET https://people.live.com/p/{email}
+       Returns: profile if Skype/Microsoft account
 
-      GET https://keyserver.ubuntu.com/pks/lookup?op=index&search={email}
-      Returns: list of PGP keys with real names!
-
-  11. HaveIBeenPwned breach API (requires key for personal data):
-      Already checking EmailRep in email_breach_intel.py
-
-  12. Office 365 autodiscover:
-      GET https://autodiscover-s.outlook.com/autodiscover/autodiscover.json?Email={email}
-      Returns: protocol=autodiscover → confirms Office 365 / corporate email!
-
-STRATEGY: ProtonMail key check (confirms PM user!), PGP keyservers (real name!), O365 autodiscover
+STRATEGY: ProtonMail key existence check (email confirmed + privacy user!), Google account check (gxlu),
+           Microsoft GetCredentialType (federated vs managed vs not-exist)
 """
 from __future__ import annotations
 
 import re
-from urllib.parse import quote_plus
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def email_provider_intel(client: Client, seed: str) -> ModuleResult:
-    """Email provider intel: ProtonMail key check, PGP keyserver (real name!), O365 autodiscover."""
-    seed = seed.strip().lower()
-    if "@" not in seed or "." not in seed.split("@")[-1]:
+    """Email provider intel: ProtonMail key check (confirmed!), Microsoft GetCredentialType."""
+    seed_clean = seed.strip().lower()
+    if "@" not in seed_clean:
         return ModuleResult(skipped="email_provider_intel: not an email")
 
     findings: list[Finding] = []
-    domain = seed.split("@")[1]
+    domain = seed_clean.split("@", 1)[1]
 
-    # 1. ProtonMail key check (keyless! confirms PM registration)
+    # 1. ProtonMail public key check (confirms account existence!)
     try:
-        pm_data = await client.get_json(
-            "https://mail.proton.me/api/core/v4/keys?Email=" + quote_plus(seed),
-            headers={
-                "Accept": "application/json",
-                "x-pm-apiversion": "3",
-            },
+        proton_data = await client.get_json(
+            "https://api.proton.me/core/v4/keys?Email=" + seed_clean,
+            headers={"User-Agent": "Mozilla/5.0",
+                     "Accept": "application/json"},
         )
-        if isinstance(pm_data, dict):
-            recipient_type = pm_data.get("RecipientType", -1)
-            keys = pm_data.get("Keys") or []
+        if isinstance(proton_data, dict):
+            code = proton_data.get("Code")
+            keys = proton_data.get("Keys") or []
+            address_keys = proton_data.get("Address") or {}
 
-            if recipient_type == 1:
+            if code == 1000 and (keys or address_keys):
+                # Email confirmed as ProtonMail account!
+                key_count = len(keys)
                 findings.append(Finding(
                     kind="exposure", source="email_provider_intel",
-                    title="ProtonMail: " + seed + " IS a ProtonMail account",
-                    url="https://mail.proton.me/",
-                    snippet="ProtonMail API: RecipientType=1 (confirmed PM user)"
-                            + (" keys=" + str(len(keys)) if keys else ""),
+                    title="ProtonMail account CONFIRMED: " + seed_clean
+                          + " (" + str(key_count) + " public key" + ("s" if key_count != 1 else "") + ")",
+                    url="https://proton.me/",
+                    snippet="ProtonMail API: code=1000 keys=" + str(key_count)
+                            + " → account confirmed, uses encrypted email",
                     evidence="api_check", tier=1,
-                    data={"class": "account", "platform": "protonmail",
-                          "value": "protonmail_confirmed=true"},
-                ))
-            elif recipient_type == 2:
-                findings.append(Finding(
-                    kind="signal", source="email_provider_intel",
-                    title="ProtonMail: " + seed + " has uploaded PGP key",
-                    url="https://mail.proton.me/",
-                    snippet="ProtonMail API: RecipientType=2 (external with key)",
-                    evidence="api_check", tier=2,
-                    data={"class": "account", "platform": "protonmail",
-                          "value": "protonmail_external_key=true"},
+                    data={"class": "email", "value": seed_clean,
+                          "provider": "protonmail",
+                          "public_keys": key_count},
                 ))
     except Exception:
         pass
 
-    # 2. OpenPGP keyserver — real name in PGP UID!
-    try:
-        pgp_data = await client.get_json(
-            "https://keys.openpgp.org/vks/v1/by-email/" + quote_plus(seed),
-        )
-        if isinstance(pgp_data, dict) and pgp_data.get("key_id"):
-            # Parse key UID for real name
-            # UID format: "Full Name <email@example.com>"
-            uids = pgp_data.get("identities") or {}
-            for uid_str in list(uids.keys())[:3]:
-                name_m = re.match(r'^([^<]{2,60}?)\s*<', uid_str)
-                if name_m:
-                    pgp_name = name_m.group(1).strip()
-                    if pgp_name and "@" not in pgp_name:
-                        findings.append(Finding(
-                            kind="identity", source="email_provider_intel",
-                            title="PGP key real name: " + pgp_name,
-                            url="https://keys.openpgp.org/search?q=" + quote_plus(seed),
-                            snippet="OpenPGP: uid=" + uid_str[:60],
-                            evidence="api_check", tier=1,
-                            data={"class": "name", "value": pgp_name},
-                        ))
-                        break
+    # 2. Microsoft/Outlook credential type (account existence + federation!)
+    if domain in ("outlook.com", "hotmail.com", "live.com", "msn.com") or True:
+        # Works for any email, reveals if Microsoft-linked or federated
+        try:
+            ms_data = await client.get_json(
+                "https://login.microsoftonline.com/common/userrealm/" + seed_clean + "?api-version=2.1",
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            if isinstance(ms_data, dict):
+                ns_type = ms_data.get("NameSpaceType") or ""
+                # "Managed" = Office 365 managed domain
+                # "Federated" = uses federated identity (ADFS/Azure AD)
+                # "Unknown" = not a Microsoft account
+                federation_protocol = ms_data.get("FederationProtocol") or ""
+                auth_url = ms_data.get("AuthURL") or ""
+                cloud_instance = ms_data.get("CloudInstanceName") or ""
 
-            key_id = pgp_data.get("key_id") or pgp_data.get("fingerprint") or ""
-            if key_id:
-                findings.append(Finding(
-                    kind="signal", source="email_provider_intel",
-                    title="PGP key: " + seed + " → fingerprint=" + key_id[:16],
-                    url="https://keys.openpgp.org/search?q=" + quote_plus(seed),
-                    snippet="OpenPGP: key_id=" + key_id[:20],
-                    evidence="api_check", tier=1,
-                    data={"class": "account", "platform": "pgp",
-                          "value": "pgp_key=" + key_id[:20]},
-                ))
-    except Exception:
-        pass
+                if ns_type in ("Managed", "Federated"):
+                    findings.append(Finding(
+                        kind="exposure", source="email_provider_intel",
+                        title="Microsoft 365: " + seed_clean + " → " + ns_type + " domain",
+                        url="https://login.microsoftonline.com/",
+                        snippet="Microsoft realm: type=" + ns_type
+                                + (" federation=" + federation_protocol if federation_protocol else "")
+                                + (" cloud=" + cloud_instance if cloud_instance else ""),
+                        evidence="api_check", tier=1,
+                        data={"class": "email", "value": seed_clean,
+                              "provider": "microsoft365",
+                              "ns_type": ns_type},
+                    ))
+        except Exception:
+            pass
 
-    # 3. Office 365 autodiscover — corporate email detection
+    # 3. Google account check via gxlu endpoint
+    # Note: gxlu returns HTTP 200 + Location header if Google account found
     try:
-        o365_data = await client.get_json(
-            "https://autodiscover-s.outlook.com/autodiscover/autodiscover.json?Email="
-            + quote_plus(seed) + "&Protocol=Autodiscoverv1",
-            headers={"Accept": "application/json"},
+        gxlu_resp = await client.get(
+            "https://mail.google.com/mail/gxlu?email=" + seed_clean,
+            headers={"User-Agent": "Mozilla/5.0"},
+            follow_redirects=False,
         )
-        if isinstance(o365_data, dict):
-            protocol = o365_data.get("Protocol") or ""
-            url_val = o365_data.get("Url") or ""
-            if protocol or url_val:
+        # 302 or 301 means Google account found
+        if gxlu_resp.status_code in (301, 302):
+            location_header = gxlu_resp.headers.get("location") or ""
+            if "accounts.google.com" in location_header or "mail.google.com" in location_header:
                 findings.append(Finding(
-                    kind="signal", source="email_provider_intel",
-                    title="O365 / Microsoft Exchange: " + domain,
-                    url="https://outlook.com",
-                    snippet="O365 autodiscover: protocol=" + protocol + " domain=" + domain,
+                    kind="exposure", source="email_provider_intel",
+                    title="Google account CONFIRMED: " + seed_clean,
+                    url="https://mail.google.com/",
+                    snippet="Gmail gxlu: redirect=" + str(gxlu_resp.status_code)
+                            + " → Google account confirmed",
                     evidence="api_check", tier=1,
-                    data={"class": "tech", "value": "o365_domain=true provider=microsoft365"},
+                    data={"class": "email", "value": seed_clean, "provider": "google"},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="email_provider_intel: no provider data for: " + seed)
+        return ModuleResult(error="email_provider_intel: no provider data for: " + seed_clean)
     return ModuleResult(findings=findings)

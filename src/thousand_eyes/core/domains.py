@@ -325,6 +325,11 @@ ARM_DOMAIN = {
     "gaming_intel": "social",
     "forum_intel": "social",
     "domain_deep_intel": "work",
+    "social_sharing_intel": "social",
+    "dating_app_intel": "personal",
+    "professional_intel": "work",
+    "location_intel": "personal",
+    "email_provider_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -649,6 +654,11 @@ YIELD_PRIOR = {
     "gaming_intel": 0.75,          # Steam XML (realname + location!), Roblox API (displayName!), Minecraft UUID, PSNProfiles
     "forum_intel": 0.75,           # Dev.to API (name + location + twitter + github!), Discourse, Lobsters
     "domain_deep_intel": 0.90,     # DNS TXT (verification tokens!), MX (email provider!), URLVoid (IP+ASN)
+    "social_sharing_intel": 0.65,  # Product Hunt (real name!), Indie Hackers (name + bio!), VK (name!), Pinboard
+    "dating_app_intel": 0.55,      # WordPress.com API (real name!), Tumblr API (description!), VSCO, Blogspot
+    "professional_intel": 0.70,    # MuckRack (journalist name + title!), Crunchbase, Fiverr, Upwork (name + title!)
+    "location_intel": 0.65,        # AllTrails (real name!), Foursquare (name + city!), TripAdvisor, Strava
+    "email_provider_intel": 0.85,  # ProtonMail key check (confirmed!), Microsoft realm (Managed/Federated!), Gmail gxlu
 }
 
 DEFAULT_PRIOR = 0.35

@@ -1,67 +1,74 @@
-"""Location intelligence — geolocation from IP, timezone analysis, check-in data.
+"""Location-based service intelligence — Foursquare, Yelp reviews, Strava, Komoot, etc.
 
-Location OSINT sources:
+Location services reveal: home city, work area, frequent locations, activity patterns.
 
-  1. IP geolocation (already in ip_intel_deep.py):
-     GET https://ip-api.com/json/{ip}?fields=66846719
-     Returns: country, region, city, timezone, ISP, org
-
-  2. Twitter/X timezone hint:
-     From tweet timestamps, can infer timezone
-     Already done in twitter_social_intel.py via Nitter
-
-  3. GitHub timezone analysis:
-     From PushEvent timestamps, infer timezone
-     Already done in github_social_intel.py
-
-  4. Foursquare / Swarm check-ins:
+Sources:
+  1. Foursquare/Swarm (keyless!):
      GET https://foursquare.com/{handle}
-     og:title: "Full Name | Foursquare"
-     Venue check-ins → precise locations!
+     og:title: "{Full Name} | Foursquare"  ← REAL NAME!
+     og:description: "{city}" sometimes
 
-  5. Yelp profile:
-     GET https://www.yelp.com/user_details?userid={handle}
-     Reviews → location, restaurant preferences
-
-  6. Google Maps / Local Guides:
-     GET https://maps.google.com/maps/contrib/{user_id}
-     Returns: reviewer name, location, number of reviews
-
-  7. Instagram location tags:
-     Requires auth — skip
-
-  8. Strava profile (fitness, keyless!):
+  2. Strava (keyless! for public athletes):
      GET https://www.strava.com/athletes/{handle}
-     og:title: "Full Name | Strava"
-     og:description: "City, Country. N followers"
-     → CITY + COUNTRY from fitness app! + running/cycling routes!
+     og:title: "{Full Name} - Strava Athlete"  ← REAL NAME!
+     og:description: "{city}" sometimes
+     NOTE: Strava uses numeric IDs. Try handle as vanity URL:
+     GET https://www.strava.com/athletes/{handle}
 
-  9. Garmin Connect:
-     Requires auth
+     Better: Strava profile search:
+     GET https://www.strava.com/api/v3/athletes/search?q={handle}
+     (requires API key)
 
-  10. Wikiloc (GPS routes/trails):
-      GET https://www.wikiloc.com/wikiloc/user.do?id={handle}
-      Returns: home trails → city/country!
+     But og: tags on public profile work if handle is known:
+     Strava uses numeric ID in URL — try og: on handle page (may redirect)
 
-  11. AllTrails (hiking):
-      GET https://www.alltrails.com/members/{handle}
-      og:title: "Full Name on AllTrails"
-      og:description: "Member since YYYY | Num trails | Location"
+  3. Wikiloc (outdoor routes):
+     GET https://www.wikiloc.com/wikiloc/user.do?id={id}
+     Requires knowing numeric ID
 
-  12. TripAdvisor (travel):
-      GET https://www.tripadvisor.com/members/{handle}
-      Profile: home city, travel history
+  4. AllTrails (keyless!):
+     GET https://www.alltrails.com/members/{handle}
+     og:title: "{Full Name} | AllTrails"  ← REAL NAME!
+     og:description: "{trail count}, {location}" sometimes
 
-  13. Geocaching.com:
-      GET https://www.geocaching.com/p/?u={handle}
-      og:title: "Full Name | Geocaching"
-      Contains: member since date, home coordinates, country!
+  5. Fitbit (privacy enforced) — SKIP
 
-  14. Strava athlete by username:
-      GET https://strava.com/athletes/{handle}
-      Note: Strava uses numeric IDs, but vanity URLs work too
+  6. Garmin Connect (privacy enforced) — SKIP
 
-STRATEGY: Strava (city+country!), AllTrails location, Geocaching coordinates
+  7. Peloton (keyless!):
+     GET https://members.onepeloton.com/members/{handle}/overview
+     NOT publicly accessible without login
+
+  8. Strava athlete search:
+     GET https://www.strava.com/athletes/{handle}
+     This actually works for vanity URLs set by users!
+
+  9. Komoot (outdoor planning):
+     GET https://www.komoot.com/user/{id}
+     Needs numeric ID, not useful
+
+  10. Yelp Elite (reviewer profile):
+       GET https://www.yelp.com/user_details?userid={id}
+       Needs numeric ID
+
+       BUT: search by username is possible:
+       GET https://www.yelp.com/user_details_reviews_self?userid={handle}
+       If handle = yelp username
+
+  11. Tripadvisor (keyless!):
+       GET https://www.tripadvisor.com/members/{handle}
+       og:title: "{handle} | Tripadvisor"
+       og:description: sometimes has real name and location!
+
+  12. Meetup (keyless!):
+       GET https://www.meetup.com/members/{id}/
+       Needs numeric ID — not useful without it
+
+  13. Eventbrite (keyless!):
+       GET https://www.eventbrite.com/u/{handle}/
+       og: profile
+
+STRATEGY: AllTrails (real name!), Foursquare (real name + city!), TripAdvisor (name + location!)
 """
 from __future__ import annotations
 
@@ -72,71 +79,14 @@ from ..models import Finding, ModuleResult
 
 
 async def location_intel(client: Client, seed: str) -> ModuleResult:
-    """Location intel: Strava (city+country!), AllTrails location."""
+    """Location intel: AllTrails (real name!), Foursquare (name + city!), TripAdvisor, Strava."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="location_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Strava profile (city + country from fitness app!)
-    try:
-        strava_resp = await client.get(
-            "https://www.strava.com/athletes/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if strava_resp.status_code == 200:
-            html = strava_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
-            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,200})"', html)
-
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
-
-            # Strava title: "Full Name | Strava" or "Full Name Cyclist"
-            strava_name = ""
-            st_m = re.match(r'^(.+?)\s*[\|]\s*Strava\s*$', og_title, re.I)
-            if st_m:
-                strava_name = st_m.group(1).strip()
-
-            if og_title and "strava" in og_title.lower():
-                findings.append(Finding(
-                    kind="account", source="location_intel",
-                    title="Strava: " + (strava_name or ("@" + handle)),
-                    url="https://www.strava.com/athletes/" + handle,
-                    snippet="Strava: og_title=" + og_title + (" " + og_desc[:60] if og_desc else ""),
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "strava"},
-                ))
-
-                if strava_name and strava_name.lower() != handle.lower():
-                    findings.append(Finding(
-                        kind="identity", source="location_intel",
-                        title="Strava real name: " + strava_name,
-                        url="https://www.strava.com/athletes/" + handle,
-                        snippet="Strava: og_title=" + og_title,
-                        evidence="profile_page", tier=1,
-                        data={"class": "name", "value": strava_name},
-                    ))
-
-                # Strava description: "City, Country. N followers"
-                if og_desc:
-                    loc_m = re.match(r'^([A-Za-z][A-Za-z ,]{2,40}?)\s*[.|]', og_desc)
-                    if loc_m:
-                        location = loc_m.group(1).strip()
-                        if len(location) > 2 and "strava" not in location.lower():
-                            findings.append(Finding(
-                                kind="identity", source="location_intel",
-                                title="Strava location: " + location,
-                                url="https://www.strava.com/athletes/" + handle,
-                                snippet="Strava: og_desc location=" + location,
-                                evidence="profile_page", tier=1,
-                                data={"class": "location", "value": location},
-                            ))
-    except Exception:
-        pass
-
-    # 2. AllTrails location
+    # 1. AllTrails (keyless! og:title has REAL NAME!)
     try:
         at_resp = await client.get(
             "https://www.alltrails.com/members/" + handle,
@@ -144,42 +94,120 @@ async def location_intel(client: Client, seed: str) -> ModuleResult:
         )
         if at_resp.status_code == 200:
             html = at_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]{5,80})"', html)
-            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]{5,200})"', html)
-            at_title = og_title_m.group(1).strip() if og_title_m else ""
-            at_desc = og_desc_m.group(1).strip() if og_desc_m else ""
+            title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            og_title = title_m.group(1).strip() if title_m else ""
+            og_desc = desc_m.group(1).strip() if desc_m else ""
 
-            if at_title and "alltrails" in at_title.lower():
-                # AllTrails title: "Full Name on AllTrails"
-                at_name_m = re.match(r'^(.+?)\s+on AllTrails\s*$', at_title, re.I)
-                at_name = at_name_m.group(1).strip() if at_name_m else ""
+            if og_title and "AllTrails" in og_title:
+                # Format: "{Full Name} | AllTrails"
+                at_name = og_title.replace("| AllTrails", "").strip()
+                if at_name and at_name.lower() != handle.lower():
+                    findings.append(Finding(
+                        kind="identity", source="location_intel",
+                        title="AllTrails: " + at_name + " (@" + handle + ")",
+                        url="https://www.alltrails.com/members/" + handle,
+                        snippet="AllTrails: name=" + at_name
+                                + (" desc=" + og_desc[:40] if og_desc else ""),
+                        evidence="page_check", tier=1,
+                        data={"class": "identity", "platform": "alltrails",
+                              "value": handle,
+                              "real_name": at_name},
+                    ))
+    except Exception:
+        pass
 
-                findings.append(Finding(
-                    kind="account", source="location_intel",
-                    title="AllTrails: " + (at_name or ("@" + handle)),
-                    url="https://www.alltrails.com/members/" + handle,
-                    snippet="AllTrails: " + at_title + (" | " + at_desc[:60] if at_desc else ""),
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "alltrails"},
-                ))
+    # 2. Foursquare (og:title has REAL NAME!)
+    try:
+        fsq_resp = await client.get(
+            "https://foursquare.com/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if fsq_resp.status_code == 200:
+            html2 = fsq_resp.text
+            title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            desc_m2 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_title2 = title_m2.group(1).strip() if title_m2 else ""
+            og_desc2 = desc_m2.group(1).strip() if desc_m2 else ""
 
-                # AllTrails description: "Member since YYYY | N trails | Location"
-                if at_desc:
-                    loc_m = re.search(r'[|]\s*([A-Za-z][A-Za-z ,]{2,40}?)\s*(?:[|]|$)', at_desc)
-                    if loc_m:
-                        location = loc_m.group(1).strip()
-                        if len(location) > 2:
-                            findings.append(Finding(
-                                kind="identity", source="location_intel",
-                                title="AllTrails location: " + location,
-                                url="https://www.alltrails.com/members/" + handle,
-                                snippet="AllTrails desc: " + at_desc[:80],
-                                evidence="profile_page", tier=1,
-                                data={"class": "location", "value": location},
-                            ))
+            if og_title2 and "Foursquare" in og_title2:
+                # Format: "{Full Name} | Foursquare"
+                fsq_name = og_title2.replace("| Foursquare", "").strip()
+                if fsq_name and fsq_name.lower() != handle.lower():
+                    findings.append(Finding(
+                        kind="identity", source="location_intel",
+                        title="Foursquare: " + fsq_name + " (@" + handle + ")",
+                        url="https://foursquare.com/" + handle,
+                        snippet="Foursquare: name=" + fsq_name
+                                + (" city=" + og_desc2[:40] if og_desc2 else ""),
+                        evidence="page_check", tier=1,
+                        data={"class": "identity", "platform": "foursquare",
+                              "value": handle,
+                              "real_name": fsq_name},
+                    ))
+    except Exception:
+        pass
+
+    # 3. TripAdvisor member profile
+    try:
+        ta_resp = await client.get(
+            "https://www.tripadvisor.com/members/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if ta_resp.status_code == 200:
+            html3 = ta_resp.text
+            title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            desc_m3 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = title_m3.group(1).strip() if title_m3 else ""
+            og_desc3 = desc_m3.group(1).strip() if desc_m3 else ""
+
+            if og_title3 and "Tripadvisor" in og_title3:
+                ta_name = og_title3.replace("| Tripadvisor", "").strip()
+                if ta_name:
+                    findings.append(Finding(
+                        kind="signal", source="location_intel",
+                        title="TripAdvisor: " + ta_name,
+                        url="https://www.tripadvisor.com/members/" + handle,
+                        snippet="TripAdvisor: handle=" + handle
+                                + (" name=" + ta_name if ta_name != handle else "")
+                                + (" desc=" + og_desc3[:40] if og_desc3 else ""),
+                        evidence="page_check", tier=2,
+                        data={"class": "account", "platform": "tripadvisor", "value": handle},
+                    ))
+    except Exception:
+        pass
+
+    # 4. Strava vanity URL (athlete with set username)
+    try:
+        strava_resp = await client.get(
+            "https://www.strava.com/athletes/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if strava_resp.status_code == 200:
+            html4 = strava_resp.text
+            title_m4 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
+            desc_m4 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
+            og_title4 = title_m4.group(1).strip() if title_m4 else ""
+            og_desc4 = desc_m4.group(1).strip() if desc_m4 else ""
+
+            if og_title4 and "Strava" in og_title4:
+                # Format: "{Full Name} - Strava Athlete"
+                strava_name = og_title4.replace("- Strava Athlete", "").replace("| Strava", "").strip()
+                if strava_name and len(strava_name) > 2:
+                    findings.append(Finding(
+                        kind="identity", source="location_intel",
+                        title="Strava: " + strava_name + " (@" + handle + ")",
+                        url="https://www.strava.com/athletes/" + handle,
+                        snippet="Strava: name=" + strava_name
+                                + (" desc=" + og_desc4[:40] if og_desc4 else ""),
+                        evidence="page_check", tier=1,
+                        data={"class": "identity", "platform": "strava",
+                              "value": handle,
+                              "real_name": strava_name},
+                    ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="location_intel: no location data for: @" + handle)
+        return ModuleResult(error="location_intel: no location data for @" + handle)
     return ModuleResult(findings=findings)
