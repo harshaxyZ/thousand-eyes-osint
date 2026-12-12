@@ -957,6 +957,38 @@ def _load():
         coffee_meets_bagel_intel as coffee_meets_bagel_niche_intel,
         eharmony_intel, lovoo_intel,
     )
+    # --- latin_american_intel.py: 15 LATAM/Spanish/Portuguese/global platform arms ---
+    from .modules.latin_american_intel import (
+        mercadolibre_intel, rappi_intel, cornershop_intel,
+        olx_intel, enjoei_intel, elo7_intel,
+        ciao_intel, taringa_intel, letras_intel,
+        ifunny_intel, amino_intel, wattpad_intel,
+        deviantart_intel, twitter_latam_intel, linkedin_latam_intel,
+    )
+    # --- environment_sustainability_intel.py: 15 environment/sustainability arms ---
+    from .modules.environment_sustainability_intel import (
+        inat_intel, ebirdlist_intel, alltrails_deep_intel,
+        strava_deep_intel, peakbagger_intel, summitpost_intel,
+        mountainproject_intel, cragconnect_intel,
+        wildernessconnect_intel, globalforestwatch_intel,
+        carbonfootprint_intel, replanet_intel,
+        climatecolab_intel, greenpeace_intel, treesforall_intel,
+    )
+    # --- academic_publisher_intel.py: 15 academic publisher / research database arms ---
+    from .modules.academic_publisher_intel import (
+        ssrn_intel, zenodo_intel, figshare_intel, dryad_intel,
+        osf_io_intel, academia_edu_intel, mendeley_intel, zotero_intel,
+        pubpeer_intel, researchgate_deep_intel, loop_frontiers_intel,
+        nih_reporter_intel, springer_intel, wiley_intel, plos_intel,
+    )
+    from .modules.digital_nomad_remote_intel import (
+        nomadlist_intel, remote_ok_intel, toptal_deep_intel,
+        malt_intel, contra_intel,
+        codementor_intel, reedsy_intel, twine_intel, bark_intel,
+        taskrabbit_intel, gigsalad_intel, alignable_intel,
+        proofhub_intel, superpeer_intel,
+    )
+    from .modules.digital_nomad_remote_intel import designs99_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -2224,6 +2256,54 @@ def _load():
         ModuleSpec("coffee_meets_bagel_intel", ("handle",), coffee_meets_bagel_niche_intel, "account", weight=2),
         ModuleSpec("eharmony_intel", ("handle",), eharmony_intel, "account", weight=2),
         ModuleSpec("lovoo_intel", ("handle",), lovoo_intel, "account", weight=2),
+        # --- latin_american_intel.py: 15 LATAM/Spanish/Portuguese/global platform arms ---
+        ModuleSpec("mercadolibre_intel", ("handle",), mercadolibre_intel, "account", weight=2),
+        ModuleSpec("rappi_intel", ("handle",), rappi_intel, "account", weight=1),
+        ModuleSpec("cornershop_intel", ("handle",), cornershop_intel, "account", weight=1),
+        ModuleSpec("olx_intel", ("handle",), olx_intel, "account", weight=2),
+        ModuleSpec("enjoei_intel", ("handle",), enjoei_intel, "account", weight=2),
+        ModuleSpec("elo7_intel", ("handle",), elo7_intel, "account", weight=2),
+        ModuleSpec("ciao_intel", ("handle",), ciao_intel, "account", weight=1),
+        ModuleSpec("taringa_intel", ("handle",), taringa_intel, "account", weight=2),
+        ModuleSpec("letras_intel", ("handle",), letras_intel, "account", weight=2),
+        ModuleSpec("ifunny_intel", ("handle",), ifunny_intel, "account", weight=2),
+        ModuleSpec("amino_intel", ("handle",), amino_intel, "account", weight=2),
+        ModuleSpec("wattpad_intel", ("handle",), wattpad_intel, "account", weight=2),
+        ModuleSpec("deviantart_intel", ("handle",), deviantart_intel, "account", weight=2),
+        ModuleSpec("twitter_latam_intel", ("handle",), twitter_latam_intel, "account", weight=2),
+        ModuleSpec("linkedin_latam_intel", ("handle",), linkedin_latam_intel, "account", weight=2),
+        # --- environment_sustainability_intel.py: 15 environment/sustainability arms ---
+        ModuleSpec("inat_intel", ("handle",), inat_intel, "account", weight=1),
+        ModuleSpec("ebirdlist_intel", ("handle",), ebirdlist_intel, "account", weight=1),
+        ModuleSpec("alltrails_deep_intel", ("handle",), alltrails_deep_intel, "account", weight=1),
+        ModuleSpec("strava_deep_intel", ("handle",), strava_deep_intel, "account", weight=1),
+        ModuleSpec("peakbagger_intel", ("handle",), peakbagger_intel, "account", weight=1),
+        ModuleSpec("summitpost_intel", ("handle",), summitpost_intel, "account", weight=1),
+        ModuleSpec("mountainproject_intel", ("handle",), mountainproject_intel, "account", weight=1),
+        ModuleSpec("cragconnect_intel", ("handle",), cragconnect_intel, "account", weight=1),
+        ModuleSpec("wildernessconnect_intel", ("handle",), wildernessconnect_intel, "account", weight=1),
+        ModuleSpec("globalforestwatch_intel", ("handle",), globalforestwatch_intel, "account", weight=1),
+        ModuleSpec("carbonfootprint_intel", ("handle",), carbonfootprint_intel, "account", weight=1),
+        ModuleSpec("replanet_intel", ("handle",), replanet_intel, "account", weight=1),
+        ModuleSpec("climatecolab_intel", ("handle",), climatecolab_intel, "account", weight=1),
+        ModuleSpec("greenpeace_intel", ("handle",), greenpeace_intel, "account", weight=1),
+        ModuleSpec("treesforall_intel", ("handle",), treesforall_intel, "account", weight=1),
+        # --- academic_publisher_intel.py: 15 academic publisher / research database arms ---
+        ModuleSpec("ssrn_intel", ("handle",), ssrn_intel, "account", weight=2),
+        ModuleSpec("zenodo_intel", ("handle",), zenodo_intel, "account", weight=2),
+        ModuleSpec("figshare_intel", ("handle",), figshare_intel, "account", weight=2),
+        ModuleSpec("dryad_intel", ("handle", "name"), dryad_intel, "account", weight=2),
+        ModuleSpec("osf_io_intel", ("handle",), osf_io_intel, "account", weight=2),
+        ModuleSpec("academia_edu_intel", ("handle", "name"), academia_edu_intel, "account", weight=2),
+        ModuleSpec("mendeley_intel", ("handle",), mendeley_intel, "account", weight=2),
+        ModuleSpec("zotero_intel", ("handle",), zotero_intel, "account", weight=2),
+        ModuleSpec("pubpeer_intel", ("handle", "name"), pubpeer_intel, "account", weight=2),
+        ModuleSpec("researchgate_deep_intel", ("handle",), researchgate_deep_intel, "account", weight=2),
+        ModuleSpec("loop_frontiers_intel", ("handle",), loop_frontiers_intel, "account", weight=2),
+        ModuleSpec("nih_reporter_intel", ("handle", "name"), nih_reporter_intel, "account", weight=2),
+        ModuleSpec("springer_intel", ("handle", "name"), springer_intel, "account", weight=2),
+        ModuleSpec("wiley_intel", ("handle", "name"), wiley_intel, "account", weight=2),
+        ModuleSpec("plos_intel", ("handle", "name"), plos_intel, "account", weight=2),
     ]
 
 

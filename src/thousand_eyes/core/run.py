@@ -925,7 +925,31 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "polyvore_intel", "depop_deep_intel", "poshmark_deep_intel",
                "vinted_deep_intel", "sephora_intel", "ulta_intel", "beautylish_intel",
                "stylewe_intel", "fashionbeans_intel", "coveteur_intel",
-               "hypebeast_intel", "stockx_intel"]
+               "hypebeast_intel", "stockx_intel",
+               # --- latin_american_intel.py: 15 LATAM/Spanish/Portuguese/global platform arms ---
+               "mercadolibre_intel", "rappi_intel", "cornershop_intel",
+               "olx_intel", "enjoei_intel", "elo7_intel",
+               "ciao_intel", "taringa_intel", "letras_intel",
+               "ifunny_intel", "amino_intel", "wattpad_intel",
+               "deviantart_intel", "twitter_latam_intel", "linkedin_latam_intel",
+               # --- environment_sustainability_intel.py: 15 arms ---
+               "inat_intel", "ebirdlist_intel", "alltrails_deep_intel",
+               "strava_deep_intel", "peakbagger_intel", "summitpost_intel",
+               "mountainproject_intel", "cragconnect_intel",
+               "wildernessconnect_intel", "globalforestwatch_intel",
+               "carbonfootprint_intel", "replanet_intel",
+               "climatecolab_intel", "greenpeace_intel", "treesforall_intel",
+               # --- academic_publisher_intel.py: 15 academic publisher/database arms ---
+               "ssrn_intel", "zenodo_intel", "figshare_intel", "dryad_intel",
+               "osf_io_intel", "academia_edu_intel", "mendeley_intel", "zotero_intel",
+               "pubpeer_intel", "researchgate_deep_intel", "loop_frontiers_intel",
+               "nih_reporter_intel", "springer_intel", "wiley_intel", "plos_intel",
+               # --- digital_nomad_remote_intel.py: 15 arms ---
+               "nomadlist_intel", "remote_ok_intel", "toptal_deep_intel",
+               "malt_intel", "contra_intel", "99designs_intel",
+               "codementor_intel", "reedsy_intel", "twine_intel", "bark_intel",
+               "taskrabbit_intel", "gigsalad_intel", "alignable_intel",
+               "proofhub_intel", "superpeer_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -948,7 +972,10 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "werelate_intel", "fold3_intel", "newspapers_com_intel",
              "archives_gov_intel", "chronicling_america_intel",
              "gramps_intel", "irishgenealogy_intel", "geneanet_intel",
-             "rootsweb_intel"]
+             "rootsweb_intel",
+             # --- academic_publisher_intel.py: search-based academic arms run on name seeds ---
+             "dryad_intel", "academia_edu_intel", "pubpeer_intel",
+             "nih_reporter_intel", "springer_intel", "wiley_intel", "plos_intel"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",

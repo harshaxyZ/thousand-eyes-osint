@@ -1725,6 +1725,15 @@ ARM_DOMAIN = {
     "vera_intel": "personal",
     "wink_intel": "personal",
     "particle_intel": "personal",
+    # digital nomad / remote work / freelancing
+    "nomadlist_intel": "personal", "remote_ok_intel": "work",
+    "toptal_deep_intel": "work", "malt_intel": "work",
+    "contra_intel": "work", "99designs_intel": "work",
+    "codementor_intel": "work", "reedsy_intel": "work",
+    "twine_intel": "work", "bark_intel": "work",
+    "taskrabbit_intel": "work", "gigsalad_intel": "work",
+    "alignable_intel": "work", "proofhub_intel": "work",
+    "superpeer_intel": "work",
     # lifestyle / fashion / beauty / style
     "pinterest_deep_intel": "social", "tumblr_deep_intel": "social",
     "lookbook_deep_intel": "social", "polyvore_intel": "social",
@@ -1792,6 +1801,54 @@ ARM_DOMAIN = {
     "match_intel": "social", "zoosk_intel": "social",
     "coffee_meets_bagel_intel": "social", "eharmony_intel": "social",
     "lovoo_intel": "social",
+    # --- latin_american_intel.py: 15 LATAM/Spanish/Portuguese/global platform arms ---
+    "mercadolibre_intel": "social",
+    "rappi_intel": "social",
+    "cornershop_intel": "social",
+    "olx_intel": "social",
+    "enjoei_intel": "social",
+    "elo7_intel": "social",
+    "ciao_intel": "social",
+    "taringa_intel": "social",
+    "letras_intel": "social",
+    "ifunny_intel": "social",
+    "amino_intel": "social",
+    "wattpad_intel": "social",
+    "deviantart_intel": "social",
+    "twitter_latam_intel": "social",
+    "linkedin_latam_intel": "social",
+    # --- environment_sustainability_intel.py: 15 environment/sustainability arms ---
+    "inat_intel": "personal",
+    "ebirdlist_intel": "personal",
+    "alltrails_deep_intel": "personal",
+    "strava_deep_intel": "personal",
+    "peakbagger_intel": "personal",
+    "summitpost_intel": "personal",
+    "mountainproject_intel": "personal",
+    "cragconnect_intel": "personal",
+    "wildernessconnect_intel": "personal",
+    "globalforestwatch_intel": "personal",
+    "carbonfootprint_intel": "personal",
+    "replanet_intel": "personal",
+    "climatecolab_intel": "personal",
+    "greenpeace_intel": "personal",
+    "treesforall_intel": "personal",
+    # academic_publisher_intel.py: 15 academic publisher / research database arms
+    "ssrn_intel": "work",
+    "zenodo_intel": "work",
+    "figshare_intel": "work",
+    "dryad_intel": "work",
+    "osf_io_intel": "work",
+    "academia_edu_intel": "work",
+    "mendeley_intel": "work",
+    "zotero_intel": "work",
+    "pubpeer_intel": "work",
+    "researchgate_deep_intel": "work",
+    "loop_frontiers_intel": "work",
+    "nih_reporter_intel": "work",
+    "springer_intel": "work",
+    "wiley_intel": "work",
+    "plos_intel": "work",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3667,6 +3724,70 @@ YIELD_PRIOR = {
     "coveteur_intel": 0.50,              # Coveteur author
     "hypebeast_intel": 0.55,             # Hypebeast streetwear
     "stockx_intel": 0.65,                # StockX sneaker seller
+    # --- latin_american_intel.py: 15 LATAM/Spanish/Portuguese/global platform arms ---
+    "mercadolibre_intel": 0.55,  # MercadoLibre seller og:title (LATAM eBay)
+    "rappi_intel": 0.50,         # Rappi store profile og:title
+    "cornershop_intel": 0.50,    # Cornershop shopper og:title
+    "olx_intel": 0.55,           # OLX classifieds seller og:title
+    "enjoei_intel": 0.55,        # Enjoei fashion marketplace og:title
+    "elo7_intel": 0.55,          # Elo7 handmade marketplace og:title
+    "ciao_intel": 0.50,          # Ciao reviewer profile og:title
+    "taringa_intel": 0.55,       # Taringa! Spanish social og:title
+    "letras_intel": 0.55,        # Letras.com music profile og:title
+    "ifunny_intel": 0.55,        # iFunny meme community og:title
+    "amino_intel": 0.55,         # Amino Apps community og:title
+    "wattpad_intel": 0.60,       # Wattpad stories profile og:title
+    "deviantart_intel": 0.60,    # DeviantArt artist profile og:title
+    "twitter_latam_intel": 0.55, # Twitter/X handle via Nitter og:title
+    "linkedin_latam_intel": 0.60, # LinkedIn profile og:title
+    # --- environment_sustainability_intel.py: 15 environment/sustainability arms ---
+    "inat_intel": 0.75,              # iNaturalist JSON API — observations + species count
+    "ebirdlist_intel": 0.60,         # eBird profile og:title
+    "alltrails_deep_intel": 0.65,    # AllTrails members og:title
+    "strava_deep_intel": 0.65,       # Strava athlete og:title
+    "peakbagger_intel": 0.55,        # Peakbagger mountaineering logbook og:title
+    "summitpost_intel": 0.50,        # SummitPost climbing profile og:title
+    "mountainproject_intel": 0.55,   # Mountain Project climber og:title
+    "cragconnect_intel": 0.50,       # 8a.nu climbing logbook og:title
+    "wildernessconnect_intel": 0.50, # Wilderness Connect user search og:title
+    "globalforestwatch_intel": 0.50, # Global Forest Watch profile og:title
+    "carbonfootprint_intel": 0.50,   # Carbon Independent profile og:title
+    "replanet_intel": 0.50,          # Re:wild stories search og:title
+    "climatecolab_intel": 0.50,      # MIT Climate CoLab member og:title
+    "greenpeace_intel": 0.52,        # Greenpeace Community member og:title
+    "treesforall_intel": 0.52,       # Trees for All participant og:title
+    # academic_publisher_intel.py: 15 academic publisher / research database arms
+    "ssrn_intel": 0.60,              # SSRN preprint server (econ/law)
+    "zenodo_intel": 0.70,            # Zenodo open-access JSON API
+    "figshare_intel": 0.60,          # Figshare data sharing
+    "dryad_intel": 0.55,             # Dryad data repository search
+    "osf_io_intel": 0.60,            # Open Science Framework profile
+    "academia_edu_intel": 0.55,      # Academia.edu researcher search
+    "mendeley_intel": 0.60,          # Mendeley reference manager
+    "zotero_intel": 0.60,            # Zotero public library
+    "pubpeer_intel": 0.55,           # PubPeer post-publication reviews
+    "researchgate_deep_intel": 0.65, # ResearchGate researcher profile
+    "loop_frontiers_intel": 0.60,    # Loop (Frontiers journal) author
+    "nih_reporter_intel": 0.70,      # NIH grants database (public record)
+    "springer_intel": 0.55,          # SpringerLink article search
+    "wiley_intel": 0.55,             # Wiley Online Library author search
+    "plos_intel": 0.55,              # PLOS ONE author article search
+    # digital_nomad_remote_intel.py: 15 arms
+    "nomadlist_intel": 0.72,             # Nomad List JSON API → city/country/trips
+    "remote_ok_intel": 0.55,             # RemoteOK profile og:title
+    "toptal_deep_intel": 0.60,           # Toptal freelancer profile
+    "malt_intel": 0.60,                  # Malt European freelancer
+    "contra_intel": 0.60,                # Contra independent work
+    "99designs_intel": 0.60,             # 99designs designer profile
+    "codementor_intel": 0.60,            # Codementor developer mentor
+    "reedsy_intel": 0.55,                # Reedsy book professional
+    "twine_intel": 0.50,                 # Twine creative freelancer
+    "bark_intel": 0.50,                  # Bark.com local services
+    "taskrabbit_intel": 0.55,            # TaskRabbit tasker
+    "gigsalad_intel": 0.50,              # GigSalad entertainment
+    "alignable_intel": 0.50,             # Alignable small business
+    "proofhub_intel": 0.45,              # ProofHub project management
+    "superpeer_intel": 0.60,             # Superpeer creator coaching
 }
 
 DEFAULT_PRIOR = 0.35
