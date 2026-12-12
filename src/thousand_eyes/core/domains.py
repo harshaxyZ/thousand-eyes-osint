@@ -681,6 +681,8 @@ ARM_DOMAIN = {
     "darkweb_mention_intel": "biodata",
     "credential_exposure_intel": "biodata",
     "paste_full_intel": "biodata",
+    # --- url_proof_enricher: confirms real profile URLs ---
+    "url_proof_enricher": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -1353,6 +1355,7 @@ YIELD_PRIOR = {
     "darkweb_mention_intel": 0.80,      # Ahmia dark-web index + IntelX phonebook + DuckDuckGo pastebin dork
     "credential_exposure_intel": 0.85,  # LeakCheck.io + LeakCheck.net + Enzoic + Hudson Rock infostealer DB
     "paste_full_intel": 0.75,           # PSBDMP aggregator + Ghostbin + SearX pastebin dork + credential pattern check
+    "url_proof_enricher": 0.70,         # Active HTTP check: confirms profile URLs for handles derived from email
 }
 
 DEFAULT_PRIOR = 0.35

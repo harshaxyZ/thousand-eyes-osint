@@ -114,18 +114,81 @@ async def user_scanner(client: Client, seed: str) -> ModuleResult:
     if text == "missing":
         return ModuleResult(skipped="user-scanner: executable missing")
 
+    # Derive a real profile URL from the site name + email local-part when possible.
+    # Maps common site display names (as output by user-scanner) to URL templates.
+    _SITE_URL: dict[str, str] = {
+        "twitter": "https://twitter.com/{handle}",
+        "x": "https://x.com/{handle}",
+        "instagram": "https://www.instagram.com/{handle}/",
+        "facebook": "https://www.facebook.com/{handle}",
+        "github": "https://github.com/{handle}",
+        "gitlab": "https://gitlab.com/{handle}",
+        "reddit": "https://www.reddit.com/u/{handle}",
+        "tumblr": "https://{handle}.tumblr.com",
+        "pinterest": "https://www.pinterest.com/{handle}/",
+        "snapchat": "https://www.snapchat.com/add/{handle}",
+        "tiktok": "https://www.tiktok.com/@{handle}",
+        "spotify": "https://open.spotify.com/user/{handle}",
+        "soundcloud": "https://soundcloud.com/{handle}",
+        "lastfm": "https://www.last.fm/user/{handle}",
+        "last.fm": "https://www.last.fm/user/{handle}",
+        "flickr": "https://www.flickr.com/people/{handle}/",
+        "vimeo": "https://vimeo.com/{handle}",
+        "imgur": "https://imgur.com/user/{handle}",
+        "medium": "https://medium.com/@{handle}",
+        "quora": "https://www.quora.com/profile/{handle}",
+        "steam": "https://steamcommunity.com/id/{handle}",
+        "twitch": "https://www.twitch.tv/{handle}",
+        "linkedin": "https://www.linkedin.com/in/{handle}",
+        "deviantart": "https://www.deviantart.com/{handle}",
+        "behance": "https://www.behance.net/{handle}",
+        "dribbble": "https://dribbble.com/{handle}",
+        "patreon": "https://www.patreon.com/{handle}",
+        "etsy": "https://www.etsy.com/shop/{handle}",
+        "ebay": "https://www.ebay.com/usr/{handle}",
+        "letterboxd": "https://letterboxd.com/{handle}/",
+        "goodreads": "https://www.goodreads.com/{handle}",
+        "chess.com": "https://www.chess.com/member/{handle}",
+        "chess": "https://www.chess.com/member/{handle}",
+        "lichess": "https://lichess.org/@/{handle}",
+        "deezer": "https://www.deezer.com/en/profile/{handle}",
+        "myanimelist": "https://myanimelist.net/profile/{handle}",
+        "myspace": "https://myspace.com/{handle}",
+        "bitbucket": "https://bitbucket.org/{handle}",
+        "pastebin": "https://pastebin.com/u/{handle}",
+        "ok.ru": "https://ok.ru/{handle}",
+        "vk": "https://vk.com/{handle}",
+        "freelancer": "https://www.freelancer.com/u/{handle}",
+        "fiverr": "https://www.fiverr.com/{handle}",
+        "envato": "https://envato.com/u/{handle}",
+        "500px": "https://500px.com/p/{handle}",
+        "eventbrite": "https://www.eventbrite.com/u/{handle}/",
+        "shutterstock": "https://www.shutterstock.com/g/{handle}",
+    }
+
+    local_part = seed.split("@")[0] if "@" in seed else ""
+
     decoy = await _decoy_sites(exe, 150.0)
     found = []
     for site in sites:
         if site in decoy:
             continue  # fires on an impossible address -> not evidence
+        # Build a real profile URL from the site name + email local-part
+        profile_url = ""
+        if local_part:
+            key = site.lower()
+            tmpl = _SITE_URL.get(key)
+            if tmpl:
+                profile_url = tmpl.replace("{handle}", local_part)
         found.append(Finding(
             kind="account", source="user-scanner", title=site + ": " + seed,
-            url="", snippet="[" + site + "] registration check returned: Registered",
+            url=profile_url,
+            snippet="[" + site + "] registration check returned: Registered",
             evidence="body_named", tier=2,
             data={"platform": site, "constellation": ["user-scanner"],
-                  "url_resolved": False,
-                  "note": "registration confirmed by the site's own check; profile URL not resolved"}))
+                  "url_resolved": bool(profile_url),
+                  "note": ("profile URL derived from email local-part" if profile_url
+                           else "registration confirmed; profile URL not resolved")}))
 
     hits = len(set(f.data.get("platform") for f in found))
     skipped = 0

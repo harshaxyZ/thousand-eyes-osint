@@ -651,6 +651,7 @@ def _load():
     from .modules.darkweb_mention_intel import darkweb_mention_intel
     from .modules.credential_exposure_intel import credential_exposure_intel
     from .modules.paste_full_intel import paste_full_intel
+    from .modules.url_proof_enricher import url_proof_enricher
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1335,6 +1336,8 @@ def _load():
         ModuleSpec("darkweb_mention_intel", ("email",), darkweb_mention_intel, "breach", weight=2),
         ModuleSpec("credential_exposure_intel", ("email",), credential_exposure_intel, "breach", weight=2),
         ModuleSpec("paste_full_intel", ("email",), paste_full_intel, "breach", weight=1),
+        # --- url_proof_enricher: confirms real profile URLs from email local-part ---
+        ModuleSpec("url_proof_enricher", ("email",), url_proof_enricher, "account", weight=1),
     ]
 
 
