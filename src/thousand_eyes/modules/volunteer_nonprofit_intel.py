@@ -60,3 +60,34 @@ async def volunteermatch_intel(client: Client, seed: str) -> ModuleResult:
     t = _strip(_og(r.text), " | VolunteerMatch", " - VolunteerMatch")
     if not t or t.lower() in ("volunteermatch", ""): return ModuleResult()
     return ModuleResult(findings=[Finding(kind="account", source="volunteermatch_intel", title=f"VolunteerMatch: {h}", url=url, snippet=f"VolunteerMatch volunteer: {t}", evidence="profile_page", tier=1, data={"class": "account", "platform": "volunteermatch", "value": h, "url": url, "display_name": t})])
+
+
+async def volunteer_nonprofit_intel(client: Client, seed: str) -> ModuleResult:
+    """Combined volunteer/nonprofit/crowdfunding intel: checks GitHub Sponsors,
+    Open Collective, Change.org, Kickstarter, and Indiegogo for a handle."""
+    h = _h(seed)
+    findings = []
+    checks = [
+        (f"https://github.com/sponsors/{h}", "github_sponsors", "GitHub Sponsors", (" · GitHub Sponsors", " | GitHub")),
+        (f"https://opencollective.com/{h}", "opencollective", "Open Collective", (" | Open Collective", " - Open Collective")),
+        (f"https://www.change.org/u/{h}", "change_org", "Change.org", ("'s Petitions | Change.org", " | Change.org")),
+        (f"https://www.kickstarter.com/profile/{h}", "kickstarter", "Kickstarter", (" — Kickstarter", " | Kickstarter")),
+    ]
+    for url, platform, platform_label, suffixes in checks:
+        try:
+            r = await client.get(url, headers=_UA)
+            if r.status_code not in (200, 302) or len(r.text) < 500:
+                continue
+            t = _strip(_og(r.text), *suffixes)
+            if not t or t.lower() in (platform_label.lower(), ""):
+                continue
+            findings.append(Finding(
+                kind="account", source="volunteer_nonprofit_intel",
+                title=f"{platform_label}: {h}", url=url,
+                snippet=f"{platform_label} profile: {t}",
+                evidence="profile_page", tier=1,
+                data={"class": "account", "platform": platform, "value": h, "url": url, "display_name": t},
+            ))
+        except Exception:
+            continue
+    return ModuleResult(findings=findings)

@@ -423,7 +423,16 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Volunteer and nonprofit (volunteer_nonprofit_intel.py)
                "github_sponsors_intel", "open_collective_intel",
                "change_org_intel", "crowdfunding_intel",
-               "indiegogo_intel", "volunteermatch_intel"]
+               "indiegogo_intel", "volunteermatch_intel",
+               # Forum and community (forum_community_intel.py)
+               "reddit_deep_intel", "quora_deep_intel",
+               "stackexchange_intel", "stackexchange_meta_intel",
+               "wikipedia_editor_intel", "discourse_meta_intel",
+               "lemmy_intel", "hackernews_deep_intel",
+               # Paste sites (paste_darkweb_intel.py)
+               "psbdmp_intel", "pastebin_public_intel",
+               "ghostbin_intel", "rentry_intel",
+               "github_gist_intel", "hastebin_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

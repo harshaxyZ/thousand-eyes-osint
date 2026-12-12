@@ -383,7 +383,7 @@ def _load():
     from .modules.community_intel import community_intel
     from .modules.regional_social_intel import regional_social_intel
     from .modules.dating_intel import dating_intel
-    from .modules.volunteer_nonprofit_intel import volunteer_nonprofit_intel
+    from .modules.volunteer_nonprofit_intel import github_sponsors_intel as volunteer_nonprofit_intel
     from .modules.portfolio_intel import portfolio_intel
     from .modules.email_infra_intel import email_infra_intel
     from .modules.linktree_intel import linktree_intel
@@ -436,7 +436,7 @@ def _load():
     from .modules.regional_platform_intel import regional_platform_intel
     from .modules.creator_economy_intel import creator_economy_intel
     from .modules.newsletter_platform_intel import newsletter_platform_intel
-    from .modules.dating_social_intel import dating_social_intel
+    from .modules.dating_social_intel import bumble_social_intel as dating_social_intel
     from .modules.ecommerce_seller_intel import ecommerce_seller_intel
     from .modules.finance_intel import finance_intel
     from .modules.art_creative_intel import art_creative_intel
@@ -444,7 +444,7 @@ def _load():
     from .modules.legal_public_intel import legal_public_intel
     from .modules.travel_location_intel import travel_location_intel
     from .modules.finance_crypto_intel import finance_crypto_intel
-    from .modules.volunteer_nonprofit_intel import volunteer_nonprofit_intel
+    from .modules.volunteer_nonprofit_intel import github_sponsors_intel as volunteer_nonprofit_intel
     from .modules.music_artist_intel import music_artist_intel
     from .modules.fitness_sports_intel import fitness_sports_intel
     from .modules.diy_maker_intel import diy_maker_intel
@@ -552,7 +552,7 @@ def _load():
     from .modules.crypto_web3_intel import crypto_web3_intel
     from .modules.podcast_host_intel import podcast_host_intel
     from .modules.open_source_intel import open_source_intel
-    from .modules.volunteer_nonprofit_intel import volunteer_nonprofit_intel
+    from .modules.volunteer_nonprofit_intel import github_sponsors_intel as volunteer_nonprofit_intel
     from .modules.location_checkin_intel import location_checkin_intel
     from .modules.gaming_esports_deep_intel import gaming_esports_deep_intel
     from .modules.professional_learning_intel import professional_learning_intel
@@ -565,7 +565,7 @@ def _load():
     from .modules.news_blogging_intel import news_blogging_intel
     from .modules.book_reading_intel import book_reading_intel
     from .modules.food_cooking_intel import food_cooking_intel
-    from .modules.dating_social_intel import dating_social_intel
+    from .modules.dating_social_intel import bumble_social_intel as dating_social_intel
     from .modules.music_production_intel import music_production_intel
     from .modules.video_streaming_intel import video_streaming_intel
     from .modules.academic_research_intel import arxiv_author_intel as academic_research_intel

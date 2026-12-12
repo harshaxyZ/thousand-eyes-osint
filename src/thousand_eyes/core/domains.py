@@ -771,6 +771,15 @@ ARM_DOMAIN = {
     "github_sponsors_intel": "work", "open_collective_intel": "work",
     "change_org_intel": "social", "crowdfunding_intel": "social",
     "indiegogo_intel": "social", "volunteermatch_intel": "social",
+    # --- Forum and community arms ---
+    "reddit_deep_intel": "social", "quora_deep_intel": "social",
+    "stackexchange_intel": "work", "stackexchange_meta_intel": "work",
+    "wikipedia_editor_intel": "work", "discourse_meta_intel": "work",
+    "lemmy_intel": "social", "hackernews_deep_intel": "work",
+    # --- Paste site arms ---
+    "psbdmp_intel": "personal", "pastebin_public_intel": "personal",
+    "ghostbin_intel": "personal", "rentry_intel": "personal",
+    "github_gist_intel": "work", "hastebin_intel": "personal",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1793,6 +1802,15 @@ YIELD_PRIOR = {
     "github_sponsors_intel": 0.60, "open_collective_intel": 0.55,
     "change_org_intel": 0.50, "crowdfunding_intel": 0.55,
     "indiegogo_intel": 0.50, "volunteermatch_intel": 0.45,
+    # forum and community arms
+    "reddit_deep_intel": 0.80, "quora_deep_intel": 0.65,
+    "stackexchange_intel": 0.70, "stackexchange_meta_intel": 0.60,
+    "wikipedia_editor_intel": 0.65, "discourse_meta_intel": 0.55,
+    "lemmy_intel": 0.55, "hackernews_deep_intel": 0.70,
+    # paste site arms
+    "psbdmp_intel": 0.55, "pastebin_public_intel": 0.60,
+    "ghostbin_intel": 0.45, "rentry_intel": 0.45,
+    "github_gist_intel": 0.65, "hastebin_intel": 0.35,
 }
 
 DEFAULT_PRIOR = 0.35
