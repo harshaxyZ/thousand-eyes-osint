@@ -655,7 +655,25 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "google_safe_browsing_intel", "virustotal_hash_intel", "threatcrowd_intel",
                "censys_intel", "ipinfo_intel", "maxmind_intel",
                "ipqualityscore_intel", "fraud_labs_intel", "apivoid_intel",
-               "blocklist_de_intel", "spamhaus_intel", "mxtoolbox_intel"]
+               "blocklist_de_intel", "spamhaus_intel", "mxtoolbox_intel",
+               # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
+               "wayback_machine_intel", "wayback_snapshots_intel", "archive_today_intel",
+               "cachedview_intel", "timetravel_mementos_intel", "googlecache_intel",
+               "archive_org_account_intel", "opencorporates_intel", "northdata_intel",
+               "corpwatch_intel", "bbb_intel", "yelp_biz_intel",
+               "google_my_business_intel", "foursquare_venue_intel", "tripadvisor_biz_intel",
+               # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
+               "google_footprint_intel", "bing_footprint_intel", "duckduckgo_footprint_intel",
+               "web_mentions_intel", "pastebin_search_intel", "scribd_intel",
+               "slideshare_deep_intel", "google_docs_intel", "dropbox_intel",
+               "box_intel", "onedrive_intel", "gist_search_intel",
+               "codepen_intel", "jsfiddle_intel", "repl_it_intel",
+               # --- google_workspace_intel.py: 15 Google ecosystem arms ---
+               "google_plus_intel", "google_scholar_intel", "youtube_channel_intel",
+               "google_maps_intel", "google_play_deep", "gmail_check_intel",
+               "google_calendar_intel", "google_sites_intel", "blogger_intel",
+               "google_groups_intel", "picasa_intel", "google_classroom_intel",
+               "google_meet_intel", "google_drive_intel", "google_myactivity_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

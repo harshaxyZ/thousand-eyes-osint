@@ -509,7 +509,57 @@ async def ipinfo_intel(client: Client, seed: str) -> ModuleResult:
 
 
 # ---------------------------------------------------------------------------
-# 10. IPQualityScore — fraud/proxy/VPN scoring for IPs
+# 10. MaxMind GeoIP — IP geolocation via demo page
+# ---------------------------------------------------------------------------
+async def maxmind_intel(client: Client, seed: str) -> ModuleResult:
+    """MaxMind GeoIP: IP geolocation check via public demo endpoint."""
+    s = seed.strip()
+    if not re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$", s):
+        return ModuleResult(skipped="maxmind_intel: not an IPv4 address")
+    r = await client.get(
+        f"https://www.maxmind.com/en/geoip-demo",
+        params={"ip": s},
+        headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    try:
+        d = r.json() or {}
+    except Exception:
+        text = r.text or ""
+        # Fallback: parse HTML for country/city
+        country_match = re.search(r'"country_name"\s*:\s*"([^"]+)"', text)
+        city_match = re.search(r'"city"\s*:\s*"([^"]+)"', text)
+        if not country_match:
+            return ModuleResult()
+        d = {"country": country_match.group(1),
+             "city": city_match.group(1) if city_match else ""}
+    country = d.get("country") or d.get("country_name") or d.get("traits", {}).get("country_name") or ""
+    city = d.get("city") or d.get("city_name") or ""
+    isp = d.get("isp") or d.get("organization") or d.get("traits", {}).get("isp") or ""
+    if not country and not isp:
+        return ModuleResult()
+    url = f"https://www.maxmind.com/en/geoip-demo?ip={s}"
+    parts = []
+    if country:
+        parts.append(f"country={country}")
+    if city:
+        parts.append(f"city={city}")
+    if isp:
+        parts.append(f"isp={isp}")
+    return ModuleResult(findings=[Finding(
+        kind="signal", source="maxmind_intel",
+        title=f"MaxMind GeoIP: {s} — {country}" + (f", {city}" if city else ""),
+        url=url,
+        snippet="MaxMind GeoIP: " + " ".join(parts),
+        evidence="api_check", tier=2,
+        data={"class": "tech", "platform": "maxmind",
+              "value": s, "url": url, "country": country, "city": city, "isp": isp},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 11. IPQualityScore — fraud/proxy/VPN scoring for IPs
 # ---------------------------------------------------------------------------
 async def ipqualityscore_intel(client: Client, seed: str) -> ModuleResult:
     """IPQualityScore: fraud, proxy, VPN, bot score for IP addresses."""

@@ -813,6 +813,30 @@ def _load():
         buzzfeed_author_intel, vox_author_intel, verge_author_intel,
         techcrunch_author_intel,
     )
+    # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
+    from .modules.archive_web_intel import (
+        wayback_machine_intel, wayback_snapshots_intel, archive_today_intel,
+        cachedview_intel, timetravel_mementos_intel, googlecache_intel,
+        archive_org_account_intel, opencorporates_intel, northdata_intel,
+        corpwatch_intel, bbb_intel, yelp_biz_intel,
+        google_my_business_intel, foursquare_venue_intel, tripadvisor_biz_intel,
+    )
+    # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
+    from .modules.opsec_exposure_intel import (
+        google_footprint_intel, bing_footprint_intel, duckduckgo_footprint_intel,
+        web_mentions_intel, pastebin_search_intel, scribd_intel,
+        slideshare_deep_intel, google_docs_intel, dropbox_intel,
+        box_intel, onedrive_intel, gist_search_intel,
+        codepen_intel, jsfiddle_intel, repl_it_intel,
+    )
+    # --- google_workspace_intel.py: 15 Google ecosystem arms ---
+    from .modules.google_workspace_intel import (
+        google_plus_intel, google_scholar_intel, youtube_channel_intel,
+        google_maps_intel, google_play_deep, gmail_check_intel,
+        google_calendar_intel, google_sites_intel, blogger_intel,
+        google_groups_intel, picasa_intel, google_classroom_intel,
+        google_meet_intel, google_drive_intel, google_myactivity_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1749,6 +1773,54 @@ def _load():
         ModuleSpec("vox_author_intel", ("handle",), vox_author_intel, "account", weight=1),
         ModuleSpec("verge_author_intel", ("handle",), verge_author_intel, "account", weight=1),
         ModuleSpec("techcrunch_author_intel", ("handle",), techcrunch_author_intel, "account", weight=1),
+        # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
+        ModuleSpec("wayback_machine_intel", ("handle",), wayback_machine_intel, "account", weight=1),
+        ModuleSpec("wayback_snapshots_intel", ("handle",), wayback_snapshots_intel, "account", weight=1),
+        ModuleSpec("archive_today_intel", ("handle",), archive_today_intel, "account", weight=1),
+        ModuleSpec("cachedview_intel", ("handle",), cachedview_intel, "account", weight=1),
+        ModuleSpec("timetravel_mementos_intel", ("handle",), timetravel_mementos_intel, "account", weight=1),
+        ModuleSpec("googlecache_intel", ("handle",), googlecache_intel, "account", weight=1),
+        ModuleSpec("archive_org_account_intel", ("handle",), archive_org_account_intel, "account", weight=1),
+        ModuleSpec("opencorporates_intel", ("handle",), opencorporates_intel, "account", weight=1),
+        ModuleSpec("northdata_intel", ("handle",), northdata_intel, "account", weight=1),
+        ModuleSpec("corpwatch_intel", ("handle",), corpwatch_intel, "account", weight=1),
+        ModuleSpec("bbb_intel", ("handle",), bbb_intel, "account", weight=1),
+        ModuleSpec("yelp_biz_intel", ("handle",), yelp_biz_intel, "account", weight=1),
+        ModuleSpec("google_my_business_intel", ("handle",), google_my_business_intel, "account", weight=1),
+        ModuleSpec("foursquare_venue_intel", ("handle",), foursquare_venue_intel, "account", weight=1),
+        ModuleSpec("tripadvisor_biz_intel", ("handle",), tripadvisor_biz_intel, "account", weight=1),
+        # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
+        ModuleSpec("google_footprint_intel", ("handle",), google_footprint_intel, "exposure", weight=1),
+        ModuleSpec("bing_footprint_intel", ("handle",), bing_footprint_intel, "exposure", weight=1),
+        ModuleSpec("duckduckgo_footprint_intel", ("handle",), duckduckgo_footprint_intel, "exposure", weight=1),
+        ModuleSpec("web_mentions_intel", ("handle",), web_mentions_intel, "exposure", weight=1),
+        ModuleSpec("pastebin_search_intel", ("handle",), pastebin_search_intel, "exposure", weight=1),
+        ModuleSpec("scribd_intel", ("handle",), scribd_intel, "account", weight=1),
+        ModuleSpec("slideshare_deep_intel", ("handle",), slideshare_deep_intel, "account", weight=1),
+        ModuleSpec("google_docs_intel", ("handle",), google_docs_intel, "exposure", weight=1),
+        ModuleSpec("dropbox_intel", ("handle",), dropbox_intel, "exposure", weight=1),
+        ModuleSpec("box_intel", ("handle",), box_intel, "exposure", weight=1),
+        ModuleSpec("onedrive_intel", ("handle",), onedrive_intel, "exposure", weight=1),
+        ModuleSpec("gist_search_intel", ("handle",), gist_search_intel, "account", weight=1),
+        ModuleSpec("codepen_intel", ("handle",), codepen_intel, "account", weight=1),
+        ModuleSpec("jsfiddle_intel", ("handle",), jsfiddle_intel, "account", weight=1),
+        ModuleSpec("repl_it_intel", ("handle",), repl_it_intel, "account", weight=1),
+        # --- google_workspace_intel.py: 15 Google ecosystem arms ---
+        ModuleSpec("google_plus_intel", ("handle",), google_plus_intel, "account", weight=1),
+        ModuleSpec("google_scholar_intel", ("handle",), google_scholar_intel, "account", weight=1),
+        ModuleSpec("youtube_channel_intel", ("handle",), youtube_channel_intel, "account", weight=1),
+        ModuleSpec("google_maps_intel", ("handle",), google_maps_intel, "account", weight=1),
+        ModuleSpec("google_play_deep", ("handle",), google_play_deep, "account", weight=1),
+        ModuleSpec("gmail_check_intel", ("handle",), gmail_check_intel, "account", weight=1),
+        ModuleSpec("google_calendar_intel", ("handle",), google_calendar_intel, "account", weight=1),
+        ModuleSpec("google_sites_intel", ("handle",), google_sites_intel, "account", weight=1),
+        ModuleSpec("blogger_intel", ("handle",), blogger_intel, "account", weight=1),
+        ModuleSpec("google_groups_intel", ("handle",), google_groups_intel, "account", weight=1),
+        ModuleSpec("picasa_intel", ("handle",), picasa_intel, "account", weight=1),
+        ModuleSpec("google_classroom_intel", ("handle",), google_classroom_intel, "account", weight=1),
+        ModuleSpec("google_meet_intel", ("handle",), google_meet_intel, "account", weight=1),
+        ModuleSpec("google_drive_intel", ("handle",), google_drive_intel, "account", weight=1),
+        ModuleSpec("google_myactivity_intel", ("handle",), google_myactivity_intel, "account", weight=1),
         # --- breach_monitor_intel.py: 15 breach detection arms ---
         ModuleSpec("dehashed_intel", ("email",), dehashed_intel, "exposure", weight=2),
         ModuleSpec("leakcheck_intel", ("email",), leakcheck_intel, "exposure", weight=2),

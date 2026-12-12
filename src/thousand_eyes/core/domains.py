@@ -1219,6 +1219,54 @@ ARM_DOMAIN = {
     "blocklist_de_intel": "personal",
     "spamhaus_intel": "personal",
     "mxtoolbox_intel": "personal",
+    # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
+    "wayback_machine_intel": "work",
+    "wayback_snapshots_intel": "work",
+    "archive_today_intel": "work",
+    "cachedview_intel": "work",
+    "timetravel_mementos_intel": "work",
+    "googlecache_intel": "work",
+    "archive_org_account_intel": "work",
+    "opencorporates_intel": "work",
+    "northdata_intel": "work",
+    "corpwatch_intel": "work",
+    "bbb_intel": "work",
+    "yelp_biz_intel": "work",
+    "google_my_business_intel": "work",
+    "foursquare_venue_intel": "work",
+    "tripadvisor_biz_intel": "work",
+    # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
+    "google_footprint_intel": "personal",
+    "bing_footprint_intel": "personal",
+    "duckduckgo_footprint_intel": "personal",
+    "web_mentions_intel": "personal",
+    "pastebin_search_intel": "personal",
+    "scribd_intel": "personal",
+    "slideshare_deep_intel": "personal",
+    "google_docs_intel": "personal",
+    "dropbox_intel": "personal",
+    "box_intel": "personal",
+    "onedrive_intel": "personal",
+    "gist_search_intel": "work",
+    "codepen_intel": "work",
+    "jsfiddle_intel": "work",
+    "repl_it_intel": "work",
+    # --- google_workspace_intel.py: 15 Google ecosystem arms ---
+    "google_plus_intel": "social",
+    "google_scholar_intel": "work",
+    "youtube_channel_intel": "social",
+    "google_maps_intel": "personal",
+    "google_play_deep": "work",
+    "gmail_check_intel": "personal",
+    "google_calendar_intel": "personal",
+    "google_sites_intel": "personal",
+    "blogger_intel": "social",
+    "google_groups_intel": "social",
+    "picasa_intel": "social",
+    "google_classroom_intel": "work",
+    "google_meet_intel": "work",
+    "google_drive_intel": "personal",
+    "google_myactivity_intel": "personal",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2482,6 +2530,54 @@ YIELD_PRIOR = {
     "blocklist_de_intel": 0.70,        # Blocklist.de SSH/spam attack reports
     "spamhaus_intel": 0.70,            # Spamhaus ZEN DNSBL listing check
     "mxtoolbox_intel": 0.65,           # MXToolBox DNS blacklist check
+    # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
+    "wayback_machine_intel": 0.65,     # Wayback Machine CDX API: snapshot count + earliest/latest URL
+    "wayback_snapshots_intel": 0.65,   # Wayback CDX: last 5 snapshots with timestamps
+    "archive_today_intel": 0.60,       # Archive.today: cached page timestamp
+    "cachedview_intel": 0.60,          # CachedView aggregator: Google + Wayback cache check
+    "timetravel_mementos_intel": 0.60, # TimeTravel.mementoweb.org: multi-archive memento count
+    "googlecache_intel": 0.60,         # Google Cache check via DDG instant answer
+    "archive_org_account_intel": 0.65, # Archive.org account profile: uploads + collections
+    "opencorporates_intel": 0.65,      # OpenCorporates JSON API: company registration data
+    "northdata_intel": 0.60,           # NorthData: German company registry + officer names
+    "corpwatch_intel": 0.60,           # CorpWatch: corporate accountability database
+    "bbb_intel": 0.60,                 # Better Business Bureau: business profile + rating
+    "yelp_biz_intel": 0.60,            # Yelp business profile: rating + category
+    "google_my_business_intel": 0.60,  # Google Maps business profile via DDG
+    "foursquare_venue_intel": 0.60,    # Foursquare venue search: check-ins + category
+    "tripadvisor_biz_intel": 0.60,     # TripAdvisor business profile: rating + reviews
+    # --- opsec_exposure_intel.py: 15 OPSEC / digital exposure arms ---
+    "google_footprint_intel": 0.60,    # Google DDG dork: email mentions on public web
+    "bing_footprint_intel": 0.60,      # Bing dork: email/handle footprint search
+    "duckduckgo_footprint_intel": 0.60, # DDG dork: email/handle footprint
+    "web_mentions_intel": 0.60,        # Mention aggregation: Google + Bing + DDG combined
+    "pastebin_search_intel": 0.60,     # Pastebin + PSBDMP: leaked email mentions
+    "scribd_intel": 0.60,              # Scribd: document uploads by username
+    "slideshare_deep_intel": 0.60,     # SlideShare: presentation uploads by username
+    "google_docs_intel": 0.60,         # Google Docs: public doc search via DDG
+    "dropbox_intel": 0.60,             # Dropbox: public shared links via DDG
+    "box_intel": 0.60,                 # Box: public shared content via DDG
+    "onedrive_intel": 0.60,            # OneDrive: public shared links via DDG
+    "gist_search_intel": 0.60,         # GitHub Gist: public gists with email/handle
+    "codepen_intel": 0.60,             # CodePen: public pens by username
+    "jsfiddle_intel": 0.60,            # JSFiddle: public fiddles by username
+    "repl_it_intel": 0.60,             # Replit: public repls by username
+    # --- google_workspace_intel.py: 15 Google ecosystem arms ---
+    "google_plus_intel": 0.60,         # Google+ archive: profile data from Google APIs
+    "google_scholar_intel": 0.65,      # Google Scholar: author profile + citation count
+    "youtube_channel_intel": 0.60,     # YouTube channel: subscriber count + about
+    "google_maps_intel": 0.60,         # Google Maps Local Guide: review count + profile
+    "google_play_deep": 0.60,          # Google Play developer: app count + publisher name
+    "gmail_check_intel": 0.60,         # Gmail existence: Gravatar + Google account probe
+    "google_calendar_intel": 0.60,     # Google Calendar public calendar check
+    "google_sites_intel": 0.60,        # Google Sites: public sites by user
+    "blogger_intel": 0.60,             # Blogger: blog posts + profile by username
+    "google_groups_intel": 0.60,       # Google Groups: group memberships + post history
+    "picasa_intel": 0.60,              # Picasa/Google Photos: public albums
+    "google_classroom_intel": 0.60,    # Google Classroom: public course listings
+    "google_meet_intel": 0.60,         # Google Meet: scheduled public meetings check
+    "google_drive_intel": 0.60,        # Google Drive: public shared files via DDG
+    "google_myactivity_intel": 0.60,   # Google My Activity: public activity signals
 }
 
 DEFAULT_PRIOR = 0.35
