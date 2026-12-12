@@ -927,13 +927,11 @@ def _load():
         untappd_intel, beeradvocate_intel, ratebeer_intel,
         vivino_intel, delish_intel, kitchn_intel,
     )
-    # --- pet_animal_intel.py: 15 pet/animal arms ---
+    # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
     from .modules.pet_animal_intel import (
-        petfinder_intel, adoptapet_intel, rescue_time_intel,
-        dogster_intel, catster_intel, rover_intel,
-        wagwalking_intel, bringfido_intel, pawshake_intel,
-        petco_intel, petsmart_intel, iheartdogs_intel,
-        thedodo_intel, bored_panda_pets_intel, chewy_intel,
+        petfinder_intel, dogster_intel, catster_intel, purina_intel, vetstreet_intel,
+        petmd_intel, iheartcats_intel, iheartdogs_intel, barkpost_intel, rover_intel,
+        wag_intel, birdwatchingdaily_intel, xeno_canto_intel, ebird_intel, inaturalist_deep_intel,
     )
     # --- fitness_sport_tracking_intel.py: 15 fitness/sport arms ---
     from .modules.fitness_sport_tracking_intel import (
@@ -1269,6 +1267,18 @@ def _load():
         zenfolio_intel, photo_net_intel, onex_intel, gurushots_intel,
         lomography_intel, dpreview_intel, photographytalk_intel,
         digitalrev_intel, pixelz_intel, gopro_intel, dji_intel, natgeo_intel,
+    )
+    # --- polyglot_language_intel.py: 15 language learning/polyglot community arms ---
+    from .modules.polyglot_language_intel import (
+        italki_intel, tandem_intel, hellotalk_intel, speaky_intel, lang8_intel,
+        lernu_intel, esperanto_intel, clozemaster_intel, anki_intel, memrise_intel,
+        rosetta_stone_intel, babbel_intel, forvo_intel, omniglot_intel, fluentin3months_intel,
+    )
+    # --- crypto_social_intel.py: 15 crypto/DeFi/Web3 arms ---
+    from .modules.crypto_social_intel import (
+        binance_intel, coinbase_intel, kraken_intel, bitfinex_intel, kucoin_intel,
+        crypto_twitter_intel, debank_intel, zerion_intel, nansen_intel, dune_intel,
+        flipside_intel, crypto_com_intel, huobi_intel, bybit_intel, okx_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2397,22 +2407,22 @@ def _load():
         ModuleSpec("vivino_intel", ("handle",), vivino_intel, "account", weight=1),
         ModuleSpec("delish_intel", ("handle",), delish_intel, "account", weight=1),
         ModuleSpec("kitchn_intel", ("handle",), kitchn_intel, "account", weight=1),
-        # --- pet_animal_intel.py: 15 pet/animal arms ---
-        ModuleSpec("petfinder_intel", ("handle",), petfinder_intel, "account", weight=1),
-        ModuleSpec("adoptapet_intel", ("handle",), adoptapet_intel, "account", weight=1),
-        ModuleSpec("rescue_time_intel", ("handle",), rescue_time_intel, "account", weight=1),
-        ModuleSpec("dogster_intel", ("handle",), dogster_intel, "account", weight=1),
-        ModuleSpec("catster_intel", ("handle",), catster_intel, "account", weight=1),
-        ModuleSpec("rover_intel", ("handle",), rover_intel, "account", weight=1),
-        ModuleSpec("wagwalking_intel", ("handle",), wagwalking_intel, "account", weight=1),
-        ModuleSpec("bringfido_intel", ("handle",), bringfido_intel, "account", weight=1),
-        ModuleSpec("pawshake_intel", ("handle",), pawshake_intel, "account", weight=1),
-        ModuleSpec("petco_intel", ("handle",), petco_intel, "account", weight=1),
-        ModuleSpec("petsmart_intel", ("handle",), petsmart_intel, "account", weight=1),
-        ModuleSpec("iheartdogs_intel", ("handle",), iheartdogs_intel, "account", weight=1),
-        ModuleSpec("thedodo_intel", ("handle",), thedodo_intel, "account", weight=1),
-        ModuleSpec("bored_panda_pets_intel", ("handle",), bored_panda_pets_intel, "account", weight=1),
-        ModuleSpec("chewy_intel", ("handle",), chewy_intel, "account", weight=1),
+        # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
+        ModuleSpec("petfinder_intel", ("handle",), petfinder_intel, "account", weight=2),
+        ModuleSpec("dogster_intel", ("handle",), dogster_intel, "account", weight=2),
+        ModuleSpec("catster_intel", ("handle",), catster_intel, "account", weight=2),
+        ModuleSpec("purina_intel", ("handle",), purina_intel, "account", weight=2),
+        ModuleSpec("vetstreet_intel", ("handle",), vetstreet_intel, "account", weight=2),
+        ModuleSpec("petmd_intel", ("handle",), petmd_intel, "account", weight=2),
+        ModuleSpec("iheartcats_intel", ("handle",), iheartcats_intel, "account", weight=2),
+        ModuleSpec("iheartdogs_intel", ("handle",), iheartdogs_intel, "account", weight=2),
+        ModuleSpec("barkpost_intel", ("handle",), barkpost_intel, "account", weight=2),
+        ModuleSpec("rover_intel", ("handle",), rover_intel, "account", weight=2),
+        ModuleSpec("wag_intel", ("handle",), wag_intel, "account", weight=2),
+        ModuleSpec("birdwatchingdaily_intel", ("handle",), birdwatchingdaily_intel, "account", weight=2),
+        ModuleSpec("xeno_canto_intel", ("handle",), xeno_canto_intel, "account", weight=2),
+        ModuleSpec("ebird_intel", ("handle",), ebird_intel, "account", weight=2),
+        ModuleSpec("inaturalist_deep_intel", ("handle",), inaturalist_deep_intel, "account", weight=1),
         # --- fitness_sport_tracking_intel.py: 15 fitness/sport tracking arms ---
         ModuleSpec("runkeeper_intel", ("handle",), runkeeper_intel, "account", weight=1),
         ModuleSpec("mapmyfitness_intel", ("handle",), mapmyfitness_intel, "account", weight=1),
@@ -3150,6 +3160,38 @@ def _load():
         ModuleSpec("gopro_intel", ("handle",), gopro_intel, "account", weight=1),
         ModuleSpec("dji_intel", ("handle",), dji_intel, "account", weight=2),
         ModuleSpec("natgeo_intel", ("handle",), natgeo_intel, "account", weight=1),
+        # --- polyglot_language_intel.py: 15 language learning/polyglot community arms ---
+        ModuleSpec("italki_intel", ("handle",), italki_intel, "account", weight=2),
+        ModuleSpec("tandem_intel", ("handle",), tandem_intel, "account", weight=2),
+        ModuleSpec("hellotalk_intel", ("handle",), hellotalk_intel, "account", weight=2),
+        ModuleSpec("speaky_intel", ("handle",), speaky_intel, "account", weight=1),
+        ModuleSpec("lang8_intel", ("handle",), lang8_intel, "account", weight=1),
+        ModuleSpec("lernu_intel", ("handle",), lernu_intel, "account", weight=1),
+        ModuleSpec("esperanto_intel", ("handle",), esperanto_intel, "account", weight=1),
+        ModuleSpec("clozemaster_intel", ("handle",), clozemaster_intel, "account", weight=2),
+        ModuleSpec("anki_intel", ("handle",), anki_intel, "account", weight=2),
+        ModuleSpec("memrise_intel", ("handle",), memrise_intel, "account", weight=2),
+        ModuleSpec("rosetta_stone_intel", ("handle",), rosetta_stone_intel, "account", weight=1),
+        ModuleSpec("babbel_intel", ("handle",), babbel_intel, "account", weight=1),
+        ModuleSpec("forvo_intel", ("handle",), forvo_intel, "account", weight=2),
+        ModuleSpec("omniglot_intel", ("handle",), omniglot_intel, "account", weight=1),
+        ModuleSpec("fluentin3months_intel", ("handle",), fluentin3months_intel, "account", weight=1),
+        # --- crypto_social_intel.py: 15 crypto/DeFi/Web3 arms ---
+        ModuleSpec("binance_intel", ("handle",), binance_intel, "account", weight=2),
+        ModuleSpec("coinbase_intel", ("handle",), coinbase_intel, "account", weight=2),
+        ModuleSpec("kraken_intel", ("handle",), kraken_intel, "account", weight=1),
+        ModuleSpec("bitfinex_intel", ("handle",), bitfinex_intel, "account", weight=1),
+        ModuleSpec("kucoin_intel", ("handle",), kucoin_intel, "account", weight=1),
+        ModuleSpec("crypto_twitter_intel", ("handle",), crypto_twitter_intel, "account", weight=2),
+        ModuleSpec("debank_intel", ("handle",), debank_intel, "account", weight=2),
+        ModuleSpec("zerion_intel", ("handle",), zerion_intel, "account", weight=2),
+        ModuleSpec("nansen_intel", ("handle",), nansen_intel, "account", weight=2),
+        ModuleSpec("dune_intel", ("handle",), dune_intel, "account", weight=2),
+        ModuleSpec("flipside_intel", ("handle",), flipside_intel, "account", weight=1),
+        ModuleSpec("crypto_com_intel", ("handle",), crypto_com_intel, "account", weight=2),
+        ModuleSpec("huobi_intel", ("handle",), huobi_intel, "account", weight=1),
+        ModuleSpec("bybit_intel", ("handle",), bybit_intel, "account", weight=1),
+        ModuleSpec("okx_intel", ("handle",), okx_intel, "account", weight=1),
     ]
 
 
