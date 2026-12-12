@@ -4,7 +4,7 @@ Checks four public/free-tier sources for credential exposure:
   1. LeakCheck.io free public API — breach count + field types
   2. LeakCheck.net alternative endpoint — sometimes returns different results
   3. Enzoic public exposure endpoint — exposure metadata
-  4. Hudson Rock (www) infostealer DB — infostealer logs with saved credentials (VERY HIGH signal)
+  4. Hudson Rock Cavalier infostealer DB — infostealer logs with saved credentials (HIGHEST VALUE)
 
 No paid API keys required. All endpoints are either free-tier or open.
 """
