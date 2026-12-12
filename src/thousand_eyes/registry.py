@@ -488,7 +488,7 @@ def _load():
     from .modules.sports_athlete_intel import sports_athlete_intel
     from .modules.photography_stock_intel import photography_stock_intel
     from .modules.food_culinary_intel import food_culinary_intel
-    from .modules.mental_health_intel import mental_health_intel
+    from .modules.mental_health_intel import betterhelp_intel as mental_health_intel
     from .modules.startup_funding_intel import startup_funding_intel
     from .modules.legal_court_intel import legal_court_intel
     from .modules.gaming_achievement_intel import gaming_achievement_intel
@@ -616,7 +616,7 @@ def _load():
     from .modules.photography_intel import photography_intel
     from .modules.news_blogging_intel import news_blogging_intel
     from .modules.book_reading_intel import book_reading_intel
-    from .modules.food_cooking_intel import food_cooking_intel
+    from .modules.food_cooking_intel import allrecipes_intel as food_cooking_intel
     from .modules.dating_social_intel import bumble_social_intel as dating_social_intel
     from .modules.music_production_intel import music_production_intel
     from .modules.video_streaming_intel import video_streaming_intel
@@ -929,9 +929,9 @@ def _load():
     )
     # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
     from .modules.pet_animal_intel import (
-        petfinder_intel, adoptapet_intel, rescue_time_intel, dogster_intel, catster_intel,
-        rover_intel, wagwalking_intel, bringfido_intel, pawshake_intel, petco_intel,
-        petsmart_intel, iheartdogs_intel, thedodo_intel, bored_panda_pets_intel, chewy_intel,
+        petfinder_intel, dogster_intel, catster_intel, purina_intel, vetstreet_intel,
+        petmd_intel, iheartcats_intel, iheartdogs_intel, barkpost_intel, rover_intel,
+        wag_intel, birdwatchingdaily_intel, xeno_canto_intel, ebird_intel, inaturalist_deep_intel,
     )
     # --- fitness_sport_tracking_intel.py: 15 fitness/sport arms ---
     from .modules.fitness_sport_tracking_intel import (
@@ -1324,6 +1324,24 @@ def _load():
         bon_appetit_intel, food_network_intel, tasty_intel, yummly_intel,
         cookpad_intel, spoonacular_intel, yelp_deep_intel, opentable_intel,
         zomato_intel, tripadvisor_food_intel, vivino_intel,
+    )
+    from .modules.home_diy_intel import (
+        houzz_intel, pinterest_deep_intel, apartment_therapy_intel,
+        architectural_digest_intel, dwell_intel, design_milk_intel,
+        dezeen_intel, archdaily_intel, freshome_intel, instructables_intel,
+        hackaday_intel, adafruit_intel, thingiverse_intel, printables_intel, cults3d_intel,
+    )
+    from .modules.mental_health_intel import (
+        betterhelp_intel, talkspace_intel, psychologytoday_intel, therapist_intel,
+        goodtherapy_intel, calm_intel, headspace_intel, happify_intel,
+        moodfit_intel, sanvello_intel, youper_intel, woebot_intel,
+        resilience_intel, nami_intel, verywellmind_intel,
+    )
+    from .modules.gig_freelance_intel import (
+        upwork_intel, fiverr_intel, freelancer_intel, guru_intel,
+        designs99_intel, designcrowd_intel, peopleperhour_intel, envato_intel,
+        creative_market_intel, redbubble_intel, society6_intel, threadless_intel,
+        zazzle_intel, etsy_intel, amazon_handmade_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2454,20 +2472,20 @@ def _load():
         ModuleSpec("kitchn_intel", ("handle",), kitchn_intel, "account", weight=1),
         # --- pet_animal_intel.py: 15 pet/animal/veterinary arms ---
         ModuleSpec("petfinder_intel", ("handle",), petfinder_intel, "account", weight=2),
-        ModuleSpec("adoptapet_intel", ("handle",), adoptapet_intel, "account", weight=2),
-        ModuleSpec("rescue_time_intel", ("handle",), rescue_time_intel, "account", weight=1),
         ModuleSpec("dogster_intel", ("handle",), dogster_intel, "account", weight=2),
         ModuleSpec("catster_intel", ("handle",), catster_intel, "account", weight=2),
-        ModuleSpec("rover_intel", ("handle",), rover_intel, "account", weight=2),
-        ModuleSpec("wagwalking_intel", ("handle",), wagwalking_intel, "account", weight=2),
-        ModuleSpec("bringfido_intel", ("handle",), bringfido_intel, "account", weight=2),
-        ModuleSpec("pawshake_intel", ("handle",), pawshake_intel, "account", weight=1),
-        ModuleSpec("petco_intel", ("handle",), petco_intel, "account", weight=1),
-        ModuleSpec("petsmart_intel", ("handle",), petsmart_intel, "account", weight=1),
+        ModuleSpec("purina_intel", ("handle",), purina_intel, "account", weight=2),
+        ModuleSpec("vetstreet_intel", ("handle",), vetstreet_intel, "account", weight=2),
+        ModuleSpec("petmd_intel", ("handle",), petmd_intel, "account", weight=2),
+        ModuleSpec("iheartcats_intel", ("handle",), iheartcats_intel, "account", weight=2),
         ModuleSpec("iheartdogs_intel", ("handle",), iheartdogs_intel, "account", weight=2),
-        ModuleSpec("thedodo_intel", ("handle",), thedodo_intel, "account", weight=1),
-        ModuleSpec("bored_panda_pets_intel", ("handle",), bored_panda_pets_intel, "account", weight=1),
-        ModuleSpec("chewy_intel", ("handle",), chewy_intel, "account", weight=1),
+        ModuleSpec("barkpost_intel", ("handle",), barkpost_intel, "account", weight=2),
+        ModuleSpec("rover_intel", ("handle",), rover_intel, "account", weight=2),
+        ModuleSpec("wag_intel", ("handle",), wag_intel, "account", weight=2),
+        ModuleSpec("birdwatchingdaily_intel", ("handle",), birdwatchingdaily_intel, "account", weight=2),
+        ModuleSpec("xeno_canto_intel", ("handle",), xeno_canto_intel, "account", weight=2),
+        ModuleSpec("ebird_intel", ("handle",), ebird_intel, "account", weight=2),
+        ModuleSpec("inaturalist_deep_intel", ("handle",), inaturalist_deep_intel, "account", weight=1),
         # --- fitness_sport_tracking_intel.py: 15 fitness/sport tracking arms ---
         ModuleSpec("runkeeper_intel", ("handle",), runkeeper_intel, "account", weight=1),
         ModuleSpec("mapmyfitness_intel", ("handle",), mapmyfitness_intel, "account", weight=1),
@@ -2986,6 +3004,52 @@ def _load():
         ModuleSpec("yummly_intel", ("handle",), yummly_intel, "account", weight=2),
         ModuleSpec("spoonacular_intel", ("handle",), spoonacular_intel, "account", weight=2),
         ModuleSpec("tripadvisor_food_intel", ("handle",), tripadvisor_food_intel, "account", weight=2),
+# home_diy_intel
+        ModuleSpec("houzz_intel", ("handle",), houzz_intel, "account", weight=2),
+        ModuleSpec("apartment_therapy_intel", ("handle",), apartment_therapy_intel, "account", weight=2),
+        ModuleSpec("architectural_digest_intel", ("handle",), architectural_digest_intel, "account", weight=2),
+        ModuleSpec("dwell_intel", ("handle",), dwell_intel, "account", weight=2),
+        ModuleSpec("design_milk_intel", ("handle",), design_milk_intel, "account", weight=2),
+        ModuleSpec("dezeen_intel", ("handle",), dezeen_intel, "account", weight=2),
+        ModuleSpec("archdaily_intel", ("handle",), archdaily_intel, "account", weight=2),
+        ModuleSpec("freshome_intel", ("handle",), freshome_intel, "account", weight=2),
+        ModuleSpec("instructables_intel", ("handle",), instructables_intel, "account", weight=2),
+        ModuleSpec("hackaday_intel", ("handle",), hackaday_intel, "account", weight=2),
+        ModuleSpec("adafruit_intel", ("handle",), adafruit_intel, "account", weight=2),
+        ModuleSpec("thingiverse_intel", ("handle",), thingiverse_intel, "account", weight=2),
+        ModuleSpec("printables_intel", ("handle",), printables_intel, "account", weight=2),
+        ModuleSpec("cults3d_intel", ("handle",), cults3d_intel, "account", weight=2),
+        ModuleSpec("betterhelp_intel", ("handle",), betterhelp_intel, "account", weight=2),
+        ModuleSpec("talkspace_intel", ("handle",), talkspace_intel, "account", weight=2),
+        ModuleSpec("psychologytoday_intel", ("handle",), psychologytoday_intel, "account", weight=2),
+        ModuleSpec("therapist_intel", ("handle",), therapist_intel, "account", weight=2),
+        ModuleSpec("goodtherapy_intel", ("handle",), goodtherapy_intel, "account", weight=2),
+        ModuleSpec("calm_intel", ("handle",), calm_intel, "account", weight=2),
+        ModuleSpec("headspace_intel", ("handle",), headspace_intel, "account", weight=2),
+        ModuleSpec("happify_intel", ("handle",), happify_intel, "account", weight=2),
+        ModuleSpec("moodfit_intel", ("handle",), moodfit_intel, "account", weight=2),
+        ModuleSpec("sanvello_intel", ("handle",), sanvello_intel, "account", weight=2),
+        ModuleSpec("youper_intel", ("handle",), youper_intel, "account", weight=2),
+        ModuleSpec("woebot_intel", ("handle",), woebot_intel, "account", weight=2),
+        ModuleSpec("resilience_intel", ("handle",), resilience_intel, "account", weight=2),
+        ModuleSpec("nami_intel", ("handle",), nami_intel, "account", weight=2),
+        ModuleSpec("verywellmind_intel", ("handle",), verywellmind_intel, "account", weight=2),
+        # --- gig_freelance_intel.py: 15 gig economy / freelance marketplace arms ---
+        ModuleSpec("upwork_intel", ("handle",), upwork_intel, "account", weight=2),
+        ModuleSpec("fiverr_intel", ("handle",), fiverr_intel, "account", weight=2),
+        ModuleSpec("freelancer_intel", ("handle",), freelancer_intel, "account", weight=2),
+        ModuleSpec("guru_intel", ("handle",), guru_intel, "account", weight=2),
+        ModuleSpec("designs99_intel", ("handle",), designs99_intel, "account", weight=2),
+        ModuleSpec("designcrowd_intel", ("handle",), designcrowd_intel, "account", weight=2),
+        ModuleSpec("peopleperhour_intel", ("handle",), peopleperhour_intel, "account", weight=2),
+        ModuleSpec("envato_intel", ("handle",), envato_intel, "account", weight=2),
+        ModuleSpec("creative_market_intel", ("handle",), creative_market_intel, "account", weight=2),
+        ModuleSpec("redbubble_intel", ("handle",), redbubble_intel, "account", weight=2),
+        ModuleSpec("society6_intel", ("handle",), society6_intel, "account", weight=2),
+        ModuleSpec("threadless_intel", ("handle",), threadless_intel, "account", weight=2),
+        ModuleSpec("zazzle_intel", ("handle",), zazzle_intel, "account", weight=2),
+        ModuleSpec("etsy_intel", ("handle",), etsy_intel, "account", weight=2),
+        ModuleSpec("amazon_handmade_intel", ("handle",), amazon_handmade_intel, "account", weight=2),
         ModuleSpec("discogs_deep_intel", ("handle",), discogs_deep_intel, "account", weight=2),
         ModuleSpec("rateyourmusic_intel", ("handle",), rateyourmusic_intel, "account", weight=2),
         ModuleSpec("soundcloud_deep_intel", ("handle",), soundcloud_deep_intel, "account", weight=2),

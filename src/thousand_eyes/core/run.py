@@ -1168,7 +1168,16 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "geneanet_intel", "gramps_intel", "chronicling_intel", "fold3_intel",
                 "newspapers_intel", "archives_intel", "familyecho_intel",
                 # --- food_cooking_intel ---
-                "bon_appetit_intel", "food_network_intel", "tasty_intel", "yummly_intel", "spoonacular_intel", "tripadvisor_food_intel"]
+                "bon_appetit_intel", "food_network_intel", "tasty_intel", "yummly_intel", "spoonacular_intel", "tripadvisor_food_intel",
+                # --- home_diy_intel ---
+                "architectural_digest_intel", "design_milk_intel", "dezeen_intel", "archdaily_intel", "freshome_intel", "instructables_intel", "hackaday_intel", "adafruit_intel", "thingiverse_intel", "printables_intel", "cults3d_intel",
+                # --- mental_health_intel ---
+                "betterhelp_intel", "talkspace_intel", "psychologytoday_intel", "therapist_intel", "goodtherapy_intel", "calm_intel", "headspace_intel", "happify_intel", "moodfit_intel", "sanvello_intel", "youper_intel", "woebot_intel", "resilience_intel", "nami_intel", "verywellmind_intel",
+                # --- gig_freelance_intel.py: 15 gig economy / freelance marketplace arms ---
+                "upwork_intel", "fiverr_intel", "freelancer_intel", "guru_intel",
+                "designs99_intel", "designcrowd_intel", "peopleperhour_intel", "envato_intel",
+                "creative_market_intel", "redbubble_intel", "society6_intel", "threadless_intel",
+                "zazzle_intel", "etsy_intel", "amazon_handmade_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
