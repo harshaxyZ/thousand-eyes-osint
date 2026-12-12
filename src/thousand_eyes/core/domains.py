@@ -545,12 +545,25 @@ ARM_DOMAIN = {
     "book_reading_intel": "social",
     "food_cooking_intel": "social",
     "dating_social_intel": "social",
+    "finance_intel": "personal",
+    "art_creative_intel": "social",
+    "real_estate_intel": "work",
+    "legal_public_intel": "personal",
     "podcast_host_intel": "social",
     "open_source_intel": "work",
     "volunteer_nonprofit_intel": "social",
     "location_checkin_intel": "social",
     "gaming_esports_deep_intel": "social",
     "professional_learning_intel": "work",
+    "anime_manga_intel": "social",
+    "startup_entrepreneur_intel": "work",
+    "political_civic_intel": "personal",
+    "sports_reference_intel": "social",
+    "lifestyle_fashion_intel": "social",
+    "github_extended_intel": "work",
+    "travel_booking_intel": "social",
+    "volunteer_service_intel": "social",
+    "genealogy_heritage_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     "darkweb_surface_intel": "biodata", "mass_account_checker": "social",
     "phone_from_email_intel": "biodata", "social_graph_account_intel": "social",
@@ -1102,6 +1115,19 @@ YIELD_PRIOR = {
     "elearning_cert_intel": 0.65,        # Credly (real name!) + Codecademy + freeCodeCamp
     "regional_social_intel": 0.55,       # VK (real name!) + Weibo + Naver Blog
     "professional_network_intel": 0.65,  # Wellfound (real name!) + XING + Meetup
+    "anime_manga_intel": 0.65,           # AniList GraphQL API + MyAnimeList (real name!)
+    "startup_entrepreneur_intel": 0.60,  # Indie Hackers (real name!) + Product Hunt + BetaList
+    "political_civic_intel": 0.30,       # Ballotpedia (public figures) + Change.org
+    "sports_reference_intel": 0.45,      # FIDE chess ratings + Challengermode esports
+    "lifestyle_fashion_intel": 0.50,     # Pinterest (real name!) + Lookbook + Chictopia
+    "github_extended_intel": 0.80,       # GitHub itemprop name + commit email (high value!)
+    "travel_booking_intel": 0.50,        # TripAdvisor (real name!) + Couchsurfing
+    "volunteer_service_intel": 0.35,     # VolunteerMatch + Idealist nonprofit platform
+    "genealogy_heritage_intel": 0.25,    # Geni.com + FindAGrave (real name records)
+    "finance_intel": 0.75,              # Venmo (real name!) + CashApp + Robinhood + Coinbase Pay
+    "art_creative_intel": 0.70,         # DeviantArt (real name!) + ArtStation + Redbubble + Society6
+    "real_estate_intel": 0.65,          # Zillow agent (real name!) + Realtor.com + Redfin profiles
+    "legal_public_intel": 0.80,         # FEC federal donation records (real name + employer!) + CourtListener PACER
 }
 
 DEFAULT_PRIOR = 0.35

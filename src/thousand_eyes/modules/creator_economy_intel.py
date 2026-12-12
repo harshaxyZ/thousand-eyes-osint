@@ -151,6 +151,113 @@ async def creator_economy_intel(client: Client, seed: str) -> ModuleResult:
     except Exception:
         pass
 
+    # 4. Substack (newsletter creator — real name!)
+    try:
+        ss_resp = await client.get(
+            "https://" + handle + ".substack.com",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if ss_resp.status_code == 200:
+            html4 = ss_resp.text
+            og_title_m4 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
+            og_title4 = og_title_m4.group(1).strip() if og_title_m4 else ""
+            ss_name = re.sub(r'\s*[-–|]\s*Substack.*$', '', og_title4, flags=re.IGNORECASE).strip()
+            ss_name = re.sub(r"'s\s+Newsletter.*$", '', ss_name, flags=re.IGNORECASE).strip()
+
+            if ss_name and ss_name.lower() not in {handle.lower(), "substack", ""} and "substack" not in ss_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="creator_economy_intel",
+                    title="Substack: @" + handle + " → " + ss_name,
+                    url="https://" + handle + ".substack.com",
+                    snippet="Substack: handle=" + handle + " name=" + ss_name + " [newsletter creator]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "substack",
+                          "value": handle, "real_name": ss_name},
+                ))
+    except Exception:
+        pass
+
+    # 5. Buy Me a Coffee (real name!)
+    try:
+        bmc_resp = await client.get(
+            "https://www.buymeacoffee.com/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if bmc_resp.status_code == 200:
+            html5 = bmc_resp.text
+            og_title_m5 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html5, re.IGNORECASE)
+            og_title5 = og_title_m5.group(1).strip() if og_title_m5 else ""
+            # Pattern: "{Full Name} is on Buy Me a Coffee"
+            bmc_name_m = re.match(r'^(.+?)\s+is\s+on\s+Buy\s+Me\s+a\s+Coffee', og_title5, re.IGNORECASE)
+            if bmc_name_m:
+                bmc_name = bmc_name_m.group(1).strip()
+            else:
+                bmc_name = re.sub(r'\s*[-–|]\s*Buy\s*Me\s*a?\s*Coffee.*$', '', og_title5, flags=re.IGNORECASE).strip()
+
+            if bmc_name and bmc_name.lower() not in {handle.lower(), "buy me a coffee", ""} and "coffee" not in bmc_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="creator_economy_intel",
+                    title="Buy Me a Coffee: @" + handle + " → " + bmc_name,
+                    url="https://www.buymeacoffee.com/" + handle,
+                    snippet="Buy Me a Coffee: handle=" + handle + " name=" + bmc_name + " [creator support]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "buymeacoffee",
+                          "value": handle, "real_name": bmc_name},
+                ))
+    except Exception:
+        pass
+
+    # 6. Ko-fi (creator support — real name!)
+    try:
+        kf_resp = await client.get(
+            "https://ko-fi.com/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if kf_resp.status_code == 200:
+            html6 = kf_resp.text
+            og_title_m6 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html6, re.IGNORECASE)
+            og_title6 = og_title_m6.group(1).strip() if og_title_m6 else ""
+            kf_name = re.sub(r'\s*[-–|]\s*Ko-fi.*$', '', og_title6, flags=re.IGNORECASE).strip()
+            kf_name = re.sub(r'\s*Support\s*', '', kf_name, flags=re.IGNORECASE).strip()
+
+            if kf_name and kf_name.lower() not in {handle.lower(), "ko-fi", "ko fi", ""} and "ko-fi" not in kf_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="creator_economy_intel",
+                    title="Ko-fi: @" + handle + " → " + kf_name,
+                    url="https://ko-fi.com/" + handle,
+                    snippet="Ko-fi: handle=" + handle + " name=" + kf_name + " [creator support]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "kofi",
+                          "value": handle, "real_name": kf_name},
+                ))
+    except Exception:
+        pass
+
+    # 7. Gumroad (digital products — real name!)
+    try:
+        gm_resp = await client.get(
+            "https://" + handle + ".gumroad.com",
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if gm_resp.status_code == 200:
+            html7 = gm_resp.text
+            og_title_m7 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html7, re.IGNORECASE)
+            og_title7 = og_title_m7.group(1).strip() if og_title_m7 else ""
+            gm_name = re.sub(r'\s*[-–|]\s*Gumroad.*$', '', og_title7, flags=re.IGNORECASE).strip()
+
+            if gm_name and gm_name.lower() not in {handle.lower(), "gumroad", ""} and "gumroad" not in gm_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="creator_economy_intel",
+                    title="Gumroad: @" + handle + " → " + gm_name,
+                    url="https://" + handle + ".gumroad.com",
+                    snippet="Gumroad: handle=" + handle + " name=" + gm_name + " [digital products store]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "gumroad",
+                          "value": handle, "real_name": gm_name},
+                ))
+    except Exception:
+        pass
+
     if not findings:
         return ModuleResult(error="creator_economy_intel: no data for @" + handle)
     return ModuleResult(findings=findings)

@@ -128,6 +128,103 @@ async def dating_app_intel(client: Client, seed: str) -> ModuleResult:
     except Exception:
         pass
 
+    # 4. OkCupid public profile
+    try:
+        ok_resp = await client.get(
+            "https://www.okcupid.com/profile/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if ok_resp.status_code == 200:
+            html4 = ok_resp.text
+            og_title_m4 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
+            og_title4 = og_title_m4.group(1).strip() if og_title_m4 else ""
+            ok_name = re.sub(r'\s*[-–]\s*OkCupid.*$', '', og_title4, flags=re.IGNORECASE).strip()
+            # OkCupid often shows the handle, only record if it looks like a real name
+            if ok_name and ok_name.lower() != handle.lower() and "okcupid" not in ok_name.lower() and " " in ok_name:
+                findings.append(Finding(
+                    kind="account", source="dating_app_intel",
+                    title="OkCupid: @" + handle + " → " + ok_name,
+                    url="https://www.okcupid.com/profile/" + handle,
+                    snippet="OkCupid: handle=" + handle + " name=" + ok_name + " [dating profile]",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "okcupid",
+                          "value": handle, "real_name": ok_name},
+                ))
+    except Exception:
+        pass
+
+    # 5. Hinge public profile
+    try:
+        hi_resp = await client.get(
+            "https://www.hinge.co/@" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if hi_resp.status_code == 200:
+            html5 = hi_resp.text
+            og_title_m5 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html5, re.IGNORECASE)
+            og_title5 = og_title_m5.group(1).strip() if og_title_m5 else ""
+            hi_name = re.sub(r'\s*[-–|]\s*Hinge.*$', '', og_title5, flags=re.IGNORECASE).strip()
+            if hi_name and hi_name.lower() not in {handle.lower(), "hinge", ""} and "hinge" not in hi_name.lower():
+                findings.append(Finding(
+                    kind="account", source="dating_app_intel",
+                    title="Hinge: @" + handle + " → " + hi_name,
+                    url="https://www.hinge.co/@" + handle,
+                    snippet="Hinge: handle=" + handle + " name=" + hi_name + " [dating app]",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "hinge",
+                          "value": handle, "real_name": hi_name},
+                ))
+    except Exception:
+        pass
+
+    # 6. Bumble public profile
+    try:
+        bu_resp = await client.get(
+            "https://bumble.com/en/profile/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if bu_resp.status_code == 200:
+            html6 = bu_resp.text
+            og_title_m6 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html6, re.IGNORECASE)
+            og_title6 = og_title_m6.group(1).strip() if og_title_m6 else ""
+            bu_name = re.sub(r'\s*[-–|]\s*Bumble.*$', '', og_title6, flags=re.IGNORECASE).strip()
+            if bu_name and bu_name.lower() not in {handle.lower(), "bumble", ""} and "bumble" not in bu_name.lower():
+                findings.append(Finding(
+                    kind="account", source="dating_app_intel",
+                    title="Bumble: @" + handle + " → " + bu_name,
+                    url="https://bumble.com/en/profile/" + handle,
+                    snippet="Bumble: handle=" + handle + " name=" + bu_name + " [dating app]",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "bumble",
+                          "value": handle, "real_name": bu_name},
+                ))
+    except Exception:
+        pass
+
+    # 7. Coffee Meets Bagel
+    try:
+        cmb_resp = await client.get(
+            "https://coffeemeetsbagel.com/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if cmb_resp.status_code == 200:
+            html7 = cmb_resp.text
+            og_title_m7 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html7, re.IGNORECASE)
+            og_title7 = og_title_m7.group(1).strip() if og_title_m7 else ""
+            cmb_name = re.sub(r'\s*[-–|]\s*Coffee\s*Meets\s*Bagel.*$', '', og_title7, flags=re.IGNORECASE).strip()
+            if cmb_name and cmb_name.lower() not in {handle.lower(), "coffee meets bagel", "cmb", ""} and "coffee" not in cmb_name.lower():
+                findings.append(Finding(
+                    kind="account", source="dating_app_intel",
+                    title="Coffee Meets Bagel: @" + handle + " → " + cmb_name,
+                    url="https://coffeemeetsbagel.com/" + handle,
+                    snippet="Coffee Meets Bagel: handle=" + handle + " name=" + cmb_name + " [dating app]",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "coffeemeetsbagel",
+                          "value": handle, "real_name": cmb_name},
+                ))
+    except Exception:
+        pass
+
     if not findings:
         return ModuleResult(error="dating_app_intel: no data for @" + handle)
     return ModuleResult(findings=findings)

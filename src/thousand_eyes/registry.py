@@ -434,6 +434,10 @@ def _load():
     from .modules.newsletter_platform_intel import newsletter_platform_intel
     from .modules.dating_social_intel import dating_social_intel
     from .modules.ecommerce_seller_intel import ecommerce_seller_intel
+    from .modules.finance_intel import finance_intel
+    from .modules.art_creative_intel import art_creative_intel
+    from .modules.real_estate_intel import real_estate_intel
+    from .modules.legal_public_intel import legal_public_intel
     from .modules.travel_location_intel import travel_location_intel
     from .modules.finance_crypto_intel import finance_crypto_intel
     from .modules.volunteer_nonprofit_intel import volunteer_nonprofit_intel
@@ -555,6 +559,15 @@ def _load():
     from .modules.identity_verification_intel import identity_verification_intel
     from .modules.document_sharing_intel import document_sharing_intel
     from .modules.lifestyle_interest_intel import lifestyle_interest_intel
+    from .modules.anime_manga_intel import anime_manga_intel
+    from .modules.startup_entrepreneur_intel import startup_entrepreneur_intel
+    from .modules.political_civic_intel import political_civic_intel
+    from .modules.sports_reference_intel import sports_reference_intel
+    from .modules.lifestyle_fashion_intel import lifestyle_fashion_intel
+    from .modules.github_extended_intel import github_extended_intel
+    from .modules.travel_booking_intel import travel_booking_intel
+    from .modules.volunteer_service_intel import volunteer_service_intel
+    from .modules.genealogy_heritage_intel import genealogy_heritage_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -959,6 +972,10 @@ def _load():
         ModuleSpec("newsletter_platform_intel", ("handle",), newsletter_platform_intel, "identity", weight=2),
         ModuleSpec("dating_social_intel", ("handle",), dating_social_intel, "identity", weight=2),
         ModuleSpec("ecommerce_seller_intel", ("handle",), ecommerce_seller_intel, "identity", weight=2),
+        ModuleSpec("finance_intel", ("handle",), finance_intel, "identity", weight=2),
+        ModuleSpec("art_creative_intel", ("handle",), art_creative_intel, "identity", weight=2),
+        ModuleSpec("real_estate_intel", ("handle",), real_estate_intel, "identity", weight=2),
+        ModuleSpec("legal_public_intel", ("email",), legal_public_intel, "identity", weight=3),
         ModuleSpec("travel_location_intel", ("handle",), travel_location_intel, "identity", weight=2),
         ModuleSpec("finance_crypto_intel", ("handle",), finance_crypto_intel, "identity", weight=2),
         ModuleSpec("volunteer_nonprofit_intel", ("handle",), volunteer_nonprofit_intel, "identity", weight=2),
@@ -1077,6 +1094,15 @@ def _load():
         ModuleSpec("elearning_cert_intel", ("handle",), elearning_cert_intel, "identity", weight=2),
         ModuleSpec("regional_social_intel", ("handle",), regional_social_intel, "identity", weight=2),
         ModuleSpec("professional_network_intel", ("handle",), professional_network_intel, "identity", weight=2),
+        ModuleSpec("anime_manga_intel", ("handle",), anime_manga_intel, "identity", weight=2),
+        ModuleSpec("startup_entrepreneur_intel", ("handle",), startup_entrepreneur_intel, "identity", weight=2),
+        ModuleSpec("political_civic_intel", ("handle",), political_civic_intel, "identity", weight=2),
+        ModuleSpec("sports_reference_intel", ("handle",), sports_reference_intel, "identity", weight=2),
+        ModuleSpec("lifestyle_fashion_intel", ("handle",), lifestyle_fashion_intel, "identity", weight=2),
+        ModuleSpec("github_extended_intel", ("handle",), github_extended_intel, "identity", weight=2),
+        ModuleSpec("travel_booking_intel", ("handle",), travel_booking_intel, "identity", weight=2),
+        ModuleSpec("volunteer_service_intel", ("handle",), volunteer_service_intel, "identity", weight=2),
+        ModuleSpec("genealogy_heritage_intel", ("handle",), genealogy_heritage_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

@@ -176,6 +176,119 @@ async def health_wellness_intel(client: Client, seed: str) -> ModuleResult:
     except Exception:
         pass
 
+    # 4. Strava athlete profile (real name!)
+    try:
+        st_resp = await client.get(
+            "https://www.strava.com/athletes/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if st_resp.status_code == 200:
+            html4 = st_resp.text
+            og_title_m4 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
+            og_title4 = og_title_m4.group(1).strip() if og_title_m4 else ""
+            # Pattern: "{Full Name} | Strava"
+            st_name = re.sub(r'\s*\|\s*Strava.*$', '', og_title4, flags=re.IGNORECASE).strip()
+            st_name = re.sub(r'\s*[-–]\s*Strava.*$', '', st_name, flags=re.IGNORECASE).strip()
+
+            if st_name and st_name.lower() not in {handle.lower(), "strava", ""} and "strava" not in st_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="health_wellness_intel",
+                    title="Strava: @" + handle + " → " + st_name,
+                    url="https://www.strava.com/athletes/" + handle,
+                    snippet="Strava: handle=" + handle + " name=" + st_name + " [fitness tracking - real name!]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "strava",
+                          "value": handle, "real_name": st_name},
+                ))
+    except Exception:
+        pass
+
+    # 5. MyFitnessPal public profile
+    try:
+        mfp_resp = await client.get(
+            "https://www.myfitnesspal.com/profile/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if mfp_resp.status_code == 200:
+            html5 = mfp_resp.text
+            # Try og:title for name
+            og_title_m5 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html5, re.IGNORECASE)
+            og_title5 = og_title_m5.group(1).strip() if og_title_m5 else ""
+            # Pattern: "{handle}'s MFP Profile" - not real name in title usually
+            # Try og:description for "My name is {FirstName}" pattern
+            og_desc_m = re.search(r'<meta[^>]+(?:property="og:description"|name="description")[^>]+content="([^"]+)"', html5, re.IGNORECASE)
+            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
+            name_m = re.search(r"My\s+name\s+is\s+([A-Za-z][A-Za-z'-]+(?:\s+[A-Za-z][A-Za-z'-]+)?)", og_desc, re.IGNORECASE)
+            mfp_name = name_m.group(1).strip() if name_m else ""
+
+            if not mfp_name:
+                mfp_name = re.sub(r"'s\s+(?:MFP|MyFitnessPal).*$", '', og_title5, flags=re.IGNORECASE).strip()
+                mfp_name = re.sub(r'\s*[-–]\s*MyFitnessPal.*$', '', mfp_name, flags=re.IGNORECASE).strip()
+
+            if mfp_name and mfp_name.lower() not in {handle.lower(), "myfitnesspal", "mfp", ""} and "fitnesspal" not in mfp_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="health_wellness_intel",
+                    title="MyFitnessPal: @" + handle + " → " + mfp_name,
+                    url="https://www.myfitnesspal.com/profile/" + handle,
+                    snippet="MyFitnessPal: handle=" + handle + " name=" + mfp_name + " [diet and fitness tracking]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "myfitnesspal",
+                          "value": handle, "real_name": mfp_name},
+                ))
+    except Exception:
+        pass
+
+    # 6. AllTrails (hiking/outdoor — real name!)
+    try:
+        at_resp = await client.get(
+            "https://www.alltrails.com/members/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if at_resp.status_code == 200:
+            html6 = at_resp.text
+            og_title_m6 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html6, re.IGNORECASE)
+            og_title6 = og_title_m6.group(1).strip() if og_title_m6 else ""
+            at_name = re.sub(r'\s*[-–|]\s*AllTrails.*$', '', og_title6, flags=re.IGNORECASE).strip()
+            at_name = re.sub(r"'s\s+Profile.*$", '', at_name, flags=re.IGNORECASE).strip()
+
+            if at_name and at_name.lower() not in {handle.lower(), "alltrails", ""} and "alltrails" not in at_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="health_wellness_intel",
+                    title="AllTrails: @" + handle + " → " + at_name,
+                    url="https://www.alltrails.com/members/" + handle,
+                    snippet="AllTrails: handle=" + handle + " name=" + at_name + " [hiking and outdoor activities]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "alltrails",
+                          "value": handle, "real_name": at_name},
+                ))
+    except Exception:
+        pass
+
+    # 7. Garmin Connect profile
+    try:
+        gc_resp = await client.get(
+            "https://connect.garmin.com/modern/profile/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if gc_resp.status_code == 200:
+            html7 = gc_resp.text
+            og_title_m7 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html7, re.IGNORECASE)
+            og_title7 = og_title_m7.group(1).strip() if og_title_m7 else ""
+            gc_name = re.sub(r'\s*[-–|]\s*Garmin.*$', '', og_title7, flags=re.IGNORECASE).strip()
+
+            if gc_name and gc_name.lower() not in {handle.lower(), "garmin", "garmin connect", ""} and "garmin" not in gc_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="health_wellness_intel",
+                    title="Garmin Connect: @" + handle + " → " + gc_name,
+                    url="https://connect.garmin.com/modern/profile/" + handle,
+                    snippet="Garmin Connect: handle=" + handle + " name=" + gc_name + " [GPS fitness tracking]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "garmin_connect",
+                          "value": handle, "real_name": gc_name},
+                ))
+    except Exception:
+        pass
+
     if not findings:
         return ModuleResult(error="health_wellness_intel: no data for @" + handle)
     return ModuleResult(findings=findings)

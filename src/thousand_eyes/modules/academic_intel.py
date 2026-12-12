@@ -185,6 +185,88 @@ async def academic_intel(client: Client, seed: str) -> ModuleResult:
     except Exception:
         pass
 
+    # 4. Academia.edu (real name!)
+    try:
+        ac_resp = await client.get(
+            "https://independent.academia.edu/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if ac_resp.status_code == 200:
+            html4 = ac_resp.text
+            og_title_m4 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
+            og_title4 = og_title_m4.group(1).strip() if og_title_m4 else ""
+            ac_name = re.sub(r'\s*[-–]\s*Academia\.edu.*$', '', og_title4, flags=re.IGNORECASE).strip()
+
+            if ac_name and ac_name.lower() not in {handle.lower(), "academia", "academia.edu", ""} and "academia" not in ac_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="academic_intel",
+                    title="Academia.edu: @" + handle + " → " + ac_name,
+                    url="https://independent.academia.edu/" + handle,
+                    snippet="Academia.edu: handle=" + handle + " name=" + ac_name + " [academic researcher]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "academia_edu",
+                          "value": handle, "real_name": ac_name},
+                ))
+    except Exception:
+        pass
+
+    # 5. ResearchGate (real name!)
+    try:
+        rg_resp = await client.get(
+            "https://www.researchgate.net/profile/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if rg_resp.status_code == 200:
+            html5 = rg_resp.text
+            og_title_m5 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html5, re.IGNORECASE)
+            og_title5 = og_title_m5.group(1).strip() if og_title_m5 else ""
+            rg_name = re.sub(r'\s*[-–|]\s*ResearchGate.*$', '', og_title5, flags=re.IGNORECASE).strip()
+
+            if rg_name and rg_name.lower() not in {handle.lower(), "researchgate", ""} and "researchgate" not in rg_name.lower():
+                findings.append(Finding(
+                    kind="identity", source="academic_intel",
+                    title="ResearchGate: @" + handle + " → " + rg_name,
+                    url="https://www.researchgate.net/profile/" + handle,
+                    snippet="ResearchGate: handle=" + handle + " name=" + rg_name + " [academic publications]",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "researchgate",
+                          "value": handle, "real_name": rg_name},
+                ))
+    except Exception:
+        pass
+
+    # 6. ORCID API (if handle looks like ORCID iD: 0000-xxxx-xxxx-xxxx)
+    import re as _re
+    if _re.match(r'^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$', handle):
+        try:
+            from typing import Any
+            orcid_data: Any = await client.get_json(
+                "https://pub.orcid.org/v3.0/" + handle + "/person",
+                headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"},
+            )
+            if isinstance(orcid_data, dict):
+                name_data = orcid_data.get("name") or {}
+                given = (name_data.get("given-names") or {}).get("value") or ""
+                family = (name_data.get("family-name") or {}).get("value") or ""
+                orcid_name = " ".join(filter(None, [given, family])).strip()
+                biography_data = orcid_data.get("biography") or {}
+                bio = biography_data.get("content") or ""
+
+                if orcid_name:
+                    findings.append(Finding(
+                        kind="identity", source="academic_intel",
+                        title="ORCID: " + handle + " → " + orcid_name,
+                        url="https://orcid.org/" + handle,
+                        snippet="ORCID: id=" + handle + " name=" + orcid_name
+                                + (" bio=" + bio[:100] if bio else "") + " [verified researcher identity]",
+                        evidence="api_check", tier=1,
+                        data={"class": "identity", "platform": "orcid",
+                              "value": handle, "real_name": orcid_name,
+                              "orcid_id": handle},
+                    ))
+        except Exception:
+            pass
+
     if not findings:
         return ModuleResult(error="academic_intel: no data for @" + handle)
     return ModuleResult(findings=findings)
