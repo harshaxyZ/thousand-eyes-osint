@@ -863,7 +863,28 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "cargo_deep_intel", "pub_dev_intel",
                "maven_deep_intel", "gradle_intel",
                "hackage_intel", "cran_intel",
-               "conda_forge_intel", "homebrew_intel", "openwrt_intel"]
+               "conda_forge_intel", "homebrew_intel", "openwrt_intel",
+               # --- streaming_video_intel.py: 15 video streaming arms ---
+               "youtube_channel_deep_intel", "twitch_streamer_intel",
+               "dailymotion_intel", "vimeo_deep_intel", "peertube_intel",
+               "lbry_intel", "brightcove_intel", "wistia_intel",
+               "uscreen_intel", "vzaar_intel", "jwplayer_intel",
+               "kaltura_intel", "sproutvideo_intel", "vidyard_intel",
+               "vzaar_deep_intel",
+               # --- music_artist_intel.py: 15 music artist arms ---
+               "spotify_artist_deep_intel", "apple_music_artist_intel",
+               "youtube_music_intel", "soundcloud_deep_intel", "tidal_intel",
+               "amazon_music_intel", "pandora_intel", "napster_intel",
+               "deezer_intel", "audiomack_deep_intel", "beatport_intel",
+               "traxsource_intel", "resident_advisor_intel",
+               "mixcloud_deep_intel", "bandlab_intel",
+               # --- wearables_iot_intel.py: 15 wearables/IoT arms ---
+               "smartthings_intel", "home_assistant_intel",
+               "hackaday_io_intel", "wyzecam_intel", "arlo_intel",
+               "ring_intel", "nest_intel", "hubitat_intel",
+               "openhab_intel", "apple_homekit_intel",
+               "samsung_connect_intel", "philips_hue_intel",
+               "vera_intel", "wink_intel", "particle_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

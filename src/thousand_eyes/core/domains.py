@@ -1677,6 +1677,54 @@ ARM_DOMAIN = {
     "whoop_intel": "personal",
     "oura_ring_intel": "personal",
     "eight_sleep_intel": "personal",
+    # --- streaming_video_intel.py: 15 video streaming arms ---
+    "youtube_channel_deep_intel": "social",
+    "twitch_streamer_intel": "social",
+    "dailymotion_intel": "social",
+    "vimeo_deep_intel": "social",
+    "peertube_intel": "social",
+    "lbry_intel": "social",
+    "brightcove_intel": "social",
+    "wistia_intel": "social",
+    "uscreen_intel": "social",
+    "vzaar_intel": "social",
+    "jwplayer_intel": "social",
+    "kaltura_intel": "social",
+    "sproutvideo_intel": "social",
+    "vidyard_intel": "social",
+    "vzaar_deep_intel": "social",
+    # --- music_artist_intel.py: 15 music artist arms ---
+    "spotify_artist_deep_intel": "social",
+    "apple_music_artist_intel": "social",
+    "youtube_music_intel": "social",
+    "soundcloud_deep_intel": "social",
+    "tidal_intel": "social",
+    "amazon_music_intel": "social",
+    "pandora_intel": "social",
+    "napster_intel": "social",
+    "deezer_intel": "social",
+    "audiomack_deep_intel": "social",
+    "beatport_intel": "social",
+    "traxsource_intel": "social",
+    "resident_advisor_intel": "social",
+    "mixcloud_deep_intel": "social",
+    "bandlab_intel": "social",
+    # --- wearables_iot_intel.py: 15 wearables/IoT arms ---
+    "smartthings_intel": "personal",
+    "home_assistant_intel": "personal",
+    "hackaday_io_intel": "personal",
+    "wyzecam_intel": "personal",
+    "arlo_intel": "personal",
+    "ring_intel": "personal",
+    "nest_intel": "personal",
+    "hubitat_intel": "personal",
+    "openhab_intel": "personal",
+    "apple_homekit_intel": "personal",
+    "samsung_connect_intel": "personal",
+    "philips_hue_intel": "personal",
+    "vera_intel": "personal",
+    "wink_intel": "personal",
+    "particle_intel": "personal",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3397,6 +3445,54 @@ YIELD_PRIOR = {
     "whoop_intel": 0.60,               # WHOOP performance profile og:title
     "oura_ring_intel": 0.60,           # Oura Ring user profile og:title
     "eight_sleep_intel": 0.60,         # Eight Sleep app profile og:title
+    # --- streaming_video_intel.py: 15 video streaming arms ---
+    "youtube_channel_deep_intel": 0.70,  # YouTube oEmbed JSON → real channel name + URL
+    "twitch_streamer_intel": 0.65,       # Twitch streamer og:title + follower count
+    "dailymotion_intel": 0.68,           # Dailymotion JSON API → videos + followers
+    "vimeo_deep_intel": 0.60,            # Vimeo og:title
+    "peertube_intel": 0.65,              # PeerTube JSON API → name + followers
+    "lbry_intel": 0.55,                  # Odysee/LBRY og:title
+    "brightcove_intel": 0.40,            # Brightcove player check
+    "wistia_intel": 0.50,                # Wistia channel og:title
+    "uscreen_intel": 0.50,               # Uscreen streaming og:title
+    "vzaar_intel": 0.40,                 # Vzaar video og:title
+    "jwplayer_intel": 0.55,              # JW Player content feed JSON
+    "kaltura_intel": 0.40,               # Kaltura CDN partner check
+    "sproutvideo_intel": 0.40,           # SproutVideo profile og:title
+    "vidyard_intel": 0.45,               # Vidyard share page og:title
+    "vzaar_deep_intel": 0.40,            # Vzaar v.vzaar.com og:title
+    # --- music_artist_intel.py: 15 music artist arms ---
+    "spotify_artist_deep_intel": 0.65,   # Spotify oEmbed JSON
+    "apple_music_artist_intel": 0.68,    # Apple Music iTunes JSON search
+    "youtube_music_intel": 0.60,         # YouTube Music channel og:title
+    "soundcloud_deep_intel": 0.65,       # SoundCloud oEmbed JSON
+    "tidal_intel": 0.55,                 # TIDAL artist og:title
+    "amazon_music_intel": 0.55,          # Amazon Music artist og:title
+    "pandora_intel": 0.55,               # Pandora artist og:title
+    "napster_intel": 0.50,               # Napster artist og:title
+    "deezer_intel": 0.68,                # Deezer JSON API → fan + album count
+    "audiomack_deep_intel": 0.60,        # AudioMack og:title
+    "beatport_intel": 0.60,              # Beatport DJ og:title
+    "traxsource_intel": 0.55,            # Traxsource artist og:title
+    "resident_advisor_intel": 0.60,      # Resident Advisor DJ og:title
+    "mixcloud_deep_intel": 0.68,         # Mixcloud JSON API → follower + listen count
+    "bandlab_intel": 0.60,               # BandLab og:title
+    # --- wearables_iot_intel.py: 15 wearables/IoT arms ---
+    "smartthings_intel": 0.40,           # SmartThings account check
+    "home_assistant_intel": 0.68,        # Home Assistant community Discourse JSON
+    "hackaday_io_intel": 0.68,           # Hackaday.io JSON API → projects + followers
+    "wyzecam_intel": 0.65,               # Wyze community Discourse JSON
+    "arlo_intel": 0.50,                  # Arlo community og:title
+    "ring_intel": 0.50,                  # Ring community og:title
+    "nest_intel": 0.50,                  # Google Nest community og:title
+    "hubitat_intel": 0.65,               # Hubitat community Discourse JSON
+    "openhab_intel": 0.65,               # OpenHAB community Discourse JSON
+    "apple_homekit_intel": 0.40,         # HomeKit community og:title
+    "samsung_connect_intel": 0.40,       # Samsung Connect account check
+    "philips_hue_intel": 0.50,           # Philips Hue developer community
+    "vera_intel": 0.55,                  # Vera/Ezlo community Discourse JSON
+    "wink_intel": 0.40,                  # Wink smart home og:title
+    "particle_intel": 0.65,              # Particle IoT JSON API → username + name
 }
 
 DEFAULT_PRIOR = 0.35

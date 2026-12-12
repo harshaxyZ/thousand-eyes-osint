@@ -1,44 +1,8 @@
-"""Music artist and band platform intelligence.
+"""Music artist platform intelligence — 15 arms.
 
-Music artists expose real names, bios, and social links on their music profiles.
-
-Sources:
-  1. Bandcamp (already in music_platform_intel.py) — SKIP
-  2. SoundCloud (already in music_streaming_intel.py) — SKIP
-  3. Spotify (requires auth for detailed artist data) — SKIP
-  4. Apple Music (keyless! — real name!):
-     GET https://music.apple.com/us/artist/{handle}/{id}
-     Requires numeric artist ID
-  5. Songkick (keyless! — real name!):
-     GET https://www.songkick.com/artists/{id}-{handle}
-     Requires numeric ID
-  6. Setlist.fm (keyless! — real name!):
-     GET https://www.setlist.fm/setlists/{handle}.html
-     og:title: "{Full Name} - Setlist.fm" ← REAL NAME (sometimes)!
-  7. Genius (keyless! — real name!):
-     GET https://genius.com/artists/{handle}
-     og:title: "{Full Name} – Genius" ← REAL NAME!
-     Shows: verified artist, annotations
-  8. AllMusic (keyless! — real name!):
-     GET https://www.allmusic.com/artist/{handle}
-     og:title: "{Full Name} | Biography & History | AllMusic" ← REAL NAME!
-  9. Last.fm (keyless! — real name!):
-     GET https://www.last.fm/music/{handle}
-     og:title: "{Full Name} - Listeners, tracks, top albums - Last.fm" ← REAL NAME!
-     Shows: listeners, plays
-  10. Discogs (keyless! — real name!):
-       GET https://www.discogs.com/artist/{handle}
-       og:title: "{Full Name} - Discography | Discogs" ← REAL NAME!
-       Shows: member of bands, instruments
-  11. BeatStars (keyless! — real name!):
-       GET https://www.beatstars.com/{handle}
-       og:title: "{Full Name} - BeatStars" ← REAL NAME!
-  12. Audiomack (already in podcast_intel.py) — SKIP
-  13. ToneDen (keyless!):
-       GET https://www.toneden.io/{handle}
-       og:title: "{Full Name} - ToneDen" ← REAL NAME!
-
-STRATEGY: Genius (real name!), Last.fm (real name + listeners!), Discogs (real name + instruments!)
+Covers Deezer (JSON API w/ fan+album counts), Mixcloud (JSON API),
+Apple Music iTunes search, Spotify oEmbed, SoundCloud oEmbed,
+Beatport, Resident Advisor, Traxsource, BandLab and more.
 """
 from __future__ import annotations
 
@@ -47,90 +11,442 @@ import re
 from ..http import Client
 from ..models import Finding, ModuleResult
 
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
 
-async def music_artist_intel(client: Client, seed: str) -> ModuleResult:
-    """Music artist intel: Genius (real name!), Last.fm (real name!), Discogs (real name!)."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="music_artist_intel: no handle")
 
-    findings: list[Finding] = []
+def _h(seed: str) -> str:
+    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
 
-    # 1. Genius lyrics platform (real name!)
-    try:
-        gn_resp = await client.get(
-            "https://genius.com/artists/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
+
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html,
+        re.I,
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
+
+
+def _strip(title: str, *suffixes: str) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
+
+
+# ---------------------------------------------------------------------------
+# 1. spotify_artist_deep_intel  — Spotify oEmbed JSON
+# ---------------------------------------------------------------------------
+async def spotify_artist_deep_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(
+        f"https://open.spotify.com/oembed?url=https://open.spotify.com/artist/{h}&format=json",
+        headers={"Accept": "application/json"},
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    title = d.get("title") or h
+    thumbnail = d.get("thumbnail_url") or ""
+    url = f"https://open.spotify.com/artist/{h}"
+    snippet = f"Spotify Artist: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="spotify_artist_deep_intel",
+        title=f"Spotify Artist: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "spotify", "value": h, "url": url,
+              "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 2. apple_music_artist_intel  — Apple Music iTunes JSON search
+# ---------------------------------------------------------------------------
+async def apple_music_artist_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(
+        f"https://itunes.apple.com/search?term={h}&entity=musicArtist&limit=5",
+        headers={"Accept": "application/json"},
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    results = d.get("results") or []
+    if not results:
+        return ModuleResult()
+    artist = results[0]
+    name = artist.get("artistName") or h
+    artist_url = artist.get("artistLinkUrl") or ""
+    genre = artist.get("primaryGenreName") or ""
+    snippet = f"Apple Music: {name}"
+    if genre:
+        snippet += f" ({genre})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="apple_music_artist_intel",
+        title=f"Apple Music: {name}",
+        url=artist_url or f"https://music.apple.com/search?term={h}",
+        snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "apple_music", "value": h,
+              "url": artist_url, "display_name": name, "genre": genre},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 3. youtube_music_intel  — YouTube Music channel
+# ---------------------------------------------------------------------------
+async def youtube_music_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://music.youtube.com/channel/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - YouTube Music", " | YouTube Music")
+    if not title:
+        return ModuleResult()
+    snippet = f"YouTube Music: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="youtube_music_intel",
+        title=f"YouTube Music: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "youtube_music", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 4. soundcloud_deep_intel  — SoundCloud oEmbed JSON
+# ---------------------------------------------------------------------------
+async def soundcloud_deep_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(
+        f"https://soundcloud.com/oembed?url=https://soundcloud.com/{h}&format=json",
+        headers={"Accept": "application/json"},
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    author_name = d.get("author_name") or h
+    author_url = d.get("author_url") or f"https://soundcloud.com/{h}"
+    snippet = f"SoundCloud: {author_name} ({author_url})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="soundcloud_deep_intel",
+        title=f"SoundCloud: {author_name}",
+        url=author_url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "soundcloud", "value": h,
+              "url": author_url, "display_name": author_name},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 5. tidal_intel  — TIDAL artist page
+# ---------------------------------------------------------------------------
+async def tidal_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://tidal.com/browse/artist/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | TIDAL", " - TIDAL")
+    if not title:
+        return ModuleResult()
+    snippet = f"TIDAL: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="tidal_intel",
+        title=f"TIDAL: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "tidal", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 6. amazon_music_intel  — Amazon Music artist page
+# ---------------------------------------------------------------------------
+async def amazon_music_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://music.amazon.com/artists/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Amazon Music", " - Amazon Music")
+    if not title:
+        return ModuleResult()
+    snippet = f"Amazon Music: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="amazon_music_intel",
+        title=f"Amazon Music: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "amazon_music", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 7. pandora_intel  — Pandora artist page
+# ---------------------------------------------------------------------------
+async def pandora_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://www.pandora.com/artist/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Pandora", " - Pandora")
+    if not title:
+        return ModuleResult()
+    snippet = f"Pandora: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="pandora_intel",
+        title=f"Pandora: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "pandora", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 8. napster_intel  — Napster artist page
+# ---------------------------------------------------------------------------
+async def napster_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://app.napster.com/artist/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Napster", " - Napster", " on Napster")
+    if not title:
+        return ModuleResult()
+    snippet = f"Napster: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="napster_intel",
+        title=f"Napster: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "napster", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 9. deezer_intel  — Deezer JSON API (fan count + album count)
+# ---------------------------------------------------------------------------
+async def deezer_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    # Try numeric ID first if seed looks like a number
+    if h.isdigit():
+        r = await client.get(
+            f"https://api.deezer.com/artist/{h}",
+            headers={"Accept": "application/json"},
         )
-        if gn_resp.status_code == 200:
-            html = gn_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            gn_name = re.sub(r'\s*[–—]\s*Genius.*$', '', og_title, flags=re.IGNORECASE).strip()
-
-            if gn_name and gn_name.lower() != handle.lower() and "genius" not in gn_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="music_artist_intel",
-                    title="Genius: @" + handle + " → " + gn_name,
-                    url="https://genius.com/artists/" + handle,
-                    snippet="Genius artist: handle=" + handle + " name=" + gn_name,
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "genius",
-                          "value": handle, "real_name": gn_name},
-                ))
-    except Exception:
-        pass
-
-    # 2. Last.fm (real name + listeners!)
-    try:
-        lf_resp = await client.get(
-            "https://www.last.fm/music/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
+    else:
+        # Search by name
+        r = await client.get(
+            f"https://api.deezer.com/search/artist?q={h}&limit=5",
+            headers={"Accept": "application/json"},
         )
-        if lf_resp.status_code == 200:
-            html2 = lf_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            lf_name = re.sub(r'\s*[-–]\s*(?:Listeners|tracks|top albums|Last\.fm).*$', '', og_title2, flags=re.IGNORECASE).strip()
+        if r.status_code == 200:
+            d = r.json() or {}
+            data = d.get("data") or []
+            if data:
+                artist_id = data[0].get("id") or 0
+                r = await client.get(
+                    f"https://api.deezer.com/artist/{artist_id}",
+                    headers={"Accept": "application/json"},
+                )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    if d.get("error"):
+        return ModuleResult()
+    name = d.get("name") or h
+    fans = d.get("nb_fan") or 0
+    albums = d.get("nb_album") or 0
+    link = d.get("link") or f"https://www.deezer.com/artist/{d.get('id', h)}"
+    snippet = f"Deezer: {name}"
+    if fans:
+        snippet += f" — {fans:,} fans"
+    if albums:
+        snippet += f", {albums} albums"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="deezer_intel",
+        title=f"Deezer: {name}",
+        url=link, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "deezer", "value": h,
+              "url": link, "display_name": name, "fans": fans, "albums": albums},
+    )])
 
-            if lf_name and lf_name.lower() != handle.lower() and "last.fm" not in lf_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="music_artist_intel",
-                    title="Last.fm: @" + handle + " → " + lf_name,
-                    url="https://www.last.fm/music/" + handle,
-                    snippet="Last.fm artist: handle=" + handle + " name=" + lf_name,
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "lastfm",
-                          "value": handle, "real_name": lf_name},
-                ))
-    except Exception:
-        pass
 
-    # 3. Discogs (real name + instruments + bands!)
-    try:
-        dc_resp = await client.get(
-            "https://www.discogs.com/artist/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if dc_resp.status_code == 200:
-            html3 = dc_resp.text
-            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
-            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
-            dc_name = re.sub(r'\s*[-–]\s*(?:Discography|Discogs).*$', '', og_title3, flags=re.IGNORECASE).strip()
+# ---------------------------------------------------------------------------
+# 10. audiomack_deep_intel  — AudioMack og:title
+# ---------------------------------------------------------------------------
+async def audiomack_deep_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://audiomack.com/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Audiomack", " - Audiomack", " on Audiomack")
+    if not title:
+        return ModuleResult()
+    snippet = f"AudioMack: {title} (@{h})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="audiomack_deep_intel",
+        title=f"AudioMack: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "audiomack", "value": h,
+              "url": url, "display_name": title},
+    )])
 
-            if dc_name and dc_name.lower() != handle.lower() and "discogs" not in dc_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="music_artist_intel",
-                    title="Discogs: @" + handle + " → " + dc_name,
-                    url="https://www.discogs.com/artist/" + handle,
-                    snippet="Discogs artist: handle=" + handle + " name=" + dc_name + " [instruments + bands listed]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "discogs",
-                          "value": handle, "real_name": dc_name},
-                ))
-    except Exception:
-        pass
 
-    if not findings:
-        return ModuleResult(error="music_artist_intel: no data for @" + handle)
-    return ModuleResult(findings=findings)
+# ---------------------------------------------------------------------------
+# 11. beatport_intel  — Beatport DJ og:title
+# ---------------------------------------------------------------------------
+async def beatport_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://www.beatport.com/artist/{h}/0"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Beatport", " - Beatport", " on Beatport")
+    if not title:
+        return ModuleResult()
+    snippet = f"Beatport: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="beatport_intel",
+        title=f"Beatport: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "beatport", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 12. traxsource_intel  — Traxsource artist og:title
+# ---------------------------------------------------------------------------
+async def traxsource_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://www.traxsource.com/artist/{h}/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Traxsource", " - Traxsource", " on Traxsource")
+    if not title:
+        return ModuleResult()
+    snippet = f"Traxsource: {title}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="traxsource_intel",
+        title=f"Traxsource: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "traxsource", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 13. resident_advisor_intel  — Resident Advisor DJ og:title + follower count
+# ---------------------------------------------------------------------------
+async def resident_advisor_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://ra.co/dj/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Resident Advisor", " - Resident Advisor")
+    if not title:
+        return ModuleResult()
+    # Try to find follower count
+    followers = ""
+    fc_m = re.search(r'([\d,]+)\s+follow', r.text, re.I)
+    if fc_m:
+        followers = fc_m.group(1)
+    snippet = f"Resident Advisor: {title}"
+    if followers:
+        snippet += f" — {followers} followers"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="resident_advisor_intel",
+        title=f"Resident Advisor: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "resident_advisor", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 14. mixcloud_deep_intel  — Mixcloud JSON API (follower + listen count)
+# ---------------------------------------------------------------------------
+async def mixcloud_deep_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    r = await client.get(
+        f"https://api.mixcloud.com/{h}/?format=json",
+        headers={"Accept": "application/json"},
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    if not d.get("username"):
+        return ModuleResult()
+    name = d.get("name") or h
+    followers = d.get("follower_count") or 0
+    listen_count = d.get("listen_count") or 0
+    city = d.get("city") or ""
+    country = d.get("country") or ""
+    bio = d.get("biog") or ""
+    url = d.get("url") or f"https://www.mixcloud.com/{h}/"
+    snippet = f"Mixcloud: {name}"
+    if followers:
+        snippet += f" — {followers:,} followers"
+    if listen_count:
+        snippet += f", {listen_count:,} listens"
+    if city or country:
+        loc = ", ".join(p for p in [city, country] if p)
+        snippet += f" [{loc}]"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="mixcloud_deep_intel",
+        title=f"Mixcloud: {name}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "mixcloud", "value": h,
+              "url": url, "display_name": name,
+              "followers": followers, "listen_count": listen_count},
+    )])
+
+
+# ---------------------------------------------------------------------------
+# 15. bandlab_intel  — BandLab music og:title
+# ---------------------------------------------------------------------------
+async def bandlab_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    url = f"https://www.bandlab.com/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | BandLab", " - BandLab", " on BandLab")
+    if not title:
+        return ModuleResult()
+    # Try to extract follower count
+    followers = ""
+    fc_m = re.search(r'([\d,]+)\s+follow', r.text, re.I)
+    if fc_m:
+        followers = fc_m.group(1)
+    snippet = f"BandLab: {title} (@{h})"
+    if followers:
+        snippet += f" — {followers} followers"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="bandlab_intel",
+        title=f"BandLab: {title}",
+        url=url, snippet=snippet,
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "bandlab", "value": h,
+              "url": url, "display_name": title},
+    )])
