@@ -458,7 +458,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "hackerone_intel", "bugcrowd_intel",
                "intigriti_intel", "ctftime_intel",
                "vulnhub_intel", "exploit_db_intel",
-               "securitytrails_intel", "shodan_intel"]
+               "securitytrails_intel", "shodan_intel",
+               # Streaming and entertainment (streaming_entertainment_intel.py)
+               "youtube_deep_intel", "twitch_deep_intel",
+               "tiktok_deep_intel", "kick_intel",
+               "rumble_intel", "odysee_intel",
+               "dailymotion_intel", "vimeo_deep_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

@@ -785,6 +785,11 @@ ARM_DOMAIN = {
     "intigriti_intel": "work", "ctftime_intel": "work",
     "vulnhub_intel": "work", "exploit_db_intel": "work",
     "securitytrails_intel": "work", "shodan_intel": "work",
+    # --- Streaming and entertainment arms ---
+    "youtube_deep_intel": "social", "twitch_deep_intel": "social",
+    "tiktok_deep_intel": "social", "kick_intel": "social",
+    "rumble_intel": "social", "odysee_intel": "social",
+    "dailymotion_intel": "social", "vimeo_deep_intel": "social",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -941,6 +946,22 @@ ARM_DOMAIN = {
     "tandem_intel": "social", "italki_intel": "social",
     "clozemaster_intel": "social", "busuu_intel": "social",
     "lingq_intel": "social", "memrise_intel": "social",
+    # --- New job board arms ---
+    "indeed_profile": "work", "ziprecruiter_profile": "work",
+    "careerbuilder_profile": "work", "monster_profile": "work",
+    "dice_profile": "work", "simplyhired_profile": "work",
+    "lemon_io_profile": "work", "braintrust_profile": "work",
+    "gun_io_profile": "work", "remoteok_profile": "work",
+    "weworkremotely_profile": "work", "flexjobs_profile": "work",
+    "powertofly_profile": "work", "authentic_jobs_profile": "work",
+    "jooble_profile": "work",
+    # --- New freelance platform arms ---
+    "freelancer_com_profile": "work", "designcrowd_profile": "work",
+    "themeforest_profile": "work", "creativemarket_profile": "work",
+    "microverse_profile": "work", "workingnotworking_profile": "work",
+    "codecanyon_profile": "work", "graphicriver_profile": "work",
+    "envato_elements_profile": "work", "solidgigs_profile": "work",
+    "truelancer_profile": "work", "hirable_profile": "work",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -1863,6 +1884,40 @@ YIELD_PRIOR = {
     "intigriti_intel": 0.55, "ctftime_intel": 0.60,
     "vulnhub_intel": 0.50, "exploit_db_intel": 0.55,
     "securitytrails_intel": 0.50, "shodan_intel": 0.55,
+    # streaming and entertainment arms
+    "youtube_deep_intel": 0.80, "twitch_deep_intel": 0.75,
+    "tiktok_deep_intel": 0.75, "kick_intel": 0.60,
+    "rumble_intel": 0.50, "odysee_intel": 0.50,
+    "dailymotion_intel": 0.55, "vimeo_deep_intel": 0.65,
+    # --- New job board arms ---
+    "indeed_profile": 0.60,         # Indeed: resume profiles reveal real name + headline
+    "ziprecruiter_profile": 0.55,   # ZipRecruiter: candidate profile pages
+    "careerbuilder_profile": 0.55,  # CareerBuilder: job seeker resume profiles
+    "monster_profile": 0.55,        # Monster.com: public job seeker profiles
+    "dice_profile": 0.60,           # Dice.com: tech professional member profiles
+    "simplyhired_profile": 0.50,    # SimplyHired: company/employer profile pages
+    "lemon_io_profile": 0.65,       # Lemon.io: developer marketplace profiles (name + skills!)
+    "braintrust_profile": 0.60,     # Braintrust: web3 talent network profiles
+    "gun_io_profile": 0.60,         # Gun.io: vetted developer marketplace profiles
+    "remoteok_profile": 0.55,       # Remote OK: remote job board user profiles
+    "weworkremotely_profile": 0.50, # We Work Remotely: remote job board author profiles
+    "flexjobs_profile": 0.50,       # FlexJobs: flexible job board profiles
+    "powertofly_profile": 0.55,     # PowerToFly: diversity job platform profiles
+    "authentic_jobs_profile": 0.50, # Authentic Jobs: design/dev job board profiles
+    "jooble_profile": 0.45,         # Jooble: global job search aggregator employer profiles
+    # --- New freelance platform arms ---
+    "freelancer_com_profile": 0.65, # Freelancer.com: world's largest freelance marketplace
+    "designcrowd_profile": 0.60,    # DesignCrowd: design contest platform profiles
+    "themeforest_profile": 0.65,    # ThemeForest: Envato theme marketplace author profiles
+    "creativemarket_profile": 0.65, # Creative Market: design asset shop owner profiles
+    "microverse_profile": 0.60,     # Microverse: developer school public portfolios
+    "workingnotworking_profile": 0.65, # Working Not Working: elite creative freelancer profiles
+    "codecanyon_profile": 0.60,     # CodeCanyon: Envato code marketplace developer profiles
+    "graphicriver_profile": 0.60,   # GraphicRiver: Envato design marketplace profiles
+    "envato_elements_profile": 0.55, # Envato Elements: subscription asset platform profiles
+    "solidgigs_profile": 0.50,      # SolidGigs: curated freelance leads profiles
+    "truelancer_profile": 0.60,     # Truelancer: global freelance marketplace profiles
+    "hirable_profile": 0.55,        # Hirable: developer career platform profiles
 }
 
 DEFAULT_PRIOR = 0.35

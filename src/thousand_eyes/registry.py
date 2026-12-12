@@ -756,6 +756,21 @@ def _load():
         about_me_profile, linktree_deep, taplink, carrd_site,
         notion_public, bio_link, beacons_ai, milkshake_app,
     )
+    # --- New job board arms ---
+    from .modules.job_boards_intel import (
+        indeed_profile, ziprecruiter_profile, careerbuilder_profile,
+        monster_profile, dice_profile, simplyhired_profile, lemon_io_profile,
+        braintrust_profile, gun_io_profile, remoteok_profile,
+        weworkremotely_profile, flexjobs_profile, powertofly_profile,
+        authentic_jobs_profile, jooble_profile,
+    )
+    # --- New freelance platform arms ---
+    from .modules.freelance_platforms_intel import (
+        freelancer_com_profile, designcrowd_profile, themeforest_profile,
+        creativemarket_profile, microverse_profile, workingnotworking_profile,
+        codecanyon_profile, graphicriver_profile, envato_elements_profile,
+        solidgigs_profile, truelancer_profile, hirable_profile,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1622,6 +1637,35 @@ def _load():
         ModuleSpec("bio_link", ("handle",), bio_link, "account", weight=1),
         ModuleSpec("beacons_ai", ("handle",), beacons_ai, "account", weight=1),
         ModuleSpec("milkshake_app", ("handle",), milkshake_app, "account", weight=1),
+        # --- New job board arms ---
+        ModuleSpec("indeed_profile", ("handle",), indeed_profile, "account", weight=1),
+        ModuleSpec("ziprecruiter_profile", ("handle",), ziprecruiter_profile, "account", weight=1),
+        ModuleSpec("careerbuilder_profile", ("handle",), careerbuilder_profile, "account", weight=1),
+        ModuleSpec("monster_profile", ("handle",), monster_profile, "account", weight=1),
+        ModuleSpec("dice_profile", ("handle",), dice_profile, "account", weight=1),
+        ModuleSpec("simplyhired_profile", ("handle",), simplyhired_profile, "account", weight=1),
+        ModuleSpec("lemon_io_profile", ("handle",), lemon_io_profile, "account", weight=1),
+        ModuleSpec("braintrust_profile", ("handle",), braintrust_profile, "account", weight=1),
+        ModuleSpec("gun_io_profile", ("handle",), gun_io_profile, "account", weight=1),
+        ModuleSpec("remoteok_profile", ("handle",), remoteok_profile, "account", weight=1),
+        ModuleSpec("weworkremotely_profile", ("handle",), weworkremotely_profile, "account", weight=1),
+        ModuleSpec("flexjobs_profile", ("handle",), flexjobs_profile, "account", weight=1),
+        ModuleSpec("powertofly_profile", ("handle",), powertofly_profile, "account", weight=1),
+        ModuleSpec("authentic_jobs_profile", ("handle",), authentic_jobs_profile, "account", weight=1),
+        ModuleSpec("jooble_profile", ("handle",), jooble_profile, "account", weight=1),
+        # --- New freelance platform arms ---
+        ModuleSpec("freelancer_com_profile", ("handle",), freelancer_com_profile, "account", weight=1),
+        ModuleSpec("designcrowd_profile", ("handle",), designcrowd_profile, "account", weight=1),
+        ModuleSpec("themeforest_profile", ("handle",), themeforest_profile, "account", weight=1),
+        ModuleSpec("creativemarket_profile", ("handle",), creativemarket_profile, "account", weight=1),
+        ModuleSpec("microverse_profile", ("handle",), microverse_profile, "account", weight=1),
+        ModuleSpec("workingnotworking_profile", ("handle",), workingnotworking_profile, "account", weight=1),
+        ModuleSpec("codecanyon_profile", ("handle",), codecanyon_profile, "account", weight=1),
+        ModuleSpec("graphicriver_profile", ("handle",), graphicriver_profile, "account", weight=1),
+        ModuleSpec("envato_elements_profile", ("handle",), envato_elements_profile, "account", weight=1),
+        ModuleSpec("solidgigs_profile", ("handle",), solidgigs_profile, "account", weight=1),
+        ModuleSpec("truelancer_profile", ("handle",), truelancer_profile, "account", weight=1),
+        ModuleSpec("hirable_profile", ("handle",), hirable_profile, "account", weight=1),
     ]
 
 
