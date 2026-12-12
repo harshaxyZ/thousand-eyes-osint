@@ -1,4 +1,4 @@
-﻿"""Social profile scrapers - direct, keyless, no authentication.
+"""Social profile scrapers - direct, keyless, no authentication.
 
 Each function fetches a platform's public profile page (or JSON endpoint)
 and extracts structured identity fields: display name, bio, location,

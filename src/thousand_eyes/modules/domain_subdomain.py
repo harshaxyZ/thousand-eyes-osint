@@ -1,4 +1,4 @@
-﻿"""Domain subdomain intelligence â€” finding all subdomains for a domain.
+"""Domain subdomain intelligence â€” finding all subdomains for a domain.
 
 Subdomain enumeration (passive only):
   1. CRT.SH wildcard cert search:

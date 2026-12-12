@@ -1,4 +1,4 @@
-﻿"""Forum & community platform intelligence — Discourse, XDA, phpBB, etc.
+"""Forum & community platform intelligence — Discourse, XDA, phpBB, etc.
 
 Forums often expose real names, emails, locations, join dates.
 

@@ -1,4 +1,4 @@
-﻿"""Product intelligence â€” ProductHunt, IndieHackers, AppSumo, Hacker News 'Show HN'.
+"""Product intelligence â€” ProductHunt, IndieHackers, AppSumo, Hacker News 'Show HN'.
 
 Makers and indie hackers leave detailed public trails:
 

@@ -259,3 +259,163 @@ async def inaturalist_deep_intel(client: Client, seed: str) -> ModuleResult:
     url = f"https://www.inaturalist.org/people/{h}"
     snippet = f"iNaturalist: {name}"
     return ModuleResult(findings=[Finding(kind="account", source="inaturalist_deep_intel", title=f"iNaturalist: {name}", url=url, snippet=snippet, evidence="profile_page", tier=1, data={"class": "account", "platform": "inaturalist_deep_intel", "value": h, "url": url, "display_name": name, "login": d.get("login", h)})])
+
+
+async def adoptapet_intel(client: Client, seed: str) -> ModuleResult:
+    """Adopt-a-Pet shelter profile lookup."""
+    h = _h(seed)
+    url = f"https://www.adoptapet.com/pet-search?adopter_name={h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | Adopt a Pet", " - Adopt a Pet")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="adoptapet_intel", title=f"Adopt-a-Pet: {og}", url=url, snippet=f"Adopt-a-Pet: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "adoptapet", "value": h, "url": url, "display_name": og})])
+
+
+async def rescue_time_intel(client: Client, seed: str) -> ModuleResult:
+    """RescueTime productivity profile lookup."""
+    h = _h(seed)
+    url = f"https://www.rescuetime.com/people/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | RescueTime", " - RescueTime")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="rescue_time_intel", title=f"RescueTime: {og}", url=url, snippet=f"RescueTime: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "rescuetime", "value": h, "url": url, "display_name": og})])
+
+
+async def wagwalking_intel(client: Client, seed: str) -> ModuleResult:
+    """Wag Walking dog walker profile lookup."""
+    h = _h(seed)
+    url = f"https://wagwalking.com/sitter/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | Wag!", " - Wag!")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="wagwalking_intel", title=f"Wag Walking: {og}", url=url, snippet=f"Wag Walking: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "wagwalking", "value": h, "url": url, "display_name": og})])
+
+
+async def bringfido_intel(client: Client, seed: str) -> ModuleResult:
+    """BringFido.com pet-friendly travel profile."""
+    h = _h(seed)
+    url = f"https://www.bringfido.com/accommodation/{h}/"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | BringFido", " - BringFido")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="bringfido_intel", title=f"BringFido: {og}", url=url, snippet=f"BringFido: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "bringfido", "value": h, "url": url, "display_name": og})])
+
+
+async def pawshake_intel(client: Client, seed: str) -> ModuleResult:
+    """Pawshake pet sitter profile."""
+    h = _h(seed)
+    url = f"https://www.pawshake.com/pet-sitter/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | Pawshake", " - Pawshake")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="pawshake_intel", title=f"Pawshake: {og}", url=url, snippet=f"Pawshake: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "pawshake", "value": h, "url": url, "display_name": og})])
+
+
+async def petco_intel(client: Client, seed: str) -> ModuleResult:
+    """Petco community profile."""
+    h = _h(seed)
+    url = f"https://community.petco.com/t5/user/viewprofilepage/user-id/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | Petco Community", " - Petco")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="petco_intel", title=f"Petco: {og}", url=url, snippet=f"Petco: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "petco", "value": h, "url": url, "display_name": og})])
+
+
+async def petsmart_intel(client: Client, seed: str) -> ModuleResult:
+    """PetSmart community profile."""
+    h = _h(seed)
+    url = f"https://community.petsmart.com/t5/user/viewprofilepage/user-id/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | PetSmart", " - PetSmart")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="petsmart_intel", title=f"PetSmart: {og}", url=url, snippet=f"PetSmart: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "petsmart", "value": h, "url": url, "display_name": og})])
+
+
+async def thedodo_intel(client: Client, seed: str) -> ModuleResult:
+    """The Dodo animal news author profile."""
+    h = _h(seed)
+    url = f"https://www.thedodo.com/author/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | The Dodo", " - The Dodo")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="thedodo_intel", title=f"The Dodo: {og}", url=url, snippet=f"The Dodo: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "thedodo", "value": h, "url": url, "display_name": og})])
+
+
+async def bored_panda_pets_intel(client: Client, seed: str) -> ModuleResult:
+    """Bored Panda user profile."""
+    h = _h(seed)
+    url = f"https://www.boredpanda.com/{h}/"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | Bored Panda", " - Bored Panda")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="bored_panda_pets_intel", title=f"Bored Panda: {og}", url=url, snippet=f"Bored Panda: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "bored_panda", "value": h, "url": url, "display_name": og})])
+
+
+async def chewy_intel(client: Client, seed: str) -> ModuleResult:
+    """Chewy.com community profile."""
+    h = _h(seed)
+    url = f"https://community.chewy.com/t5/user/viewprofilepage/user-id/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    og = _strip(_og(r.text), " | Chewy Community", " - Chewy")
+    if not og:
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="chewy_intel", title=f"Chewy: {og}", url=url, snippet=f"Chewy: {og}", evidence="profile_page", tier=2, data={"class": "account", "platform": "chewy", "value": h, "url": url, "display_name": og})])

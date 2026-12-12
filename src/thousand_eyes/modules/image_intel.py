@@ -1,4 +1,4 @@
-﻿"""Image intelligence â€” reverse image search, face recognition proxies.
+"""Image intelligence â€” reverse image search, face recognition proxies.
 
 Using OSINT-safe image intelligence (no biometrics, no private data):
 

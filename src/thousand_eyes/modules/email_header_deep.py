@@ -1,4 +1,4 @@
-﻿"""Email header deep analysis â€” routing path, timezone inference, mail server fingerprint.
+"""Email header deep analysis â€” routing path, timezone inference, mail server fingerprint.
 
 Email headers are extremely revealing:
   1. X-Originating-IP: original IP of sender (reveals location!)

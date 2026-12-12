@@ -1,4 +1,4 @@
-﻿"""GitHub ecosystem deep intelligence â€” sponsors, packages, funding, CI.
+"""GitHub ecosystem deep intelligence â€” sponsors, packages, funding, CI.
 
 GitHub reveals much more than just code:
 

@@ -1,4 +1,4 @@
-﻿"""Breach intelligence deep â€” multi-source breach data, exposure timeline.
+"""Breach intelligence deep â€” multi-source breach data, exposure timeline.
 
 Passive breach checking (never fetch actual credential dumps):
 

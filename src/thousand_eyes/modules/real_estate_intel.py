@@ -1,4 +1,4 @@
-﻿"""Real estate, property, and housing platform arms."""
+"""Real estate, property, and housing platform arms."""
 from __future__ import annotations
 import re
 from ..http import Client
@@ -17,7 +17,7 @@ async def zillow_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.zillow.com/profile/{h}/", headers=_UA)
+        r = await client.get(f"https://www.zillow.com/profile/{h}/", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Zillow", " - Zillow")
             if og:
@@ -31,7 +31,7 @@ async def trulia_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.trulia.com/real_estate_agents/{h}/", headers=_UA)
+        r = await client.get(f"https://www.trulia.com/real_estate_agents/{h}/", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Trulia", " - Trulia")
             if og:
@@ -45,7 +45,7 @@ async def realtor_com_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.realtor.com/realestateagents/{h}", headers=_UA)
+        r = await client.get(f"https://www.realtor.com/realestateagents/{h}", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | realtor.com", " - realtor.com")
             if og:
@@ -59,7 +59,7 @@ async def redfin_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.redfin.com/real-estate-agents/{h}", headers=_UA)
+        r = await client.get(f"https://www.redfin.com/real-estate-agents/{h}", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Redfin", " - Redfin")
             if og:
@@ -73,7 +73,7 @@ async def apartments_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.apartments.com/renter/{h}/", headers=_UA)
+        r = await client.get(f"https://www.apartments.com/renter/{h}/", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Apartments.com", " - Apartments.com")
             if og:
@@ -87,7 +87,7 @@ async def loopnet_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.loopnet.com/profile/{h}/", headers=_UA)
+        r = await client.get(f"https://www.loopnet.com/profile/{h}/", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | LoopNet", " - LoopNet")
             if og:
@@ -101,7 +101,7 @@ async def costar_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.costar.com/member/{h}", headers=_UA)
+        r = await client.get(f"https://www.costar.com/member/{h}", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | CoStar", " - CoStar")
             if og:
@@ -115,7 +115,7 @@ async def biggerpockets_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.biggerpockets.com/users/{h}", headers=_UA)
+        r = await client.get(f"https://www.biggerpockets.com/users/{h}", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | BiggerPockets", " - BiggerPockets")
             if og:
@@ -129,7 +129,7 @@ async def curbed_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.curbed.com/author/{h}", headers=_UA)
+        r = await client.get(f"https://www.curbed.com/author/{h}", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Curbed", " - Curbed")
             if og:
@@ -143,7 +143,7 @@ async def point2homes_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.point2homes.com/real-estate-agents/{h}.html", headers=_UA)
+        r = await client.get(f"https://www.point2homes.com/real-estate-agents/{h}.html", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Point2", " - Point2")
             if og:
@@ -157,7 +157,7 @@ async def rightmove_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.rightmove.co.uk/estate-agents/{h}/", headers=_UA)
+        r = await client.get(f"https://www.rightmove.co.uk/estate-agents/{h}/", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Rightmove", " - Rightmove")
             if og:
@@ -171,7 +171,7 @@ async def zoopla_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.zoopla.co.uk/find-agents/{h}/", headers=_UA)
+        r = await client.get(f"https://www.zoopla.co.uk/find-agents/{h}/", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Zoopla", " - Zoopla")
             if og:
@@ -185,7 +185,7 @@ async def domain_com_au_intel(client: Client, seed: str) -> ModuleResult:
     h = _h(seed)
     findings: list[Finding] = []
     try:
-    r = await client.get(f"https://www.domain.com.au/real-estate-agencies/{h}/", headers=_UA)
+        r = await client.get(f"https://www.domain.com.au/real-estate-agencies/{h}/", headers=_UA)
         if r.status_code == 200 and len(r.text) >= 500:
             og = _strip(_og(r.text), " | Domain", " - Domain")
             if og:

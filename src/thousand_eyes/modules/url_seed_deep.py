@@ -1,4 +1,4 @@
-﻿"""URL seed deep analysis â€” extract every identity signal from a profile URL.
+"""URL seed deep analysis â€” extract every identity signal from a profile URL.
 
 When someone gives a full profile URL like:
   https://www.instagram.com/harsha1218_

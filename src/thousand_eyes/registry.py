@@ -1,4 +1,4 @@
-﻿"""The registry - one place that declares every free, keyless source."""
+"""The registry - one place that declares every free, keyless source."""
 
 from __future__ import annotations
 

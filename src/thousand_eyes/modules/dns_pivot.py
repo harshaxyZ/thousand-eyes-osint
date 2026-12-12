@@ -1,4 +1,4 @@
-﻿"""DNS pivot intelligence â€” from domain to IP to org to related domains.
+"""DNS pivot intelligence â€” from domain to IP to org to related domains.
 
 DNS is the BEST pivot source for domain-based OSINT:
 
