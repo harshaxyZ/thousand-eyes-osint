@@ -359,7 +359,12 @@ def _load():
     from .modules.opensource_intel import opensource_intel
     from .modules.social_graph_deep import social_graph_deep
     from .modules.iot_intel import iot_intel
-    from .modules.alt_social_intel import alt_social_intel
+    from .modules.alt_social_intel import (
+        alt_social_intel, signal_intel, matrix_org_intel, element_io_intel,
+        wire_intel, threema_intel, mewe_intel, minds_intel, gab_intel,
+        parler_intel, gettr_intel, truth_social_intel, rumble_profile_intel,
+        clouthub_intel, spreely_intel, franksocial_intel,
+    )
     from .modules.regional_social_intel import regional_social_intel
     from .modules.hobby_intel import hobby_intel
     from .modules.public_record_deep import public_record_deep
@@ -1002,8 +1007,10 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
-    from .modules.alt_social_intel import (
-        signal_intel, matrix_org_intel, element_io_intel, wire_intel, threema_intel, mewe_intel, minds_intel, gab_intel, parler_intel, gettr_intel, truth_social_intel, rumble_profile_intel, clouthub_intel, spreely_intel, franksocial_intel,
+    from .modules.decentralized_social_intel import (
+        signal_intel, matrix_org_intel, element_io_intel, wire_intel, threema_intel,
+        minds_intel, gettr_intel, truth_social_intel, rumble_profile_intel, clouthub_intel,
+        spreely_intel, franksocial_intel, mewe_intel, gab_intel, parler_intel,
     )
     from .modules.sports_analytics_intel import (
         fivethirtyeight_intel, the_athletic_intel, bleacher_report_intel,
