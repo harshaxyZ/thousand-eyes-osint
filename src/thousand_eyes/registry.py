@@ -1255,7 +1255,8 @@ def _load():
     )
     # --- video_creator_intel.py: 15 video creator/YouTube/streaming arms ---
     from .modules.video_creator_intel import (
-        youtube_deep_intel, vimeo_creator_intel, dailymotion_deep_intel,
+        # youtube_deep_intel already registered from youtube_deep_intel.py
+        vimeo_creator_intel, dailymotion_deep_intel,
         streamlabs_intel, streamelements_intel, clips_intel,
         medal_intel, outplayed_intel, nimo_intel,
         bigo_intel, trovo_intel, caffeine_intel,
