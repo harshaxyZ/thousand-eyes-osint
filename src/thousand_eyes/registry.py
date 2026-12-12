@@ -362,6 +362,10 @@ def _load():
     from .modules.music_streaming_intel import music_streaming_intel
     from .modules.sports_intel import sports_intel
     from .modules.podcast_intel import podcast_intel
+    from .modules.developer_identity_intel import developer_identity_intel
+    from .modules.food_intel import food_intel
+    from .modules.ecommerce_intel import ecommerce_intel
+    from .modules.education_intel import education_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -694,6 +698,10 @@ def _load():
         ModuleSpec("music_streaming_intel", ("handle",), music_streaming_intel, "identity", weight=2),
         ModuleSpec("sports_intel", ("handle",), sports_intel, "identity", weight=2),
         ModuleSpec("podcast_intel", ("handle",), podcast_intel, "identity", weight=2),
+        ModuleSpec("developer_identity_intel", ("handle",), developer_identity_intel, "identity", weight=2),
+        ModuleSpec("food_intel", ("handle",), food_intel, "identity", weight=2),
+        ModuleSpec("ecommerce_intel", ("handle",), ecommerce_intel, "identity", weight=2),
+        ModuleSpec("education_intel", ("handle",), education_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

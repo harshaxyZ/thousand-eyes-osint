@@ -356,6 +356,10 @@ ARM_DOMAIN = {
     "music_streaming_intel": "social",
     "sports_intel": "social",
     "podcast_intel": "social",
+    "developer_identity_intel": "work",
+    "food_intel": "social",
+    "ecommerce_intel": "social",
+    "education_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -711,6 +715,10 @@ YIELD_PRIOR = {
     "music_streaming_intel": 0.85, # SoundCloud v2 resolve (full_name + city + country! keyless!)
     "sports_intel": 0.75,          # Chess.com API (name + country!), Peloton API (name + location!)
     "podcast_intel": 0.70,         # Apple Podcasts iTunes search (artist name!), Anchor.fm show metadata
+    "developer_identity_intel": 0.80, # PyPI profile (real name!), Hackage API (email!), npm profile (name!)
+    "food_intel": 0.70,            # Allrecipes profile + Cookpad (REAL NAME!), Zomato user
+    "ecommerce_intel": 0.75,       # Redbubble + Society6 + Poshmark all expose real names!
+    "education_intel": 0.75,       # Udemy (name + students count!), Khan Academy (name!), Codecademy
 }
 
 DEFAULT_PRIOR = 0.35
