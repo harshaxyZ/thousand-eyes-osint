@@ -2209,6 +2209,52 @@ ARM_DOMAIN = {
     "depop_intel": "social",
     "poshmark_intel": "social",
     "thredup_intel": "social",
+    # motorsport_sim_intel.py: 15 motorsport/sim racing arms
+    "iracingsim_intel": "social", "rf2_intel": "social", "assetto_corsa_intel": "social",
+    "motorsport_games_intel": "social", "dirt_rally_intel": "social",
+    "gran_turismo_intel": "social", "forza_intel": "social",
+    "nascar_intel": "social", "indycar_intel": "social", "f1_forum_intel": "social",
+    "autosport_intel": "social", "speedhive_intel": "social",
+    "pitskill_intel": "social", "simresults_intel": "social", "traxion_intel": "social",
+    # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
+    "notion_intel": "work", "airtable_intel": "work",
+    "monday_intel": "work", "asana_intel": "work",
+    "basecamp_intel": "work", "trello_intel": "work",
+    "zapier_intel": "work", "hubspot_intel": "work",
+    "salesforce_intel": "work", "zendesk_intel": "work",
+    "freshdesk_intel": "work", "intercom_intel": "work",
+    "clickup_intel": "work", "typeform_intel": "work",
+    "pipedrive_intel": "work",
+    # --- tabletop_rpg_intel.py: 15 tabletop RPG/board game/miniature wargaming arms ---
+    "bgg_intel": "social",
+    "rpggeek_intel": "social",
+    "dnd_beyond_intel": "social",
+    "roll20_intel": "social",
+    "foundry_intel": "social",
+    "fantasy_grounds_intel": "social",
+    "dmsguild_intel": "social",
+    "drivethrurpg_intel": "social",
+    "warhammerworld_intel": "social",
+    "bolter_intel": "social",
+    "dakkadakka_intel": "social",
+    "tga_intel": "social",
+    "reddit_rpg_intel": "social",
+    "critical_role_intel": "social",
+    "nerdist_intel": "social",
+    # data_science_intel.py: 15 arms
+    "paperswithcode_intel": "work",
+    "wandb_intel": "work",
+    "roboflow_intel": "work",
+    "colab_intel": "work",
+    "datahub_intel": "work",
+    "data_world_intel": "work",
+    "mode_analytics_intel": "work",
+    "hex_intel": "work",
+    "deepnote_intel": "work",
+    "observable_intel": "work",
+    "neptune_ai_intel": "work",
+    "mlflow_intel": "work",
+    "towards_data_science_intel": "work",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4504,6 +4550,51 @@ YIELD_PRIOR = {
     "depop_intel": 0.65,
     "poshmark_intel": 0.65,
     "thredup_intel": 0.65,
+    "iracingsim_intel": 0.63, "rf2_intel": 0.60, "assetto_corsa_intel": 0.62,
+    "motorsport_games_intel": 0.60, "dirt_rally_intel": 0.58,
+    "gran_turismo_intel": 0.63, "forza_intel": 0.62,
+    "nascar_intel": 0.63, "indycar_intel": 0.62, "f1_forum_intel": 0.63,
+    "autosport_intel": 0.62, "speedhive_intel": 0.61,
+    "pitskill_intel": 0.62, "simresults_intel": 0.60, "traxion_intel": 0.65,
+    # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
+    "notion_intel": 0.65, "airtable_intel": 0.63,
+    "monday_intel": 0.70, "asana_intel": 0.70,
+    "basecamp_intel": 0.63, "trello_intel": 0.65,
+    "zapier_intel": 0.70, "hubspot_intel": 0.63,
+    "salesforce_intel": 0.62, "zendesk_intel": 0.62,
+    "freshdesk_intel": 0.62, "intercom_intel": 0.63,
+    "clickup_intel": 0.63, "typeform_intel": 0.70,
+    "pipedrive_intel": 0.70,
+    # --- tabletop_rpg_intel.py: 15 tabletop RPG/board game/miniature wargaming arms ---
+    "bgg_intel": 0.68,           # BoardGameGeek user og:title
+    "rpggeek_intel": 0.67,       # RPGGeek user og:title
+    "dnd_beyond_intel": 0.67,    # D&D Beyond characters og:title
+    "roll20_intel": 0.65,        # Roll20.net tabletop user og:title
+    "foundry_intel": 0.65,       # Foundry VTT community og:title
+    "fantasy_grounds_intel": 0.63,  # Fantasy Grounds forum og:title
+    "dmsguild_intel": 0.65,      # DMsGuild publisher og:title
+    "drivethrurpg_intel": 0.65,  # DriveThruRPG publisher og:title
+    "warhammerworld_intel": 0.63, # Warhammer Community author og:title
+    "bolter_intel": 0.62,        # Bolter & Chainsword WH40k og:title
+    "dakkadakka_intel": 0.62,    # DakkaDakka miniatures og:title
+    "tga_intel": 0.62,           # The Grand Alliance AoS og:title
+    "reddit_rpg_intel": 0.60,    # Reddit RPG user og:title
+    "critical_role_intel": 0.63, # Critical Role community og:title
+    "nerdist_intel": 0.60,       # Nerdist D&D author og:title
+    # data_science_intel.py: 15 arms
+    "paperswithcode_intel": 0.68,
+    "wandb_intel": 0.68,
+    "roboflow_intel": 0.68,
+    "colab_intel": 0.68,
+    "datahub_intel": 0.68,
+    "data_world_intel": 0.68,
+    "mode_analytics_intel": 0.68,
+    "hex_intel": 0.68,
+    "deepnote_intel": 0.68,
+    "observable_intel": 0.68,
+    "neptune_ai_intel": 0.68,
+    "mlflow_intel": 0.68,
+    "towards_data_science_intel": 0.68,
 }
 
 DEFAULT_PRIOR = 0.35

@@ -1024,7 +1024,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "filmaffinity_intel", "trakt_tv_intel", "simkl_intel",
                "animeplanet_intel", "myanimelist_intel", "anilist_intel",
                "anidb_intel", "kitsu_intel", "criticker_intel",
-               "metacritic_intel", "rotten_tomatoes_intel", "fandango_intel"]
+               "metacritic_intel", "rotten_tomatoes_intel", "fandango_intel",
+               # --- crypto_social_intel.py: 15 crypto/DeFi/Web3 arms ---
+               "bitfinex_intel", "kucoin_intel", "crypto_twitter_intel",
+               "nansen_intel", "dune_intel", "flipside_intel",
+               "huobi_intel", "bybit_intel", "okx_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -1121,7 +1125,23 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 # --- alt_social_intel ---
                 "signal_intel", "matrix_org_intel", "element_io_intel", "wire_intel", "threema_intel", "minds_intel", "gettr_intel", "truth_social_intel", "rumble_profile_intel", "clouthub_intel", "spreely_intel", "franksocial_intel",
                 # --- fashion_beauty_intel ---
-                "lookbook_intel", "chicisimo_intel", "fashionista_intel", "vogue_intel", "harpers_bazaar_intel", "elle_intel", "refinery29_intel", "net_a_porter_intel", "hypebeast_intel", "hypebae_intel", "highsnobiety_intel", "complex_intel", "depop_intel", "poshmark_intel", "thredup_intel"]
+                "lookbook_intel", "chicisimo_intel", "fashionista_intel", "vogue_intel", "harpers_bazaar_intel", "elle_intel", "refinery29_intel", "net_a_porter_intel", "hypebeast_intel", "hypebae_intel", "highsnobiety_intel", "complex_intel", "depop_intel", "poshmark_intel", "thredup_intel",
+                # --- motorsport_sim_intel ---
+                "iracingsim_intel", "rf2_intel", "assetto_corsa_intel", "motorsport_games_intel", "dirt_rally_intel",
+                "gran_turismo_intel", "forza_intel", "nascar_intel", "indycar_intel", "f1_forum_intel",
+                "autosport_intel", "speedhive_intel", "pitskill_intel", "simresults_intel", "traxion_intel",
+                # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
+                "notion_intel", "airtable_intel", "monday_intel", "asana_intel",
+                "basecamp_intel", "trello_intel", "zapier_intel", "hubspot_intel",
+                "salesforce_intel", "zendesk_intel", "freshdesk_intel", "intercom_intel",
+                "clickup_intel", "typeform_intel", "pipedrive_intel",
+                # --- tabletop_rpg_intel.py: 15 tabletop RPG/board game/miniature wargaming arms ---
+                "bgg_intel", "rpggeek_intel", "dnd_beyond_intel", "roll20_intel", "foundry_intel",
+                "fantasy_grounds_intel", "dmsguild_intel", "drivethrurpg_intel", "warhammerworld_intel",
+                "bolter_intel", "dakkadakka_intel", "tga_intel", "reddit_rpg_intel",
+                "critical_role_intel", "nerdist_intel",
+                # --- data_science_intel ---
+                "paperswithcode_intel", "wandb_intel", "roboflow_intel", "colab_intel", "datahub_intel", "data_world_intel", "mode_analytics_intel", "hex_intel", "deepnote_intel", "observable_intel", "neptune_ai_intel", "mlflow_intel", "towards_data_science_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

@@ -1007,6 +1007,12 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.data_science_intel import (
+        kaggle_intel, huggingface_intel, paperswithcode_intel, wandb_intel,
+        roboflow_intel, colab_intel, datahub_intel, data_world_intel,
+        mode_analytics_intel, hex_intel, deepnote_intel, observable_intel,
+        neptune_ai_intel, mlflow_intel, towards_data_science_intel,
+    )
     from .modules.fashion_beauty_intel import (
         lookbook_intel, chicisimo_intel, fashionista_intel, vogue_intel,
         harpers_bazaar_intel, elle_intel, refinery29_intel, net_a_porter_intel,
@@ -1214,6 +1220,12 @@ def _load():
         mudah_intel, iproperty_intel, pantip_intel,
         wongnai_intel, tiki_vn_intel, sendo_intel,
     )
+    # --- african_middleeast_intel.py: 15 African/Middle Eastern platform arms ---
+    from .modules.african_middleeast_intel import (
+        ok_ru_intel, nairaland_intel, jiji_intel, jumia_intel, konga_intel,
+        olx_nigeria_intel, bayt_intel, naukrigulf_intel, wuzzuf_intel,
+        waseet_intel, dubizzle_intel, souq_intel,
+    )
     # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
     from .modules.productivity_tools_intel import (
         notion_intel, airtable_intel, monday_intel, asana_intel,
@@ -1228,6 +1240,20 @@ def _load():
         animeplanet_intel, myanimelist_intel, anilist_intel,
         anidb_intel, kitsu_intel, criticker_intel,
         metacritic_intel, rotten_tomatoes_intel, fandango_intel,
+    )
+    # --- tabletop_rpg_intel.py: 15 tabletop RPG/board game/miniature wargaming arms ---
+    from .modules.tabletop_rpg_intel import (
+        bgg_intel, rpggeek_intel, dnd_beyond_intel, roll20_intel, foundry_intel,
+        fantasy_grounds_intel, dmsguild_intel, drivethrurpg_intel, warhammerworld_intel,
+        bolter_intel, dakkadakka_intel, tga_intel, reddit_rpg_intel,
+        critical_role_intel, nerdist_intel,
+    )
+    from .modules.motorsport_sim_intel import (
+        iracingsim_intel, rf2_intel, assetto_corsa_intel,
+        motorsport_games_intel, dirt_rally_intel, gran_turismo_intel,
+        forza_intel, nascar_intel, indycar_intel, f1_forum_intel,
+        autosport_intel, speedhive_intel, pitskill_intel,
+        simresults_intel, traxion_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2651,6 +2677,21 @@ def _load():
 # sports_analytics_intel
 # alt_social_intel
 # fashion_beauty_intel
+# data_science_intel
+        ModuleSpec("kaggle_intel", ("handle",), kaggle_intel, "account", weight=1),
+        ModuleSpec("paperswithcode_intel", ("handle",), paperswithcode_intel, "account", weight=1),
+        ModuleSpec("wandb_intel", ("handle",), wandb_intel, "account", weight=1),
+        ModuleSpec("roboflow_intel", ("handle",), roboflow_intel, "account", weight=1),
+        ModuleSpec("colab_intel", ("handle",), colab_intel, "account", weight=1),
+        ModuleSpec("datahub_intel", ("handle",), datahub_intel, "account", weight=1),
+        ModuleSpec("data_world_intel", ("handle",), data_world_intel, "account", weight=1),
+        ModuleSpec("mode_analytics_intel", ("handle",), mode_analytics_intel, "account", weight=1),
+        ModuleSpec("hex_intel", ("handle",), hex_intel, "account", weight=1),
+        ModuleSpec("deepnote_intel", ("handle",), deepnote_intel, "account", weight=1),
+        ModuleSpec("observable_intel", ("handle",), observable_intel, "account", weight=1),
+        ModuleSpec("neptune_ai_intel", ("handle",), neptune_ai_intel, "account", weight=1),
+        ModuleSpec("mlflow_intel", ("handle",), mlflow_intel, "account", weight=1),
+        ModuleSpec("towards_data_science_intel", ("handle",), towards_data_science_intel, "account", weight=1),
         ModuleSpec("lookbook_intel", ("handle",), lookbook_intel, "account", weight=2),
         ModuleSpec("chicisimo_intel", ("handle",), chicisimo_intel, "account", weight=2),
         ModuleSpec("fashionista_intel", ("handle",), fashionista_intel, "account", weight=2),
@@ -2986,6 +3027,19 @@ def _load():
         ModuleSpec("wongnai_intel", ("handle",), wongnai_intel, "account", weight=2),
         ModuleSpec("tiki_vn_intel", ("handle",), tiki_vn_intel, "account", weight=2),
         ModuleSpec("sendo_intel", ("handle",), sendo_intel, "account", weight=2),
+        # --- african_middleeast_intel.py: 12 new African/Middle Eastern platform arms ---
+        ModuleSpec("ok_ru_intel", ("handle",), ok_ru_intel, "account", weight=2),
+        ModuleSpec("nairaland_intel", ("handle",), nairaland_intel, "account", weight=2),
+        ModuleSpec("jiji_intel", ("handle",), jiji_intel, "account", weight=2),
+        ModuleSpec("jumia_intel", ("handle",), jumia_intel, "account", weight=2),
+        ModuleSpec("konga_intel", ("handle",), konga_intel, "account", weight=2),
+        ModuleSpec("olx_nigeria_intel", ("handle",), olx_nigeria_intel, "account", weight=2),
+        ModuleSpec("bayt_intel", ("handle",), bayt_intel, "account", weight=2),
+        ModuleSpec("naukrigulf_intel", ("handle",), naukrigulf_intel, "account", weight=2),
+        ModuleSpec("wuzzuf_intel", ("handle",), wuzzuf_intel, "account", weight=2),
+        ModuleSpec("waseet_intel", ("handle",), waseet_intel, "account", weight=2),
+        ModuleSpec("dubizzle_intel", ("handle",), dubizzle_intel, "account", weight=2),
+        ModuleSpec("souq_intel", ("handle",), souq_intel, "account", weight=2),
         # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
         ModuleSpec("notion_intel", ("handle",), notion_intel, "account", weight=2),
         ModuleSpec("airtable_intel", ("handle",), airtable_intel, "account", weight=2),
@@ -3018,6 +3072,37 @@ def _load():
         ModuleSpec("metacritic_intel", ("handle",), metacritic_intel, "account", weight=1),
         ModuleSpec("rotten_tomatoes_intel", ("handle",), rotten_tomatoes_intel, "account", weight=1),
         ModuleSpec("fandango_intel", ("handle",), fandango_intel, "account", weight=1),
+        ModuleSpec("iracingsim_intel", ("handle",), iracingsim_intel, "account", weight=1),
+        ModuleSpec("rf2_intel", ("handle",), rf2_intel, "account", weight=1),
+        ModuleSpec("assetto_corsa_intel", ("handle",), assetto_corsa_intel, "account", weight=1),
+        ModuleSpec("motorsport_games_intel", ("handle",), motorsport_games_intel, "account", weight=1),
+        ModuleSpec("dirt_rally_intel", ("handle",), dirt_rally_intel, "account", weight=1),
+        ModuleSpec("gran_turismo_intel", ("handle",), gran_turismo_intel, "account", weight=1),
+        ModuleSpec("forza_intel", ("handle",), forza_intel, "account", weight=1),
+        ModuleSpec("nascar_intel", ("handle",), nascar_intel, "account", weight=1),
+        ModuleSpec("indycar_intel", ("handle",), indycar_intel, "account", weight=1),
+        ModuleSpec("f1_forum_intel", ("handle",), f1_forum_intel, "account", weight=1),
+        ModuleSpec("autosport_intel", ("handle",), autosport_intel, "account", weight=1),
+        ModuleSpec("speedhive_intel", ("handle",), speedhive_intel, "account", weight=1),
+        ModuleSpec("pitskill_intel", ("handle",), pitskill_intel, "account", weight=1),
+        ModuleSpec("simresults_intel", ("handle",), simresults_intel, "account", weight=1),
+        ModuleSpec("traxion_intel", ("handle",), traxion_intel, "account", weight=1),
+        # --- tabletop_rpg_intel.py: 15 tabletop RPG/board game/miniature wargaming arms ---
+        ModuleSpec("bgg_intel", ("handle",), bgg_intel, "account", weight=1),
+        ModuleSpec("rpggeek_intel", ("handle",), rpggeek_intel, "account", weight=1),
+        ModuleSpec("dnd_beyond_intel", ("handle",), dnd_beyond_intel, "account", weight=1),
+        ModuleSpec("roll20_intel", ("handle",), roll20_intel, "account", weight=1),
+        ModuleSpec("foundry_intel", ("handle",), foundry_intel, "account", weight=1),
+        ModuleSpec("fantasy_grounds_intel", ("handle",), fantasy_grounds_intel, "account", weight=1),
+        ModuleSpec("dmsguild_intel", ("handle",), dmsguild_intel, "account", weight=1),
+        ModuleSpec("drivethrurpg_intel", ("handle",), drivethrurpg_intel, "account", weight=1),
+        ModuleSpec("warhammerworld_intel", ("handle",), warhammerworld_intel, "account", weight=1),
+        ModuleSpec("bolter_intel", ("handle",), bolter_intel, "account", weight=1),
+        ModuleSpec("dakkadakka_intel", ("handle",), dakkadakka_intel, "account", weight=1),
+        ModuleSpec("tga_intel", ("handle",), tga_intel, "account", weight=1),
+        ModuleSpec("reddit_rpg_intel", ("handle",), reddit_rpg_intel, "account", weight=1),
+        ModuleSpec("critical_role_intel", ("handle",), critical_role_intel, "account", weight=1),
+        ModuleSpec("nerdist_intel", ("handle",), nerdist_intel, "account", weight=1),
     ]
 
 
