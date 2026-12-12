@@ -75,7 +75,17 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "url_proof_enricher", "email_to_profile_linker",
               "bing_dork_engine", "duckduckgo_dork", "google_dork",
               "social_dork_deep", "dorks_aggregator",
-              "llm_profile_extractor", "llm_breach_extractor"]
+              "llm_profile_extractor", "llm_breach_extractor",
+              # --- breach_monitor_intel.py: email-focused breach arms ---
+              "dehashed_intel", "leakcheck_intel", "spycloud_intel",
+              "hashes_org_intel", "breachcompilation_intel", "intelx_intel",
+              "leak_lookup_intel", "weleakinfo_intel", "snusbase_intel",
+              "hashibi_intel", "breach_directory_intel", "ghostproject_intel",
+              "h8mail_intel", "databreach_intel", "leakix_intel",
+              # --- threat_intel.py: email-applicable threat arms ---
+              "alienvault_otx_intel", "phishtank_intel", "google_safe_browsing_intel",
+              "virustotal_hash_intel", "threatcrowd_intel", "censys_intel",
+              "mxtoolbox_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -527,6 +537,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "startupschool_intel", "founder_institute_intel",
                "github_sponsors_deep_intel", "devpost_intel",
                "angel_co_startup_intel",
+               # Dark web mention monitor (dark_web_mentions_intel.py)
+               "intelx_public_intel", "psbdmp_deep_intel",
+               "leakix_deep_intel", "dehashed_public_intel",
+               "raidforums_archive_intel",
+               "have_i_been_pwned_intel", "xposedornot_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",
@@ -628,7 +643,19 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "lemmy_instance_intel", "kbin_intel", "beehaw_intel",
                "voat_intel", "saidit_intel", "ruqqus_intel",
                "aether_intel", "tildes_deep_intel", "lobsters_deep_intel",
-               "hackernews_user_intel", "barnacl_es_intel", "dev_to_deep"]
+               "hackernews_user_intel", "barnacl_es_intel", "dev_to_deep",
+               # --- breach_monitor_intel.py: 15 breach detection arms ---
+               "dehashed_intel", "leakcheck_intel", "spycloud_intel",
+               "hashes_org_intel", "breachcompilation_intel", "intelx_intel",
+               "leak_lookup_intel", "weleakinfo_intel", "snusbase_intel",
+               "hashibi_intel", "breach_directory_intel", "ghostproject_intel",
+               "h8mail_intel", "databreach_intel", "leakix_intel",
+               # --- threat_intel.py: 15 new threat intelligence arms ---
+               "alienvault_otx_intel", "abuseipdb_intel", "phishtank_intel",
+               "google_safe_browsing_intel", "virustotal_hash_intel", "threatcrowd_intel",
+               "censys_intel", "ipinfo_intel", "maxmind_intel",
+               "ipqualityscore_intel", "fraud_labs_intel", "apivoid_intel",
+               "blocklist_de_intel", "spamhaus_intel", "mxtoolbox_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

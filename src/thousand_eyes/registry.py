@@ -298,6 +298,20 @@ def _load():
     from .modules.groq_deep_enrichment import groq_deep_enrichment
     from .modules.certificate_intel import certificate_intel
     from .modules.threat_intel import threat_intel
+    from .modules.threat_intel import (
+        alienvault_otx_intel, abuseipdb_intel, phishtank_intel,
+        google_safe_browsing_intel, virustotal_hash_intel, threatcrowd_intel,
+        censys_intel, ipinfo_intel, maxmind_intel,
+        ipqualityscore_intel, fraud_labs_intel, apivoid_intel,
+        blocklist_de_intel, spamhaus_intel, mxtoolbox_intel,
+    )
+    from .modules.breach_monitor_intel import (
+        dehashed_intel, leakcheck_intel, spycloud_intel,
+        hashes_org_intel, breachcompilation_intel, intelx_intel,
+        leak_lookup_intel, weleakinfo_intel, snusbase_intel,
+        hashibi_intel, breach_directory_intel, ghostproject_intel,
+        h8mail_intel, databreach_intel, leakix_intel,
+    )
     from .modules.github_deep2 import github_deep2
     from .modules.instagram_deep3 import instagram_deep3
     from .modules.twitter_deep2 import twitter_deep2
@@ -1735,6 +1749,38 @@ def _load():
         ModuleSpec("vox_author_intel", ("handle",), vox_author_intel, "account", weight=1),
         ModuleSpec("verge_author_intel", ("handle",), verge_author_intel, "account", weight=1),
         ModuleSpec("techcrunch_author_intel", ("handle",), techcrunch_author_intel, "account", weight=1),
+        # --- breach_monitor_intel.py: 15 breach detection arms ---
+        ModuleSpec("dehashed_intel", ("email",), dehashed_intel, "exposure", weight=2),
+        ModuleSpec("leakcheck_intel", ("email",), leakcheck_intel, "exposure", weight=2),
+        ModuleSpec("spycloud_intel", ("email",), spycloud_intel, "exposure", weight=2),
+        ModuleSpec("hashes_org_intel", ("email",), hashes_org_intel, "exposure", weight=2),
+        ModuleSpec("breachcompilation_intel", ("email",), breachcompilation_intel, "exposure", weight=2),
+        ModuleSpec("intelx_intel", ("email", "handle"), intelx_intel, "exposure", weight=2),
+        ModuleSpec("leak_lookup_intel", ("email",), leak_lookup_intel, "exposure", weight=2),
+        ModuleSpec("weleakinfo_intel", ("email",), weleakinfo_intel, "exposure", weight=2),
+        ModuleSpec("snusbase_intel", ("email",), snusbase_intel, "exposure", weight=2),
+        ModuleSpec("hashibi_intel", ("email",), hashibi_intel, "exposure", weight=2),
+        ModuleSpec("breach_directory_intel", ("email", "handle"), breach_directory_intel, "exposure", weight=2),
+        ModuleSpec("ghostproject_intel", ("email",), ghostproject_intel, "exposure", weight=2),
+        ModuleSpec("h8mail_intel", ("email",), h8mail_intel, "exposure", weight=2),
+        ModuleSpec("databreach_intel", ("email", "domain"), databreach_intel, "exposure", weight=2),
+        ModuleSpec("leakix_intel", ("email", "domain"), leakix_intel, "exposure", weight=2),
+        # --- threat_intel.py: 15 new threat intelligence arms ---
+        ModuleSpec("alienvault_otx_intel", ("email", "domain"), alienvault_otx_intel, "exposure", weight=2),
+        ModuleSpec("abuseipdb_intel", ("ip",), abuseipdb_intel, "exposure", weight=2),
+        ModuleSpec("phishtank_intel", ("domain", "email"), phishtank_intel, "exposure", weight=2),
+        ModuleSpec("google_safe_browsing_intel", ("domain", "email"), google_safe_browsing_intel, "exposure", weight=2),
+        ModuleSpec("virustotal_hash_intel", ("domain", "email"), virustotal_hash_intel, "exposure", weight=2),
+        ModuleSpec("threatcrowd_intel", ("email", "domain"), threatcrowd_intel, "exposure", weight=2),
+        ModuleSpec("censys_intel", ("domain", "email", "ip"), censys_intel, "exposure", weight=2),
+        ModuleSpec("ipinfo_intel", ("ip",), ipinfo_intel, "signal", weight=2),
+        ModuleSpec("maxmind_intel", ("ip",), maxmind_intel, "signal", weight=2),
+        ModuleSpec("ipqualityscore_intel", ("ip",), ipqualityscore_intel, "exposure", weight=2),
+        ModuleSpec("fraud_labs_intel", ("ip",), fraud_labs_intel, "signal", weight=2),
+        ModuleSpec("apivoid_intel", ("ip",), apivoid_intel, "exposure", weight=2),
+        ModuleSpec("blocklist_de_intel", ("ip",), blocklist_de_intel, "exposure", weight=2),
+        ModuleSpec("spamhaus_intel", ("ip",), spamhaus_intel, "exposure", weight=2),
+        ModuleSpec("mxtoolbox_intel", ("domain", "email", "ip"), mxtoolbox_intel, "exposure", weight=2),
     ]
 
 

@@ -854,6 +854,11 @@ ARM_DOMAIN = {
     "f6s_intel": "work", "startupschool_intel": "work",
     "founder_institute_intel": "work", "github_sponsors_deep_intel": "work",
     "devpost_intel": "work", "angel_co_startup_intel": "work",
+    # --- Dark web mention monitor arms ---
+    "intelx_public_intel": "personal", "psbdmp_deep_intel": "personal",
+    "leakix_deep_intel": "personal", "dehashed_public_intel": "personal",
+    "raidforums_archive_intel": "personal",
+    "have_i_been_pwned_intel": "personal", "xposedornot_intel": "personal",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1182,6 +1187,38 @@ ARM_DOMAIN = {
     "hackernews_user_intel": "social",
     "barnacl_es_intel": "social",
     "dev_to_deep": "social",
+    # --- breach_monitor_intel.py: 15 breach detection arms ---
+    "dehashed_intel": "personal",
+    "leakcheck_intel": "personal",
+    "spycloud_intel": "personal",
+    "hashes_org_intel": "personal",
+    "breachcompilation_intel": "personal",
+    "intelx_intel": "personal",
+    "leak_lookup_intel": "personal",
+    "weleakinfo_intel": "personal",
+    "snusbase_intel": "personal",
+    "hashibi_intel": "personal",
+    "breach_directory_intel": "personal",
+    "ghostproject_intel": "personal",
+    "h8mail_intel": "personal",
+    "databreach_intel": "personal",
+    "leakix_intel": "personal",
+    # --- threat_intel.py: 15 new threat intelligence arms ---
+    "alienvault_otx_intel": "personal",
+    "abuseipdb_intel": "personal",
+    "phishtank_intel": "personal",
+    "google_safe_browsing_intel": "personal",
+    "virustotal_hash_intel": "personal",
+    "threatcrowd_intel": "personal",
+    "censys_intel": "personal",
+    "ipinfo_intel": "personal",
+    "maxmind_intel": "personal",
+    "ipqualityscore_intel": "personal",
+    "fraud_labs_intel": "personal",
+    "apivoid_intel": "personal",
+    "blocklist_de_intel": "personal",
+    "spamhaus_intel": "personal",
+    "mxtoolbox_intel": "personal",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2250,6 +2287,11 @@ YIELD_PRIOR = {
     "f6s_intel": 0.60, "startupschool_intel": 0.60,
     "founder_institute_intel": 0.60, "github_sponsors_deep_intel": 0.65,
     "devpost_intel": 0.60, "angel_co_startup_intel": 0.65,
+    # dark web mention monitor arms
+    "intelx_public_intel": 0.70, "psbdmp_deep_intel": 0.75,
+    "leakix_deep_intel": 0.70, "dehashed_public_intel": 0.75,
+    "raidforums_archive_intel": 0.65,
+    "have_i_been_pwned_intel": 0.90, "xposedornot_intel": 0.85,
     # --- Sports analytics intel arms (sports_analytics_intel.py) ---
     "sports_analytics_intel": 0.60,  # Strava segments, VeloViewer, Zwift, TrainingPeaks, Lichess JSON real name
     # --- Maker / DIY community arms (maker_diy_intel.py) ---
@@ -2408,6 +2450,38 @@ YIELD_PRIOR = {
     "behance_deep_maker_intel": 0.65, "dribbble_maker_intel": 0.65,
     "creativefabrica_intel": 0.60, "cricut_intel": 0.55,
     "silhouette_intel": 0.55,
+    # --- breach_monitor_intel.py: 15 breach detection arms ---
+    "dehashed_intel": 0.65,            # DeHashed result count scrape (email breaches)
+    "leakcheck_intel": 0.70,           # LeakCheck.io keyless JSON API (breach count)
+    "spycloud_intel": 0.65,            # SpyCloud enriched-stats breach count
+    "hashes_org_intel": 0.60,          # Hashes.org account existence check
+    "breachcompilation_intel": 0.65,   # BreachCompilation mention search
+    "intelx_intel": 0.65,              # IntelX public search record count
+    "leak_lookup_intel": 0.65,         # Leak-Lookup JSON API (breach sources)
+    "weleakinfo_intel": 0.60,          # WeLeakInfo-style public endpoint
+    "snusbase_intel": 0.65,            # Snusbase JSON search
+    "hashibi_intel": 0.60,             # Hashibi breach lookup
+    "breach_directory_intel": 0.65,    # BreachDirectory public API
+    "ghostproject_intel": 0.65,        # GhostProject breach/paste API
+    "h8mail_intel": 0.70,              # h8mail-style aggregated (XposedOrNot + EmailRep)
+    "databreach_intel": 0.60,          # DataBreaches.net news mentions
+    "leakix_intel": 0.65,              # LeakIX infrastructure leaks
+    # --- threat_intel.py: 15 new threat intelligence arms ---
+    "alienvault_otx_intel": 0.70,      # AlienVault OTX pulse count for email/domain
+    "abuseipdb_intel": 0.70,           # AbuseIPDB abuse confidence score (IP)
+    "phishtank_intel": 0.65,           # PhishTank domain phishing database check
+    "google_safe_browsing_intel": 0.65, # Google Safe Browsing transparency report
+    "virustotal_hash_intel": 0.65,     # VirusTotal domain detection count
+    "threatcrowd_intel": 0.65,         # ThreatCrowd email/domain JSON threat intel
+    "censys_intel": 0.65,              # Censys.io exposed hosts search
+    "ipinfo_intel": 0.70,              # IPinfo.io JSON carrier + country (IP)
+    "maxmind_intel": 0.60,             # MaxMind GeoIP demo check
+    "ipqualityscore_intel": 0.65,      # IPQualityScore fraud/proxy/VPN score
+    "fraud_labs_intel": 0.60,          # FraudLabs Pro IP fraud screening
+    "apivoid_intel": 0.65,             # APIVoid IP reputation blacklist check
+    "blocklist_de_intel": 0.70,        # Blocklist.de SSH/spam attack reports
+    "spamhaus_intel": 0.70,            # Spamhaus ZEN DNSBL listing check
+    "mxtoolbox_intel": 0.65,           # MXToolBox DNS blacklist check
 }
 
 DEFAULT_PRIOR = 0.35
