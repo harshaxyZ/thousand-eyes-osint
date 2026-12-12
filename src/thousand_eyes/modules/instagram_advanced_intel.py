@@ -48,18 +48,29 @@ async def instagram_advanced_intel(client: Client, seed: str) -> ModuleResult:
                     if bio:
                         snippet_parts.append(f"bio={bio[:60]}")
 
+                    # Account finding — routes to "social" section (section 7)
                     findings.append(Finding(
-                        kind="identity", source="instagram_advanced_intel",
+                        kind="account", source="instagram_advanced_intel",
                         title=f"Instagram: @{handle} → {full_name}" +
                               (" ✓VERIFIED" if is_verified else ""),
                         url=profile_url,
                         snippet="Instagram: " + " | ".join(snippet_parts),
                         evidence="page_check", tier=1,
-                        data={"class": "identity", "platform": "instagram",
+                        data={"class": "account", "platform": "instagram",
                               "value": handle, "real_name": full_name,
+                              "display_name": full_name,
                               "followers": followers, "following": following,
                               "is_verified": is_verified, "bio": bio,
                               "post_count": post_count},
+                    ))
+                    # Name finding — email-keyed discovery surfaces the real name
+                    findings.append(Finding(
+                        kind="identity", source="instagram_advanced_intel",
+                        title=f"Instagram name: {full_name}",
+                        url=profile_url,
+                        snippet=f"Instagram @{handle} real name: {full_name}",
+                        evidence="page_check", tier=1,
+                        data={"class": "name", "platform": "instagram", "value": full_name},
                     ))
 
                     if external_url:
@@ -142,15 +153,24 @@ async def instagram_advanced_intel(client: Client, seed: str) -> ModuleResult:
 
             if real_name:
                 findings.append(Finding(
-                    kind="identity", source="instagram_advanced_intel",
+                    kind="account", source="instagram_advanced_intel",
                     title=f"Instagram: @{handle} → {real_name}",
                     url=profile_url,
                     snippet=f"Instagram: handle={handle} name={real_name}" +
                             (f" followers={followers:,}" if followers else "") +
                             (f" bio={bio[:60]}" if bio else ""),
                     evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "instagram",
-                          "value": handle, "real_name": real_name, "followers": followers},
+                    data={"class": "account", "platform": "instagram",
+                          "value": handle, "real_name": real_name,
+                          "display_name": real_name, "followers": followers},
+                ))
+                findings.append(Finding(
+                    kind="identity", source="instagram_advanced_intel",
+                    title=f"Instagram name: {real_name}",
+                    url=profile_url,
+                    snippet=f"Instagram @{handle} real name: {real_name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "name", "platform": "instagram", "value": real_name},
                 ))
     except Exception:
         pass

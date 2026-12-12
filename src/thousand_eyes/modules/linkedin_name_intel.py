@@ -96,41 +96,52 @@ async def linkedin_name_intel(client: Client, seed: str) -> ModuleResult:
                     if company:
                         snippet_parts.append(f"company={company}")
 
-                    # Primary identity finding — full combined record
+                    # Account finding — routes to "network" section (section 8)
                     findings.append(Finding(
-                        kind="identity", source="linkedin_name_intel",
+                        kind="account", source="linkedin_name_intel",
                         title=f"LinkedIn: {handle} → {real_name}" +
                               (f" @ {company}" if company else ""),
                         url=url,
                         snippet="LinkedIn: " + " | ".join(snippet_parts),
                         evidence="page_check", tier=1,
-                        data={"class": "identity", "platform": "linkedin",
+                        data={"class": "account", "platform": "linkedin",
                               "value": handle, "real_name": real_name,
+                              "display_name": real_name,
                               "job_title": job_title, "company": company},
                     ))
 
-                    # Separate finding for job title so it shows in name extraction output
+                    # Name finding — routes to "full_name" (section 1) when email-keyed
+                    findings.append(Finding(
+                        kind="identity", source="linkedin_name_intel",
+                        title=f"LinkedIn name: {real_name}",
+                        url=url,
+                        snippet=f"LinkedIn @{handle} real name: {real_name}",
+                        evidence="page_check", tier=1,
+                        data={"class": "name", "platform": "linkedin", "value": real_name},
+                    ))
+
+                    # Job title finding — routes to "occupation" (section 6)
                     if job_title:
                         findings.append(Finding(
-                            kind="identity", source="linkedin_name_intel",
+                            kind="record", source="linkedin_name_intel",
                             title=f"LinkedIn job title: {job_title}",
                             url=url,
                             snippet=f"LinkedIn @{handle} job title: {job_title}",
                             evidence="page_check", tier=1,
-                            data={"class": "occupation", "platform": "linkedin",
-                                  "value": job_title},
+                            data={"class": "record", "field": "occupation",
+                                  "platform": "linkedin", "value": job_title},
                         ))
 
-                    # Separate finding for employer/company
+                    # Employer finding — routes to "employer" (section 6)
                     if company:
                         findings.append(Finding(
-                            kind="identity", source="linkedin_name_intel",
+                            kind="record", source="linkedin_name_intel",
                             title=f"LinkedIn employer: {company}",
                             url=url,
                             snippet=f"LinkedIn @{handle} employer: {company}",
                             evidence="page_check", tier=1,
-                            data={"class": "employer", "platform": "linkedin",
-                                  "value": company},
+                            data={"class": "record", "field": "employer",
+                                  "platform": "linkedin", "value": company},
                         ))
 
                     break  # Got data, don't try the other URL
