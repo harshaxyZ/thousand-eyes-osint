@@ -1,4 +1,4 @@
-"""The registry - one place that declares every free, keyless source."""
+﻿"""The registry - one place that declares every free, keyless source."""
 
 from __future__ import annotations
 
@@ -518,6 +518,7 @@ def _load():
     from .modules.coding_platform_intel import coding_platform_intel
     from .modules.gravatar_full_intel import gravatar_full_intel
     from .modules.email_account_discovery import email_account_discovery
+    from .modules.hibp_breach_intel import hibp_breach_intel
     from .modules.goodreads_intel import goodreads_intel
     from .modules.travel_nomad_intel import travel_nomad_intel
     from .modules.music_deep_intel import music_deep_intel
@@ -1058,6 +1059,7 @@ def _load():
         ModuleSpec("coding_platform_intel", ("handle",), coding_platform_intel, "identity", weight=2),
         ModuleSpec("gravatar_full_intel", ("email",), gravatar_full_intel, "identity", weight=1),
         ModuleSpec("email_account_discovery", ("email",), email_account_discovery, "account", weight=2),
+        ModuleSpec("hibp_breach_intel", ("email",), hibp_breach_intel, "exposure", weight=2),
         ModuleSpec("goodreads_intel", ("handle",), goodreads_intel, "identity", weight=2),
         ModuleSpec("travel_nomad_intel", ("handle",), travel_nomad_intel, "identity", weight=2),
         ModuleSpec("music_deep_intel", ("handle",), music_deep_intel, "identity", weight=2),
@@ -1163,3 +1165,5 @@ def _load():
 MODULES = _load()
 SEED_TYPES = ("email", "handle", "domain", "name", "password", "url", "image", "phone", "ip")
 BY_NAME = {m.name: m for m in MODULES}
+
+

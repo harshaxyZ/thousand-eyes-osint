@@ -500,6 +500,7 @@ ARM_DOMAIN = {
     "coding_platform_intel": "work",
     "gravatar_full_intel": "biodata",
     "email_account_discovery": "social",
+    "hibp_breach_intel": "biodata",
     "breach_exposure_intel": "biodata",
     "paste_leak_intel": "biodata",
     "dark_patterns_intel": "biodata",
@@ -1079,6 +1080,7 @@ YIELD_PRIOR = {
     "coding_platform_intel": 0.85,       # LeetCode Next.js (real name + company!) + Codeforces API (real name + country!)
     "gravatar_full_intel": 0.95,         # Gravatar JSON: ALL linked accounts + real name + phone numbers!
     "email_account_discovery": 0.90,     # Gravatar links + Microsoft namespace + Spotify + GitHub email pivot
+    "hibp_breach_intel": 0.92,           # HIBP breach list + XposedOrNot field names + EmailRep reputation
     "goodreads_intel": 0.50,           # Goodreads (real name!) + Wattpad (real name!) + LibraryThing
     "travel_nomad_intel": 0.45,        # Nomadlist (real name + location!) + iNaturalist + Couchsurfing
     "music_deep_intel": 0.65,          # SoundCloud oEmbed (real name keyless!) + Bandcamp + Mixcloud

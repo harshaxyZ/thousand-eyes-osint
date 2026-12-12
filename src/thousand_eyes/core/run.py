@@ -1,4 +1,4 @@
-"""The new run: one email in, the graph drives the search and the graph prints.
+﻿"""The new run: one email in, the graph drives the search and the graph prints.
 
 This is the migration shape, and it is deliberately narrow. Everything that decides *what
 to ask next* moves to the new engine - the investigation graph, the scheduler, the budget,
@@ -62,7 +62,8 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "breach_exposure_intel", "paste_leak_intel", "dark_patterns_intel",
               "social_media_account_check", "real_identity_pivot", "google_dork_intel",
               "darkweb_surface_intel", "mass_account_checker", "phone_from_email_intel",
-              "gravatar_full_intel", "email_account_discovery"]
+              "gravatar_full_intel", "email_account_discovery", "hibp_breach_intel",
+              "legal_public_intel"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -360,7 +361,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
     """Run the whole investigation and return the dossier.
 
     seed_kind can be "email", "handle", "url", "phone", "domain", "name".
-    seed_url: when seeding from a URL, the original URL — used to pre-confirm the
+    seed_url: when seeding from a URL, the original URL â€” used to pre-confirm the
     handle so the proof gate fires on the first platform-specific source.
     """
     emit = emit or on_progress or (lambda *a, **k: None)
@@ -392,7 +393,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
         # For handle/url/phone/domain/name seeds we start from that node directly.
         actual_seed_kind = seed_kind if seed_kind in KINDS else "email"
         seed = inv.add(actual_seed_kind, email, why="the seed", confidence=0.95)
-        # For URL seeds: the user provided the platform URL directly — that counts as one
+        # For URL seeds: the user provided the platform URL directly â€” that counts as one
         # confirmed source so a single platform arm can satisfy the proof gate.
         # Marking the seed handle as email_keyed lets any single arm finding prove it.
         if seed_url and actual_seed_kind == "handle":
@@ -601,7 +602,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             "github.com": "github", "gitlab.com": "gitlab", "medium.com": "medium",
             "twitch.tv": "twitch", "pinterest.com": "pinterest", "bsky.app": "bluesky",
         }
-        # Arm names for direct platform probes (handle → one specific arm)
+        # Arm names for direct platform probes (handle â†’ one specific arm)
         _PLATFORM_ARM = {
             "instagram": "instagram", "twitter": "twitter_profile",
             "tiktok": "tiktok_profile", "snapchat": "snapchat_profile",
@@ -616,7 +617,7 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             try:
                 p = urlsplit(url.strip())
                 raw_host = (p.hostname or "").lower()
-                # strip any subdomain prefix (www, in, m, etc.) → use last two labels
+                # strip any subdomain prefix (www, in, m, etc.) â†’ use last two labels
                 parts = raw_host.split(".")
                 host = ".".join(parts[-2:]) if len(parts) >= 2 else raw_host
                 platform = _SOCIAL_HOSTS.get(host, "")
@@ -734,3 +735,4 @@ async def investigate(email: str, budget: float = 90.0, emit=None, on_progress=N
             "budget": b.to_dict(),
             "llm_calls": _llm_calls, "llm_tokens": _llm_tokens}
     return Dossier.from_investigation(inv, seed_email=email, meta=meta)
+
