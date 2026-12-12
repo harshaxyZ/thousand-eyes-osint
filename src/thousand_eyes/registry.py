@@ -353,6 +353,11 @@ def _load():
     from .modules.snapchat_deep_intel import snapchat_deep_intel
     from .modules.medium_deep_intel import medium_deep_intel
     from .modules.youtube_deep_intel import youtube_deep_intel
+    from .modules.tiktok_deep4 import tiktok_deep4
+    from .modules.pinterest_deep_intel import pinterest_deep_intel
+    from .modules.quora_intel import quora_intel
+    from .modules.url_intel import url_intel
+    from .modules.photo_sharing_intel import photo_sharing_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -676,6 +681,11 @@ def _load():
         ModuleSpec("snapchat_deep_intel", ("handle",), snapchat_deep_intel, "identity", weight=2),
         ModuleSpec("medium_deep_intel", ("handle",), medium_deep_intel, "identity", weight=2),
         ModuleSpec("youtube_deep_intel", ("handle",), youtube_deep_intel, "signal", weight=2),
+        ModuleSpec("tiktok_deep4", ("handle",), tiktok_deep4, "identity", weight=2),
+        ModuleSpec("pinterest_deep_intel", ("handle", "url"), pinterest_deep_intel, "identity", weight=2),
+        ModuleSpec("quora_intel", ("handle",), quora_intel, "identity", weight=2),
+        ModuleSpec("url_intel", ("url",), url_intel, "signal", weight=1),
+        ModuleSpec("photo_sharing_intel", ("handle",), photo_sharing_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

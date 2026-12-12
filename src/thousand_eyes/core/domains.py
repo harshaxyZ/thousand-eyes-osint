@@ -347,6 +347,11 @@ ARM_DOMAIN = {
     "snapchat_deep_intel": "social",
     "medium_deep_intel": "social",
     "youtube_deep_intel": "social",
+    "tiktok_deep4": "social",
+    "pinterest_deep_intel": "social",
+    "quora_intel": "social",
+    "url_intel": "personal",
+    "photo_sharing_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -693,6 +698,11 @@ YIELD_PRIOR = {
     "snapchat_deep_intel": 0.80,   # /add/ page has REAL NAME + subscriber count in og:title!
     "medium_deep_intel": 0.85,     # ?format=json has twitter + website fields! RSS has full author name!
     "youtube_deep_intel": 0.80,    # /about tab → website + social links + country + joined date!
+    "tiktok_deep4": 0.90,          # Official TikTok oEmbed gives REAL NAME, no auth needed!
+    "pinterest_deep_intel": 0.90,  # Pinterest v3 API: full_name + location + website + follower count!
+    "quora_intel": 0.85,           # Quora always uses real names → og:title is reliable identity!
+    "url_intel": 0.95,             # URL profile pivot: extract handle + platform + og: metadata
+    "photo_sharing_intel": 0.75,   # Flickr + 500px + Unsplash all use real names in og:title!
 }
 
 DEFAULT_PRIOR = 0.35
