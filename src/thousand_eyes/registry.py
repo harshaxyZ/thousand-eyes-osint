@@ -454,7 +454,7 @@ def _load():
     from .modules.activist_legal_intel import activist_legal_intel
     from .modules.gaming_esports_intel import gaming_esports_intel
     from .modules.journalism_media_intel import journalism_media_intel
-    from .modules.photography_visual_intel import photography_visual_intel
+    from .modules.photography_visual_intel import flickr_deep_intel as photography_visual_intel
     from .modules.tech_forum_intel import tech_forum_intel
     from .modules.crowdfunding_intel import crowdfunding_intel
     from .modules.realworld_identity_intel import realworld_identity_intel
@@ -577,7 +577,7 @@ def _load():
     from .modules.regional_social_intel import regional_social_intel
     from .modules.professional_network_intel import professional_network_intel
     from .modules.news_media_intel import news_media_intel
-    from .modules.tech_community_intel import tech_community_intel
+    from .modules.tech_community_intel import hashnode_deep_intel as tech_community_intel
     from .modules.identity_verification_intel import identity_verification_intel
     from .modules.document_sharing_intel import document_sharing_intel
     from .modules.lifestyle_interest_intel import lifestyle_interest_intel
@@ -716,6 +716,45 @@ def _load():
         xing_profile, researchgate_deep, academia_edu,
         speakerdeck_deep, sessionize_deep, slideshare_deep,
         about_me_deep, gravatar_profile,
+    )
+    # --- New 70-arm batch imports ---
+    from .modules.developer_package_registries import (
+        crates_io_deep, nuget_gallery, rubygems_deep, hex_packages,
+        maven_central, conda_forge, pub_dev,
+    )
+    from .modules.education_platforms import (
+        coursera_profile, edx_profile, udemy_profile, khan_academy,
+        duolingo_profile, codecademy_profile, codewars_profile,
+        exercism_profile, brilliant_org, pluralsight_profile,
+    )
+    from .modules.crypto_blockchain import (
+        opensea_profile, rarible_user, foundation_app, zora_profile,
+        lens_protocol, farcaster_profile, coinmarketcap_user,
+        etherscan_ens as etherscan_ens_new,
+    )
+    from .modules.art_creative_platforms import (
+        artfol_profile, cara_app, newgrounds_user, inkblot_art,
+        redbubble_deep, society6_shop, zazzle_shop, spreadshirt,
+    )
+    from .modules.professional_networks_deep import (
+        toptal_profile, hired_profile, contra_profile, malt_profile,
+        coroflot_profile, designhill_designer,
+    )
+    from .modules.gaming_tracker_platforms import (
+        ign_user, gamespot_user, destructoid_user, backloggd,
+        howlongtobeat, giantbomb_user, raptr_profile, exophase,
+        psn_profiles_deep, truetrophies, trueachievements, retroachievements,
+    )
+    from .modules.music_audio_deep import (
+        setlist_fm, discogs_profile, rateyourmusic, musicbrainz_user,
+        allmusic_artist, genius_user,
+    )
+    from .modules.local_places_intel import (
+        yelp_user, foursquare_user, zomato_user, tripadvisor_member, airbnb_user,
+    )
+    from .modules.misc_link_platforms import (
+        about_me_profile, linktree_deep, taplink, carrd_site,
+        notion_public, bio_link, beacons_ai, milkshake_app,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),

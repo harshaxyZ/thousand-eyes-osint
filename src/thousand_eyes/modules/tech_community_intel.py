@@ -1,31 +1,8 @@
-"""Tech community platform intelligence.
+"""Tech community platform arms — dev forums, Q&A, hacking communities.
 
-Tech forums expose real identities through profiles, karma, and bios.
-
-Sources:
-  1. Hacker News (keyless! — JSON API):
-     GET https://hacker-news.firebaseio.com/v0/user/{handle}.json
-     Returns: { id, about, karma, created, submitted }
-
-  2. Lobsters (keyless! — JSON API):
-     GET https://lobste.rs/u/{handle}.json
-     Returns: { username, about, karma, invited_by_user, created_at }
-
-  3. Indie Hackers (keyless!):
-     GET https://www.indiehackers.com/{handle}
-     og:title: "{Name} - Indie Hackers"
-
-  4. Stack Overflow (keyless!):
-     GET https://stackoverflow.com/users/{handle}
-     og:title: "{Name} - Stack Overflow" ← REAL NAME!
-     Note: handle here is numeric ID or username
-
-  5. Product Hunt (keyless!):
-     GET https://www.producthunt.com/@{handle}
-     og:title: "{Name} - Product Hunt"
-
-STRATEGY: HN JSON gives bio + karma, Lobsters gives bio, SO og:title gives real name
+All passive — public profile pages and APIs only.
 """
+
 from __future__ import annotations
 
 import re
@@ -33,152 +10,238 @@ import re
 from ..http import Client
 from ..models import Finding, ModuleResult
 
-
-def _strip_html(text: str) -> str:
-    """Remove basic HTML tags from a string."""
-    return re.sub(r'<[^>]+>', '', text).strip()
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
 
 
-async def tech_community_intel(client: Client, seed: str) -> ModuleResult:
-    """Tech community intel: HN (bio+karma), Lobsters (bio), Stack Overflow (real name), Product Hunt."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="tech_community_intel: no handle")
+def _h(seed: str) -> str:
+    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
 
-    findings: list[Finding] = []
 
-    # 1. Hacker News (JSON API — keyless!)
-    try:
-        hn_data = await client.get_json(
-            "https://hacker-news.firebaseio.com/v0/user/" + handle + ".json",
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if isinstance(hn_data, dict) and hn_data.get("id"):
-            hn_karma = hn_data.get("karma") or 0
-            hn_about = _strip_html(hn_data.get("about") or "")
-            hn_created = hn_data.get("created") or 0
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html, re.I
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
 
-            findings.append(Finding(
-                kind="account", source="tech_community_intel",
-                title="HackerNews: @" + handle + " karma=" + str(hn_karma),
-                url="https://news.ycombinator.com/user?id=" + handle,
-                snippet="HN: handle=" + handle
-                        + " karma=" + str(hn_karma)
-                        + (" about=" + hn_about[:80] if hn_about else ""),
-                evidence="api_check", tier=2,
-                data={"class": "account", "platform": "hackernews",
-                      "value": handle,
-                      "karma": hn_karma,
-                      "bio": hn_about},
-            ))
-    except Exception:
-        pass
 
-    # 2. Lobsters (JSON API — keyless!)
-    try:
-        lob_data = await client.get_json(
-            "https://lobste.rs/u/" + handle + ".json",
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if isinstance(lob_data, dict) and lob_data.get("username"):
-            lob_about = lob_data.get("about") or ""
-            lob_karma = lob_data.get("karma") or 0
+def _strip(title: str, *suffixes) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
 
-            findings.append(Finding(
-                kind="account", source="tech_community_intel",
-                title="Lobsters: @" + handle + " karma=" + str(lob_karma),
-                url="https://lobste.rs/u/" + handle,
-                snippet="Lobsters: handle=" + handle
-                        + " karma=" + str(lob_karma)
-                        + (" about=" + lob_about[:80] if lob_about else ""),
-                evidence="api_check", tier=2,
-                data={"class": "account", "platform": "lobsters",
-                      "value": handle,
-                      "karma": lob_karma,
-                      "bio": lob_about},
-            ))
-    except Exception:
-        pass
 
-    # 3. Indie Hackers (keyless!)
-    try:
-        ih_resp = await client.get(
-            "https://www.indiehackers.com/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if ih_resp.status_code == 200:
-            html = ih_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            ih_name = re.sub(r'\s*[-–]\s*Indie Hackers.*$', '', og_title, flags=re.IGNORECASE).strip()
+async def lobsters_intel(client: Client, seed: str) -> ModuleResult:
+    """Lobste.rs tech link aggregator profile (JSON API)."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://lobste.rs/u/{h}.json",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    if str(d.get("username", "")).lower() != h.lower():
+        return ModuleResult()
+    url = d.get("url") or f"https://lobste.rs/u/{h}"
+    name = d.get("username") or h
+    karma = d.get("karma", 0)
+    snippet = f"Lobste.rs tech community: {name}"
+    if karma:
+        snippet += f" (karma: {karma})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="lobsters_intel",
+        title=f"Lobste.rs: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "lobsters", "value": h,
+              "url": url, "display_name": name},
+    )])
 
-            if ih_name and ih_name.lower() != handle.lower() and "indie hackers" not in ih_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="tech_community_intel",
-                    title="IndieHackers: @" + handle + " → " + ih_name,
-                    url="https://www.indiehackers.com/" + handle,
-                    snippet="IndieHackers: handle=" + handle + " name=" + ih_name,
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "indiehackers",
-                          "value": handle,
-                          "real_name": ih_name},
-                ))
-    except Exception:
-        pass
 
-    # 4. Stack Overflow (og:title has real name — keyless!)
-    try:
-        so_resp = await client.get(
-            "https://stackoverflow.com/users/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if so_resp.status_code == 200:
-            html2 = so_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            # Format: "{Name} - Stack Overflow"
-            so_name = re.sub(r'\s*[-–]\s*Stack Overflow.*$', '', og_title2, flags=re.IGNORECASE).strip()
+async def tildes_intel(client: Client, seed: str) -> ModuleResult:
+    """Tildes.net cooperative tech community profile."""
+    h = _h(seed)
+    url = f"https://tildes.net/user/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " — Tildes", " | Tildes")
+    if not title or title.lower() in ("tildes", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="tildes_intel",
+        title=f"Tildes: {h}",
+        url=url,
+        snippet=f"Tildes.net community member: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "tildes", "value": h,
+              "url": url, "display_name": title},
+    )])
 
-            if so_name and so_name.lower() != handle.lower() and "stack overflow" not in so_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="tech_community_intel",
-                    title="StackOverflow: " + handle + " → " + so_name,
-                    url="https://stackoverflow.com/users/" + handle,
-                    snippet="StackOverflow: handle=" + handle + " name=" + so_name,
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "stackoverflow",
-                          "value": handle,
-                          "real_name": so_name},
-                ))
-    except Exception:
-        pass
 
-    # 5. Product Hunt (keyless!)
-    try:
-        ph_resp = await client.get(
-            "https://www.producthunt.com/@" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if ph_resp.status_code == 200:
-            html3 = ph_resp.text
-            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
-            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
-            ph_name = re.sub(r'\s*[-–]\s*Product Hunt.*$', '', og_title3, flags=re.IGNORECASE).strip()
+async def fosstodon_intel(client: Client, seed: str) -> ModuleResult:
+    """Fosstodon FOSS/tech Mastodon instance lookup (ActivityPub API)."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://fosstodon.org/api/v1/accounts/lookup?acct={h}",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    name = d.get("display_name") or d.get("username") or h
+    username = d.get("username") or h
+    url = d.get("url") or f"https://fosstodon.org/@{h}"
+    followers = d.get("followers_count", 0)
+    snippet = f"Fosstodon FOSS community: {name}"
+    if followers:
+        snippet += f" ({followers} followers)"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="fosstodon_intel",
+        title=f"Fosstodon: @{username}",
+        url=url,
+        snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "fosstodon", "value": username,
+              "url": url, "display_name": name},
+    )])
 
-            if ph_name and ph_name.lower() != handle.lower() and "product hunt" not in ph_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="tech_community_intel",
-                    title="ProductHunt: @" + handle + " → " + ph_name,
-                    url="https://www.producthunt.com/@" + handle,
-                    snippet="ProductHunt: handle=" + handle + " name=" + ph_name,
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "producthunt",
-                          "value": handle,
-                          "real_name": ph_name},
-                ))
-    except Exception:
-        pass
 
-    if not findings:
-        return ModuleResult(error="tech_community_intel: no data for @" + handle)
-    return ModuleResult(findings=findings)
+async def codenewbie_intel(client: Client, seed: str) -> ModuleResult:
+    """CodeNewbie community profile."""
+    h = _h(seed)
+    url = f"https://community.codenewbie.org/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - CodeNewbie Community", " | CodeNewbie")
+    if not title or title.lower() in ("codenewbie", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="codenewbie_intel",
+        title=f"CodeNewbie: {h}",
+        url=url,
+        snippet=f"CodeNewbie community member: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "codenewbie", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def showwcase_intel(client: Client, seed: str) -> ModuleResult:
+    """Showwcase developer portfolio profile (JSON API)."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://cache.showwcase.com/users/{h}",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    if not d.get("username"):
+        return ModuleResult()
+    name = d.get("displayName") or d.get("username") or h
+    url = f"https://www.showwcase.com/{h}"
+    bio = (d.get("headline") or d.get("bio") or "")[:100]
+    snippet = f"Showwcase developer: {name}"
+    if bio:
+        snippet += f" — {bio}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="showwcase_intel",
+        title=f"Showwcase: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "showwcase", "value": h,
+              "url": url, "display_name": name,
+              "real_name": name if " " in name else ""},
+    )])
+
+
+async def daily_dev_intel(client: Client, seed: str) -> ModuleResult:
+    """daily.dev developer community profile."""
+    h = _h(seed)
+    url = f"https://app.daily.dev/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | daily.dev", " - daily.dev")
+    if not title or title.lower() in ("daily.dev", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="daily_dev_intel",
+        title=f"daily.dev: {h}",
+        url=url,
+        snippet=f"daily.dev developer community: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "daily_dev", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def hashnode_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Hashnode developer blog profile."""
+    h = _h(seed)
+    url = f"https://hashnode.com/@{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Hashnode", " | Hashnode")
+    if not title or title.lower() in ("hashnode", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="hashnode_deep_intel",
+        title=f"Hashnode: @{h}",
+        url=url,
+        snippet=f"Hashnode developer blog: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "hashnode", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def codenewbie_podcast_intel(client: Client, seed: str) -> ModuleResult:
+    """SpeakerDeck presentation slides profile."""
+    h = _h(seed)
+    url = f"https://speakerdeck.com/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " on Speaker Deck", " | Speaker Deck")
+    if not title or title.lower() in ("speaker deck", "speakerdeck", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="codenewbie_podcast_intel",
+        title=f"SpeakerDeck: {h}",
+        url=url,
+        snippet=f"Speaker Deck presentation profile: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "speakerdeck", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def sourceforge_intel(client: Client, seed: str) -> ModuleResult:
+    """SourceForge open source project hub profile."""
+    h = _h(seed)
+    url = f"https://sourceforge.net/u/{h}/profile/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - SourceForge", " | SourceForge")
+    if not title or title.lower() in ("sourceforge", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="sourceforge_intel",
+        title=f"SourceForge: {h}",
+        url=url,
+        snippet=f"SourceForge open source developer: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "sourceforge", "value": h,
+              "url": url, "display_name": title},
+    )])

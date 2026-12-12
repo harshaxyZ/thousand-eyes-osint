@@ -716,6 +716,42 @@ ARM_DOMAIN = {
     "google_dork": "personal",
     "social_dork_deep": "personal",
     "dorks_aggregator": "personal",
+    # --- fitness and sports arms ---
+    "strava_deep": "social", "alltrails_intel": "social",
+    "mapmyrun_intel": "social", "komoot_intel": "social",
+    "cycling_analytics_intel": "social", "runkeeper_intel": "social",
+    "chess_deep_lookup": "social", "fide_chess_intel": "social",
+    # --- Travel platforms ---
+    "tripadvisor_intel": "social", "couchsurfing_intel": "social",
+    "nomadlist_intel": "social", "polarsteps_intel": "social",
+    "inatgo_intel": "social", "travelblog_intel": "social",
+    # --- Regional social platforms ---
+    "vk_intel": "social", "ok_ru_intel": "social",
+    "weibo_intel": "social", "xing_intel": "work",
+    "taringa_intel": "social", "mix_intel": "social",
+    "flipboard_intel": "social", "diaspora_intel": "social",
+    # --- Writing and publishing arms ---
+    "medium_deep_intel": "social", "wattpad_intel": "social",
+    "fanfiction_net_intel": "social", "ao3_intel": "social",
+    "scribblehub_intel": "social", "royal_road_intel": "social",
+    "goodreads_deep_intel": "social", "librarything_intel": "social",
+    "bookwyrm_intel": "social",
+    # --- Tech community arms ---
+    "lobsters_intel": "work", "tildes_intel": "work",
+    "fosstodon_intel": "social", "codenewbie_intel": "work",
+    "showwcase_intel": "work", "daily_dev_intel": "work",
+    "hashnode_deep_intel": "work", "codenewbie_podcast_intel": "work",
+    "sourceforge_intel": "work",
+    # --- Photography and visual arms ---
+    "five_hundred_px_intel": "social", "flickr_deep_intel": "social",
+    "unsplash_intel": "social", "pixabay_intel": "social",
+    "pexels_intel": "social", "viewbug_intel": "social",
+    "smugmug_intel": "social", "imgur_deep_intel": "social",
+    # --- Food and lifestyle arms ---
+    "allrecipes_intel": "social", "food_com_intel": "social",
+    "tastebook_intel": "social", "myfitnesspal_intel": "social",
+    "cronometer_intel": "social", "vivino_intel": "social",
+    "untappd_intel": "social",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1683,6 +1719,42 @@ YIELD_PRIOR = {
     "codewars_intel": 0.60, "exercism_intel": 0.50,
     "duolingo_intel": 0.55, "coursera_intel": 0.50,
     "kaggle_intel": 0.60, "stackoverflow_teams_intel": 0.60,
+    # fitness and sports arms
+    "strava_deep": 0.60, "alltrails_intel": 0.50,
+    "mapmyrun_intel": 0.45, "komoot_intel": 0.45,
+    "cycling_analytics_intel": 0.40, "runkeeper_intel": 0.45,
+    "chess_deep_lookup": 0.65, "fide_chess_intel": 0.50,
+    # travel arms
+    "tripadvisor_intel": 0.50, "couchsurfing_intel": 0.45,
+    "nomadlist_intel": 0.55, "polarsteps_intel": 0.45,
+    "inatgo_intel": 0.50, "travelblog_intel": 0.40,
+    # regional social arms
+    "vk_intel": 0.55, "ok_ru_intel": 0.45,
+    "weibo_intel": 0.45, "xing_intel": 0.60,
+    "taringa_intel": 0.40, "mix_intel": 0.40,
+    "flipboard_intel": 0.45, "diaspora_intel": 0.40,
+    # writing and publishing arms
+    "medium_deep_intel": 0.65, "wattpad_intel": 0.55,
+    "fanfiction_net_intel": 0.50, "ao3_intel": 0.50,
+    "scribblehub_intel": 0.45, "royal_road_intel": 0.45,
+    "goodreads_deep_intel": 0.60, "librarything_intel": 0.50,
+    "bookwyrm_intel": 0.40,
+    # tech community arms
+    "lobsters_intel": 0.60, "tildes_intel": 0.50,
+    "fosstodon_intel": 0.55, "codenewbie_intel": 0.50,
+    "showwcase_intel": 0.55, "daily_dev_intel": 0.55,
+    "hashnode_deep_intel": 0.60, "codenewbie_podcast_intel": 0.55,
+    "sourceforge_intel": 0.55,
+    # photography and visual arms
+    "five_hundred_px_intel": 0.65, "flickr_deep_intel": 0.65,
+    "unsplash_intel": 0.60, "pixabay_intel": 0.50,
+    "pexels_intel": 0.50, "viewbug_intel": 0.45,
+    "smugmug_intel": 0.50, "imgur_deep_intel": 0.55,
+    # food and lifestyle arms
+    "allrecipes_intel": 0.45, "food_com_intel": 0.45,
+    "tastebook_intel": 0.45, "myfitnesspal_intel": 0.55,
+    "cronometer_intel": 0.45, "vivino_intel": 0.50,
+    "untappd_intel": 0.55,
 }
 
 DEFAULT_PRIOR = 0.35

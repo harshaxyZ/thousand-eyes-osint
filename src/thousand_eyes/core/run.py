@@ -372,7 +372,41 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "nuget_intel", "rubygems_intel",
                "codewars_intel", "exercism_intel",
                "duolingo_intel", "coursera_intel",
-               "kaggle_intel", "stackoverflow_teams_intel"]
+               "kaggle_intel", "stackoverflow_teams_intel",
+               # Fitness and sports arms (fitness_sports_platforms.py)
+               "strava_deep", "alltrails_intel",
+               "mapmyrun_intel", "komoot_intel",
+               "cycling_analytics_intel", "runkeeper_intel",
+               "chess_deep_lookup", "fide_chess_intel",
+               # Travel platforms (travel_platforms_intel.py)
+               "tripadvisor_intel", "couchsurfing_intel",
+               "nomadlist_intel", "polarsteps_intel",
+               "inatgo_intel", "travelblog_intel",
+               # Regional social platforms (regional_social_platforms.py)
+               "vk_intel", "ok_ru_intel",
+               "weibo_intel", "xing_intel",
+               "taringa_intel", "mix_intel",
+               "flipboard_intel", "diaspora_intel",
+               # Writing and publishing (writing_publishing_intel.py)
+               "medium_deep_intel", "wattpad_intel",
+               "fanfiction_net_intel", "ao3_intel",
+               "scribblehub_intel", "royal_road_intel",
+               "goodreads_deep_intel", "librarything_intel", "bookwyrm_intel",
+               # Tech community arms (tech_community_intel.py)
+               "lobsters_intel", "tildes_intel",
+               "fosstodon_intel", "codenewbie_intel",
+               "showwcase_intel", "daily_dev_intel",
+               "hashnode_deep_intel", "codenewbie_podcast_intel",
+               "sourceforge_intel",
+               # Photography and visual (photography_visual_intel.py)
+               "five_hundred_px_intel", "flickr_deep_intel",
+               "unsplash_intel", "pixabay_intel",
+               "pexels_intel", "viewbug_intel",
+               "smugmug_intel", "imgur_deep_intel",
+               # Food and lifestyle (food_lifestyle_intel.py)
+               "allrecipes_intel", "food_com_intel",
+               "tastebook_intel", "myfitnesspal_intel",
+               "cronometer_intel", "vivino_intel", "untappd_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

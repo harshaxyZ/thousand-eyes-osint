@@ -1,46 +1,8 @@
-"""Photography and visual arts platform intelligence.
+"""Photography and visual creative platform arms.
 
-Photographers expose real names, locations, gear, and style through photo platforms.
-
-Sources:
-  1. 500px (already in photo_platform_intel.py) — SKIP
-  2. Unsplash (already in photo_platform_intel.py) — SKIP
-  3. SmugMug (already in photo_platform_intel.py) — SKIP
-  4. Flickr (keyless! — real name!):
-     GET https://www.flickr.com/people/{handle}
-     og:title: "{Full Name} | Flickr" ← REAL NAME!
-     Shows: location, groups, photosets
-  5. EyeEm (keyless! — real name!):
-     GET https://www.eyeem.com/u/{handle}
-     og:title: "{Full Name} - EyeEm" ← REAL NAME!
-  6. Viewbug (keyless! — real name!):
-     GET https://www.viewbug.com/member/{handle}
-     og:title: "{Full Name} - ViewBug" ← REAL NAME!
-     Shows: gear, awards
-  7. 1x (fine art — keyless! — real name!):
-     GET https://1x.com/member/{handle}
-     og:title: "{Full Name} - 1x" ← REAL NAME!
-     Curated fine art photography
-  8. Fotolia (now Adobe Stock — keyless!):
-     Profiles at Adobe Stock require ID
-  9. iStockPhoto (keyless!):
-     Profiles not at standard URLs
-  10. Shutterstock (keyless! — real name!):
-       GET https://www.shutterstock.com/g/{handle}
-       og:title: "{Full Name} - Photos, Images, Vectors, Video, Music" ← REAL NAME!
-       Shows: image count, downloads
-  11. Getty Images (keyless! — real name!):
-       GET https://www.gettyimages.com/photos/{handle}
-       og:title: "{handle} - Getty Images" (not real name usually)
-  12. Alamy (keyless! — real name!):
-       GET https://www.alamy.com/stock-photo/{handle}
-       Requires search not handle
-  13. Pixabay (keyless!):
-       GET https://pixabay.com/users/{handle}
-       og:title: "{handle}'s profile - Pixabay" (not real name usually)
-
-STRATEGY: Flickr (real name + location!), Viewbug (real name + gear!), Shutterstock contributor
+Covers photography communities, stock image sites, visual portfolios.
 """
+
 from __future__ import annotations
 
 import re
@@ -48,90 +10,207 @@ import re
 from ..http import Client
 from ..models import Finding, ModuleResult
 
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
 
-async def photography_visual_intel(client: Client, seed: str) -> ModuleResult:
-    """Photography intel: Flickr (real name!), Viewbug (real name!), Shutterstock contributor."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="photography_visual_intel: no handle")
 
-    findings: list[Finding] = []
+def _h(seed: str) -> str:
+    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
 
-    # 1. Flickr (real name + location!)
-    try:
-        fl_resp = await client.get(
-            "https://www.flickr.com/people/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if fl_resp.status_code == 200:
-            html = fl_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            fl_name = re.sub(r'\s*\|\s*Flickr.*$', '', og_title, flags=re.IGNORECASE).strip()
 
-            if fl_name and fl_name.lower() != handle.lower() and "flickr" not in fl_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="photography_visual_intel",
-                    title="Flickr: @" + handle + " → " + fl_name,
-                    url="https://www.flickr.com/people/" + handle,
-                    snippet="Flickr: handle=" + handle + " name=" + fl_name + " [location + groups]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "flickr",
-                          "value": handle, "real_name": fl_name},
-                ))
-    except Exception:
-        pass
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html, re.I
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
 
-    # 2. ViewBug (real name + gear!)
-    try:
-        vb_resp = await client.get(
-            "https://www.viewbug.com/member/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if vb_resp.status_code == 200:
-            html2 = vb_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            vb_name = re.sub(r'\s*[-–]\s*ViewBug.*$', '', og_title2, flags=re.IGNORECASE).strip()
 
-            if vb_name and vb_name.lower() != handle.lower() and "viewbug" not in vb_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="photography_visual_intel",
-                    title="ViewBug: @" + handle + " → " + vb_name,
-                    url="https://www.viewbug.com/member/" + handle,
-                    snippet="ViewBug: handle=" + handle + " name=" + vb_name + " [gear + awards]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "viewbug",
-                          "value": handle, "real_name": vb_name},
-                ))
-    except Exception:
-        pass
+def _strip(title: str, *suffixes) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
 
-    # 3. Shutterstock contributor (real name!)
-    try:
-        ss_resp = await client.get(
-            "https://www.shutterstock.com/g/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if ss_resp.status_code == 200:
-            html3 = ss_resp.text
-            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
-            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
-            ss_name = re.sub(r'\s*[-–]\s*(?:Photos,\s*Images|Shutterstock).*$', '', og_title3, flags=re.IGNORECASE).strip()
 
-            if ss_name and ss_name.lower() != handle.lower() and "shutterstock" not in ss_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="photography_visual_intel",
-                    title="Shutterstock: @" + handle + " → " + ss_name,
-                    url="https://www.shutterstock.com/g/" + handle,
-                    snippet="Shutterstock: handle=" + handle + " name=" + ss_name + " [stock photographer]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "shutterstock",
-                          "value": handle, "real_name": ss_name},
-                ))
-    except Exception:
-        pass
+async def five_hundred_px_intel(client: Client, seed: str) -> ModuleResult:
+    """500px photography portfolio (JSON API)."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://api.500px.com/v1/users/show?username={h}",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    user = d.get("user") or {}
+    if not user:
+        return ModuleResult()
+    name = user.get("fullname") or user.get("username") or h
+    username = user.get("username") or h
+    photos = user.get("photos_count", 0)
+    followers = user.get("followers_count", 0)
+    url = f"https://500px.com/p/{username}"
+    snippet = f"500px photographer: {name}"
+    if photos:
+        snippet += f" — {photos} photos"
+    if followers:
+        snippet += f", {followers} followers"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="five_hundred_px_intel",
+        title=f"500px: {username}",
+        url=url,
+        snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "500px", "value": username,
+              "url": url, "display_name": name,
+              "real_name": name if " " in name else ""},
+    )])
 
-    if not findings:
-        return ModuleResult(error="photography_visual_intel: no data for @" + handle)
-    return ModuleResult(findings=findings)
+
+async def flickr_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Flickr photography community profile."""
+    h = _h(seed)
+    url = f"https://www.flickr.com/people/{h}/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Flickr", " on Flickr")
+    if not title or title.lower() in ("flickr", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="flickr_deep_intel",
+        title=f"Flickr: {h}",
+        url=url,
+        snippet=f"Flickr photography profile: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "flickr", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def unsplash_intel(client: Client, seed: str) -> ModuleResult:
+    """Unsplash stock photography profile."""
+    h = _h(seed)
+    url = f"https://unsplash.com/@{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " (@{h})", " | Unsplash", " - Unsplash")
+    if not title or title.lower() in ("unsplash", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="unsplash_intel",
+        title=f"Unsplash: @{h}",
+        url=url,
+        snippet=f"Unsplash photographer: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "unsplash", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
+
+
+async def pixabay_intel(client: Client, seed: str) -> ModuleResult:
+    """Pixabay stock image contributor profile."""
+    h = _h(seed)
+    url = f"https://pixabay.com/users/{h}/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Pixabay", " | Pixabay")
+    if not title or title.lower() in ("pixabay", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="pixabay_intel",
+        title=f"Pixabay: {h}",
+        url=url,
+        snippet=f"Pixabay image contributor: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "pixabay", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def pexels_intel(client: Client, seed: str) -> ModuleResult:
+    """Pexels stock photo contributor profile."""
+    h = _h(seed)
+    url = f"https://www.pexels.com/@{h}/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Pexels", " | Pexels")
+    if not title or title.lower() in ("pexels", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="pexels_intel",
+        title=f"Pexels: {h}",
+        url=url,
+        snippet=f"Pexels stock photo contributor: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "pexels", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def viewbug_intel(client: Client, seed: str) -> ModuleResult:
+    """ViewBug photography contest community."""
+    h = _h(seed)
+    url = f"https://www.viewbug.com/member/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " on ViewBug", " | ViewBug")
+    if not title or title.lower() in ("viewbug", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="viewbug_intel",
+        title=f"ViewBug: {h}",
+        url=url,
+        snippet=f"ViewBug photography community: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "viewbug", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def smugmug_intel(client: Client, seed: str) -> ModuleResult:
+    """SmugMug photography portfolio lookup."""
+    h = _h(seed)
+    url = f"https://{h}.smugmug.com/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | SmugMug", " - SmugMug")
+    if not title or title.lower() in ("smugmug", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="smugmug_intel",
+        title=f"SmugMug: {h}",
+        url=url,
+        snippet=f"SmugMug photo portfolio: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "smugmug", "value": h,
+              "url": url, "display_name": title},
+    )])
+
+
+async def imgur_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Imgur image sharing community profile."""
+    h = _h(seed)
+    url = f"https://imgur.com/user/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " - Imgur", " | Imgur")
+    if not title or title.lower() in ("imgur", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="imgur_deep_intel",
+        title=f"Imgur: {h}",
+        url=url,
+        snippet=f"Imgur community member: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "imgur", "value": h,
+              "url": url, "display_name": title},
+    )])
