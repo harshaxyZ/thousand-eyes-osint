@@ -426,6 +426,11 @@ def _load():
     from .modules.handle_cross_platform_intel import handle_cross_platform_intel
     from .modules.app_developer_intel import app_developer_intel
     from .modules.social_activism_intel import social_activism_intel
+    from .modules.startup_ecosystem_intel import startup_ecosystem_intel
+    from .modules.health_wellness_intel import health_wellness_intel
+    from .modules.document_intel import document_intel
+    from .modules.regional_platform_intel import regional_platform_intel
+    from .modules.creator_economy_intel import creator_economy_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -822,6 +827,11 @@ def _load():
         ModuleSpec("handle_cross_platform_intel", ("handle",), handle_cross_platform_intel, "identity", weight=2),
         ModuleSpec("app_developer_intel", ("handle",), app_developer_intel, "identity", weight=2),
         ModuleSpec("social_activism_intel", ("handle",), social_activism_intel, "identity", weight=2),
+        ModuleSpec("startup_ecosystem_intel", ("handle",), startup_ecosystem_intel, "identity", weight=2),
+        ModuleSpec("health_wellness_intel", ("handle",), health_wellness_intel, "identity", weight=2),
+        ModuleSpec("document_intel", ("handle",), document_intel, "identity", weight=2),
+        ModuleSpec("regional_platform_intel", ("handle",), regional_platform_intel, "identity", weight=2),
+        ModuleSpec("creator_economy_intel", ("handle",), creator_economy_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

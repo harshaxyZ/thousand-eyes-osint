@@ -420,6 +420,11 @@ ARM_DOMAIN = {
     "handle_cross_platform_intel": "social",
     "app_developer_intel": "work",
     "social_activism_intel": "social",
+    "startup_ecosystem_intel": "work",
+    "health_wellness_intel": "social",
+    "document_intel": "work",
+    "regional_platform_intel": "social",
+    "creator_economy_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -839,6 +844,11 @@ YIELD_PRIOR = {
     "handle_cross_platform_intel": 0.70, # Pinterest (real name!), Vimeo (real name!), Wattpad, Amino
     "app_developer_intel": 0.60,         # iTunes App Store (developer name + website!), Google Play (real name!), Firefox Add-ons
     "social_activism_intel": 0.45,       # Kickstarter (real name!), Indiegogo (real name!), Change.org profile
+    "startup_ecosystem_intel": 0.40,     # Forbes contributor (real name!), VentureBeat (real name!), Fast Company
+    "health_wellness_intel": 0.35,       # Healthgrades (real name + MD!), TrainingPeaks, Vitals.com (medical pro)
+    "document_intel": 0.60,              # Scribd (real name!), Figma (real name!), OSF API (real name + location!)
+    "regional_platform_intel": 0.45,     # Taringa (LatAm real name!), Ameba (Japan real name!), Mail.ru (Russia)
+    "creator_economy_intel": 0.50,       # VGen commissions (real name!), Boosty (real name!), Fourthwall (real name!)
 }
 
 DEFAULT_PRIOR = 0.35
