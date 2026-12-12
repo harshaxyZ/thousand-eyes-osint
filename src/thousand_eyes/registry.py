@@ -373,6 +373,10 @@ def _load():
     from .modules.career_intel import career_intel
     from .modules.newsletter_creator_intel import newsletter_creator_intel
     from .modules.review_intel import review_intel
+    from .modules.web3_intel import web3_intel
+    from .modules.ai_platform_intel import ai_platform_intel
+    from .modules.gaming_deep_intel import gaming_deep_intel
+    from .modules.community_intel import community_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -716,6 +720,10 @@ def _load():
         ModuleSpec("career_intel", ("handle",), career_intel, "identity", weight=2),
         ModuleSpec("newsletter_creator_intel", ("handle",), newsletter_creator_intel, "identity", weight=2),
         ModuleSpec("review_intel", ("handle",), review_intel, "identity", weight=2),
+        ModuleSpec("web3_intel", ("handle",), web3_intel, "identity", weight=2),
+        ModuleSpec("ai_platform_intel", ("handle",), ai_platform_intel, "identity", weight=2),
+        ModuleSpec("gaming_deep_intel", ("handle",), gaming_deep_intel, "identity", weight=2),
+        ModuleSpec("community_intel", ("handle",), community_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

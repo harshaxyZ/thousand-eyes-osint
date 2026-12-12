@@ -367,6 +367,10 @@ ARM_DOMAIN = {
     "career_intel": "work",
     "newsletter_creator_intel": "social",
     "review_intel": "social",
+    "web3_intel": "work",
+    "ai_platform_intel": "work",
+    "gaming_deep_intel": "social",
+    "community_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -733,6 +737,10 @@ YIELD_PRIOR = {
     "career_intel": 0.75,          # Speakerdeck (real name!), SlideShare (real name!), Notist (speaker platform!)
     "newsletter_creator_intel": 0.85, # Substack API (subscriber count + name! keyless!), Beehiiv
     "review_intel": 0.70,          # Trustpilot (real name + location!), G2 (real name + product usage!)
+    "web3_intel": 0.70,            # Mirror.xyz (real name!), Foundation.app (real name!), Zora (name!)
+    "ai_platform_intel": 0.75,     # Kaggle profile (name + tier!), W&B (name!), Replicate (name!)
+    "gaming_deep_intel": 0.75,     # Speedrun.com API (name + country + social links! keyless!)
+    "community_intel": 0.80,       # HN Firebase API (bio → real name!), StackExchange API (location + website!)
 }
 
 DEFAULT_PRIOR = 0.35
