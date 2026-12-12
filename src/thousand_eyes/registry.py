@@ -1190,6 +1190,14 @@ def _load():
         spark_ru_intel, freelancehunt_intel, work_ua_intel, dou_ua_intel,
         djinni_intel, robota_ua_intel, telegram_intel,
     )
+    # --- southeast_asian_intel.py: 15 Southeast Asian platform arms ---
+    from .modules.southeast_asian_intel import (
+        tokopedia_intel, bukalapak_intel, shopee_intel,
+        lazada_intel, carousell_intel, kaskus_intel,
+        loket_intel, grab_intel, foodpanda_intel,
+        mudah_intel, iproperty_intel, pantip_intel,
+        wongnai_intel, tiki_vn_intel, sendo_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -2888,6 +2896,38 @@ def _load():
         ModuleSpec("scroll_in_intel", ("handle",), scroll_in_intel, "account", weight=2),
         ModuleSpec("the_wire_intel", ("handle",), the_wire_intel, "account", weight=2),
         ModuleSpec("ndtv_intel", ("handle",), ndtv_intel, "account", weight=2),
+        # --- russian_easteurope_intel.py: 15 Russian/Eastern European platform arms ---
+        ModuleSpec("vk_intel", ("handle",), vk_intel, "account", weight=2),
+        ModuleSpec("ok_ru_deep_intel", ("handle",), ok_ru_deep_intel, "account", weight=2),
+        ModuleSpec("mail_ru_intel", ("handle",), mail_ru_intel, "account", weight=2),
+        ModuleSpec("yandex_zen_intel", ("handle",), yandex_zen_intel, "account", weight=2),
+        ModuleSpec("habr_intel", ("handle",), habr_intel, "account", weight=2),
+        ModuleSpec("pikabu_intel", ("handle",), pikabu_intel, "account", weight=2),
+        ModuleSpec("dtf_intel", ("handle",), dtf_intel, "account", weight=2),
+        ModuleSpec("vc_ru_intel", ("handle",), vc_ru_intel, "account", weight=2),
+        ModuleSpec("spark_ru_intel", ("handle",), spark_ru_intel, "account", weight=2),
+        ModuleSpec("freelancehunt_intel", ("handle",), freelancehunt_intel, "account", weight=2),
+        ModuleSpec("work_ua_intel", ("handle",), work_ua_intel, "account", weight=2),
+        ModuleSpec("dou_ua_intel", ("handle",), dou_ua_intel, "account", weight=2),
+        ModuleSpec("djinni_intel", ("handle",), djinni_intel, "account", weight=2),
+        ModuleSpec("robota_ua_intel", ("handle",), robota_ua_intel, "account", weight=2),
+        ModuleSpec("telegram_intel", ("handle",), telegram_intel, "account", weight=2),
+        # --- southeast_asian_intel.py: 15 Southeast Asian platform arms ---
+        ModuleSpec("tokopedia_intel", ("handle",), tokopedia_intel, "account", weight=2),
+        ModuleSpec("bukalapak_intel", ("handle",), bukalapak_intel, "account", weight=2),
+        ModuleSpec("shopee_intel", ("handle",), shopee_intel, "account", weight=2),
+        ModuleSpec("lazada_intel", ("handle",), lazada_intel, "account", weight=2),
+        ModuleSpec("carousell_intel", ("handle",), carousell_intel, "account", weight=2),
+        ModuleSpec("kaskus_intel", ("handle",), kaskus_intel, "account", weight=2),
+        ModuleSpec("loket_intel", ("handle",), loket_intel, "account", weight=2),
+        ModuleSpec("grab_intel", ("handle",), grab_intel, "account", weight=2),
+        ModuleSpec("foodpanda_intel", ("handle",), foodpanda_intel, "account", weight=2),
+        ModuleSpec("mudah_intel", ("handle",), mudah_intel, "account", weight=2),
+        ModuleSpec("iproperty_intel", ("handle",), iproperty_intel, "account", weight=2),
+        ModuleSpec("pantip_intel", ("handle",), pantip_intel, "account", weight=2),
+        ModuleSpec("wongnai_intel", ("handle",), wongnai_intel, "account", weight=2),
+        ModuleSpec("tiki_vn_intel", ("handle",), tiki_vn_intel, "account", weight=2),
+        ModuleSpec("sendo_intel", ("handle",), sendo_intel, "account", weight=2),
     ]
 
 

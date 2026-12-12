@@ -1,308 +1,171 @@
-"""Sports analytics and fitness tracking platform intelligence.
-
-Covers performance-focused platforms where athletes and competitors
-share segment data, training logs, power metrics, and results:
-  Strava Segments, VeloViewer, Zwift, TrainingPeaks, FinalSurge,
-  Garmin Connect, Suunto Movescount, Sports Tracker, Golf Genius,
-  Chess.com tournaments, Lichess JSON, ESPN Fan Profile.
-"""
+"""Sports statistics, analytics, and reference platform arms."""
 from __future__ import annotations
-
 import re
-
 from ..http import Client
 from ..models import Finding, ModuleResult
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+def _h(seed): return seed.split("@")[0].lower() if "@" in seed else seed.lower()
+def _og(html):
+    m = re.search(r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])', html, re.I)
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
+def _strip(title, *suffixes):
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
 
 
-async def sports_analytics_intel(client: Client, seed: str) -> ModuleResult:
-    """Sports analytics intel: Strava segments, VeloViewer, Zwift, TrainingPeaks,
-    FinalSurge, Garmin Connect, Suunto Movescount, Sports Tracker,
-    Golf Genius, Chess.com tournaments, Lichess, ESPN fan profile."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="sports_analytics_intel: no handle")
-
-    findings: list[Finding] = []
-    UA = {"User-Agent": "Mozilla/5.0"}
-
-    # 1. Strava Segments / athlete profile
+async def fivethirtyeight_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.strava.com/athletes/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and handle.lower() not in title.lower()[:6]:
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"Strava athlete: {title}",
-                    url=url,
-                    snippet=f"Strava profile og:title={title[:80]}",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "strava_athlete",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://fivethirtyeight.com/contributors/{h}/", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | FiveThirtyEight", " - FiveThirtyEight")
+    if not og: return ModuleResult()
+    url = f"https://fivethirtyeight.com/contributors/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="fivethirtyeight_intel", title=f"FiveThirtyEight: {og}", url=url, snippet=f"FiveThirtyEight: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"fivethirtyeight_intel","value":h,"url":url,"display_name":og})])
 
-    # 2. VeloViewer cycling power analytics
+async def the_athletic_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.veloviewer.com/athletes/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "VeloViewer" in html:
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"VeloViewer: {title or handle}",
-                    url=url,
-                    snippet=f"VeloViewer cycling analytics profile",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "veloviewer",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://theathletic.com/author/{h}/", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | The Athletic", " - The Athletic")
+    if not og: return ModuleResult()
+    url = f"https://theathletic.com/author/{h}/"
+    return ModuleResult(findings=[Finding(kind="account", source="the_athletic_intel", title=f"The Athletic: {og}", url=url, snippet=f"The Athletic: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"the_athletic_intel","value":h,"url":url,"display_name":og})])
 
-    # 3. Zwift cycling/running
+async def bleacher_report_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.zwift.com/athlete/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and ("zwift" in html.lower()):
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"Zwift: {title or handle}",
-                    url=url,
-                    snippet=f"Zwift athlete profile og:title={title[:80]}",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "zwift",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://bleacherreport.com/users/{h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Bleacher Report", " - Bleacher Report")
+    if not og: return ModuleResult()
+    url = f"https://bleacherreport.com/users/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="bleacher_report_intel", title=f"Bleacher Report: {og}", url=url, snippet=f"Bleacher Report: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"bleacher_report_intel","value":h,"url":url,"display_name":og})])
 
-    # 4. TrainingPeaks
+async def sports_reference_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.trainingpeaks.com/athlete/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "trainingpeaks" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"TrainingPeaks: {title or handle}",
-                    url=url,
-                    snippet=f"TrainingPeaks athlete og:title={title[:80]}",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "trainingpeaks",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://www.sports-reference.com/friv/whois.shtml?who={h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Sports Reference", " - Sports Reference")
+    if not og: return ModuleResult()
+    url = f"https://www.sports-reference.com/friv/whois.shtml?who={h}"
+    return ModuleResult(findings=[Finding(kind="account", source="sports_reference_intel", title=f"Sports Reference: {og}", url=url, snippet=f"Sports Reference: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"sports_reference_intel","value":h,"url":url,"display_name":og})])
 
-    # 5. FinalSurge
+async def basketball_ref_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.finalsurge.com/u/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "finalsurge" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"FinalSurge: {title or handle}",
-                    url=url,
-                    snippet=f"FinalSurge training log profile",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "finalsurge",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://www.basketball-reference.com/friv/whois.shtml?who={h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Basketball Reference", " - Basketball Reference")
+    if not og: return ModuleResult()
+    url = f"https://www.basketball-reference.com/friv/whois.shtml?who={h}"
+    return ModuleResult(findings=[Finding(kind="account", source="basketball_ref_intel", title=f"Basketball Reference: {og}", url=url, snippet=f"Basketball Reference: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"basketball_ref_intel","value":h,"url":url,"display_name":og})])
 
-    # 6. Garmin Connect
+async def pro_football_ref_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://connect.garmin.com/modern/profile/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "garmin" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"Garmin Connect: {title or handle}",
-                    url=url,
-                    snippet=f"Garmin Connect activity profile",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "garmin_connect",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://www.pro-football-reference.com/friv/whois.shtml?who={h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Pro Football Reference", " - Pro Football Reference")
+    if not og: return ModuleResult()
+    url = f"https://www.pro-football-reference.com/friv/whois.shtml?who={h}"
+    return ModuleResult(findings=[Finding(kind="account", source="pro_football_ref_intel", title=f"Pro Football Reference: {og}", url=url, snippet=f"Pro Football Reference: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"pro_football_ref_intel","value":h,"url":url,"display_name":og})])
 
-    # 7. Suunto Movescount
+async def baseball_ref_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.movescount.com/members/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "movescount" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"Suunto Movescount: {title or handle}",
-                    url=url,
-                    snippet=f"Suunto Movescount sports log",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "suunto_movescount",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://www.baseball-reference.com/friv/whois.shtml?who={h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Baseball Reference", " - Baseball Reference")
+    if not og: return ModuleResult()
+    url = f"https://www.baseball-reference.com/friv/whois.shtml?who={h}"
+    return ModuleResult(findings=[Finding(kind="account", source="baseball_ref_intel", title=f"Baseball Reference: {og}", url=url, snippet=f"Baseball Reference: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"baseball_ref_intel","value":h,"url":url,"display_name":og})])
 
-    # 8. Sports Tracker
+async def hockey_ref_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.sports-tracker.com/athlete/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "sports-tracker" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"Sports Tracker: {title or handle}",
-                    url=url,
-                    snippet=f"Sports Tracker athlete profile",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "sports_tracker",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://www.hockey-reference.com/friv/whois.shtml?who={h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Hockey Reference", " - Hockey Reference")
+    if not og: return ModuleResult()
+    url = f"https://www.hockey-reference.com/friv/whois.shtml?who={h}"
+    return ModuleResult(findings=[Finding(kind="account", source="hockey_ref_intel", title=f"Hockey Reference: {og}", url=url, snippet=f"Hockey Reference: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"hockey_ref_intel","value":h,"url":url,"display_name":og})])
 
-    # 9. Golf Genius (golfgenius.com)
+async def fbref_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://app.golfgenius.com/pages/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "golf" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"Golf Genius: {title or handle}",
-                    url=url,
-                    snippet=f"Golf Genius tournament profile",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "golf_genius",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://fbref.com/friv/whois.shtml?who={h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | FBref", " - FBref")
+    if not og: return ModuleResult()
+    url = f"https://fbref.com/friv/whois.shtml?who={h}"
+    return ModuleResult(findings=[Finding(kind="account", source="fbref_intel", title=f"FBref: {og}", url=url, snippet=f"FBref: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"fbref_intel","value":h,"url":url,"display_name":og})])
 
-    # 10. Chess.com tournaments page
+async def understat_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.chess.com/member/{handle}/tournaments"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "chess.com" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"Chess.com tournaments: {title or handle}",
-                    url=url,
-                    snippet=f"Chess.com tournament history og:title={title[:80]}",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "chess_com_tournaments",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://understat.com/player/{h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Understat", " - Understat")
+    if not og: return ModuleResult()
+    url = f"https://understat.com/player/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="understat_intel", title=f"Understat: {og}", url=url, snippet=f"Understat: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"understat_intel","value":h,"url":url,"display_name":og})])
 
-    # 11. Lichess.org via JSON API
+async def sofascore_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        api_url = f"https://lichess.org/api/user/{handle}"
-        r = await client.get(api_url, headers={**UA, "Accept": "application/json"})
-        if r.status_code == 200:
-            try:
-                data = r.json()
-                username = data.get("username", "")
-                profile = data.get("profile", {})
-                realname = profile.get("realName", "")
-                country = profile.get("country", "")
-                bio = profile.get("bio", "")
-                perfs = data.get("perfs", {})
-                # Get highest rated discipline
-                best_perf = ""
-                best_rating = 0
-                for discipline, perf_data in perfs.items():
-                    rating = perf_data.get("rating", 0)
-                    if rating > best_rating:
-                        best_rating = rating
-                        best_perf = discipline
-                profile_url = f"https://lichess.org/@/{handle}"
-                if username:
-                    findings.append(Finding(
-                        kind="account", source="sports_analytics_intel",
-                        title=f"Lichess: {username}" + (f" | {realname}" if realname else "")
-                              + (f" | {best_perf} {best_rating}" if best_perf else ""),
-                        url=profile_url,
-                        snippet=f"Lichess username={username} realname={realname} country={country} bio={bio[:60]}",
-                        evidence="api_check", tier=1,
-                        data={"class": "account", "platform": "lichess",
-                              "value": username, "url": profile_url},
-                    ))
-                    if realname:
-                        findings.append(Finding(
-                            kind="identity", source="sports_analytics_intel",
-                            title=f"Lichess real name: {realname}",
-                            url=profile_url,
-                            snippet=f"Lichess profile realname={realname}",
-                            evidence="api_check", tier=1,
-                            data={"class": "name", "value": realname},
-                        ))
-            except Exception:
-                pass
+        r = await client.get(f"https://www.sofascore.com/player/{h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | SofaScore", " - SofaScore")
+    if not og: return ModuleResult()
+    url = f"https://www.sofascore.com/player/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="sofascore_intel", title=f"SofaScore: {og}", url=url, snippet=f"SofaScore: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"sofascore_intel","value":h,"url":url,"display_name":og})])
 
-    # 12. ESPN Fan Profile
+async def whoscored_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
     try:
-        url = f"https://www.espn.com/fan/{handle}"
-        r = await client.get(url, headers=UA)
-        if r.status_code == 200:
-            html = r.text
-            m = re.search(r'<meta property="og:title" content="([^"]+)"', html)
-            title = m.group(1) if m else ""
-            if title and "espn" in html.lower():
-                findings.append(Finding(
-                    kind="account", source="sports_analytics_intel",
-                    title=f"ESPN Fan: {title or handle}",
-                    url=url,
-                    snippet=f"ESPN fan profile og:title={title[:80]}",
-                    evidence="profile_page", tier=1,
-                    data={"class": "account", "platform": "espn_fan",
-                          "value": handle, "url": url},
-                ))
+        r = await client.get(f"https://www.whoscored.com/Players/{h}", headers=_UA)
     except Exception:
-        pass
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | WhoScored", " - WhoScored")
+    if not og: return ModuleResult()
+    url = f"https://www.whoscored.com/Players/{h}"
+    return ModuleResult(findings=[Finding(kind="account", source="whoscored_intel", title=f"WhoScored: {og}", url=url, snippet=f"WhoScored: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"whoscored_intel","value":h,"url":url,"display_name":og})])
 
-    if not findings:
-        return ModuleResult(skipped="sports_analytics_intel: no profiles found")
-    return ModuleResult(findings=findings)
+async def transfermarkt_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed)
+    try:
+        r = await client.get(f"https://www.transfermarkt.com/{h}/profil/spieler/1", headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    og = _strip(_og(r.text), " | Transfermarkt", " - Transfermarkt")
+    if not og: return ModuleResult()
+    url = f"https://www.transfermarkt.com/{h}/profil/spieler/1"
+    return ModuleResult(findings=[Finding(kind="account", source="transfermarkt_intel", title=f"Transfermarkt: {og}", url=url, snippet=f"Transfermarkt: {og}", evidence="profile_page", tier=2, data={"class":"account","platform":"transfermarkt_intel","value":h,"url":url,"display_name":og})])

@@ -2149,6 +2149,15 @@ ARM_DOMAIN = {
     "work_ua_intel": "social", "dou_ua_intel": "social",
     "djinni_intel": "social", "robota_ua_intel": "social",
     "telegram_intel": "social",
+    # --- southeast_asian_intel.py: 15 Southeast Asian platform arms ---
+    "tokopedia_intel": "social", "bukalapak_intel": "social",
+    "shopee_intel": "social", "lazada_intel": "social",
+    "carousell_intel": "social", "kaskus_intel": "social",
+    "loket_intel": "social", "grab_intel": "social",
+    "foodpanda_intel": "social", "mudah_intel": "social",
+    "iproperty_intel": "social", "pantip_intel": "social",
+    "wongnai_intel": "social", "tiki_vn_intel": "social",
+    "sendo_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4384,6 +4393,15 @@ YIELD_PRIOR = {
     "work_ua_intel": 0.61, "dou_ua_intel": 0.64,
     "djinni_intel": 0.63, "robota_ua_intel": 0.61,
     "telegram_intel": 0.68,
+    # --- southeast_asian_intel.py: 15 Southeast Asian platform arms ---
+    "tokopedia_intel": 0.68, "bukalapak_intel": 0.65,
+    "shopee_intel": 0.67, "lazada_intel": 0.65,
+    "carousell_intel": 0.64, "kaskus_intel": 0.63,
+    "loket_intel": 0.62, "grab_intel": 0.64,
+    "foodpanda_intel": 0.63, "mudah_intel": 0.62,
+    "iproperty_intel": 0.62, "pantip_intel": 0.63,
+    "wongnai_intel": 0.62, "tiki_vn_intel": 0.65,
+    "sendo_intel": 0.60,
 }
 
 DEFAULT_PRIOR = 0.35

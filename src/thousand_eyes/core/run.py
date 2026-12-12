@@ -1107,7 +1107,12 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "vk_intel", "ok_ru_deep_intel", "mail_ru_intel", "yandex_zen_intel",
                 "habr_intel", "pikabu_intel", "dtf_intel", "vc_ru_intel",
                 "spark_ru_intel", "freelancehunt_intel", "work_ua_intel", "dou_ua_intel",
-                "djinni_intel", "robota_ua_intel", "telegram_intel"]
+                "djinni_intel", "robota_ua_intel", "telegram_intel",
+                # --- southeast_asian_intel.py: 15 Southeast Asian platform arms ---
+                "tokopedia_intel", "bukalapak_intel", "shopee_intel", "lazada_intel",
+                "carousell_intel", "kaskus_intel", "loket_intel", "grab_intel",
+                "foodpanda_intel", "mudah_intel", "iproperty_intel", "pantip_intel",
+                "wongnai_intel", "tiki_vn_intel", "sendo_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
