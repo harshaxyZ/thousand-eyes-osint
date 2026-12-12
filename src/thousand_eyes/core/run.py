@@ -949,7 +949,32 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "malt_intel", "contra_intel", "99designs_intel",
                "codementor_intel", "reedsy_intel", "twine_intel", "bark_intel",
                "taskrabbit_intel", "gigsalad_intel", "alignable_intel",
-               "proofhub_intel", "superpeer_intel"]
+               "proofhub_intel", "superpeer_intel",
+               # --- devops_infrastructure_intel.py: 14 arms ---
+               "docker_hub_intel", "hashicorp_intel", "kubernetes_intel",
+               "grafana_intel", "jenkins_intel", "elastic_intel",
+               "atlassian_intel", "jfrog_intel", "cloudflare_community_deep_intel",
+               "mongo_intel", "redis_intel", "cypress_intel",
+               "sentry_intel", "postman_community_intel",
+               # --- automotive_intel.py: 14 arms ---
+               "edmunds_intel", "cars_com_intel", "autotrader_intel",
+               "motorsport_intel", "f1_fantasy_intel", "bimmerpost_intel",
+               "ford_forum_intel", "miata_net_intel", "caranddriver_intel",
+               "topgear_intel", "jalopnik_intel", "hemmings_intel",
+               "bring_a_trailer_intel", "rennlist_intel",
+               # --- local_business_intel.py: 15 local business directory / review platform arms ---
+               "yelp_deep_intel", "google_maps_intel", "tripadvisor_deep_intel",
+               "angi_intel", "homeadvisor_intel", "thumbtack_intel",
+               "houzz_deep_intel", "hipages_intel", "bark_deep_intel",
+               "checkatrade_intel", "rated_people_intel", "bidvine_intel",
+               "yellow_pages_intel", "bbb_deep_intel", "manta_intel",
+               # --- creator_economy_intel.py: 15 bio-link / creator economy arms ---
+               "gumroad_deep_intel", "stan_store_intel",
+               "linktree_deep_profile_intel", "beacons_deep_intel",
+               "later_intel", "lnk_bio_intel", "bio_link_deep_intel",
+               "tap_bio_intel", "milkshake_intel", "carrd_deep_intel",
+               "about_me_deep_intel", "flavors_intel", "fold_io_intel",
+               "typedream_intel", "universe_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

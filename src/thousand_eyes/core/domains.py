@@ -1726,6 +1726,14 @@ ARM_DOMAIN = {
     "wink_intel": "personal",
     "particle_intel": "personal",
     "domain_intel": "personal", "news_mention_intel": "personal",
+    # devops_infrastructure_intel.py: 14 arms
+    "docker_hub_intel": "work", "hashicorp_intel": "work",
+    "kubernetes_intel": "work", "grafana_intel": "work",
+    "jenkins_intel": "work", "elastic_intel": "work",
+    "atlassian_intel": "work", "jfrog_intel": "work",
+    "cloudflare_community_deep_intel": "work", "mongo_intel": "work",
+    "redis_intel": "work", "cypress_intel": "work",
+    "sentry_intel": "work", "postman_community_intel": "work",
     # digital nomad / remote work / freelancing
     "nomadlist_intel": "personal", "remote_ok_intel": "work",
     "toptal_deep_intel": "work", "malt_intel": "work",
@@ -1850,6 +1858,45 @@ ARM_DOMAIN = {
     "springer_intel": "work",
     "wiley_intel": "work",
     "plos_intel": "work",
+    # --- local_business_intel.py: 15 local business directory / review platform arms ---
+    "yelp_deep_intel": "work",
+    "google_maps_intel": "work",
+    "tripadvisor_deep_intel": "work",
+    "angi_intel": "work",
+    "homeadvisor_intel": "work",
+    "thumbtack_intel": "work",
+    "houzz_deep_intel": "work",
+    "hipages_intel": "work",
+    "bark_deep_intel": "work",
+    "checkatrade_intel": "work",
+    "rated_people_intel": "work",
+    "bidvine_intel": "work",
+    "yellow_pages_intel": "work",
+    "bbb_deep_intel": "work",
+    "manta_intel": "work",
+    # automotive_intel.py: 14 arms
+    "edmunds_intel": "social", "cars_com_intel": "social",
+    "autotrader_intel": "social", "motorsport_intel": "social",
+    "f1_fantasy_intel": "social", "bimmerpost_intel": "social",
+    "ford_forum_intel": "social", "miata_net_intel": "social",
+    "caranddriver_intel": "social", "topgear_intel": "social",
+    "jalopnik_intel": "social", "hemmings_intel": "social",
+    "bring_a_trailer_intel": "social", "rennlist_intel": "social",
+    # --- creator_economy_intel.py: 15 bio-link / creator economy arms ---
+    "gumroad_deep_intel": "social",
+    "later_intel": "social",
+    "lnk_bio_intel": "social",
+    "tap_bio_intel": "social",
+    "milkshake_intel": "social",
+    "flavors_intel": "social",
+    "fold_io_intel": "social",
+    "typedream_intel": "social",
+    "universe_intel": "social",
+    "linktree_deep_profile_intel": "social",
+    "beacons_deep_intel": "social",
+    "carrd_deep_intel": "social",
+    "about_me_deep_intel": "social",
+    "bio_link_deep_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3791,6 +3838,60 @@ YIELD_PRIOR = {
     "superpeer_intel": 0.60,             # Superpeer creator coaching
     "domain_intel": 0.50,                # Domain-based identity intel
     "news_mention_intel": 0.50,          # News mention tracking
+    # --- local_business_intel.py: 15 local business directory / review platform arms ---
+    "yelp_deep_intel": 0.55,            # Yelp user profile og:title
+    "google_maps_intel": 0.55,          # Google Maps contributor og:title
+    "tripadvisor_deep_intel": 0.55,     # TripAdvisor reviewer og:title
+    "angi_intel": 0.50,                 # Angi pro profile og:title
+    "homeadvisor_intel": 0.50,          # HomeAdvisor pro profile og:title
+    "thumbtack_intel": 0.55,            # Thumbtack professional og:title
+    "houzz_deep_intel": 0.55,           # Houzz professional og:title
+    "hipages_intel": 0.50,              # hipages Australia trades og:title
+    "bark_deep_intel": 0.52,            # Bark.com professional og:title
+    "checkatrade_intel": 0.52,          # CheckATrade UK trades og:title
+    "rated_people_intel": 0.52,         # Rated People UK og:title
+    "bidvine_intel": 0.50,              # Bidvine pro service UK og:title
+    "yellow_pages_intel": 0.55,         # Yellow Pages business og:title
+    "bbb_deep_intel": 0.60,             # Better Business Bureau og:title
+    "manta_intel": 0.52,                # Manta.com small business og:title
+    # devops_infrastructure_intel.py: 14 arms
+    "docker_hub_intel": 0.72,            # Docker Hub JSON API → repos count
+    "hashicorp_intel": 0.68,             # HashiCorp Discourse JSON → post count
+    "kubernetes_intel": 0.65,            # Kubernetes Discourse JSON
+    "grafana_intel": 0.65,               # Grafana Discourse JSON
+    "jenkins_intel": 0.65,               # Jenkins Discourse JSON
+    "elastic_intel": 0.68,               # Elastic Discourse JSON
+    "atlassian_intel": 0.60,             # Atlassian Community og:title
+    "jfrog_intel": 0.55,                 # JFrog community og:title
+    "cloudflare_community_deep_intel": 0.68, # Cloudflare Discourse JSON
+    "mongo_intel": 0.68,                 # MongoDB Discourse JSON
+    "redis_intel": 0.65,                 # Redis Forum Discourse JSON
+    "cypress_intel": 0.55,               # Cypress blog author
+    "sentry_intel": 0.55,                # Sentry answers author
+    "postman_community_intel": 0.68,     # Postman Discourse JSON
+    # automotive_intel.py: 14 arms
+    "edmunds_intel": 0.55, "cars_com_intel": 0.55,
+    "autotrader_intel": 0.55, "motorsport_intel": 0.65,
+    "f1_fantasy_intel": 0.55, "bimmerpost_intel": 0.60,
+    "ford_forum_intel": 0.65, "miata_net_intel": 0.60,
+    "caranddriver_intel": 0.65, "topgear_intel": 0.65,
+    "jalopnik_intel": 0.65, "hemmings_intel": 0.65,
+    "bring_a_trailer_intel": 0.70, "rennlist_intel": 0.65,
+    # --- creator_economy_intel.py: 15 bio-link / creator economy arms ---
+    "gumroad_deep_intel": 0.68,
+    "later_intel": 0.65,
+    "lnk_bio_intel": 0.67,
+    "tap_bio_intel": 0.65,
+    "milkshake_intel": 0.65,
+    "flavors_intel": 0.65,
+    "fold_io_intel": 0.65,
+    "typedream_intel": 0.65,
+    "universe_intel": 0.65,
+    "linktree_deep_profile_intel": 0.70,
+    "beacons_deep_intel": 0.65,
+    "carrd_deep_intel": 0.65,
+    "about_me_deep_intel": 0.68,
+    "bio_link_deep_intel": 0.65,
 }
 
 DEFAULT_PRIOR = 0.35

@@ -261,3 +261,433 @@ async def creator_economy_intel(client: Client, seed: str) -> ModuleResult:
     if not findings:
         return ModuleResult(error="creator_economy_intel: no data for @" + handle)
     return ModuleResult(findings=findings)
+
+
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+
+
+def _h(seed: str) -> str:
+    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
+
+
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html, re.I,
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
+
+
+def _strip(title: str, *suffixes: str) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
+
+
+async def gumroad_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Gumroad product creator: {h}.gumroad.com og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="gumroad_deep_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://{h}.gumroad.com", headers=_UA)
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " - Gumroad")
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="gumroad_deep_intel",
+                    title=f"Gumroad: {title}",
+                    url=f"https://{h}.gumroad.com",
+                    snippet=f"gumroad display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "gumroad",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"gumroad_deep_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def stan_store_intel(client: Client, seed: str) -> ModuleResult:
+    """Stan.store creator: stan.store/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="stan_store_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://stan.store/{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Stan")
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="stan_store_intel",
+                    title=f"Stan.store: {title}",
+                    url=f"https://stan.store/{h}",
+                    snippet=f"stan.store display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "stan_store",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"stan_store_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def linktree_deep_profile_intel(client: Client, seed: str) -> ModuleResult:
+    """Linktree bio links: linktr.ee/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="linktree_deep_profile_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://linktr.ee/{h}", headers=_UA)
+        if r.status_code == 200:
+            raw_title = _og(r.text)
+            title = _strip(raw_title, " | Linktree.", " | Linktree")
+            # Account exists even if title is "{h} | Linktree"
+            if raw_title and ("linktree" in raw_title.lower() or title):
+                display = title if (title and title.lower() != h) else h
+                findings.append(Finding(
+                    kind="account", source="linktree_deep_profile_intel",
+                    title=f"Linktree: {display}",
+                    url=f"https://linktr.ee/{h}",
+                    snippet=f"linktr.ee display_name={display} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "linktree",
+                          "value": h, "display_name": display},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"linktree_deep_profile_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def beacons_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Beacons.ai creator page: beacons.ai/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="beacons_deep_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://beacons.ai/{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _strip(_og(r.text), " | Beacons")
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="beacons_deep_intel",
+                    title=f"Beacons.ai: {title}",
+                    url=f"https://beacons.ai/{h}",
+                    snippet=f"beacons.ai display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "beacons",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"beacons_deep_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def later_intel(client: Client, seed: str) -> ModuleResult:
+    """Later.com social scheduling: later.com/@{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="later_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://later.com/@{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="later_intel",
+                    title=f"Later.com: {title}",
+                    url=f"https://later.com/@{h}",
+                    snippet=f"later.com display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "later",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"later_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def lnk_bio_intel(client: Client, seed: str) -> ModuleResult:
+    """Lnk.bio link in bio: lnk.bio/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="lnk_bio_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://lnk.bio/{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="lnk_bio_intel",
+                    title=f"Lnk.bio: {title}",
+                    url=f"https://lnk.bio/{h}",
+                    snippet=f"lnk.bio display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "lnk_bio",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"lnk_bio_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def bio_link_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Bio.link creator: bio.link/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="bio_link_deep_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://bio.link/{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="bio_link_deep_intel",
+                    title=f"Bio.link: {title}",
+                    url=f"https://bio.link/{h}",
+                    snippet=f"bio.link display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "bio_link",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"bio_link_deep_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def tap_bio_intel(client: Client, seed: str) -> ModuleResult:
+    """Tap.bio profile: tap.bio/@{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="tap_bio_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://tap.bio/@{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="tap_bio_intel",
+                    title=f"Tap.bio: {title}",
+                    url=f"https://tap.bio/@{h}",
+                    snippet=f"tap.bio display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "tap_bio",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"tap_bio_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def milkshake_intel(client: Client, seed: str) -> ModuleResult:
+    """Milkshake website: milkshake.app/profile/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="milkshake_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://milkshake.app/profile/{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="milkshake_intel",
+                    title=f"Milkshake: {title}",
+                    url=f"https://milkshake.app/profile/{h}",
+                    snippet=f"milkshake.app display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "milkshake",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"milkshake_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def carrd_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Carrd.co simple website: {h}.carrd.co og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="carrd_deep_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://{h}.carrd.co", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="carrd_deep_intel",
+                    title=f"Carrd: {title}",
+                    url=f"https://{h}.carrd.co",
+                    snippet=f"carrd.co display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "carrd",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"carrd_deep_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def about_me_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """About.me personal page: about.me/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="about_me_deep_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://about.me/{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="about_me_deep_intel",
+                    title=f"About.me: {title}",
+                    url=f"https://about.me/{h}",
+                    snippet=f"about.me display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "about_me",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"about_me_deep_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def flavors_intel(client: Client, seed: str) -> ModuleResult:
+    """Flavors.me personal page: flavors.me/{h} og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="flavors_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://flavors.me/{h}", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="flavors_intel",
+                    title=f"Flavors.me: {title}",
+                    url=f"https://flavors.me/{h}",
+                    snippet=f"flavors.me display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "flavors_me",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"flavors_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def fold_io_intel(client: Client, seed: str) -> ModuleResult:
+    """Fold.io portfolio: {h}.fold.io og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="fold_io_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://{h}.fold.io", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="fold_io_intel",
+                    title=f"Fold.io: {title}",
+                    url=f"https://{h}.fold.io",
+                    snippet=f"fold.io display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "fold_io",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"fold_io_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def typedream_intel(client: Client, seed: str) -> ModuleResult:
+    """Typedream website: {h}.typedream.app og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="typedream_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://{h}.typedream.app", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="typedream_intel",
+                    title=f"Typedream: {title}",
+                    url=f"https://{h}.typedream.app",
+                    snippet=f"typedream.app display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "typedream",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"typedream_intel: no data for {h}")
+    return ModuleResult(findings=findings)
+
+
+async def universe_intel(client: Client, seed: str) -> ModuleResult:
+    """Universe.app mobile website: {h}.onuniverse.com og:title."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="universe_intel: no handle")
+    findings: list[Finding] = []
+    try:
+        r = await client.get(f"https://{h}.onuniverse.com", headers=_UA)
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and title.lower() != h:
+                findings.append(Finding(
+                    kind="account", source="universe_intel",
+                    title=f"Universe: {title}",
+                    url=f"https://{h}.onuniverse.com",
+                    snippet=f"onuniverse.com display_name={title} handle={h}",
+                    evidence="profile_page", tier=1,
+                    data={"class": "account", "platform": "universe",
+                          "value": h, "display_name": title},
+                ))
+    except Exception:
+        pass
+    if not findings:
+        return ModuleResult(error=f"universe_intel: no data for {h}")
+    return ModuleResult(findings=findings)

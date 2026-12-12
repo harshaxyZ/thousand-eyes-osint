@@ -36,10 +36,13 @@ def _strip(title: str, *suffixes: str) -> str:
 async def govinfo_intel(client: Client, seed: str) -> ModuleResult:
     """USA.gov jobs/search JSON API — public government search."""
     h = _h(seed)
-    r = await client.get(
-        f"https://api.usa.gov/jobs/search.json?query={h}&size=1",
-        headers=_UA,
-    )
+    try:
+        r = await client.get(
+            f"https://api.usa.gov/jobs/search.json?query={h}&size=1",
+            headers=_UA,
+        )
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -66,7 +69,10 @@ async def opensecrets_intel(client: Client, seed: str) -> ModuleResult:
     """OpenSecrets.org politician/donor search — campaign finance."""
     h = _h(seed)
     url = f"https://www.opensecrets.org/members-of-congress/summary?cid={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     og = _strip(_og(r.text), " | OpenSecrets", " - OpenSecrets")
@@ -86,10 +92,13 @@ async def opensecrets_intel(client: Client, seed: str) -> ModuleResult:
 async def fec_intel(client: Client, seed: str) -> ModuleResult:
     """FEC.gov campaign finance JSON API — federal election commission."""
     h = _h(seed)
-    r = await client.get(
-        f"https://api.open.fec.gov/v1/candidates/search/?q={h}&per_page=1&api_key=DEMO_KEY",
-        headers=_UA,
-    )
+    try:
+        r = await client.get(
+            f"https://api.open.fec.gov/v1/candidates/search/?q={h}&per_page=1&api_key=DEMO_KEY",
+            headers=_UA,
+        )
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -122,7 +131,10 @@ async def congress_intel(client: Client, seed: str) -> ModuleResult:
         f"https://www.congress.gov/search?q=%7B%22source%22%3A%22members%22"
         f"%2C%22search%22%3A%22{h}%22%7D"
     )
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     og = _strip(_og(r.text), " | Congress.gov", " - Congress.gov", " | Library of Congress")
@@ -143,7 +155,10 @@ async def whitehouse_intel(client: Client, seed: str) -> ModuleResult:
     """WhiteHouse.gov search — official US government mentions."""
     h = _h(seed)
     url = f"https://www.whitehouse.gov/?s={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     og = _strip(_og(r.text), " | The White House", " - The White House")
@@ -163,7 +178,10 @@ async def govtrack_intel(client: Client, seed: str) -> ModuleResult:
     """GovTrack.us politician legislative record search."""
     h = _h(seed)
     url = f"https://www.govtrack.us/congress/members/current?name={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     og = _strip(_og(r.text), " | GovTrack.us", " - GovTrack.us")
@@ -184,7 +202,10 @@ async def ballot_pedia_intel(client: Client, seed: str) -> ModuleResult:
     """Ballotpedia politician/election search."""
     h = _h(seed)
     url = f"https://ballotpedia.org/Special:Search?search={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     og = _strip(_og(r.text), " - Ballotpedia", " | Ballotpedia")
@@ -204,10 +225,13 @@ async def ballot_pedia_intel(client: Client, seed: str) -> ModuleResult:
 async def open_data_intel(client: Client, seed: str) -> ModuleResult:
     """Data.gov dataset search JSON — public open data records."""
     h = _h(seed)
-    r = await client.get(
-        f"https://catalog.data.gov/api/3/action/package_search?q={h}&rows=1",
-        headers=_UA,
-    )
+    try:
+        r = await client.get(
+            f"https://catalog.data.gov/api/3/action/package_search?q={h}&rows=1",
+            headers=_UA,
+        )
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -236,7 +260,10 @@ async def uk_parliament_intel(client: Client, seed: str) -> ModuleResult:
     """UK Parliament Members search — House of Commons/Lords."""
     h = _h(seed)
     url = f"https://members.parliament.uk/members/Commons?Name={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     og = _strip(_og(r.text), " - UK Parliament", " | UK Parliament")
@@ -257,7 +284,10 @@ async def eu_parliament_intel(client: Client, seed: str) -> ModuleResult:
     """EU Parliament MEP search table."""
     h = _h(seed)
     url = f"https://www.europarl.europa.eu/meps/en/search/table?name={h}"
-    r = await client.get(url, headers=_UA)
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     og = _strip(_og(r.text), " | European Parliament", " - European Parliament")
@@ -277,10 +307,13 @@ async def eu_parliament_intel(client: Client, seed: str) -> ModuleResult:
 async def world_bank_intel(client: Client, seed: str) -> ModuleResult:
     """World Bank projects JSON API — development finance records."""
     h = _h(seed)
-    r = await client.get(
-        f"https://search.worldbank.org/api/v2/projects?qterm={h}&format=json&rows=1",
-        headers=_UA,
-    )
+    try:
+        r = await client.get(
+            f"https://search.worldbank.org/api/v2/projects?qterm={h}&format=json&rows=1",
+            headers=_UA,
+        )
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -307,10 +340,13 @@ async def world_bank_intel(client: Client, seed: str) -> ModuleResult:
 async def transparency_intel(client: Client, seed: str) -> ModuleResult:
     """USASpending.gov autocomplete JSON — federal spending transparency."""
     h = _h(seed)
-    r = await client.get(
-        f"https://api.usaspending.gov/api/v2/autocomplete/awarding_agency/?search_text={h}&limit=1",
-        headers=_UA,
-    )
+    try:
+        r = await client.get(
+            f"https://api.usaspending.gov/api/v2/autocomplete/awarding_agency/?search_text={h}&limit=1",
+            headers=_UA,
+        )
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -321,7 +357,11 @@ async def transparency_intel(client: Client, seed: str) -> ModuleResult:
     if not results:
         return ModuleResult()
     agency = results[0]
-    name = agency.get("agency_name") or agency.get("subtier_agency", {}).get("name") or h
+    name = (
+        agency.get("agency_name")
+        or (agency.get("subtier_agency") or {}).get("name")
+        or h
+    )
     snippet = f"USASpending.gov agency: {name}"
     return ModuleResult(findings=[Finding(
         kind="account", source="transparency_intel",
@@ -336,10 +376,13 @@ async def transparency_intel(client: Client, seed: str) -> ModuleResult:
 async def open_corporates_deep_intel(client: Client, seed: str) -> ModuleResult:
     """OpenCorporates JSON API officer/director search — public corporate records."""
     h = _h(seed)
-    r = await client.get(
-        f"https://api.opencorporates.com/v0.4/officers/search?q={h}&per_page=1",
-        headers=_UA,
-    )
+    try:
+        r = await client.get(
+            f"https://api.opencorporates.com/v0.4/officers/search?q={h}&per_page=1",
+            headers=_UA,
+        )
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -371,10 +414,13 @@ async def open_corporates_deep_intel(client: Client, seed: str) -> ModuleResult:
 async def sanction_list_intel(client: Client, seed: str) -> ModuleResult:
     """OpenSanctions OFAC SDN sanction list check — US Treasury sanctions."""
     h = _h(seed)
-    r = await client.get(
-        f"https://api.opensanctions.org/entities/_all?q={h}&dataset=us_ofac_sdn&limit=1",
-        headers=_UA,
-    )
+    try:
+        r = await client.get(
+            f"https://api.opensanctions.org/entities/_all?q={h}&dataset=us_ofac_sdn&limit=1",
+            headers=_UA,
+        )
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
     try:
@@ -382,7 +428,8 @@ async def sanction_list_intel(client: Client, seed: str) -> ModuleResult:
     except Exception:
         return ModuleResult()
     results = (data.get("results") or []) if isinstance(data, dict) else []
-    total = (data.get("total") or {}).get("value") or len(results) if isinstance(data, dict) else 0
+    total_obj = data.get("total") or {} if isinstance(data, dict) else {}
+    total = total_obj.get("value") or len(results) if isinstance(total_obj, dict) else len(results)
     if not results:
         return ModuleResult()
     entity = results[0]
@@ -403,43 +450,50 @@ async def sanction_list_intel(client: Client, seed: str) -> ModuleResult:
 async def integrity_watch_intel(client: Client, seed: str) -> ModuleResult:
     """EU Integrity Watch MEP transparency — lobbying and financial interests."""
     h = _h(seed)
-    # Try the main site og:title first
-    url = "https://www.integritywatch.eu/"
-    r = await client.get(url, headers=_UA)
+    # Try JSON API endpoint for MEP data
+    try:
+        api_r = await client.get(
+            f"https://www.integritywatch.eu/api/mep?name={h}",
+            headers=_UA,
+        )
+        if api_r.status_code == 200:
+            try:
+                data = api_r.json()
+                results = (
+                    (data.get("results") or data) if isinstance(data, dict)
+                    else (data if isinstance(data, list) else [])
+                )
+                if results and isinstance(results, list) and len(results) > 0:
+                    mep = results[0]
+                    name = mep.get("name") or mep.get("full_name") or h
+                    snippet = f"EU Integrity Watch MEP: {name}"
+                    return ModuleResult(findings=[Finding(
+                        kind="account", source="integrity_watch_intel",
+                        title=f"EU Integrity Watch: {name}",
+                        url=f"https://www.integritywatch.eu/#mep/{mep.get('id', h)}",
+                        snippet=snippet,
+                        evidence="public_record", tier=1,
+                        data={"class": "account", "platform": "integrity_watch",
+                              "value": name},
+                    )])
+            except Exception:
+                pass
+    except Exception:
+        pass
+    # Fall back to og:title from main page
+    try:
+        r = await client.get("https://www.integritywatch.eu/", headers=_UA)
+    except Exception:
+        return ModuleResult()
     if r.status_code != 200:
         return ModuleResult()
-    # Try JSON API endpoint for MEP data
-    api_r = await client.get(
-        f"https://www.integritywatch.eu/api/mep?name={h}",
-        headers=_UA,
-    )
-    if api_r.status_code == 200:
-        try:
-            data = api_r.json()
-            results = (data.get("results") or data) if isinstance(data, dict) else (data if isinstance(data, list) else [])
-            if results and isinstance(results, list) and len(results) > 0:
-                mep = results[0]
-                name = mep.get("name") or mep.get("full_name") or h
-                snippet = f"EU Integrity Watch MEP: {name}"
-                return ModuleResult(findings=[Finding(
-                    kind="account", source="integrity_watch_intel",
-                    title=f"EU Integrity Watch: {name}",
-                    url=f"https://www.integritywatch.eu/#mep/{mep.get('id', h)}",
-                    snippet=snippet,
-                    evidence="public_record", tier=1,
-                    data={"class": "account", "platform": "integrity_watch",
-                          "value": name},
-                )])
-        except Exception:
-            pass
-    # Fall back to og:title from main page
     og = _strip(_og(r.text), " | Integrity Watch EU", " - Integrity Watch EU")
     if not og or "integrity watch" in og.lower():
         return ModuleResult()
     return ModuleResult(findings=[Finding(
         kind="account", source="integrity_watch_intel",
         title=f"EU Integrity Watch: {og}",
-        url=url,
+        url="https://www.integritywatch.eu/",
         snippet=f"EU Integrity Watch: {og}",
         evidence="profile_page", tier=2,
         data={"class": "account", "platform": "integrity_watch", "value": h},

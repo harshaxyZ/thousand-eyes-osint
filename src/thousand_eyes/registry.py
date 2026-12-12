@@ -989,6 +989,27 @@ def _load():
         proofhub_intel, superpeer_intel,
     )
     from .modules.digital_nomad_remote_intel import designs99_intel
+    from .modules.devops_infrastructure_intel import (
+        docker_hub_intel, hashicorp_intel, kubernetes_intel,
+        grafana_intel, jenkins_intel, elastic_intel,
+        atlassian_intel, jfrog_intel, cloudflare_community_deep_intel,
+        mongo_intel, redis_intel, cypress_intel,
+        sentry_intel, postman_community_intel,
+    )
+    from .modules.automotive_intel import (
+        edmunds_intel, cars_com_intel, autotrader_intel,
+        motorsport_intel, f1_fantasy_intel, bimmerpost_intel,
+        ford_forum_intel, miata_net_intel, caranddriver_intel,
+        topgear_intel, jalopnik_intel, hemmings_intel,
+        bring_a_trailer_intel, rennlist_intel,
+    )
+    from .modules.local_business_intel import (
+        yelp_deep_intel, google_maps_intel, tripadvisor_deep_intel,
+        angi_intel, homeadvisor_intel, thumbtack_intel,
+        houzz_deep_intel, hipages_intel, bark_deep_intel,
+        checkatrade_intel, rated_people_intel, bidvine_intel,
+        yellow_pages_intel, bbb_deep_intel, manta_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -2320,6 +2341,36 @@ def _load():
         ModuleSpec("alignable_intel", ("handle",), alignable_intel, "account", weight=1),
         ModuleSpec("proofhub_intel", ("handle",), proofhub_intel, "account", weight=1),
         ModuleSpec("superpeer_intel", ("handle",), superpeer_intel, "account", weight=1),
+        # devops_infrastructure_intel
+        ModuleSpec("docker_hub_intel", ("handle",), docker_hub_intel, "account", weight=2),
+        ModuleSpec("hashicorp_intel", ("handle",), hashicorp_intel, "account", weight=2),
+        ModuleSpec("kubernetes_intel", ("handle",), kubernetes_intel, "account", weight=1),
+        ModuleSpec("grafana_intel", ("handle",), grafana_intel, "account", weight=1),
+        ModuleSpec("jenkins_intel", ("handle",), jenkins_intel, "account", weight=1),
+        ModuleSpec("elastic_intel", ("handle",), elastic_intel, "account", weight=2),
+        ModuleSpec("atlassian_intel", ("handle",), atlassian_intel, "account", weight=1),
+        ModuleSpec("jfrog_intel", ("handle",), jfrog_intel, "account", weight=1),
+        ModuleSpec("cloudflare_community_deep_intel", ("handle",), cloudflare_community_deep_intel, "account", weight=2),
+        ModuleSpec("mongo_intel", ("handle",), mongo_intel, "account", weight=2),
+        ModuleSpec("redis_intel", ("handle",), redis_intel, "account", weight=1),
+        ModuleSpec("cypress_intel", ("handle",), cypress_intel, "account", weight=1),
+        ModuleSpec("sentry_intel", ("handle",), sentry_intel, "account", weight=1),
+        ModuleSpec("postman_community_intel", ("handle",), postman_community_intel, "account", weight=2),
+        # automotive_intel
+        ModuleSpec("edmunds_intel", ("handle",), edmunds_intel, "account", weight=1),
+        ModuleSpec("cars_com_intel", ("handle",), cars_com_intel, "account", weight=1),
+        ModuleSpec("autotrader_intel", ("handle",), autotrader_intel, "account", weight=1),
+        ModuleSpec("motorsport_intel", ("handle",), motorsport_intel, "account", weight=2),
+        ModuleSpec("f1_fantasy_intel", ("handle",), f1_fantasy_intel, "account", weight=1),
+        ModuleSpec("bimmerpost_intel", ("handle",), bimmerpost_intel, "account", weight=1),
+        ModuleSpec("ford_forum_intel", ("handle",), ford_forum_intel, "account", weight=2),
+        ModuleSpec("miata_net_intel", ("handle",), miata_net_intel, "account", weight=1),
+        ModuleSpec("caranddriver_intel", ("handle",), caranddriver_intel, "account", weight=2),
+        ModuleSpec("topgear_intel", ("handle",), topgear_intel, "account", weight=2),
+        ModuleSpec("jalopnik_intel", ("handle",), jalopnik_intel, "account", weight=2),
+        ModuleSpec("hemmings_intel", ("handle",), hemmings_intel, "account", weight=2),
+        ModuleSpec("bring_a_trailer_intel", ("handle",), bring_a_trailer_intel, "account", weight=2),
+        ModuleSpec("rennlist_intel", ("handle",), rennlist_intel, "account", weight=1),
     ]
 
 
