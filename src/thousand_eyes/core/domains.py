@@ -2310,6 +2310,15 @@ ARM_DOMAIN = {
     "djtechtools_intel": "social",
     "landr_intel": "social",
     "soundbetter_intel": "social",
+    # --- genealogy_dna_intel.py: 15 genealogy/ancestry/DNA arms ---
+    "ancestry_intel": "personal", "findagrave_intel": "personal",
+    "wikitree_intel": "personal", "familysearch_intel": "personal",
+    "geni_intel": "personal", "myheritage_intel": "personal",
+    "werelate_intel": "personal", "billiongraves_intel": "personal",
+    "geneanet_intel": "personal", "gramps_intel": "personal",
+    "chronicling_intel": "personal", "fold3_intel": "personal",
+    "newspapers_intel": "personal", "archives_intel": "personal",
+    "familyecho_intel": "personal",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -4705,6 +4714,22 @@ YIELD_PRIOR = {
     "creativepool_intel": 0.62,     # Creative Pool og:title
     "carbonmade_intel": 0.65,       # Carbonmade portfolio og:title
     "about_me_intel": 0.65,         # About.me personal page og:title
+    # --- genealogy_dna_intel.py: 15 genealogy/ancestry/DNA arms ---
+    "ancestry_intel": 0.65,         # Ancestry.com public tree og:title
+    "findagrave_intel": 0.63,       # Find A Grave contributor og:title
+    "wikitree_intel": 0.62,         # WikiTree genealogist og:title
+    "familysearch_intel": 0.65,     # FamilySearch profile og:title
+    "geni_intel": 0.65,             # Geni.com family tree og:title
+    "myheritage_intel": 0.67,       # MyHeritage genealogy og:title
+    "werelate_intel": 0.60,         # WeRelate genealogy wiki og:title
+    "billiongraves_intel": 0.62,    # BillionGraves volunteer og:title
+    "geneanet_intel": 0.63,         # Geneanet family tree og:title
+    "gramps_intel": 0.60,           # Gramps genealogy wiki og:title
+    "chronicling_intel": 0.62,      # Chronicling America contributor og:title
+    "fold3_intel": 0.65,            # Fold3 military records og:title
+    "newspapers_intel": 0.63,       # Newspapers.com contributor og:title
+    "archives_intel": 0.63,         # Archives.com profile og:title
+    "familyecho_intel": 0.68,       # Family Echo tree og:title
 }
 
 DEFAULT_PRIOR = 0.35

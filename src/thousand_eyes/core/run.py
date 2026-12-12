@@ -1030,7 +1030,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # african_middleeast_intel
                "nairaland_intel", "jiji_intel", "jumia_intel", "konga_intel",
                "olx_nigeria_intel", "bayt_intel", "naukrigulf_intel", "wuzzuf_intel",
-               "waseet_intel", "dubizzle_intel", "souq_intel"]
+               "waseet_intel", "dubizzle_intel", "souq_intel",
+               # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
+               "airtable_intel", "monday_intel", "asana_intel",
+               "basecamp_intel", "trello_intel", "zapier_intel", "hubspot_intel",
+               "salesforce_intel", "zendesk_intel", "freshdesk_intel", "intercom_intel",
+               "clickup_intel", "typeform_intel", "pipedrive_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -1132,11 +1137,6 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "iracingsim_intel", "rf2_intel", "assetto_corsa_intel", "motorsport_games_intel", "dirt_rally_intel",
                 "gran_turismo_intel", "forza_intel", "nascar_intel", "indycar_intel", "f1_forum_intel",
                 "autosport_intel", "speedhive_intel", "pitskill_intel", "simresults_intel", "traxion_intel",
-                # --- productivity_tools_intel.py: 15 productivity/SaaS platform arms ---
-                "notion_intel", "airtable_intel", "monday_intel", "asana_intel",
-                "basecamp_intel", "trello_intel", "zapier_intel", "hubspot_intel",
-                "salesforce_intel", "zendesk_intel", "freshdesk_intel", "intercom_intel",
-                "clickup_intel", "typeform_intel", "pipedrive_intel",
                 # --- tabletop_rpg_intel.py: 15 tabletop RPG/board game/miniature wargaming arms ---
                 "bgg_intel", "rpggeek_intel", "dnd_beyond_intel", "roll20_intel", "foundry_intel",
                 "fantasy_grounds_intel", "dmsguild_intel", "drivethrurpg_intel", "warhammerworld_intel",
@@ -1161,7 +1161,12 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                 "toptal_intel", "indeed_profile_intel", "hired_intel", "angel_list_intel",
                 "dice_intel", "monster_intel", "ziprecruiter_intel", "glassdoor_profile_intel",
                 "linkedin_recruiter_intel", "behance_work_intel", "portfolio_box_intel",
-                "coroflot_intel", "creativepool_intel", "carbonmade_intel", "about_me_intel"]
+                "coroflot_intel", "creativepool_intel", "carbonmade_intel", "about_me_intel",
+                # --- genealogy_dna_intel.py: 15 genealogy/ancestry/DNA arms ---
+                "ancestry_intel", "findagrave_intel", "wikitree_intel", "familysearch_intel",
+                "geni_intel", "myheritage_intel", "werelate_intel", "billiongraves_intel",
+                "geneanet_intel", "gramps_intel", "chronicling_intel", "fold3_intel",
+                "newspapers_intel", "archives_intel", "familyecho_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]

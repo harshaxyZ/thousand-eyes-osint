@@ -1281,6 +1281,44 @@ def _load():
         crypto_twitter_intel, debank_intel, zerion_intel, nansen_intel, dune_intel,
         flipside_intel, crypto_com_intel, huobi_intel, bybit_intel, okx_intel,
     )
+    # --- hr_recruiting_intel.py: 15 HR/recruiting/talent/job platform arms ---
+    from .modules.hr_recruiting_intel import (
+        toptal_intel, indeed_profile_intel, hired_intel, angel_list_intel, dice_intel,
+        monster_intel, ziprecruiter_intel, glassdoor_profile_intel, linkedin_recruiter_intel,
+        behance_work_intel, portfolio_box_intel, coroflot_intel, creativepool_intel,
+        carbonmade_intel, about_me_intel,
+    )
+    from .modules.music_dj_intel import (
+        discogs_deep_intel, rateyourmusic_intel, soundcloud_deep_intel,
+        bandcamp_deep_intel, last_fm_deep_intel, mixcloud_intel, audiomack_intel,
+        reverbnation_intel, djtechtools_intel, resident_advisor_intel,
+        traxsource_intel, beatport_intel, splice_intel, landr_intel, soundbetter_intel,
+    )
+    # --- genealogy_dna_intel.py: 15 genealogy/ancestry/DNA arms ---
+    from .modules.genealogy_dna_intel import (
+        ancestry_intel, findagrave_intel, wikitree_intel, familysearch_intel,
+        geni_intel, myheritage_intel, werelate_intel, billiongraves_intel,
+        geneanet_intel, gramps_intel, chronicling_intel, fold3_intel,
+        newspapers_intel, archives_intel, familyecho_intel,
+    )
+    from .modules.european_social_intel import (
+        xing_intel, viadeo_intel, skyrock_intel, copains_intel,
+        goldenline_intel, nasza_klasa_intel, vk_deep_intel, odnoklassniki_intel,
+        habr_intel, pikabu_intel, dtf_intel, tjournal_intel,
+        kakao_intel, band_intel, cyworld_intel,
+    )
+    from .modules.data_science_intel import (
+        kaggle_intel, huggingface_intel, paperswithcode_intel, wandb_intel,
+        roboflow_intel, colab_intel, datahub_intel, data_world_intel,
+        mode_analytics_intel, hex_intel, deepnote_intel, observable_intel,
+        neptune_ai_intel, mlflow_intel, towards_data_science_intel,
+    )
+    from .modules.fashion_beauty_intel import (
+        lookbook_intel, chicisimo_intel, fashionista_intel, vogue_intel,
+        harpers_bazaar_intel, elle_intel, refinery29_intel, net_a_porter_intel,
+        hypebeast_intel, hypebae_intel, highsnobiety_intel, complex_intel,
+        depop_intel, poshmark_intel, thredup_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -3209,6 +3247,38 @@ def _load():
         ModuleSpec("huobi_intel", ("handle",), huobi_intel, "account", weight=1),
         ModuleSpec("bybit_intel", ("handle",), bybit_intel, "account", weight=1),
         ModuleSpec("okx_intel", ("handle",), okx_intel, "account", weight=1),
+        # --- hr_recruiting_intel.py: 15 HR/recruiting/talent/job platform arms ---
+        ModuleSpec("toptal_intel", ("handle",), toptal_intel, "account", weight=2),
+        ModuleSpec("indeed_profile_intel", ("handle",), indeed_profile_intel, "account", weight=1),
+        ModuleSpec("hired_intel", ("handle",), hired_intel, "account", weight=2),
+        ModuleSpec("angel_list_intel", ("handle",), angel_list_intel, "account", weight=2),
+        ModuleSpec("dice_intel", ("handle",), dice_intel, "account", weight=1),
+        ModuleSpec("monster_intel", ("handle",), monster_intel, "account", weight=1),
+        ModuleSpec("ziprecruiter_intel", ("handle",), ziprecruiter_intel, "account", weight=1),
+        ModuleSpec("glassdoor_profile_intel", ("handle",), glassdoor_profile_intel, "account", weight=1),
+        ModuleSpec("linkedin_recruiter_intel", ("handle",), linkedin_recruiter_intel, "account", weight=2),
+        ModuleSpec("behance_work_intel", ("handle",), behance_work_intel, "account", weight=2),
+        ModuleSpec("portfolio_box_intel", ("handle",), portfolio_box_intel, "account", weight=1),
+        ModuleSpec("coroflot_intel", ("handle",), coroflot_intel, "account", weight=1),
+        ModuleSpec("creativepool_intel", ("handle",), creativepool_intel, "account", weight=1),
+        ModuleSpec("carbonmade_intel", ("handle",), carbonmade_intel, "account", weight=1),
+        ModuleSpec("about_me_intel", ("handle",), about_me_intel, "account", weight=2),
+        # --- genealogy_dna_intel.py: 15 genealogy/ancestry/DNA arms ---
+        ModuleSpec("ancestry_intel", ("handle",), ancestry_intel, "account", weight=2),
+        ModuleSpec("findagrave_intel", ("handle",), findagrave_intel, "account", weight=1),
+        ModuleSpec("wikitree_intel", ("handle",), wikitree_intel, "account", weight=1),
+        ModuleSpec("familysearch_intel", ("handle",), familysearch_intel, "account", weight=2),
+        ModuleSpec("geni_intel", ("handle",), geni_intel, "account", weight=2),
+        ModuleSpec("myheritage_intel", ("handle",), myheritage_intel, "account", weight=2),
+        ModuleSpec("werelate_intel", ("handle",), werelate_intel, "account", weight=1),
+        ModuleSpec("billiongraves_intel", ("handle",), billiongraves_intel, "account", weight=1),
+        ModuleSpec("geneanet_intel", ("handle",), geneanet_intel, "account", weight=1),
+        ModuleSpec("gramps_intel", ("handle",), gramps_intel, "account", weight=1),
+        ModuleSpec("chronicling_intel", ("handle",), chronicling_intel, "account", weight=1),
+        ModuleSpec("fold3_intel", ("handle",), fold3_intel, "account", weight=2),
+        ModuleSpec("newspapers_intel", ("handle",), newspapers_intel, "account", weight=1),
+        ModuleSpec("archives_intel", ("handle",), archives_intel, "account", weight=1),
+        ModuleSpec("familyecho_intel", ("handle",), familyecho_intel, "account", weight=1),
     ]
 
 
