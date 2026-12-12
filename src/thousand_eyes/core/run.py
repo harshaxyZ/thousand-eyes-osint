@@ -495,6 +495,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "linktree_intel", "beacons_intel", "later_media_intel",
                "campsite_intel", "bio_link_intel", "allmylinks_intel",
                "carrd_intel", "about_me_intel", "gravatar_intel", "keybase_intel",
+               # Professional networks (professional_networks_intel.py)
+               "speakerdeck_intel", "slideshare_intel", "sessionize_intel",
+               "lanyrd_intel", "papercall_intel", "crunchbase_intel",
+               "angel_list_intel", "producthunt_intel",
+               "indiehackers_intel", "makerlog_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",

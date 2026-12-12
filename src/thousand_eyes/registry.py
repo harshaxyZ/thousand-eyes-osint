@@ -368,7 +368,7 @@ def _load():
     from .modules.podcast_intel import podcast_intel
     from .modules.developer_identity_intel import developer_identity_intel
     from .modules.food_intel import food_intel
-    from .modules.ecommerce_intel import ecommerce_intel
+    from .modules.ecommerce_intel import amazon_seller_intel as ecommerce_intel
     from .modules.education_intel import education_intel
     from .modules.gov_records_intel import gov_records_intel
     from .modules.domain_history_intel import domain_history_intel
@@ -776,6 +776,29 @@ def _load():
     from .modules.maker_diy_intel import maker_diy_intel
     from .modules.tabletop_gaming_intel import tabletop_gaming_intel
     from .modules.car_automotive_intel import car_automotive_intel
+    # --- Journalism / news CMS arms (journalism_news_intel.py) ---
+    from .modules.journalism_news_intel import (
+        wordpress_author_intel, blogger_profile_intel, typepad_intel,
+        tumblr_news_intel, squarespace_intel, weebly_intel, wix_intel,
+        wordpress_org_intel, drupal_org_intel, joomla_ext_intel,
+    )
+    # --- Podcast platform additions (podcast_platforms_intel.py) ---
+    from .modules.podcast_platforms_intel import (
+        listennotes_intel, podbean_intel, buzzsprout_intel,
+        transistor_fm_intel, simplecast_intel, podomatic_intel,
+    )
+    # --- Newsletter platform additions (newsletter_intel.py) ---
+    from .modules.newsletter_intel import (
+        ghost_newsletter_intel, revue_newsletter_intel, beehiiv_at_intel,
+        convertkit_creator_intel, mailchimp_archive_intel, constantcontact_intel,
+    )
+    # --- Media / press arms (media_press_intel.py) ---
+    from .modules.media_press_intel import (
+        medium_pub_intel, muck_rack_intel, journalism_co_uk_intel,
+        columbia_jr_intel, the_intercept_intel, vice_author_intel,
+        buzzfeed_author_intel, vox_author_intel, verge_author_intel,
+        techcrunch_author_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1676,6 +1699,42 @@ def _load():
         ModuleSpec("maker_diy_intel", ("handle",), maker_diy_intel, "account", weight=2),
         ModuleSpec("tabletop_gaming_intel", ("handle",), tabletop_gaming_intel, "account", weight=2),
         ModuleSpec("car_automotive_intel", ("handle",), car_automotive_intel, "account", weight=2),
+        # --- Journalism / news CMS arms (journalism_news_intel.py) ---
+        ModuleSpec("wordpress_author_intel", ("handle",), wordpress_author_intel, "account", weight=1),
+        ModuleSpec("blogger_profile_intel", ("handle",), blogger_profile_intel, "account", weight=1),
+        ModuleSpec("typepad_intel", ("handle",), typepad_intel, "account", weight=1),
+        ModuleSpec("tumblr_news_intel", ("handle",), tumblr_news_intel, "account", weight=1),
+        ModuleSpec("squarespace_intel", ("handle",), squarespace_intel, "account", weight=1),
+        ModuleSpec("weebly_intel", ("handle",), weebly_intel, "account", weight=1),
+        ModuleSpec("wix_intel", ("handle",), wix_intel, "account", weight=1),
+        ModuleSpec("wordpress_org_intel", ("handle",), wordpress_org_intel, "account", weight=1),
+        ModuleSpec("drupal_org_intel", ("handle",), drupal_org_intel, "account", weight=1),
+        ModuleSpec("joomla_ext_intel", ("handle",), joomla_ext_intel, "account", weight=1),
+        # --- Podcast platform additions (podcast_platforms_intel.py) ---
+        ModuleSpec("listennotes_intel", ("handle",), listennotes_intel, "account", weight=1),
+        ModuleSpec("podbean_intel", ("handle",), podbean_intel, "account", weight=1),
+        ModuleSpec("buzzsprout_intel", ("handle",), buzzsprout_intel, "account", weight=1),
+        ModuleSpec("transistor_fm_intel", ("handle",), transistor_fm_intel, "account", weight=1),
+        ModuleSpec("simplecast_intel", ("handle",), simplecast_intel, "account", weight=1),
+        ModuleSpec("podomatic_intel", ("handle",), podomatic_intel, "account", weight=1),
+        # --- Newsletter platform additions (newsletter_intel.py) ---
+        ModuleSpec("ghost_newsletter_intel", ("handle",), ghost_newsletter_intel, "account", weight=1),
+        ModuleSpec("revue_newsletter_intel", ("handle",), revue_newsletter_intel, "account", weight=1),
+        ModuleSpec("beehiiv_at_intel", ("handle",), beehiiv_at_intel, "account", weight=1),
+        ModuleSpec("convertkit_creator_intel", ("handle",), convertkit_creator_intel, "account", weight=1),
+        ModuleSpec("mailchimp_archive_intel", ("handle",), mailchimp_archive_intel, "account", weight=1),
+        ModuleSpec("constantcontact_intel", ("handle",), constantcontact_intel, "account", weight=1),
+        # --- Media / press arms (media_press_intel.py) ---
+        ModuleSpec("medium_pub_intel", ("handle",), medium_pub_intel, "account", weight=1),
+        ModuleSpec("muck_rack_intel", ("handle",), muck_rack_intel, "account", weight=1),
+        ModuleSpec("journalism_co_uk_intel", ("handle",), journalism_co_uk_intel, "account", weight=1),
+        ModuleSpec("columbia_jr_intel", ("handle",), columbia_jr_intel, "account", weight=1),
+        ModuleSpec("the_intercept_intel", ("handle",), the_intercept_intel, "account", weight=1),
+        ModuleSpec("vice_author_intel", ("handle",), vice_author_intel, "account", weight=1),
+        ModuleSpec("buzzfeed_author_intel", ("handle",), buzzfeed_author_intel, "account", weight=1),
+        ModuleSpec("vox_author_intel", ("handle",), vox_author_intel, "account", weight=1),
+        ModuleSpec("verge_author_intel", ("handle",), verge_author_intel, "account", weight=1),
+        ModuleSpec("techcrunch_author_intel", ("handle",), techcrunch_author_intel, "account", weight=1),
     ]
 
 

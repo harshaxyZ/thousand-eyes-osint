@@ -813,6 +813,12 @@ ARM_DOMAIN = {
     "bio_link_intel": "social", "allmylinks_intel": "social",
     "carrd_intel": "social", "about_me_intel": "social",
     "gravatar_intel": "personal", "keybase_intel": "personal",
+    # --- Professional networks arms ---
+    "speakerdeck_intel": "work", "slideshare_intel": "work",
+    "sessionize_intel": "work", "lanyrd_intel": "work",
+    "papercall_intel": "work", "crunchbase_intel": "work",
+    "angel_list_intel": "work", "producthunt_intel": "work",
+    "indiehackers_intel": "work", "makerlog_intel": "work",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1992,6 +1998,12 @@ YIELD_PRIOR = {
     "bio_link_intel": 0.60, "allmylinks_intel": 0.60,
     "carrd_intel": 0.65, "about_me_intel": 0.70,
     "gravatar_intel": 0.75, "keybase_intel": 0.65,
+    # professional networks arms
+    "speakerdeck_intel": 0.65, "slideshare_intel": 0.60,
+    "sessionize_intel": 0.65, "lanyrd_intel": 0.50,
+    "papercall_intel": 0.60, "crunchbase_intel": 0.70,
+    "angel_list_intel": 0.65, "producthunt_intel": 0.65,
+    "indiehackers_intel": 0.60, "makerlog_intel": 0.55,
     # --- Sports analytics intel arms (sports_analytics_intel.py) ---
     "sports_analytics_intel": 0.60,  # Strava segments, VeloViewer, Zwift, TrainingPeaks, Lichess JSON real name
     # --- Maker / DIY community arms (maker_diy_intel.py) ---
