@@ -884,7 +884,12 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "ring_intel", "nest_intel", "hubitat_intel",
                "openhab_intel", "apple_homekit_intel",
                "samsung_connect_intel", "philips_hue_intel",
-               "vera_intel", "wink_intel", "particle_intel"]
+               "vera_intel", "wink_intel", "particle_intel",
+               # --- sports_celebrity_intel.py: 11 athlete/esports arms ---
+               "espn_athlete_intel", "sofascore_intel", "transfermarkt_intel",
+               "sports_reference_intel", "nba_intel", "fifa_intel",
+               "chess_com_deep_intel", "lichess_deep_intel",
+               "faceit_deep_intel", "op_gg_deep_intel", "trackmania_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

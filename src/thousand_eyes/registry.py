@@ -558,6 +558,12 @@ def _load():
     from .modules.travel_nomad_intel import travel_nomad_intel
     from .modules.music_deep_intel import music_deep_intel
     from .modules.knowledge_sharing_intel import knowledge_sharing_intel
+    from .modules.sports_celebrity_intel import (
+        espn_athlete_intel, sofascore_intel, transfermarkt_intel,
+        sports_reference_intel, nba_intel, fifa_intel,
+        chess_com_deep_intel, lichess_deep_intel,
+        faceit_deep_intel, op_gg_deep_intel, trackmania_intel,
+    )
     from .modules.niche_social_intel import niche_social_intel
     from .modules.ecommerce_seller_deep_intel import ecommerce_seller_deep_intel
     from .modules.portfolio_site_intel import portfolio_site_intel
@@ -2066,6 +2072,18 @@ def _load():
         ModuleSpec("eight_sleep_intel", ("handle",), eight_sleep_intel, "account", weight=1),
         ModuleSpec("noom_intel", ("handle",), noom_intel, "account", weight=1),
         ModuleSpec("myfitnesspal_deep_intel", ("handle",), myfitnesspal_deep_intel, "account", weight=1),
+        # sports_celebrity_intel
+        ModuleSpec("espn_athlete_intel", ("handle",), espn_athlete_intel, "account", weight=1),
+        ModuleSpec("sofascore_intel", ("handle",), sofascore_intel, "account", weight=2),
+        ModuleSpec("transfermarkt_intel", ("handle",), transfermarkt_intel, "account", weight=1),
+        ModuleSpec("sports_reference_intel", ("handle",), sports_reference_intel, "account", weight=1),
+        ModuleSpec("nba_intel", ("handle",), nba_intel, "account", weight=1),
+        ModuleSpec("fifa_intel", ("handle",), fifa_intel, "account", weight=1),
+        ModuleSpec("chess_com_deep_intel", ("handle",), chess_com_deep_intel, "account", weight=2),
+        ModuleSpec("lichess_deep_intel", ("handle",), lichess_deep_intel, "account", weight=2),
+        ModuleSpec("faceit_deep_intel", ("handle",), faceit_deep_intel, "account", weight=2),
+        ModuleSpec("op_gg_deep_intel", ("handle",), op_gg_deep_intel, "account", weight=1),
+        ModuleSpec("trackmania_intel", ("handle",), trackmania_intel, "account", weight=1),
     ]
 
 

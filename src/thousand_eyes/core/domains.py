@@ -1725,6 +1725,13 @@ ARM_DOMAIN = {
     "vera_intel": "personal",
     "wink_intel": "personal",
     "particle_intel": "personal",
+    # sports celebrity
+    "espn_athlete_intel": "social", "sofascore_intel": "social",
+    "transfermarkt_intel": "social", "sports_reference_intel": "social",
+    "nba_intel": "social", "fifa_intel": "social",
+    "chess_com_deep_intel": "social", "lichess_deep_intel": "social",
+    "faceit_deep_intel": "social", "op_gg_deep_intel": "social",
+    "trackmania_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3493,6 +3500,18 @@ YIELD_PRIOR = {
     "vera_intel": 0.55,                  # Vera/Ezlo community Discourse JSON
     "wink_intel": 0.40,                  # Wink smart home og:title
     "particle_intel": 0.65,              # Particle IoT JSON API → username + name
+    # sports celebrity
+    "espn_athlete_intel": 0.60,          # ESPN athlete profile og:title
+    "sofascore_intel": 0.70,             # SofaScore JSON API → real player name + team
+    "transfermarkt_intel": 0.60,         # Transfermarkt football player search
+    "sports_reference_intel": 0.60,      # Sports-Reference basketball/baseball search
+    "nba_intel": 0.65,                   # NBA JSON API + profile search
+    "fifa_intel": 0.55,                  # FIFA player profile og:title
+    "chess_com_deep_intel": 0.75,        # Chess.com JSON API → real ratings
+    "lichess_deep_intel": 0.75,          # Lichess JSON API → real ratings + name
+    "faceit_deep_intel": 0.70,           # FACEIT JSON API → ELO + level
+    "op_gg_deep_intel": 0.65,            # OP.GG LoL rank profile
+    "trackmania_intel": 0.65,            # Trackmania.io JSON API → trophies
 }
 
 DEFAULT_PRIOR = 0.35
