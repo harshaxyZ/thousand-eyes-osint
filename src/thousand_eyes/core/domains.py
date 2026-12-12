@@ -439,6 +439,13 @@ ARM_DOMAIN = {
     "parenting_family_intel": "personal",
     "activist_legal_intel": "work",
     "gaming_esports_intel": "social",
+    "journalism_media_intel": "work",
+    "photography_visual_intel": "social",
+    "tech_forum_intel": "work",
+    "crowdfunding_intel": "work",
+    "realworld_identity_intel": "work",
+    "video_streaming_intel": "social",
+    "dating_app_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -877,6 +884,13 @@ YIELD_PRIOR = {
     "parenting_family_intel": 0.35,      # Care.com (real name!), Rover.com (real name!), DailyKos (real name!)
     "activist_legal_intel": 0.35,        # Avvo (real name + bar!), MuckRock (real name!), Super Lawyers
     "gaming_esports_intel": 0.45,        # Start.gg (real name!), Speedrun.com (real name + country!)
+    "journalism_media_intel": 0.50,      # Muck Rack (real name + beats!), Clippings.me, AP News
+    "photography_visual_intel": 0.50,    # Flickr (real name + location!), ViewBug (real name!), Shutterstock
+    "tech_forum_intel": 0.45,            # DZone (real name!), CodeProject (real name!), Smashing Magazine
+    "crowdfunding_intel": 0.55,          # Patreon (real name + income!), ProductHunt (real name!), Wellfound
+    "realworld_identity_intel": 0.40,    # Xing (real name + job!), PeoplePerHour (real name!), Thumbtack
+    "video_streaming_intel": 0.45,       # Rumble (real name!), Dailymotion (real name!), Trovo (real name!)
+    "dating_app_intel": 0.35,            # Couchsurfing (real name!), InterNations (real name + nationality!)
 }
 
 DEFAULT_PRIOR = 0.35

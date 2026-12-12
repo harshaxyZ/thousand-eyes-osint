@@ -445,6 +445,13 @@ def _load():
     from .modules.parenting_family_intel import parenting_family_intel
     from .modules.activist_legal_intel import activist_legal_intel
     from .modules.gaming_esports_intel import gaming_esports_intel
+    from .modules.journalism_media_intel import journalism_media_intel
+    from .modules.photography_visual_intel import photography_visual_intel
+    from .modules.tech_forum_intel import tech_forum_intel
+    from .modules.crowdfunding_intel import crowdfunding_intel
+    from .modules.realworld_identity_intel import realworld_identity_intel
+    from .modules.video_streaming_intel import video_streaming_intel
+    from .modules.dating_app_intel import dating_app_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -860,6 +867,13 @@ def _load():
         ModuleSpec("parenting_family_intel", ("handle",), parenting_family_intel, "identity", weight=2),
         ModuleSpec("activist_legal_intel", ("handle",), activist_legal_intel, "identity", weight=2),
         ModuleSpec("gaming_esports_intel", ("handle",), gaming_esports_intel, "identity", weight=2),
+        ModuleSpec("journalism_media_intel", ("handle",), journalism_media_intel, "identity", weight=2),
+        ModuleSpec("photography_visual_intel", ("handle",), photography_visual_intel, "identity", weight=2),
+        ModuleSpec("tech_forum_intel", ("handle",), tech_forum_intel, "identity", weight=2),
+        ModuleSpec("crowdfunding_intel", ("handle",), crowdfunding_intel, "identity", weight=2),
+        ModuleSpec("realworld_identity_intel", ("handle",), realworld_identity_intel, "identity", weight=2),
+        ModuleSpec("video_streaming_intel", ("handle",), video_streaming_intel, "identity", weight=2),
+        ModuleSpec("dating_app_intel", ("handle",), dating_app_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

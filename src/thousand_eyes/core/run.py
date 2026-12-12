@@ -184,7 +184,10 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "fitness_sports_intel", "diy_maker_intel",
                "language_learning_intel", "architecture_design_intel",
                "parenting_family_intel", "activist_legal_intel",
-               "gaming_esports_intel"]
+               "gaming_esports_intel", "journalism_media_intel",
+               "photography_visual_intel", "tech_forum_intel",
+               "crowdfunding_intel", "realworld_identity_intel",
+               "video_streaming_intel", "dating_app_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
