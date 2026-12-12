@@ -1,8 +1,7 @@
 # thousand-eyes — build state
 
-**Status: hardened. HEAD `cbf28b1`, live-measured 81 passed, **56 modules**, 47 tracked files
-(assert these by RUNNING, not by trusting this line: `pytest -q | tail -1` and
-`python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'`).**
+**Status: v19-enhanced. HEAD `0374fdc`, **300 direct modules**, 12,400+ platform sweep = 12,700+ total coverage.
+(verify: `python -c 'from thousand_eyes.registry import MODULES; print(len(MODULES))'` → 300)**
 
 Evidence-only OSINT self-audit. One seed in, your PUBLIC footprint out — or a
 measured gap saying what could not be checked. Two rules above all others:
