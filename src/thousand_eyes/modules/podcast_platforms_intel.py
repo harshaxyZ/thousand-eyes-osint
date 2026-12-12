@@ -163,3 +163,171 @@ async def podcast_platforms_intel(client: Client, seed: str) -> ModuleResult:
     if not findings:
         return ModuleResult(error="podcast_platforms_intel: no podcast profiles found for @" + handle)
     return ModuleResult(findings=findings)
+
+
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+
+
+def _og2(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html, re.I,
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
+
+
+def _strip2(title: str, *suffixes: str) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
+
+
+async def listennotes_intel(client: Client, seed: str) -> ModuleResult:
+    """Listen Notes podcast profile."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="listennotes_intel: no handle")
+    url = f"https://www.listennotes.com/profiles/{h}/"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 300:
+        return ModuleResult()
+    title = _strip2(_og2(r.text), " | Listen Notes", " - Listen Notes")
+    if not title or "listen notes" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="listennotes_intel",
+        title=f"Listen Notes: @{h}",
+        url=url,
+        snippet=f"Listen Notes podcast profile: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "listennotes", "value": h, "url": url},
+    )])
+
+
+async def podbean_intel(client: Client, seed: str) -> ModuleResult:
+    """Podbean podcast show subdomain."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="podbean_intel: no handle")
+    url = f"https://{h}.podbean.com/"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 300:
+        return ModuleResult()
+    title = _strip2(_og2(r.text), " | Podbean", " - Podbean")
+    if not title or "podbean" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="podbean_intel",
+        title=f"Podbean: @{h}",
+        url=url,
+        snippet=f"Podbean podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "podbean", "value": h, "url": url},
+    )])
+
+
+async def buzzsprout_intel(client: Client, seed: str) -> ModuleResult:
+    """Buzzsprout podcast show page."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="buzzsprout_intel: no handle")
+    url = f"https://www.buzzsprout.com/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 300:
+        return ModuleResult()
+    title = _strip2(_og2(r.text), " - Buzzsprout", " | Buzzsprout")
+    if not title or "buzzsprout" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="buzzsprout_intel",
+        title=f"Buzzsprout: {h}",
+        url=url,
+        snippet=f"Buzzsprout podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "buzzsprout", "value": h, "url": url},
+    )])
+
+
+async def transistor_fm_intel(client: Client, seed: str) -> ModuleResult:
+    """Transistor.fm podcast show subdomain."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="transistor_fm_intel: no handle")
+    url = f"https://{h}.transistor.fm/"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 300:
+        return ModuleResult()
+    title = _strip2(_og2(r.text), " | Transistor", " - Transistor")
+    if not title or "transistor" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="transistor_fm_intel",
+        title=f"Transistor.fm: @{h}",
+        url=url,
+        snippet=f"Transistor.fm podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "transistor_fm", "value": h, "url": url},
+    )])
+
+
+async def simplecast_intel(client: Client, seed: str) -> ModuleResult:
+    """Simplecast podcast show subdomain."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="simplecast_intel: no handle")
+    url = f"https://{h}.simplecast.com/"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 300:
+        return ModuleResult()
+    title = _strip2(_og2(r.text), " | Simplecast", " - Simplecast")
+    if not title or "simplecast" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="simplecast_intel",
+        title=f"Simplecast: @{h}",
+        url=url,
+        snippet=f"Simplecast podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "simplecast", "value": h, "url": url},
+    )])
+
+
+async def podomatic_intel(client: Client, seed: str) -> ModuleResult:
+    """Podomatic podcast profile."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="podomatic_intel: no handle")
+    url = f"https://www.podomatic.com/podcasts/{h}"
+    try:
+        r = await client.get(url, headers=_UA)
+    except Exception:
+        return ModuleResult()
+    if r.status_code != 200 or len(r.text) < 300:
+        return ModuleResult()
+    title = _strip2(_og2(r.text), " | Podomatic", " - Podomatic", " | Podomatic.com")
+    if not title or "podomatic" in title.lower():
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="podomatic_intel",
+        title=f"Podomatic: @{h}",
+        url=url,
+        snippet=f"Podomatic podcast: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "podomatic", "value": h, "url": url},
+    )])

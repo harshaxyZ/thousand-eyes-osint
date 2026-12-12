@@ -803,6 +803,16 @@ ARM_DOMAIN = {
     "f_droid_intel": "work", "chrome_webstore_intel": "work",
     "firefox_addons_intel": "work", "npm_deep_intel": "work",
     "pypi_intel": "work",
+    # --- Domain analysis and DNS intel arms ---
+    "crtsh_intel": "work", "shodan_host_intel": "work",
+    "virustotal_domain_intel": "work", "urlscan_intel": "work",
+    "bgpview_intel": "work", "who_is_intel": "work",
+    # --- Social analytics and link-in-bio arms ---
+    "linktree_intel": "social", "beacons_intel": "social",
+    "later_media_intel": "social", "campsite_intel": "social",
+    "bio_link_intel": "social", "allmylinks_intel": "social",
+    "carrd_intel": "social", "about_me_intel": "social",
+    "gravatar_intel": "personal", "keybase_intel": "personal",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -975,6 +985,34 @@ ARM_DOMAIN = {
     "codecanyon_profile": "work", "graphicriver_profile": "work",
     "envato_elements_profile": "work", "solidgigs_profile": "work",
     "truelancer_profile": "work", "hirable_profile": "work",
+    # --- Sports analytics arms (sports_analytics_intel.py) ---
+    "sports_analytics_intel": "personal",
+    # --- Maker / DIY community arms (maker_diy_intel.py) ---
+    "maker_diy_intel": "social",
+    # --- Tabletop gaming arms (tabletop_gaming_intel.py) ---
+    "tabletop_gaming_intel": "social",
+    # --- Car / automotive arms (car_automotive_intel.py) ---
+    "car_automotive_intel": "social",
+    # --- journalism / news CMS arms (journalism_news_intel.py) ---
+    "wordpress_author_intel": "media", "blogger_profile_intel": "media",
+    "typepad_intel": "media", "tumblr_news_intel": "social",
+    "squarespace_intel": "media", "weebly_intel": "media",
+    "wix_intel": "media", "wordpress_org_intel": "media",
+    "drupal_org_intel": "media", "joomla_ext_intel": "media",
+    # --- podcast platform additions (podcast_platforms_intel.py) ---
+    "listennotes_intel": "media", "podbean_intel": "media",
+    "buzzsprout_intel": "media", "transistor_fm_intel": "media",
+    "simplecast_intel": "media", "podomatic_intel": "media",
+    # --- newsletter platform additions (newsletter_intel.py) ---
+    "ghost_newsletter_intel": "media", "revue_newsletter_intel": "media",
+    "beehiiv_at_intel": "media", "convertkit_creator_intel": "media",
+    "mailchimp_archive_intel": "media", "constantcontact_intel": "media",
+    # --- media / press arms (media_press_intel.py) ---
+    "medium_pub_intel": "media", "muck_rack_intel": "media",
+    "journalism_co_uk_intel": "media", "columbia_jr_intel": "media",
+    "the_intercept_intel": "media", "vice_author_intel": "media",
+    "buzzfeed_author_intel": "media", "vox_author_intel": "media",
+    "verge_author_intel": "media", "techcrunch_author_intel": "media",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -1944,6 +1982,60 @@ YIELD_PRIOR = {
     "f_droid_intel": 0.50, "chrome_webstore_intel": 0.55,
     "firefox_addons_intel": 0.60, "npm_deep_intel": 0.65,
     "pypi_intel": 0.65,
+    # domain analysis arms
+    "crtsh_intel": 0.65, "shodan_host_intel": 0.60,
+    "virustotal_domain_intel": 0.60, "urlscan_intel": 0.65,
+    "bgpview_intel": 0.55, "who_is_intel": 0.70,
+    # social analytics and link-in-bio arms
+    "linktree_intel": 0.80, "beacons_intel": 0.65,
+    "later_media_intel": 0.60, "campsite_intel": 0.60,
+    "bio_link_intel": 0.60, "allmylinks_intel": 0.60,
+    "carrd_intel": 0.65, "about_me_intel": 0.70,
+    "gravatar_intel": 0.75, "keybase_intel": 0.65,
+    # --- Sports analytics intel arms (sports_analytics_intel.py) ---
+    "sports_analytics_intel": 0.60,  # Strava segments, VeloViewer, Zwift, TrainingPeaks, Lichess JSON real name
+    # --- Maker / DIY community arms (maker_diy_intel.py) ---
+    "maker_diy_intel": 0.55,         # Instructables, Thingiverse, Hackster, Hackaday, Arduino, SparkFun, PCBWay
+    # --- Tabletop gaming arms (tabletop_gaming_intel.py) ---
+    "tabletop_gaming_intel": 0.50,   # BoardGameGeek, TappedOut, Moxfield, CubeCobra, HearthPwn
+    # --- Car / automotive arms (car_automotive_intel.py) ---
+    "car_automotive_intel": 0.50,    # Bring a Trailer, Jalopnik author, Motor1 contributor, DriveTribe
+    # --- journalism / news CMS arms (journalism_news_intel.py) ---
+    "wordpress_author_intel": 0.55,  # WordPress.com read/feeds: blog og:title
+    "blogger_profile_intel": 0.55,   # Blogger profile: real name from og:title
+    "typepad_intel": 0.50,           # Typepad blog subdomain: blog og:title
+    "tumblr_news_intel": 0.55,       # Tumblr deep: blog title og:title check
+    "squarespace_intel": 0.50,       # Squarespace blog subdomain: site og:title
+    "weebly_intel": 0.50,            # Weebly site subdomain: og:title
+    "wix_intel": 0.50,               # Wix site subdomain: og:title
+    "wordpress_org_intel": 0.60,     # WordPress.org contributor: real name + gravatar
+    "drupal_org_intel": 0.60,        # Drupal.org contributor: real name
+    "joomla_ext_intel": 0.55,        # Joomla Extensions: contributor display name
+    # --- podcast platform additions (podcast_platforms_intel.py) ---
+    "listennotes_intel": 0.60,       # Listen Notes podcast profile: show og:title
+    "podbean_intel": 0.55,           # Podbean show subdomain: podcast og:title
+    "buzzsprout_intel": 0.55,        # Buzzsprout show page: podcast og:title
+    "transistor_fm_intel": 0.55,     # Transistor.fm show subdomain: podcast og:title
+    "simplecast_intel": 0.55,        # Simplecast show subdomain: podcast og:title
+    "podomatic_intel": 0.50,         # Podomatic show page: podcast og:title
+    # --- newsletter platform additions (newsletter_intel.py) ---
+    "ghost_newsletter_intel": 0.55,  # Ghost .ghost.io: newsletter og:title
+    "revue_newsletter_intel": 0.50,  # Revue (Twitter): newsletter profile og:title
+    "beehiiv_at_intel": 0.55,        # beehiiv @handle profile: newsletter og:title
+    "convertkit_creator_intel": 0.55, # ConvertKit creator profile: og:title
+    "mailchimp_archive_intel": 0.50, # Mailchimp archive: newsletter og:title
+    "constantcontact_intel": 0.45,   # Constant Contact page: og:title
+    # --- media / press arms (media_press_intel.py) ---
+    "medium_pub_intel": 0.60,        # Medium publication/author: og:title real name
+    "muck_rack_intel": 0.70,         # Muck Rack journalist: real name + beat (high value!)
+    "journalism_co_uk_intel": 0.55,  # Journalism.co.uk author: real name
+    "columbia_jr_intel": 0.55,       # Columbia Journalism Review author: real name
+    "the_intercept_intel": 0.60,     # The Intercept staff: real name
+    "vice_author_intel": 0.60,       # Vice author page: real name
+    "buzzfeed_author_intel": 0.60,   # BuzzFeed author page: real name
+    "vox_author_intel": 0.60,        # Vox author page: real name
+    "verge_author_intel": 0.60,      # The Verge author page: real name
+    "techcrunch_author_intel": 0.65, # TechCrunch author page: real name
 }
 
 DEFAULT_PRIOR = 0.35

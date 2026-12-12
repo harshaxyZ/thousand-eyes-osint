@@ -771,6 +771,11 @@ def _load():
         codecanyon_profile, graphicriver_profile, envato_elements_profile,
         solidgigs_profile, truelancer_profile, hirable_profile,
     )
+    # --- Sports analytics, maker/DIY, tabletop gaming, automotive arms ---
+    from .modules.sports_analytics_intel import sports_analytics_intel
+    from .modules.maker_diy_intel import maker_diy_intel
+    from .modules.tabletop_gaming_intel import tabletop_gaming_intel
+    from .modules.car_automotive_intel import car_automotive_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1666,6 +1671,11 @@ def _load():
         ModuleSpec("solidgigs_profile", ("handle",), solidgigs_profile, "account", weight=1),
         ModuleSpec("truelancer_profile", ("handle",), truelancer_profile, "account", weight=1),
         ModuleSpec("hirable_profile", ("handle",), hirable_profile, "account", weight=1),
+        # --- Sports analytics, maker/DIY, tabletop gaming, automotive arms ---
+        ModuleSpec("sports_analytics_intel", ("handle",), sports_analytics_intel, "account", weight=2),
+        ModuleSpec("maker_diy_intel", ("handle",), maker_diy_intel, "account", weight=2),
+        ModuleSpec("tabletop_gaming_intel", ("handle",), tabletop_gaming_intel, "account", weight=2),
+        ModuleSpec("car_automotive_intel", ("handle",), car_automotive_intel, "account", weight=2),
     ]
 
 

@@ -486,7 +486,40 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # App store and developer (app_store_intel.py)
                "google_play_intel", "apple_developer_intel",
                "f_droid_intel", "chrome_webstore_intel",
-               "firefox_addons_intel", "npm_deep_intel", "pypi_intel"]
+               "firefox_addons_intel", "npm_deep_intel", "pypi_intel",
+               # Domain analysis (domain_analysis_intel.py)
+               "crtsh_intel", "shodan_host_intel",
+               "virustotal_domain_intel", "urlscan_intel",
+               "bgpview_intel", "who_is_intel",
+               # Social analytics and link-in-bio (social_analytics_intel.py)
+               "linktree_intel", "beacons_intel", "later_media_intel",
+               "campsite_intel", "bio_link_intel", "allmylinks_intel",
+               "carrd_intel", "about_me_intel", "gravatar_intel", "keybase_intel",
+               # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
+               "sports_analytics_intel",
+               "maker_diy_intel",
+               "tabletop_gaming_intel",
+               "car_automotive_intel",
+               # --- journalism / news CMS arms (journalism_news_intel.py) ---
+               "wordpress_author_intel", "blogger_profile_intel",
+               "typepad_intel", "tumblr_news_intel",
+               "squarespace_intel", "weebly_intel",
+               "wix_intel", "wordpress_org_intel",
+               "drupal_org_intel", "joomla_ext_intel",
+               # --- podcast platform additions (podcast_platforms_intel.py) ---
+               "listennotes_intel", "podbean_intel",
+               "buzzsprout_intel", "transistor_fm_intel",
+               "simplecast_intel", "podomatic_intel",
+               # --- newsletter platform additions (newsletter_intel.py) ---
+               "ghost_newsletter_intel", "revue_newsletter_intel",
+               "beehiiv_at_intel", "convertkit_creator_intel",
+               "mailchimp_archive_intel", "constantcontact_intel",
+               # --- media / press arms (media_press_intel.py) ---
+               "medium_pub_intel", "muck_rack_intel",
+               "journalism_co_uk_intel", "columbia_jr_intel",
+               "the_intercept_intel", "vice_author_intel",
+               "buzzfeed_author_intel", "vox_author_intel",
+               "verge_author_intel", "techcrunch_author_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

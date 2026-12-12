@@ -1,78 +1,23 @@
-"""Health, wellness, and fitness community intelligence.
+"""Health and wellness platform intelligence.
 
-Health enthusiasts expose identity through wellness tracking and community platforms.
+Fitness enthusiasts and wellness users expose real names through these platforms.
 
 Sources:
-  1. Strava (keyless! — already in fitness_intel.py) — SKIP
-
-  2. MyFitnessPal (keyless!):
-     GET https://www.myfitnesspal.com/profile/{handle}
-     og:title: "{handle}'s MFP Profile" (not real name usually)
-     But: og:description shows "My name is {First Name}"
-
-  3. Fitbit (requires auth) — SKIP
-
-  4. Garmin Connect (requires auth) — SKIP
-
-  5. Peloton (keyless!):
-     GET https://members.onepeloton.com/profile/{handle}
-     og:title: "{Full Name} - Peloton" ← REAL NAME!
-     Shows: workout count, followers
-
-  6. Calm (meditation — keyless!):
-     GET https://app.calm.com/profile/{handle}
-     Requires auth
-
-  7. Headspace (requires auth) — SKIP
-
-  8. Noom (requires auth) — SKIP
-
-  9. SparkPeople (keyless!):
-     GET https://www.sparkpeople.com/mypage.asp?id={handle}
-     og:title: "{Full Name} - SparkPeople Member Profile" ← REAL NAME!
-     Shows: weight loss goals, posts
-
-  10. Daily Burn (keyless!):
-       GET https://dailyburn.com/u/{handle}
-       Requires auth
-
-  11. Zwift (keyless!):
-       GET https://www.zwift.com/athlete/{id}
-       Requires numeric ID
-
-  12. TrainingPeaks (keyless!):
-       GET https://www.trainingpeaks.com/athlete/{handle}
-       og:title: "{Full Name} - TrainingPeaks" ← REAL NAME!
-       Shows: training plans, coaching
-
-  13. Stida / Training plans
-
-  14. Healthgrades (keyless!):
-       GET https://www.healthgrades.com/providers/{handle}
-       og:title: "{Full Name}, MD - Healthgrades" ← REAL NAME!
-       Shows: doctor profile, specialties, ratings
-       Medical professional intel!
-
-  15. Vitals (keyless!):
-       GET https://www.vitals.com/doctors/{handle}
-       og:title: "{Full Name}, MD - Vitals.com" ← REAL NAME!
-       Medical professional!
-
-  16. ZocDoc (keyless!):
-       GET https://www.zocdoc.com/doctor/{handle}
-       og:title: "{Full Name}, MD - ZocDoc" ← REAL NAME!
-       Medical professional!
-
-  17. Rate My Professor (keyless!):
-       GET https://www.ratemyprofessors.com/professor/{id}
-       Requires numeric ID
-
-       Search API (keyless!):
-       GET https://www.ratemyprofessors.com/graphql
-       Returns professor ratings + real name!
-
-STRATEGY: Healthgrades (real name + medical credentials!), TrainingPeaks (real name!),
-          Vitals.com (real name + specialty!)
+  1.  Strava health profile
+  2.  Fitbit community profile
+  3.  Garmin Connect athlete profile
+  4.  Samsung Health (no public profile; skip)
+  5.  Apple Health (no public profile; skip)
+  6.  MyFitnessPal public food diary
+  7.  Cronometer food diary
+  8.  Noom community profile
+  9.  Headspace community profile
+  10. Calm community profile
+  11. Peloton JSON API
+  12. Zwift athlete profile
+  13. Fitocracy fitness community
+  14. DailyMile running community
+  15. SparkPeople fitness community
 """
 from __future__ import annotations
 
@@ -82,213 +27,551 @@ from ..http import Client
 from ..models import Finding, ModuleResult
 
 
-async def health_wellness_intel(client: Client, seed: str) -> ModuleResult:
-    """Health intel: Healthgrades (real name + MD!), TrainingPeaks (real name!), Vitals."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="health_wellness_intel: no handle")
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _h(seed: str) -> str:
+    """Return lowercase handle, stripping email domain if present."""
+    s = seed.strip()
+    return (s.split("@")[0] if "@" in s else s).lower()
+
+
+def _og(html: str) -> str:
+    """Extract og:title value from HTML."""
+    m = re.search(
+        r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']',
+        html,
+        re.IGNORECASE,
+    )
+    if not m:
+        m = re.search(
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']',
+            html,
+            re.IGNORECASE,
+        )
+    return m.group(1).strip() if m else ""
+
+
+def _strip(text: str, *suffixes: str) -> str:
+    """Remove known platform suffixes from a title string."""
+    out = text
+    for suffix in suffixes:
+        if out.lower().endswith(suffix.lower()):
+            out = out[: -len(suffix)].strip()
+    # Also strip common separators at the end
+    return re.sub(r'[\s|–-]+$', '', out).strip()
+
+
+# ---------------------------------------------------------------------------
+# Arms
+# ---------------------------------------------------------------------------
+
+async def strava_health_intel(client: Client, seed: str) -> ModuleResult:
+    """Strava fitness profile: real name + location."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="strava_health_intel: no handle")
 
     findings: list[Finding] = []
-
-    # 1. Healthgrades (real name + medical professional credentials!)
+    url = f"https://www.strava.com/athletes/{h}"
     try:
-        hg_resp = await client.get(
-            "https://www.healthgrades.com/providers/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if hg_resp.status_code == 200:
-            html = hg_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            hg_name = re.sub(r'\s*[-–,]\s*(?:MD|DO|PA|NP|DDS|DVM).*$', '', og_title, re.IGNORECASE).strip()
-            hg_name = re.sub(r'\s*[-–]\s*Healthgrades.*$', '', hg_name, flags=re.IGNORECASE).strip()
-
-            if hg_name and hg_name.lower() != handle.lower() and "healthgrades" not in hg_name.lower():
-                # Detect if MD/DO/etc
-                is_doctor = bool(re.search(r'\b(MD|DO|PA|NP|DDS|DVM|PhD|MBBS)\b', og_title, re.IGNORECASE))
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Strava", " - Strava")
+            if name and name.lower() not in ("strava", ""):
                 findings.append(Finding(
-                    kind="identity", source="health_wellness_intel",
-                    title="Healthgrades: @" + handle + " → " + hg_name
-                          + (" [medical professional]" if is_doctor else ""),
-                    url="https://www.healthgrades.com/providers/" + handle,
-                    snippet="Healthgrades: handle=" + handle
-                            + " name=" + hg_name
-                            + (" credentials=medical" if is_doctor else ""),
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "healthgrades",
-                          "value": handle,
-                          "real_name": hg_name,
-                          "is_doctor": is_doctor},
-                ))
-    except Exception:
-        pass
-
-    # 2. TrainingPeaks (athlete profile — real name!)
-    try:
-        tp_resp = await client.get(
-            "https://www.trainingpeaks.com/athlete/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if tp_resp.status_code == 200:
-            html2 = tp_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            tp_name = re.sub(r'\s*[-–]\s*TrainingPeaks.*$', '', og_title2, flags=re.IGNORECASE).strip()
-
-            if tp_name and tp_name.lower() != handle.lower() and "trainingpeaks" not in tp_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="health_wellness_intel",
-                    title="TrainingPeaks: @" + handle + " → " + tp_name,
-                    url="https://www.trainingpeaks.com/athlete/" + handle,
-                    snippet="TrainingPeaks: handle=" + handle + " name=" + tp_name,
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "trainingpeaks",
-                          "value": handle,
-                          "real_name": tp_name},
-                ))
-    except Exception:
-        pass
-
-    # 3. Vitals.com (medical professional — real name!)
-    try:
-        vt_resp = await client.get(
-            "https://www.vitals.com/doctors/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if vt_resp.status_code == 200:
-            html3 = vt_resp.text
-            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
-            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
-            vt_name = re.sub(r'\s*[-–]\s*Vitals.*$', '', og_title3, flags=re.IGNORECASE).strip()
-            vt_name = re.sub(r',\s*(?:MD|DO|PA|NP|DDS).*$', '', vt_name, flags=re.IGNORECASE).strip()
-
-            if vt_name and vt_name.lower() != handle.lower() and "vitals" not in vt_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="health_wellness_intel",
-                    title="Vitals: @" + handle + " → " + vt_name + " [medical professional]",
-                    url="https://www.vitals.com/doctors/" + handle,
-                    snippet="Vitals: handle=" + handle + " name=" + vt_name,
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "vitals",
-                          "value": handle,
-                          "real_name": vt_name},
-                ))
-    except Exception:
-        pass
-
-    # 4. Strava athlete profile (real name!)
-    try:
-        st_resp = await client.get(
-            "https://www.strava.com/athletes/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if st_resp.status_code == 200:
-            html4 = st_resp.text
-            og_title_m4 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
-            og_title4 = og_title_m4.group(1).strip() if og_title_m4 else ""
-            # Pattern: "{Full Name} | Strava"
-            st_name = re.sub(r'\s*\|\s*Strava.*$', '', og_title4, flags=re.IGNORECASE).strip()
-            st_name = re.sub(r'\s*[-–]\s*Strava.*$', '', st_name, flags=re.IGNORECASE).strip()
-
-            if st_name and st_name.lower() not in {handle.lower(), "strava", ""} and "strava" not in st_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="health_wellness_intel",
-                    title="Strava: @" + handle + " → " + st_name,
-                    url="https://www.strava.com/athletes/" + handle,
-                    snippet="Strava: handle=" + handle + " name=" + st_name + " [fitness tracking - real name!]",
+                    kind="identity", source="strava_health_intel",
+                    title=f"Strava: @{h} → {name}",
+                    url=url,
+                    snippet=f"Strava fitness profile: {name}",
                     evidence="page_check", tier=1,
                     data={"class": "identity", "platform": "strava",
-                          "value": handle, "real_name": st_name},
-                ))
-    except Exception:
-        pass
-
-    # 5. MyFitnessPal public profile
-    try:
-        mfp_resp = await client.get(
-            "https://www.myfitnesspal.com/profile/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if mfp_resp.status_code == 200:
-            html5 = mfp_resp.text
-            # Try og:title for name
-            og_title_m5 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html5, re.IGNORECASE)
-            og_title5 = og_title_m5.group(1).strip() if og_title_m5 else ""
-            # Pattern: "{handle}'s MFP Profile" - not real name in title usually
-            # Try og:description for "My name is {FirstName}" pattern
-            og_desc_m = re.search(r'<meta[^>]+(?:property="og:description"|name="description")[^>]+content="([^"]+)"', html5, re.IGNORECASE)
-            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
-            name_m = re.search(r"My\s+name\s+is\s+([A-Za-z][A-Za-z'-]+(?:\s+[A-Za-z][A-Za-z'-]+)?)", og_desc, re.IGNORECASE)
-            mfp_name = name_m.group(1).strip() if name_m else ""
-
-            if not mfp_name:
-                mfp_name = re.sub(r"'s\s+(?:MFP|MyFitnessPal).*$", '', og_title5, flags=re.IGNORECASE).strip()
-                mfp_name = re.sub(r'\s*[-–]\s*MyFitnessPal.*$', '', mfp_name, flags=re.IGNORECASE).strip()
-
-            if mfp_name and mfp_name.lower() not in {handle.lower(), "myfitnesspal", "mfp", ""} and "fitnesspal" not in mfp_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="health_wellness_intel",
-                    title="MyFitnessPal: @" + handle + " → " + mfp_name,
-                    url="https://www.myfitnesspal.com/profile/" + handle,
-                    snippet="MyFitnessPal: handle=" + handle + " name=" + mfp_name + " [diet and fitness tracking]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "myfitnesspal",
-                          "value": handle, "real_name": mfp_name},
-                ))
-    except Exception:
-        pass
-
-    # 6. AllTrails (hiking/outdoor — real name!)
-    try:
-        at_resp = await client.get(
-            "https://www.alltrails.com/members/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if at_resp.status_code == 200:
-            html6 = at_resp.text
-            og_title_m6 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html6, re.IGNORECASE)
-            og_title6 = og_title_m6.group(1).strip() if og_title_m6 else ""
-            at_name = re.sub(r'\s*[-–|]\s*AllTrails.*$', '', og_title6, flags=re.IGNORECASE).strip()
-            at_name = re.sub(r"'s\s+Profile.*$", '', at_name, flags=re.IGNORECASE).strip()
-
-            if at_name and at_name.lower() not in {handle.lower(), "alltrails", ""} and "alltrails" not in at_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="health_wellness_intel",
-                    title="AllTrails: @" + handle + " → " + at_name,
-                    url="https://www.alltrails.com/members/" + handle,
-                    snippet="AllTrails: handle=" + handle + " name=" + at_name + " [hiking and outdoor activities]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "alltrails",
-                          "value": handle, "real_name": at_name},
-                ))
-    except Exception:
-        pass
-
-    # 7. Garmin Connect profile
-    try:
-        gc_resp = await client.get(
-            "https://connect.garmin.com/modern/profile/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if gc_resp.status_code == 200:
-            html7 = gc_resp.text
-            og_title_m7 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html7, re.IGNORECASE)
-            og_title7 = og_title_m7.group(1).strip() if og_title_m7 else ""
-            gc_name = re.sub(r'\s*[-–|]\s*Garmin.*$', '', og_title7, flags=re.IGNORECASE).strip()
-
-            if gc_name and gc_name.lower() not in {handle.lower(), "garmin", "garmin connect", ""} and "garmin" not in gc_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="health_wellness_intel",
-                    title="Garmin Connect: @" + handle + " → " + gc_name,
-                    url="https://connect.garmin.com/modern/profile/" + handle,
-                    snippet="Garmin Connect: handle=" + handle + " name=" + gc_name + " [GPS fitness tracking]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "garmin_connect",
-                          "value": handle, "real_name": gc_name},
+                          "value": h, "real_name": name, "url": url},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="health_wellness_intel: no data for @" + handle)
+        return ModuleResult(error=f"strava_health_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def fitbit_intel(client: Client, seed: str) -> ModuleResult:
+    """Fitbit community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="fitbit_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.fitbit.com/user/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Fitbit", " - Fitbit")
+            if name and name.lower() not in ("fitbit", ""):
+                findings.append(Finding(
+                    kind="identity", source="fitbit_intel",
+                    title=f"Fitbit: @{h} → {name}",
+                    url=url,
+                    snippet=f"Fitbit community profile: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "fitbit",
+                          "value": h, "real_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"fitbit_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def garmin_connect_intel(client: Client, seed: str) -> ModuleResult:
+    """Garmin Connect athlete profile (public)."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="garmin_connect_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://connect.garmin.com/modern/profile/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Garmin Connect", " - Garmin Connect", " – Garmin Connect")
+            if not name:
+                # Try JSON embed
+                m = re.search(r'"displayName"\s*:\s*"([^"]+)"', r.text)
+                if m:
+                    name = m.group(1).strip()
+            if name and "garmin" not in name.lower():
+                findings.append(Finding(
+                    kind="identity", source="garmin_connect_intel",
+                    title=f"Garmin Connect: @{h} → {name}",
+                    url=url,
+                    snippet=f"Garmin Connect athlete profile: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "garmin_connect",
+                          "value": h, "real_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"garmin_connect_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def myfitnesspal_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """MyFitnessPal public food diary and profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="myfitnesspal_deep_intel: no handle")
+
+    findings: list[Finding] = []
+
+    # Try the food diary first
+    diary_url = f"https://www.myfitnesspal.com/food/diary/{h}"
+    try:
+        r = await client.get(diary_url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, "'s Food Diary - MyFitnessPal", " - MyFitnessPal", " | MyFitnessPal")
+            name = re.sub(r"'s Food Diary$", "", name, flags=re.IGNORECASE).strip()
+            if name and "myfitnesspal" not in name.lower():
+                findings.append(Finding(
+                    kind="identity", source="myfitnesspal_deep_intel",
+                    title=f"MyFitnessPal: @{h} → {name}",
+                    url=diary_url,
+                    snippet=f"MyFitnessPal food diary: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "myfitnesspal",
+                          "value": h, "real_name": name, "url": diary_url},
+                ))
+    except Exception:
+        pass
+
+    # Try the profile page
+    profile_url = f"https://www.myfitnesspal.com/profile/{h}"
+    try:
+        rp = await client.get(profile_url, headers={"User-Agent": "Mozilla/5.0"})
+        if rp.status_code == 200 and len(rp.text) > 500:
+            pt = _og(rp.text)
+            pname = _strip(pt, " - MyFitnessPal", " | MyFitnessPal")
+            if pname and "myfitnesspal" not in pname.lower() and not any(
+                f.data.get("real_name", "").lower() == pname.lower() for f in findings
+            ):
+                findings.append(Finding(
+                    kind="account", source="myfitnesspal_deep_intel",
+                    title=f"MyFitnessPal profile: {h}",
+                    url=profile_url,
+                    snippet=f"MyFitnessPal: {pname}",
+                    evidence="page_check", tier=1,
+                    data={"class": "account", "platform": "myfitnesspal",
+                          "value": h, "display_name": pname, "url": profile_url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"myfitnesspal_deep_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def cronometer_deep_intel(client: Client, seed: str) -> ModuleResult:
+    """Cronometer food diary profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="cronometer_deep_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://cronometer.com/user/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Cronometer", " - Cronometer")
+            if name and "cronometer" not in name.lower():
+                findings.append(Finding(
+                    kind="account", source="cronometer_deep_intel",
+                    title=f"Cronometer: @{h}",
+                    url=url,
+                    snippet=f"Cronometer food diary: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "account", "platform": "cronometer",
+                          "value": h, "display_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"cronometer_deep_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def noom_intel(client: Client, seed: str) -> ModuleResult:
+    """Noom wellness community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="noom_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.noom.com/members/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Noom", " - Noom")
+            if name and "noom" not in name.lower() and h in r.text.lower():
+                findings.append(Finding(
+                    kind="account", source="noom_intel",
+                    title=f"Noom: @{h}",
+                    url=url,
+                    snippet=f"Noom wellness profile: {name}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "noom",
+                          "value": h, "display_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"noom_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def headspace_intel(client: Client, seed: str) -> ModuleResult:
+    """Headspace community / meditation profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="headspace_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.headspace.com/profiles/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Headspace", " - Headspace")
+            if name and "headspace" not in name.lower():
+                findings.append(Finding(
+                    kind="account", source="headspace_intel",
+                    title=f"Headspace: @{h}",
+                    url=url,
+                    snippet=f"Headspace mindfulness profile: {name}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "headspace",
+                          "value": h, "display_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"headspace_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def calm_intel(client: Client, seed: str) -> ModuleResult:
+    """Calm wellness community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="calm_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.calm.com/profile/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Calm", " - Calm")
+            if name and "calm" not in name.lower():
+                findings.append(Finding(
+                    kind="account", source="calm_intel",
+                    title=f"Calm: @{h}",
+                    url=url,
+                    snippet=f"Calm meditation profile: {name}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "calm",
+                          "value": h, "display_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"calm_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def peloton_intel(client: Client, seed: str) -> ModuleResult:
+    """Peloton leaderboard / member profile via JSON API."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="peloton_intel: no handle")
+
+    findings: list[Finding] = []
+    api_url = f"https://api.onepeloton.com/api/user/{h}/overview"
+    try:
+        r = await client.get(api_url, headers={
+            "User-Agent": "Mozilla/5.0",
+            "Accept": "application/json",
+        })
+        if r.status_code == 200:
+            try:
+                data = r.json()
+            except Exception:
+                data = {}
+            profile_url = f"https://www.onepeloton.com/profile/{h}"
+            user = data.get("profile") or data.get("user") or data
+            username = (user.get("username") or user.get("display_name") or
+                        user.get("name") or "")
+            location = user.get("location") or ""
+            if username:
+                snippet = f"Peloton: username={username}"
+                if location:
+                    snippet += f", location={location}"
+                findings.append(Finding(
+                    kind="identity", source="peloton_intel",
+                    title=f"Peloton: @{h} → {username}",
+                    url=profile_url,
+                    snippet=snippet,
+                    evidence="api_keyed", tier=1,
+                    data={"class": "identity", "platform": "peloton",
+                          "value": h, "display_name": username,
+                          "location": location, "url": profile_url},
+                ))
+    except Exception:
+        pass
+
+    # Fallback: scrape profile page
+    if not findings:
+        try:
+            profile_url = f"https://www.onepeloton.com/profile/{h}"
+            r2 = await client.get(profile_url, headers={"User-Agent": "Mozilla/5.0"})
+            if r2.status_code == 200 and len(r2.text) > 500:
+                title = _og(r2.text)
+                name = _strip(title, " | Peloton", " - Peloton")
+                if name and "peloton" not in name.lower():
+                    findings.append(Finding(
+                        kind="account", source="peloton_intel",
+                        title=f"Peloton: @{h}",
+                        url=profile_url,
+                        snippet=f"Peloton profile: {name}",
+                        evidence="page_check", tier=1,
+                        data={"class": "account", "platform": "peloton",
+                              "value": h, "display_name": name, "url": profile_url},
+                    ))
+        except Exception:
+            pass
+
+    if not findings:
+        return ModuleResult(error=f"peloton_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def zwift_intel(client: Client, seed: str) -> ModuleResult:
+    """Zwift virtual cycling athlete profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="zwift_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.zwift.com/athlete/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Zwift", " - Zwift", " – Zwift")
+            if name and "zwift" not in name.lower():
+                findings.append(Finding(
+                    kind="identity", source="zwift_intel",
+                    title=f"Zwift: @{h} → {name}",
+                    url=url,
+                    snippet=f"Zwift athlete profile: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "zwift",
+                          "value": h, "real_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"zwift_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def fitocracy_intel(client: Client, seed: str) -> ModuleResult:
+    """Fitocracy fitness community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="fitocracy_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.fitocracy.com/profile/{h}/"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Fitocracy", " - Fitocracy")
+            if not name:
+                m = re.search(r'<title>([^<]+)</title>', r.text, re.IGNORECASE)
+                if m:
+                    name = _strip(m.group(1).strip(), " | Fitocracy", " - Fitocracy")
+            if name and "fitocracy" not in name.lower() and h in r.text.lower():
+                findings.append(Finding(
+                    kind="account", source="fitocracy_intel",
+                    title=f"Fitocracy: @{h}",
+                    url=url,
+                    snippet=f"Fitocracy fitness community: {name}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "fitocracy",
+                          "value": h, "display_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"fitocracy_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def dailymile_intel(client: Client, seed: str) -> ModuleResult:
+    """DailyMile running/exercise community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="dailymile_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.dailymile.com/people/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | DailyMile", " - DailyMile", " on DailyMile")
+            if not name:
+                m = re.search(r'<title>([^<]+)</title>', r.text, re.IGNORECASE)
+                if m:
+                    name = _strip(m.group(1).strip(), " | DailyMile", " - DailyMile",
+                                  " on DailyMile")
+            if name and "dailymile" not in name.lower():
+                findings.append(Finding(
+                    kind="identity", source="dailymile_intel",
+                    title=f"DailyMile: @{h} → {name}",
+                    url=url,
+                    snippet=f"DailyMile running community: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "dailymile",
+                          "value": h, "real_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"dailymile_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def sparkpeople_intel(client: Client, seed: str) -> ModuleResult:
+    """SparkPeople fitness/diet community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="sparkpeople_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.sparkpeople.com/mypage.asp?id={h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, "'s SparkPage", " | SparkPeople", " - SparkPeople")
+            name = re.sub(r"'s SparkPage$", "", name, flags=re.IGNORECASE).strip()
+            if name and "sparkpeople" not in name.lower():
+                findings.append(Finding(
+                    kind="identity", source="sparkpeople_intel",
+                    title=f"SparkPeople: @{h} → {name}",
+                    url=url,
+                    snippet=f"SparkPeople fitness community: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "sparkpeople",
+                          "value": h, "real_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"sparkpeople_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def health_wellness_intel(client: Client, seed: str) -> ModuleResult:
+    """Health & wellness platform sweep: Strava, Fitbit, Garmin, MFP, Peloton, Zwift, etc."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="health_wellness_intel: no handle")
+
+    findings: list[Finding] = []
+
+    # Run all sub-arms and aggregate
+    for arm_fn in (
+        strava_health_intel,
+        fitbit_intel,
+        garmin_connect_intel,
+        myfitnesspal_deep_intel,
+        cronometer_deep_intel,
+        peloton_intel,
+        zwift_intel,
+        dailymile_intel,
+        sparkpeople_intel,
+    ):
+        try:
+            result = await arm_fn(client, seed)
+            if result.findings:
+                findings.extend(result.findings)
+        except Exception:
+            pass
+
+    if not findings:
+        return ModuleResult(error=f"health_wellness_intel: no data for @{h}")
     return ModuleResult(findings=findings)
