@@ -2057,6 +2057,15 @@ YIELD_PRIOR = {
     "papercall_intel": 0.60, "crunchbase_intel": 0.70,
     "angel_list_intel": 0.65, "producthunt_intel": 0.65,
     "indiehackers_intel": 0.60, "makerlog_intel": 0.55,
+    # URL shortener intel arms
+    "bitly_intel": 0.50, "rebrandly_intel": 0.45,
+    "shortio_intel": 0.45, "cutt_ly_intel": 0.45,
+    "tinyurl_intel": 0.40,
+    # data broker intel arms
+    "pipl_intel": 0.65, "spokeo_intel": 0.60,
+    "whitepages_intel": 0.60, "intelius_intel": 0.55,
+    "peekyou_intel": 0.65, "radaris_intel": 0.60,
+    "beenverified_intel": 0.60, "truepeoplesearch_intel": 0.60,
     # --- Sports analytics intel arms (sports_analytics_intel.py) ---
     "sports_analytics_intel": 0.60,  # Strava segments, VeloViewer, Zwift, TrainingPeaks, Lichess JSON real name
     # --- Maker / DIY community arms (maker_diy_intel.py) ---

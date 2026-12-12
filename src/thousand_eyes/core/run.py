@@ -500,6 +500,13 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "lanyrd_intel", "papercall_intel", "crunchbase_intel",
                "angel_list_intel", "producthunt_intel",
                "indiehackers_intel", "makerlog_intel",
+               # URL shortener intel (url_shortener_intel.py)
+               "bitly_intel", "rebrandly_intel", "shortio_intel",
+               "cutt_ly_intel", "tinyurl_intel",
+               # Data broker intel (data_broker_intel.py)
+               "pipl_intel", "spokeo_intel", "whitepages_intel",
+               "intelius_intel", "peekyou_intel", "radaris_intel",
+               "beenverified_intel", "truepeoplesearch_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",
