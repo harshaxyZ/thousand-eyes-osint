@@ -34,7 +34,7 @@ async def telegram_channel(client: Client, seed: str) -> ModuleResult:
 
     # 1. Main profile page
     try:
-        resp = await client.get(tme_url, timeout=5.0, follow_redirects=True)
+        resp = await client.get(tme_url)
         if resp.status_code != 200:
             return ModuleResult(error="telegram_channel: HTTP " + str(resp.status_code) + " for @" + handle)
 
@@ -119,7 +119,7 @@ async def telegram_channel(client: Client, seed: str) -> ModuleResult:
 
     # 2. Preview posts (t.me/s/{handle})
     try:
-        prev_resp = await client.get(preview_url, timeout=6.0, follow_redirects=True)
+        prev_resp = await client.get(preview_url)
         if prev_resp.status_code == 200:
             prev_text = prev_resp.text
             # Extract message count from first message ID

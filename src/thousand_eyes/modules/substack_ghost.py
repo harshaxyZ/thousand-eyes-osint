@@ -41,7 +41,6 @@ async def substack_ghost(client: Client, seed: str) -> ModuleResult:
         ss_data = await client.get_json(
             "https://substack.com/api/v1/user/" + handle + "/public_profile",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if isinstance(ss_data, dict) and ss_data.get("id"):
             name = ss_data.get("name") or ""
@@ -106,7 +105,6 @@ async def substack_ghost(client: Client, seed: str) -> ModuleResult:
     try:
         pub_data = await client.get_json(
             "https://" + handle + ".substack.com/api/v1/publication",
-            timeout=4.0,
         )
         if isinstance(pub_data, dict) and pub_data.get("id"):
             pub_name = pub_data.get("name") or ""
@@ -148,7 +146,6 @@ async def substack_ghost(client: Client, seed: str) -> ModuleResult:
                 """ % handle,
             },
             headers={"Content-Type": "application/json"},
-            timeout=5.0,
         )
         if isinstance(hashnode_data, dict):
             user = (hashnode_data.get("data") or {}).get("user") or {}

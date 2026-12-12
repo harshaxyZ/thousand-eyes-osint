@@ -46,7 +46,7 @@ async def hashnode_intel(client: Client, seed: str) -> ModuleResult:
     # 1. Hashnode profile page
     hn_url = "https://hashnode.com/@" + handle
     try:
-        resp = await client.get(hn_url, headers=headers, follow_redirects=True)
+        resp = await client.get(hn_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             og_title = extract_og(html, "title")
@@ -91,7 +91,7 @@ async def hashnode_intel(client: Client, seed: str) -> ModuleResult:
     # 2. Hashnode custom domain blog ({handle}.hashnode.dev)
     blog_url = "https://" + handle + ".hashnode.dev/"
     try:
-        resp = await client.get(blog_url, headers=headers, follow_redirects=True)
+        resp = await client.get(blog_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             og_title = extract_og(html, "title")
@@ -131,7 +131,6 @@ async def hashnode_intel(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(
             gql_url,
             headers={**headers, "Content-Type": "application/json"},
-            follow_redirects=True,
         )
         # POST via client.get won't work for GraphQL, try it anyway as fallback
         # Actually, need to use a different method - try basic GET with params
@@ -139,7 +138,6 @@ async def hashnode_intel(client: Client, seed: str) -> ModuleResult:
             "https://api.hashnode.com/",
             params={"query": "{ user(username: \"" + handle + "\") { name tagline location } }"},
             headers={**headers, "Accept": "application/json"},
-            follow_redirects=True,
         )
         if gql_resp.status_code == 200:
             try:

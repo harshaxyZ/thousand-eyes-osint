@@ -44,7 +44,6 @@ async def music_platforms(client: Client, seed: str) -> ModuleResult:
         sc_resolve = await client.get_json(
             _SC_API + "/resolve",
             params={"url": "https://soundcloud.com/" + handle, "client_id": _SC_CLIENT_ID},
-            timeout=5.0,
         )
         if isinstance(sc_resolve, dict) and sc_resolve.get("kind") == "user":
             sc_full_name = sc_resolve.get("full_name") or ""
@@ -105,8 +104,6 @@ async def music_platforms(client: Client, seed: str) -> ModuleResult:
     try:
         bc_resp = await client.get(
             "https://" + handle + ".bandcamp.com",
-            timeout=5.0,
-            follow_redirects=True,
         )
         if bc_resp.status_code == 200:
             html = bc_resp.text
@@ -161,7 +158,6 @@ async def music_platforms(client: Client, seed: str) -> ModuleResult:
                 "api_key": "b25b959554ed76058ac220b7b2e0a026",  # public free key
                 "format": "json",
             },
-            timeout=5.0,
         )
         if isinstance(lf_data, dict) and not lf_data.get("error"):
             user = lf_data.get("user") or {}

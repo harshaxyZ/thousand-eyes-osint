@@ -53,7 +53,6 @@ async def vk_regional(client: Client, seed: str) -> ModuleResult:
                 "v": "5.131",
             },
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if isinstance(vk_data, dict):
             users = vk_data.get("response") or []
@@ -150,8 +149,6 @@ async def vk_regional(client: Client, seed: str) -> ModuleResult:
         ok_resp = await client.get(
             "https://ok.ru/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if ok_resp.status_code == 200:
             html = ok_resp.text

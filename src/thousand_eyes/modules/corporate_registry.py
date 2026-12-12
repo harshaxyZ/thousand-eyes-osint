@@ -61,7 +61,6 @@ async def corporate_registry(client: Client, seed: str) -> ModuleResult:
         oc_data = await client.get_json(
             "https://api.opencorporates.com/v0.4/companies/search",
             params={"q": seed, "per_page": "5"},
-            timeout=5.0,
         )
         if isinstance(oc_data, dict):
             results = (oc_data.get("results") or {}).get("companies") or []
@@ -115,7 +114,6 @@ async def corporate_registry(client: Client, seed: str) -> ModuleResult:
                             officers_data = await client.get_json(
                                 "https://api.opencorporates.com/v0.4/companies/"
                                 + jurisdiction + "/" + number + "/officers",
-                                timeout=3.0,
                             )
                             if isinstance(officers_data, dict):
                                 officers = (officers_data.get("results") or {}).get("officers") or []
@@ -146,7 +144,6 @@ async def corporate_registry(client: Client, seed: str) -> ModuleResult:
             "https://api.company-information.service.gov.uk/search/companies",
             params={"q": seed, "items_per_page": "3"},
             headers={"Authorization": ""},  # No auth needed for basic search
-            timeout=5.0,
         )
         if isinstance(ch_data, dict):
             ch_items = ch_data.get("items") or []

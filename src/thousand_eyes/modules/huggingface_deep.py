@@ -40,7 +40,6 @@ async def huggingface_deep(client: Client, seed: str) -> ModuleResult:
     try:
         user_data = await client.get_json(
             _HF_API + "/users/" + handle,
-            timeout=5.0,
         )
         if not isinstance(user_data, dict) or user_data.get("error"):
             return ModuleResult(error="huggingface_deep: not found on HuggingFace")

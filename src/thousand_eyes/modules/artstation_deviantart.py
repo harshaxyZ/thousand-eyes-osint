@@ -43,7 +43,6 @@ async def artstation_deviantart(client: Client, seed: str) -> ModuleResult:
         as_data = await client.get_json(
             "https://www.artstation.com/users/" + handle + "/quick.json",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if isinstance(as_data, dict) and not as_data.get("error"):
             full_name = as_data.get("full_name") or ""
@@ -145,8 +144,6 @@ async def artstation_deviantart(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if da_resp.status_code == 200:
             html = da_resp.text

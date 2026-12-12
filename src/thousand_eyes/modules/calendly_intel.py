@@ -42,8 +42,6 @@ async def calendly_intel(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if cal_resp.status_code == 200:
             html = cal_resp.text
@@ -141,7 +139,6 @@ async def calendly_intel(client: Client, seed: str) -> ModuleResult:
     try:
         calcom_data = await client.get_json(
             "https://api.cal.com/v1/users/" + handle,
-            timeout=4.0,
         )
         if isinstance(calcom_data, dict) and calcom_data.get("user"):
             user = calcom_data["user"]

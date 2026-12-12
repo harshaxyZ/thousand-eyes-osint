@@ -28,7 +28,7 @@ async def ransomware(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(skipped="ransomware: '" + keyword + "' is a public mail provider, not an organisation")
     url = API + "/searchvictims/" + keyword
     try:
-        resp = await client.get(url, timeout=25.0)
+        resp = await client.get(url)
     except Exception as exc:
         return ModuleResult(error="ransomware: " + describe(exc))
     if resp.status_code == 404:

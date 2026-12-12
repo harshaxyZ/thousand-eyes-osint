@@ -56,8 +56,6 @@ async def professional_networks(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if cb_resp.status_code == 200:
             html = cb_resp.text
@@ -140,8 +138,6 @@ async def professional_networks(client: Client, seed: str) -> ModuleResult:
         xing_resp = await client.get(
             "https://www.xing.com/profile/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if xing_resp.status_code == 200:
             html = xing_resp.text

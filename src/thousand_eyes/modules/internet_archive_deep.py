@@ -49,7 +49,6 @@ async def internet_archive_deep(client: Client, seed: str) -> ModuleResult:
                 "fl": "original,timestamp,statuscode",
                 "filter": "statuscode:200",
             },
-            timeout=6.0,
         )
         if isinstance(cdx_data, list) and len(cdx_data) > 1:
             # First row is headers
@@ -94,7 +93,6 @@ async def internet_archive_deep(client: Client, seed: str) -> ModuleResult:
                 "fl[]": ["title", "identifier", "creator", "date"],
                 "sort[]": "downloads desc",
             },
-            timeout=5.0,
         )
         if isinstance(fts_data, dict):
             docs = (fts_data.get("response") or {}).get("docs") or []
@@ -136,7 +134,6 @@ async def internet_archive_deep(client: Client, seed: str) -> ModuleResult:
                 "rows": "3",
                 "fl[]": ["title", "identifier", "source", "date"],
             },
-            timeout=5.0,
         )
         if isinstance(tv_data, dict):
             tv_docs = (tv_data.get("response") or {}).get("docs") or []

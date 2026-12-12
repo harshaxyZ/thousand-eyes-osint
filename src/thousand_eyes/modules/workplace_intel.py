@@ -67,7 +67,6 @@ async def workplace_intel(client: Client, seed: str) -> ModuleResult:
         cb_resp = await client.get_json(
             "https://autocomplete.clearbit.com/v1/companies/suggest",
             params={"query": seed_clean},
-            timeout=4.0,
         )
         if isinstance(cb_resp, list) and cb_resp:
             for company in cb_resp[:2]:
@@ -101,7 +100,6 @@ async def workplace_intel(client: Client, seed: str) -> ModuleResult:
             hunter_resp = await client.get(
                 "https://hunter.io/api/v2/domain-search",
                 params={"domain": domain, "limit": "1"},
-                timeout=4.0,
             )
             if hunter_resp.status_code == 200:
                 hunter_data = hunter_resp.json()
@@ -140,8 +138,6 @@ async def workplace_intel(client: Client, seed: str) -> ModuleResult:
         try:
             logo_resp = await client.get(
                 "https://logo.clearbit.com/" + domain,
-                timeout=3.0,
-                follow_redirects=True,
             )
             if logo_resp.status_code == 200 and logo_resp.headers.get("content-type", "").startswith("image"):
                 # Domain has a logo on Clearbit = confirmed real company
@@ -151,7 +147,6 @@ async def workplace_intel(client: Client, seed: str) -> ModuleResult:
                         cb2 = await client.get_json(
                             "https://autocomplete.clearbit.com/v1/companies/suggest",
                             params={"query": domain},
-                            timeout=3.0,
                         )
                         if isinstance(cb2, list) and cb2:
                             company_name = cb2[0].get("name") or domain

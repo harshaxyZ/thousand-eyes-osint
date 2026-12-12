@@ -48,7 +48,6 @@ async def flickr_profile(client: Client, seed: str) -> ModuleResult:
                 "format": "json",
                 "nojsoncallback": "1",
             },
-            timeout=5.0,
         )
         if not isinstance(find_data, dict) or find_data.get("stat") != "ok":
             return ModuleResult(error="flickr_profile: user not found on Flickr")
@@ -67,7 +66,6 @@ async def flickr_profile(client: Client, seed: str) -> ModuleResult:
                 "format": "json",
                 "nojsoncallback": "1",
             },
-            timeout=5.0,
         )
         if not isinstance(info_data, dict) or info_data.get("stat") != "ok":
             return ModuleResult(error="flickr_profile: could not get info for " + handle)

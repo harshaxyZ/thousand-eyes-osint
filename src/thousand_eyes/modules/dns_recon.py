@@ -28,8 +28,7 @@ async def _dns_query(client: Client, name: str, rtype: str) -> list[str]:
     """Query Google DoH for a record type."""
     try:
         data = await client.get_json(_DNS_API,
-                                     params={"name": name, "type": rtype},
-                                     timeout=6.0)
+                                     params={"name": name, "type": rtype})
         answers = (data or {}).get("Answer") or []
         return [str(a.get("data") or "").strip() for a in answers
                 if a.get("data")]

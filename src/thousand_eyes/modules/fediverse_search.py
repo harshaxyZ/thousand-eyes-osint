@@ -37,7 +37,6 @@ async def _search_instance(client: Client, instance: str, handle: str) -> list[F
             "https://" + instance + "/api/v2/search",
             params={"q": "@" + handle, "type": "accounts", "limit": "3"},
             headers={"User-Agent": "Mozilla/5.0 (compatible; OSINT-audit/1.0)"},
-            timeout=5.0,
         )
         if resp.status_code != 200:
             return findings

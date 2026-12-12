@@ -74,8 +74,6 @@ async def pinterest_intel(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=6.0,
-            follow_redirects=True,
         )
         if pi_resp.status_code == 200:
             html = pi_resp.text

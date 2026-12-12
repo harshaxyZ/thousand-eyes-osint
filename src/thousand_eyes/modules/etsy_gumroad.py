@@ -49,8 +49,6 @@ async def etsy_gumroad(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if etsy_resp.status_code == 200:
             html = etsy_resp.text
@@ -123,8 +121,6 @@ async def etsy_gumroad(client: Client, seed: str) -> ModuleResult:
         gum_resp = await client.get(
             "https://gumroad.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if gum_resp.status_code == 200:
             html = gum_resp.text
@@ -175,8 +171,6 @@ async def etsy_gumroad(client: Client, seed: str) -> ModuleResult:
         pat_resp = await client.get(
             "https://www.patreon.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if pat_resp.status_code == 200:
             html = pat_resp.text

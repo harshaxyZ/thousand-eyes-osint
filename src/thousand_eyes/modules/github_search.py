@@ -48,7 +48,7 @@ async def github_code_search(client: Client, seed: str) -> ModuleResult:
     try:
         data = await client.get_json(_API,
             params={"q": q, "per_page": "10", "sort": "indexed"},
-            headers=_HEADERS, timeout=10.0)
+            headers=_HEADERS)
     except Exception as exc:
         errors.append("code search: " + describe(exc)[:60])
         data = None
@@ -95,8 +95,7 @@ async def github_code_search(client: Client, seed: str) -> ModuleResult:
             cdata = await client.get_json(_COMMIT_API,
                 params={"q": f"author-email:{seed}", "per_page": "5"},
                 headers={"Accept": "application/vnd.github.cloak-preview",
-                         "User-Agent": "thousand-eyes/1.0"},
-                timeout=10.0)
+                         "User-Agent": "thousand-eyes/1.0"})
         except Exception as exc:
             errors.append("commit search: " + describe(exc)[:60])
             cdata = None

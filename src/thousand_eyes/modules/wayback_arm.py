@@ -43,7 +43,7 @@ async def _get_snapshots(client: Client, url: str) -> list[str]:
         f"&from=20150101&to=20991231"
     )
     try:
-        data = await client.get_json(_CDX_API + params, timeout=12.0)
+        data = await client.get_json(_CDX_API + params)
     except Exception:
         return []
     if not isinstance(data, list) or len(data) < 2:
@@ -57,7 +57,7 @@ async def _fetch_snapshot(client: Client, url: str, timestamp: str) -> str:
     """Fetch the archived snapshot at a specific timestamp."""
     archive_url = f"https://web.archive.org/web/{timestamp}/{url}"
     try:
-        resp = await client.get(archive_url, timeout=15.0)
+        resp = await client.get(archive_url)
         if resp.status_code == 200:
             return resp.text
     except Exception:

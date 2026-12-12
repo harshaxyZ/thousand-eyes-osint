@@ -35,7 +35,6 @@ async def discord_lookup(client: Client, seed: str) -> ModuleResult:
             "https://discord.com/api/v9/invites/" + handle,
             params={"with_counts": "true"},
             headers={"User-Agent": "OSINT-audit-selfcheck/1.0"},
-            timeout=5.0,
         )
         if isinstance(inv_data, dict) and inv_data.get("guild"):
             guild = inv_data.get("guild") or {}
@@ -87,8 +86,6 @@ async def discord_lookup(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if disboard_resp.status_code == 200:
             html = disboard_resp.text
@@ -116,8 +113,6 @@ async def discord_lookup(client: Client, seed: str) -> ModuleResult:
         hub_resp = await client.get(
             "https://discordhub.com/user/search/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if hub_resp.status_code == 200:
             html = hub_resp.text

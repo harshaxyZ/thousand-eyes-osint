@@ -70,7 +70,6 @@ async def whois_deep(client: Client, seed: str) -> ModuleResult:
         ht_resp = await client.get_json(
             "https://api.hackertarget.com/whois/",
             params={"q": domain},
-            timeout=5.0,
         )
         if isinstance(ht_resp, str) and len(ht_resp) > 50:
             raw_whois = ht_resp
@@ -82,7 +81,6 @@ async def whois_deep(client: Client, seed: str) -> ModuleResult:
         try:
             rdap_data = await client.get_json(
                 "https://rdap.org/domain/" + domain,
-                timeout=5.0,
             )
             if isinstance(rdap_data, dict):
                 # Convert RDAP to pseudo-WHOIS text
@@ -194,7 +192,6 @@ async def whois_deep(client: Client, seed: str) -> ModuleResult:
         spy_data = await client.get_json(
             "https://api.spyonweb.com/v1/domain/" + domain,
             params={"access_token": "default"},
-            timeout=4.0,
         )
         if isinstance(spy_data, dict) and spy_data.get("status") == "found":
             result = spy_data.get("result") or {}

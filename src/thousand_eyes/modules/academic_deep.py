@@ -78,8 +78,6 @@ async def academic_deep(client: Client, seed: str) -> ModuleResult:
         rg_resp = await client.get(
             "https://www.researchgate.net/profile/" + handle.replace(" ", "_"),
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if rg_resp.status_code == 200:
             html = rg_resp.text
@@ -128,7 +126,6 @@ async def academic_deep(client: Client, seed: str) -> ModuleResult:
                 "filter": "display_name.search:" + name,
                 "per_page": "3",
             },
-            timeout=5.0,
         )
         if isinstance(oa_data, dict):
             results = oa_data.get("results") or []
@@ -181,7 +178,6 @@ async def academic_deep(client: Client, seed: str) -> ModuleResult:
         dblp_data = await client.get_json(
             "https://dblp.org/search/author/api",
             params={"q": name, "h": "5", "format": "json"},
-            timeout=4.0,
         )
         if isinstance(dblp_data, dict):
             hits = (dblp_data.get("result") or {}).get("hits") or {}
@@ -209,7 +205,6 @@ async def academic_deep(client: Client, seed: str) -> ModuleResult:
         arxiv_resp = await client.get(
             "http://export.arxiv.org/api/query",
             params={"search_query": "au:" + name, "max_results": "2"},
-            timeout=4.0,
         )
         if arxiv_resp.status_code == 200:
             xml_text = arxiv_resp.text

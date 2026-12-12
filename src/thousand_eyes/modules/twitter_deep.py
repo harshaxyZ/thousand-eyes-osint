@@ -59,8 +59,6 @@ async def _try_nitter(client: Client, handle: str) -> dict:
             resp = await client.get(
                 instance + "/" + handle,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=4.0,
-                follow_redirects=True,
             )
             if resp.status_code == 200 and handle.lower() in resp.text.lower():
                 html = resp.text
@@ -109,8 +107,6 @@ async def twitter_deep(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (compatible; Twitterbot/1.0)",
                 "Accept": "text/html",
             },
-            timeout=4.0,
-            follow_redirects=True,
         )
         if tw_resp.status_code == 200:
             html = tw_resp.text

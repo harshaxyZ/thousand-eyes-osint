@@ -57,7 +57,6 @@ async def domain_threat_intel(client: Client, seed: str) -> ModuleResult:
             dns_data = await client.get_json(
                 "https://api.hackertarget.com/dnslookup/",
                 params={"q": domain},
-                timeout=4.0,
             )
             if isinstance(dns_data, str):
                 # Format: "domain.com A 1.2.3.4"
@@ -72,7 +71,6 @@ async def domain_threat_intel(client: Client, seed: str) -> ModuleResult:
         try:
             shodan_data = await client.get_json(
                 "https://internetdb.shodan.io/" + ip_to_check,
-                timeout=4.0,
             )
             if isinstance(shodan_data, dict) and shodan_data.get("ip"):
                 ports = shodan_data.get("ports") or []
@@ -129,7 +127,6 @@ async def domain_threat_intel(client: Client, seed: str) -> ModuleResult:
         urlhaus_resp = await client.post_json(
             "https://urlhaus-api.abuse.ch/v1/host/",
             data={"host": domain},
-            timeout=4.0,
         )
         if isinstance(urlhaus_resp, dict):
             status = urlhaus_resp.get("query_status") or ""
@@ -156,7 +153,6 @@ async def domain_threat_intel(client: Client, seed: str) -> ModuleResult:
         tf_resp = await client.post_json(
             "https://threatfox-api.abuse.ch/api/v1/",
             json={"query": "search_ioc", "search_term": domain},
-            timeout=4.0,
         )
         if isinstance(tf_resp, dict) and tf_resp.get("query_status") == "ok":
             iocs = tf_resp.get("data") or []

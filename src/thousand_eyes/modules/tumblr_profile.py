@@ -42,7 +42,6 @@ async def tumblr_profile(client: Client, seed: str) -> ModuleResult:
         blog_data = await client.get_json(
             _TUMBLR + "/blog/" + handle + ".tumblr.com/info",
             params={"api_key": PUBLIC_KEY},
-            timeout=5.0,
         )
         if not isinstance(blog_data, dict) or blog_data.get("meta", {}).get("status") != 200:
             return ModuleResult(error="tumblr_profile: blog not found on Tumblr")
@@ -103,7 +102,6 @@ async def tumblr_profile(client: Client, seed: str) -> ModuleResult:
             posts_data = await client.get_json(
                 _TUMBLR + "/blog/" + handle + ".tumblr.com/posts",
                 params={"api_key": PUBLIC_KEY, "limit": "5"},
-                timeout=5.0,
             )
             if isinstance(posts_data, dict):
                 post_items = (posts_data.get("response") or {}).get("posts") or []

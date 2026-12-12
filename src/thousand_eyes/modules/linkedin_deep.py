@@ -78,7 +78,6 @@ async def linkedin_deep(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (compatible; LinkedInBot/1.0)",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            follow_redirects=True,
         )
         html = li_resp.text
 

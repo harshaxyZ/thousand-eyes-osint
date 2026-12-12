@@ -36,7 +36,6 @@ async def roblox_gaming(client: Client, seed: str) -> ModuleResult:
             "https://users.roblox.com/v1/usernames/users",
             json_body={"usernames": [handle], "excludeBannedUsers": False},
             method="POST",
-            timeout=5.0,
         )
         if isinstance(search_data, dict):
             roblox_users = search_data.get("data") or []
@@ -59,7 +58,6 @@ async def roblox_gaming(client: Client, seed: str) -> ModuleResult:
                 try:
                     profile_data = await client.get_json(
                         "https://users.roblox.com/v1/users/" + str(uid),
-                        timeout=4.0,
                     )
                     if isinstance(profile_data, dict):
                         about = profile_data.get("description") or ""
@@ -95,8 +93,6 @@ async def roblox_gaming(client: Client, seed: str) -> ModuleResult:
         itch_resp = await client.get(
             "https://itch.io/profile/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if itch_resp.status_code == 200:
             html = itch_resp.text

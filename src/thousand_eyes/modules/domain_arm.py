@@ -21,7 +21,7 @@ async def crtsh(client: Client, seed: str) -> ModuleResult:
     try:
         # crt.sh is a slow CT log; 20s is enough for a real answer and small enough
         # that a direct call cannot eat a whole --quick (45s) budget by itself.
-        resp = await client.get(url, params={"q": "%." + domain, "output": "json"}, timeout=20.0)
+        resp = await client.get(url, params={"q": "%." + domain, "output": "json"})
     except Exception as exc:
         return ModuleResult(error="crtsh: " + describe(exc))
     if resp.status_code != 200:
@@ -174,7 +174,7 @@ async def hackertarget(client: Client, seed: str) -> ModuleResult:
     domain = _d(seed)
     url = "https://api.hackertarget.com/hostsearch/"
     try:
-        text = await client.get_text(url, params={"q": domain}, timeout=30.0)
+        text = await client.get_text(url, params={"q": domain})
     except Exception as exc:
         return ModuleResult(error="hackertarget: " + describe(exc))
     out = []

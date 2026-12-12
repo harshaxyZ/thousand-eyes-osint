@@ -56,8 +56,6 @@ async def academia_platforms(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if acad_resp.status_code == 200:
             html = acad_resp.text
@@ -101,8 +99,6 @@ async def academia_platforms(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept": "text/html",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if rg_resp.status_code == 200:
             html = rg_resp.text
@@ -131,7 +127,6 @@ async def academia_platforms(client: Client, seed: str) -> ModuleResult:
             "https://api.semanticscholar.org/graph/v1/author/search",
             params={"query": query, "limit": "3",
                     "fields": "name,affiliations,hIndex,citationCount,paperCount"},
-            timeout=5.0,
         )
         if isinstance(ss_data, dict):
             authors = ss_data.get("data") or []
@@ -168,7 +163,6 @@ async def academia_platforms(client: Client, seed: str) -> ModuleResult:
                          if " " in query else "text:" + query,
                     "rows": "2"},
             headers={"Accept": "application/json"},
-            timeout=5.0,
         )
         if isinstance(orcid_data, dict):
             results = orcid_data.get("result") or []

@@ -135,7 +135,7 @@ async def email_provider_intel(client: Client, seed: str) -> ModuleResult:
             pass
 
     # 3. Google account check via gxlu endpoint
-    # With follow_redirects=True (default), 200 response after redirect confirms Google account
+    # With  (default), 200 response after redirect confirms Google account
     try:
         gxlu_resp = await client.get(
             "https://mail.google.com/mail/gxlu?email=" + seed_clean,

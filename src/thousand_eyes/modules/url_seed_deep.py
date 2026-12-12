@@ -137,7 +137,7 @@ async def url_seed_deep(client: Client, seed: str) -> ModuleResult:
     # First try to follow short URLs
     if any(d in url for d in ("bit.ly", "t.co", "ow.ly", "tinyurl.com", "tiny.cc")):
         try:
-            resp = await client.get(url, follow_redirects=True)
+            resp = await client.get(url)
             url = str(resp.url)
         except Exception:
             pass
@@ -161,7 +161,6 @@ async def url_seed_deep(client: Client, seed: str) -> ModuleResult:
             page_resp = await client.get(
                 url,
                 headers={"User-Agent": "Mozilla/5.0 (compatible; bot)"},
-                follow_redirects=True,
             )
             if page_resp.status_code == 200:
                 html = page_resp.text
@@ -219,7 +218,6 @@ async def url_seed_deep(client: Client, seed: str) -> ModuleResult:
             page_resp = await client.get(
                 url,
                 headers={"User-Agent": "Mozilla/5.0"},
-                follow_redirects=True,
             )
             if page_resp.status_code == 200:
                 html = page_resp.text

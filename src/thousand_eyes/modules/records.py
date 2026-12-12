@@ -302,7 +302,7 @@ async def gdelt(client: Client, seed: str) -> ModuleResult:
     resp = None
     for attempt in range(2):
         try:
-            resp = await client.get(url, params=params, cache=False, timeout=20.0)
+            resp = await client.get(url, params=params, cache=False)
         except Exception as exc:
             if attempt:
                 return ModuleResult(error="gdelt: " + describe(exc))
@@ -336,7 +336,7 @@ async def courtlistener(client: Client, seed: str) -> ModuleResult:
     _tok = _os.environ.get("COURTLISTENER_TOKEN", "").strip()
     _headers = {"Authorization": "Token " + _tok} if _tok else None
     try:
-        resp = await client.get(url, params={"q": seed, "type": "o"}, headers=_headers, timeout=25.0)
+        resp = await client.get(url, params={"q": seed, "type": "o"}, headers=_headers)
     except Exception as exc:
         return ModuleResult(error="courtlistener: " + describe(exc))
     if resp.status_code in (401, 403):

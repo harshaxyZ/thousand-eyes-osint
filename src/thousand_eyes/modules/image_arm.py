@@ -25,7 +25,7 @@ async def yandex_reverse(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(skipped="yandex_reverse: needs an image URL")
     try:
         resp = await client.get(YANDEX, params={"rpt": "imageview", "url": seed},
-                                cache=False, timeout=35.0)
+                                cache=False)
     except Exception as exc:
         return ModuleResult(error="yandex_reverse: " + describe(exc))
     if resp.status_code != 200:

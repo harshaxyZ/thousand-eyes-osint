@@ -90,7 +90,6 @@ async def handle_history(client: Client, seed: str) -> ModuleResult:
     try:
         gh_data = await client.get_json(
             "https://api.github.com/users/" + handle,
-            timeout=4.0,
         )
         if isinstance(gh_data, dict) and gh_data.get("login"):
             created = (gh_data.get("created_at") or "")[:10]
@@ -149,7 +148,6 @@ async def handle_history(client: Client, seed: str) -> ModuleResult:
                     "fl": "timestamp",
                     "from": "",
                 },
-                timeout=4.0,
             )
             if isinstance(cdx, list) and len(cdx) >= 2:
                 ts = str(cdx[1][0]) if cdx[1] else ""

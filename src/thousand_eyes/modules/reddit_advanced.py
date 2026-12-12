@@ -99,7 +99,6 @@ async def reddit_advanced(client: Client, seed: str) -> ModuleResult:
             _REDDIT + "/user/" + handle + "/comments.json",
             params={"limit": "25", "sort": "new"},
             headers=headers,
-            timeout=5.0,
         )
         if isinstance(comments_data, dict):
             comments = (comments_data.get("data") or {}).get("children") or []

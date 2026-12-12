@@ -44,7 +44,6 @@ async def instagram_osint(client: Client, seed: str) -> ModuleResult:
                 "Referer": "https://www.instagram.com/",
                 "Accept": "application/json",
             },
-            timeout=6.0,
         )
         if resp.status_code == 200:
             data = resp.json()
@@ -182,7 +181,6 @@ async def instagram_osint(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(
             profile_url,
             headers={"Accept": "text/html"},
-            timeout=6.0,
         )
         if resp.status_code == 200:
             text = resp.text

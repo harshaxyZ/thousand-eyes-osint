@@ -146,7 +146,7 @@ async def brave(client: Client, seed: str) -> ModuleResult:
     if not GATE:
         return ModuleResult(skipped="search: disabled by TE_NO_SEARCH=1")
     try:
-        resp = await client.get(BRAVE, params={"q": '"' + seed + '"'}, cache=False, timeout=25.0)
+        resp = await client.get(BRAVE, params={"q": '"' + seed + '"'}, cache=False)
     except Exception as exc:
         return ModuleResult(error="brave: " + describe(exc))
     if resp.status_code == 429:

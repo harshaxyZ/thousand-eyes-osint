@@ -30,13 +30,11 @@ async def bitbucket_profile(client: Client, seed: str) -> ModuleResult:
     try:
         user = await client.get_json(
             _BB + "/users/" + handle,
-            timeout=5.0,
         )
         if not isinstance(user, dict) or not user.get("account_id"):
             # Try workspace endpoint
             user = await client.get_json(
                 _BB + "/workspaces/" + handle,
-                timeout=5.0,
             ) or {}
 
         if not user:
@@ -105,7 +103,6 @@ async def bitbucket_profile(client: Client, seed: str) -> ModuleResult:
             repos_data = await client.get_json(
                 _BB + "/repositories/" + handle,
                 params={"pagelen": "10", "sort": "-updated_on"},
-                timeout=5.0,
             )
             if isinstance(repos_data, dict):
                 repos = repos_data.get("values") or []

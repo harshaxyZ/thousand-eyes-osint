@@ -64,7 +64,6 @@ async def bluesky_deep(client: Client, seed: str) -> ModuleResult:
         did_data = await client.get_json(
             "https://bsky.social/xrpc/com.atproto.identity.resolveHandle",
             params={"handle": full_handle},
-            timeout=4.0,
         )
         if isinstance(did_data, dict):
             did = did_data.get("did") or ""
@@ -76,7 +75,6 @@ async def bluesky_deep(client: Client, seed: str) -> ModuleResult:
         profile = await client.get_json(
             "https://bsky.social/xrpc/app.bsky.actor.getProfile",
             params={"actor": full_handle},
-            timeout=4.0,
         )
         if isinstance(profile, dict) and profile.get("handle"):
             display_name = profile.get("displayName") or ""
@@ -163,7 +161,6 @@ async def bluesky_deep(client: Client, seed: str) -> ModuleResult:
         try:
             did_doc = await client.get_json(
                 "https://plc.directory/" + did,
-                timeout=3.0,
             )
             if isinstance(did_doc, dict):
                 also_known_as = did_doc.get("alsoKnownAs") or []

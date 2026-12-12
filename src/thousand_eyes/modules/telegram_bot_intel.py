@@ -59,8 +59,6 @@ async def telegram_bot_intel(client: Client, seed: str) -> ModuleResult:
         tm_resp = await client.get(
             "https://t.me/" + bot_handle,
             headers={"User-Agent": "TelegramBot"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if tm_resp.status_code == 200:
             html = tm_resp.text
@@ -132,8 +130,6 @@ async def telegram_bot_intel(client: Client, seed: str) -> ModuleResult:
         bl_resp = await client.get(
             "https://botlist.me/bots/" + bot_handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if bl_resp.status_code == 200:
             html = bl_resp.text

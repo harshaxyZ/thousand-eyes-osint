@@ -51,8 +51,6 @@ async def instagram_deep(client: Client, seed: str) -> ModuleResult:
                 "Accept-Language": "en-US,en;q=0.9",
                 "Accept": "text/html",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if ig_resp.status_code == 200:
             html = ig_resp.text
@@ -179,8 +177,6 @@ async def instagram_deep(client: Client, seed: str) -> ModuleResult:
         sb_resp = await client.get(
             "https://socialblade.com/instagram/user/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if sb_resp.status_code == 200:
             html = sb_resp.text

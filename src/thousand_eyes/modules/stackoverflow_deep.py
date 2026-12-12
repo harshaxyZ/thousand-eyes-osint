@@ -44,7 +44,6 @@ async def stackoverflow_deep(client: Client, seed: str) -> ModuleResult:
                 "sort": "reputation",
                 "filter": "!9_bDE(fI5",  # include about_me, website_url
             },
-            timeout=5.0,
         )
         if not isinstance(search_data, dict):
             return ModuleResult(error="stackoverflow_deep: API error")
@@ -157,7 +156,6 @@ async def stackoverflow_deep(client: Client, seed: str) -> ModuleResult:
                 tags_data = await client.get_json(
                     _SE + "/users/" + str(user_id) + "/top-answer-tags",
                     params={"site": "stackoverflow", "pagesize": "5"},
-                    timeout=5.0,
                 )
                 if isinstance(tags_data, dict):
                     for tag_item in (tags_data.get("items") or [])[:5]:
@@ -180,7 +178,6 @@ async def stackoverflow_deep(client: Client, seed: str) -> ModuleResult:
                 assoc_data = await client.get_json(
                     _SE + "/users/" + str(user_id) + "/associated",
                     params={"pagesize": "10"},
-                    timeout=5.0,
                 )
                 if isinstance(assoc_data, dict):
                     se_sites = assoc_data.get("items") or []

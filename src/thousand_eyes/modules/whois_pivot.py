@@ -33,7 +33,6 @@ async def whois_pivot(client: Client, seed: str) -> ModuleResult:
             "https://viewdns.info/reversewhois/",
             params={"q": query},
             headers={"User-Agent": "Mozilla/5.0 (compatible; OSINT-audit/1.0)"},
-            timeout=10.0,
         )
         if resp.status_code == 200:
             html = resp.text
@@ -80,7 +79,6 @@ async def whois_pivot(client: Client, seed: str) -> ModuleResult:
                     "APIKEY": "",  # will 401 without key — handled gracefully
                     "Accept": "application/json",
                 },
-                timeout=6.0,
             )
             if st_resp.status_code == 200:
                 st_data = st_resp.json()

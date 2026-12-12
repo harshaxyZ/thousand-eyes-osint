@@ -34,7 +34,6 @@ async def gitlab_extended(client: Client, seed: str) -> ModuleResult:
         users = await client.get_json(
             _GL + "/users",
             params={"username": handle, "per_page": "1"},
-            timeout=5.0,
         )
         if not isinstance(users, list) or not users:
             return ModuleResult(error="gitlab_extended: user not found on GitLab")
@@ -153,7 +152,6 @@ async def gitlab_extended(client: Client, seed: str) -> ModuleResult:
                 projects = await client.get_json(
                     _GL + "/users/" + str(user_id) + "/projects",
                     params={"per_page": "5", "order_by": "last_activity_at"},
-                    timeout=5.0,
                 )
                 if isinstance(projects, list) and projects:
                     proj_names = [p.get("name") or "" for p in projects[:5]]

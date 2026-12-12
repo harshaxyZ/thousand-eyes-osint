@@ -56,8 +56,6 @@ async def cloud_storage_intel(client: Client, seed: str) -> ModuleResult:
         jsfiddle_resp = await client.get(
             "https://jsfiddle.net/user/" + handle + "/",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if jsfiddle_resp.status_code == 200:
             html = jsfiddle_resp.text
@@ -83,8 +81,6 @@ async def cloud_storage_intel(client: Client, seed: str) -> ModuleResult:
         csb_resp = await client.get(
             "https://codesandbox.io/u/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if csb_resp.status_code == 200:
             html = csb_resp.text
@@ -123,8 +119,6 @@ async def cloud_storage_intel(client: Client, seed: str) -> ModuleResult:
         trello_resp = await client.get(
             "https://trello.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if trello_resp.status_code == 200:
             html = trello_resp.text
@@ -161,8 +155,6 @@ async def cloud_storage_intel(client: Client, seed: str) -> ModuleResult:
         notion_resp = await client.get(
             "https://notion.so/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if notion_resp.status_code == 200:
             html = notion_resp.text

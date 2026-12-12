@@ -50,8 +50,6 @@ async def gaming_identity(client: Client, seed: str) -> ModuleResult:
         psn_resp = await client.get(
             "https://psnprofiles.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if psn_resp.status_code == 200:
             html = psn_resp.text
@@ -98,8 +96,6 @@ async def gaming_identity(client: Client, seed: str) -> ModuleResult:
         xbox_resp = await client.get(
             "https://xboxgamertag.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if xbox_resp.status_code == 200:
             html = xbox_resp.text
@@ -124,8 +120,6 @@ async def gaming_identity(client: Client, seed: str) -> ModuleResult:
         rsc_resp = await client.get(
             "https://socialclub.rockstargames.com/member/" + handle + "/",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if rsc_resp.status_code == 200:
             html = rsc_resp.text
@@ -147,8 +141,6 @@ async def gaming_identity(client: Client, seed: str) -> ModuleResult:
         gog_resp = await client.get(
             "https://www.gog.com/u/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if gog_resp.status_code == 200:
             html = gog_resp.text

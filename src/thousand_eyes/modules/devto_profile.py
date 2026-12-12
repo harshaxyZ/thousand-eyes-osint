@@ -35,7 +35,6 @@ async def devto_profile(client: Client, seed: str) -> ModuleResult:
         user = await client.get_json(
             _DEVTO + "/users/by_username",
             params={"url": handle},
-            timeout=5.0,
         )
         if not isinstance(user, dict) or not user.get("id"):
             return ModuleResult(error="devto_profile: not found on DEV.to")
@@ -138,7 +137,6 @@ async def devto_profile(client: Client, seed: str) -> ModuleResult:
                 articles = await client.get_json(
                     _DEVTO + "/articles",
                     params={"username": handle, "per_page": "5", "state": "fresh"},
-                    timeout=5.0,
                 )
                 if isinstance(articles, list) and articles:
                     titles = [a.get("title") or "" for a in articles[:5]]

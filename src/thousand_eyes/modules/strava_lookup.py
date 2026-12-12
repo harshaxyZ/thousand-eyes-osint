@@ -44,8 +44,6 @@ async def strava_lookup(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept": "text/html",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if resp.status_code == 404:
             return ModuleResult(error="strava_lookup: athlete not found on Strava")

@@ -70,7 +70,6 @@ async def breach_timeline(client: Client, seed: str) -> ModuleResult:
             params={"func": "auto", "term": email},
             headers={"x-rapidapi-host": "breachdirectory.p.rapidapi.com",
                      "x-rapidapi-key": ""},  # graceful without key
-            timeout=5.0,
         )
         if resp.status_code == 200:
             data = resp.json()
@@ -101,7 +100,6 @@ async def breach_timeline(client: Client, seed: str) -> ModuleResult:
             "https://haveibeenpwned.com/api/v3/breacheddomain/" + domain,
             headers={"User-Agent": "OSINT-audit/1.0 (self-audit tool)",
                      "hibp-api-key": ""},  # graceful without key — returns 401
-            timeout=5.0,
         )
         if resp.status_code == 200:
             data = resp.json()
@@ -127,7 +125,6 @@ async def breach_timeline(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(
             "https://api.breachcheck.io/v1/check",
             params={"email": email},
-            timeout=5.0,
         )
         if resp.status_code == 200:
             data = resp.json()

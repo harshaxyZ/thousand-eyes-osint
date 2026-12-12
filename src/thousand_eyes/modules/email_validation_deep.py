@@ -128,7 +128,6 @@ async def email_validation_deep(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0",
                 "Origin": "https://login.microsoftonline.com",
             },
-            timeout=5.0,
         )
         if ms_resp.status_code == 200:
             ms_data = ms_resp.json()
@@ -165,7 +164,6 @@ async def email_validation_deep(client: Client, seed: str) -> ModuleResult:
         gh_data = await client.get_json(
             "https://api.github.com/search/users",
             params={"q": email + "+in:email", "per_page": "1"},
-            timeout=4.0,
         )
         if isinstance(gh_data, dict) and gh_data.get("total_count"):
             count = gh_data["total_count"]
@@ -190,7 +188,6 @@ async def email_validation_deep(client: Client, seed: str) -> ModuleResult:
     try:
         grav_resp = await client.get(
             "https://www.gravatar.com/avatar/" + email_hash + "?d=404&size=1",
-            timeout=3.0,
             follow_redirects=False,
         )
         if grav_resp.status_code == 200:

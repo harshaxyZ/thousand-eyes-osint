@@ -34,7 +34,6 @@ async def spotify_artist(client: Client, seed: str) -> ModuleResult:
             params={"method": "user.getinfo", "user": handle,
                     "api_key": "43690423b2af69b4e45b8b4769e89a26",  # public demo key
                     "format": "json"},
-            timeout=5.0,
         )
         user = (lastfm_data or {}).get("user") or {}
         if user and user.get("name"):
@@ -90,8 +89,6 @@ async def spotify_artist(client: Client, seed: str) -> ModuleResult:
     try:
         sc_resp = await client.get(
             "https://soundcloud.com/" + handle,
-            timeout=5.0,
-            follow_redirects=True,
         )
         if sc_resp.status_code == 200:
             sc_text = sc_resp.text
@@ -147,8 +144,6 @@ async def spotify_artist(client: Client, seed: str) -> ModuleResult:
     try:
         bc_resp = await client.get(
             "https://" + handle + ".bandcamp.com",
-            timeout=5.0,
-            follow_redirects=True,
         )
         if bc_resp.status_code == 200 and "bandcamp.com" in bc_resp.url:
             bc_text = bc_resp.text

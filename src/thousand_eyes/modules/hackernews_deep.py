@@ -34,7 +34,6 @@ async def hackernews_deep(client: Client, seed: str) -> ModuleResult:
     try:
         user_data = await client.get_json(
             _FIREBASE + "/user/" + handle + ".json",
-            timeout=5.0,
         )
         if not user_data:
             return ModuleResult(error="hackernews_deep: user not found on HN")
@@ -145,7 +144,6 @@ async def hackernews_deep(client: Client, seed: str) -> ModuleResult:
             _ALGOLIA + "/search",
             params={"query": "", "tags": "story,author_" + handle,
                     "hitsPerPage": "5"},
-            timeout=5.0,
         )
         hits = (search_data or {}).get("hits") or []
         if hits:

@@ -50,7 +50,6 @@ async def corporate_intel(client: Client, seed: str) -> ModuleResult:
             resp = await client.get(
                 "https://autocomplete.clearbit.com/v1/companies/suggest",
                 params={"query": company_name},
-                timeout=5.0,
             )
             if resp.status_code == 200:
                 companies = resp.json()
@@ -80,7 +79,6 @@ async def corporate_intel(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(
             "https://api.hunter.io/v2/domain-search",
             params={"domain": domain, "api_key": ""},  # graceful without key
-            timeout=6.0,
         )
         if resp.status_code == 200:
             data = resp.json()

@@ -118,7 +118,6 @@ async def phone_intel(client: Client, seed: str) -> ModuleResult:
         abs_data = await client.get_json(
             "https://phonevalidation.abstractapi.com/v1/",
             params={"api_key": "", "phone": digits_only},
-            timeout=4.0,
         )
         if isinstance(abs_data, dict) and abs_data.get("valid"):
             carrier = abs_data.get("carrier") or ""
@@ -145,7 +144,6 @@ async def phone_intel(client: Client, seed: str) -> ModuleResult:
         nv_data = await client.get_json(
             "https://apilayer.net/api/validate",
             params={"access_key": "", "number": digits_only, "format": "1"},
-            timeout=4.0,
         )
         if isinstance(nv_data, dict) and nv_data.get("valid"):
             carrier_nv = nv_data.get("carrier") or ""

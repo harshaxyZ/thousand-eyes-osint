@@ -49,7 +49,6 @@ async def podcast_rss(client: Client, seed: str) -> ModuleResult:
         itunes_data = await client.get_json(
             "https://itunes.apple.com/search",
             params={"term": query, "entity": "podcast", "limit": "5"},
-            timeout=5.0,
         )
         if isinstance(itunes_data, dict):
             podcasts = itunes_data.get("results") or []
@@ -84,8 +83,6 @@ async def podcast_rss(client: Client, seed: str) -> ModuleResult:
             rss_resp = await client.get(
                 feed_url,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=5.0,
-                follow_redirects=True,
             )
             if rss_resp.status_code == 200:
                 rss_text = rss_resp.text

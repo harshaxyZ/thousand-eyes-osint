@@ -41,7 +41,6 @@ async def chess_profiles(client: Client, seed: str) -> ModuleResult:
         cc_data = await client.get_json(
             "https://api.chess.com/pub/player/" + handle,
             headers={"User-Agent": "OSINT-audit-selfcheck/1.0"},
-            timeout=5.0,
         )
         if isinstance(cc_data, dict) and cc_data.get("@id"):
             name = cc_data.get("name") or ""
@@ -126,7 +125,6 @@ async def chess_profiles(client: Client, seed: str) -> ModuleResult:
         lc_data = await client.get_json(
             "https://lichess.org/api/user/" + handle,
             headers={"Accept": "application/json"},
-            timeout=5.0,
         )
         if isinstance(lc_data, dict) and lc_data.get("id"):
             lc_name = (lc_data.get("profile") or {}).get("realName") or ""

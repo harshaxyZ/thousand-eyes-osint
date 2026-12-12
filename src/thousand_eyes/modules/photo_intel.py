@@ -74,7 +74,6 @@ async def photo_intel(client: Client, seed: str) -> ModuleResult:
         una_resp = await client.get(
             "https://unavatar.io/twitter/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=True,
         )
         if una_resp.status_code == 200:
             final_url = str(una_resp.url) if hasattr(una_resp, 'url') else ""
@@ -120,7 +119,6 @@ async def photo_intel(client: Client, seed: str) -> ModuleResult:
         una_ig_resp = await client.get(
             "https://unavatar.io/instagram/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=True,
         )
         if una_ig_resp.status_code == 200:
             final_url = str(una_ig_resp.url) if hasattr(una_ig_resp, 'url') else ""

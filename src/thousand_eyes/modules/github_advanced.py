@@ -82,7 +82,6 @@ async def github_advanced(client: Client, seed: str) -> ModuleResult:
             _GH + "/users/" + handle + "/gists",
             headers=headers,
             params={"per_page": "5"},
-            timeout=5.0,
         )
         if isinstance(gists, list) and gists:
             # Gist descriptions often contain email, company, website
@@ -127,7 +126,6 @@ async def github_advanced(client: Client, seed: str) -> ModuleResult:
             _GH + "/users/" + handle + "/starred",
             headers=headers,
             params={"per_page": "5", "sort": "created"},
-            timeout=5.0,
         )
         if isinstance(stars, list) and stars:
             star_topics = set()

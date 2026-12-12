@@ -38,7 +38,6 @@ async def tiktok_deep(client: Client, seed: str) -> ModuleResult:
         oembed_data = await client.get_json(
             "https://www.tiktok.com/oembed",
             params={"url": profile_url},
-            timeout=5.0,
         )
         # oEmbed returns video info, not profile info directly
         # But it confirms the account exists
@@ -64,8 +63,6 @@ async def tiktok_deep(client: Client, seed: str) -> ModuleResult:
             profile_url,
             headers={"Accept-Language": "en-US,en;q=0.9",
                      "Accept": "text/html"},
-            timeout=8.0,
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             text = resp.text

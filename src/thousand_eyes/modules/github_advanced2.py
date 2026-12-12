@@ -58,7 +58,6 @@ async def github_advanced2(client: Client, seed: str) -> ModuleResult:
                 "https://raw.githubusercontent.com/" + handle + "/" + handle
                 + "/" + branch + "/README.md",
                 headers={"User-Agent": "thousand-eyes-osint/1.0"},
-                timeout=4.0,
             )
             if readme_resp.status_code == 200:
                 readme = readme_resp.text[:5000]
@@ -118,7 +117,6 @@ async def github_advanced2(client: Client, seed: str) -> ModuleResult:
             params={"q": "author:" + handle, "sort": "created", "order": "asc",
                     "per_page": "5", "type": "issue"},
             headers=headers,
-            timeout=5.0,
         )
         if isinstance(issues_data, dict):
             total = issues_data.get("total_count") or 0
@@ -149,7 +147,6 @@ async def github_advanced2(client: Client, seed: str) -> ModuleResult:
             "https://api.github.com/users/" + handle + "/packages",
             params={"package_type": "npm", "per_page": "5"},
             headers=headers,
-            timeout=4.0,
         )
         if isinstance(pkgs_data, list) and pkgs_data:
             pkg_names = [p.get("name", "") for p in pkgs_data[:3]]

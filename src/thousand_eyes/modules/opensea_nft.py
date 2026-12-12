@@ -41,8 +41,6 @@ async def opensea_nft(client: Client, seed: str) -> ModuleResult:
         os_resp = await client.get(
             "https://opensea.io/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if os_resp.status_code == 200:
             html = os_resp.text
@@ -128,8 +126,6 @@ async def opensea_nft(client: Client, seed: str) -> ModuleResult:
         fnd_resp = await client.get(
             "https://foundation.app/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if fnd_resp.status_code == 200:
             html = fnd_resp.text
@@ -171,8 +167,6 @@ async def opensea_nft(client: Client, seed: str) -> ModuleResult:
         zora_resp = await client.get(
             "https://zora.co/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if zora_resp.status_code == 200:
             html = zora_resp.text

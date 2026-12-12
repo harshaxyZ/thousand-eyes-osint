@@ -66,7 +66,6 @@ async def domain_footprint(client: Client, seed: str) -> ModuleResult:
                 "fl": "timestamp,original",
                 "from": "",
             },
-            timeout=5.0,
         )
         if isinstance(cdx_data, list) and len(cdx_data) >= 2:
             first_row = cdx_data[1]
@@ -89,8 +88,6 @@ async def domain_footprint(client: Client, seed: str) -> ModuleResult:
         bw_resp = await client.get(
             "https://builtwith.com/" + domain,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if bw_resp.status_code == 200:
             html = bw_resp.text
@@ -137,8 +134,6 @@ async def domain_footprint(client: Client, seed: str) -> ModuleResult:
         spy_resp = await client.get(
             "https://spyonweb.com/" + domain,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if spy_resp.status_code == 200:
             html = spy_resp.text
@@ -167,8 +162,6 @@ async def domain_footprint(client: Client, seed: str) -> ModuleResult:
         sw_resp = await client.get(
             "https://www.similarweb.com/website/" + domain + "/",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if sw_resp.status_code == 200:
             html = sw_resp.text

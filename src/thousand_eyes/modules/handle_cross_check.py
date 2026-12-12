@@ -81,9 +81,7 @@ async def _quick_check(client: Client, handle: str, platform: str, url_tpl: str,
     url = url_tpl.replace("{h}", handle)
     try:
         resp = await asyncio.wait_for(
-            client.get(url, headers={"User-Agent": "Mozilla/5.0"},
-                       follow_redirects=True),
-            timeout=3.0
+            client.get(url, headers={"User-Agent": "Mozilla/5.0"}),
         )
         found = resp.status_code in success_codes
         # Additional check: page should contain handle (avoid false positives)

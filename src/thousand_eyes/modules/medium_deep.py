@@ -35,7 +35,6 @@ async def medium_deep(client: Client, seed: str) -> ModuleResult:
             profile_url,
             params={"format": "json"},
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=8.0,
         )
         if resp.status_code == 200:
             text = resp.text
@@ -152,7 +151,6 @@ async def medium_deep(client: Client, seed: str) -> ModuleResult:
         try:
             rss_resp = await client.get(
                 "https://medium.com/feed/@" + handle,
-                timeout=6.0,
             )
             if rss_resp.status_code == 200:
                 rss_text = rss_resp.text

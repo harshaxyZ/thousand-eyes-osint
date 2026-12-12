@@ -37,7 +37,6 @@ async def ip_intel(client: Client, seed: str) -> ModuleResult:
         data = await client.get_json(
             "http://ip-api.com/json/" + ip,
             params={"fields": "status,country,regionName,city,zip,lat,lon,timezone,isp,org,as"},
-            timeout=6.0,
         )
         if data and data.get("status") == "success":
             city = data.get("city") or ""
@@ -86,7 +85,6 @@ async def ip_intel(client: Client, seed: str) -> ModuleResult:
     try:
         shodan_data = await client.get_json(
             "https://internetdb.shodan.io/" + ip,
-            timeout=6.0,
         )
         if shodan_data and not shodan_data.get("detail"):
             ports = shodan_data.get("ports") or []

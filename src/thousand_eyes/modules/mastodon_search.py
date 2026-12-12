@@ -19,8 +19,7 @@ async def mastodon_search(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(skipped="mastodon_search: needs a person's name")
     tokens = [t for t in seed.lower().split() if len(t) >= 3]
     try:
-        data = await client.get_json(SEARCH, params={"q": seed, "type": "accounts", "limit": 20},
-                                     timeout=20.0)
+        data = await client.get_json(SEARCH, params={"q": seed, "type": "accounts", "limit": 20})
     except Exception as exc:
         return ModuleResult(error="mastodon_search: " + describe(exc))
     accounts = (data or {}).get("accounts")

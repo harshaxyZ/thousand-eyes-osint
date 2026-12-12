@@ -45,7 +45,6 @@ async def github_contributions(client: Client, seed: str) -> ModuleResult:
             "https://api.github.com/users/" + handle + "/events/public",
             params={"per_page": "100"},
             headers={"User-Agent": "OSINT-audit-selfcheck/1.0"},
-            timeout=6.0,
         )
         if not isinstance(events_data, list):
             return ModuleResult(error="github_contributions: no events for @" + handle)

@@ -20,7 +20,7 @@ async def openalex(client: Client, seed: str) -> ModuleResult:
         data = await client.get_json(OPENALEX, params={
             "filter": "raw_author_name.search:" + seed,
             "per-page": 10,
-        }, timeout=25.0)
+        })
     except Exception as exc:
         return ModuleResult(error="openalex: " + describe(exc))
     if not data:

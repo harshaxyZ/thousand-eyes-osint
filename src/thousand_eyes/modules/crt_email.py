@@ -42,7 +42,6 @@ async def crt_email(client: Client, seed: str) -> ModuleResult:
     try:
         resp_data = await client.get_json(
             _CRT + "/?q=" + query + "&output=json",
-            timeout=10.0,
         )
         entries = resp_data or []
         if not isinstance(entries, list):

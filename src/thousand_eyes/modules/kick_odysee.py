@@ -42,7 +42,6 @@ async def kick_odysee(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept": "application/json",
             },
-            timeout=5.0,
         )
         if isinstance(kick_data, dict) and kick_data.get("id"):
             user = kick_data.get("user") or {}
@@ -123,7 +122,6 @@ async def kick_odysee(client: Client, seed: str) -> ModuleResult:
                 },
             },
             headers={"Content-Type": "application/json"},
-            timeout=5.0,
         )
         if isinstance(odysee_data, dict):
             items = (odysee_data.get("result") or {}).get("items") or []
@@ -159,8 +157,6 @@ async def kick_odysee(client: Client, seed: str) -> ModuleResult:
         rum_resp = await client.get(
             "https://rumble.com/c/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if rum_resp.status_code == 200:
             html = rum_resp.text

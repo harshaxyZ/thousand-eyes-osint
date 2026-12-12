@@ -62,7 +62,6 @@ async def cv_intel(client: Client, seed: str) -> ModuleResult:
     try:
         jr_data = await client.get_json(
             "https://registry.jsonresume.org/" + handle + ".json",
-            timeout=4.0,
         )
         if isinstance(jr_data, dict) and jr_data.get("basics"):
             basics = jr_data["basics"]
@@ -148,8 +147,6 @@ async def cv_intel(client: Client, seed: str) -> ModuleResult:
         for branch in ("main", "master"):
             readme_resp = await client.get(
                 "https://raw.githubusercontent.com/" + handle + "/" + handle + "/" + branch + "/README.md",
-                timeout=3.0,
-                follow_redirects=True,
             )
             if readme_resp.status_code == 200 and len(readme_resp.text) > 50:
                 readme = readme_resp.text
@@ -197,8 +194,6 @@ async def cv_intel(client: Client, seed: str) -> ModuleResult:
         wf_resp = await client.get(
             "https://wellfound.com/u/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if wf_resp.status_code == 200:
             html = wf_resp.text

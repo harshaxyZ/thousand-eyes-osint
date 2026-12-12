@@ -76,7 +76,7 @@ async def social_links(client: Client, seed: str) -> ModuleResult:
     findings: list[Finding] = []
 
     try:
-        resp = await client.get(url, timeout=8.0, follow_redirects=True)
+        resp = await client.get(url)
         if resp.status_code not in (200, 301, 302):
             return ModuleResult(error="social_links: HTTP " + str(resp.status_code) + " for " + url[:60])
         text = resp.text[:60000]  # limit parse to first 60KB

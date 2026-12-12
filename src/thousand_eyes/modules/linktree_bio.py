@@ -88,7 +88,6 @@ async def linktree_bio(client: Client, seed: str) -> ModuleResult:
         lt_data = await client.get_json(
             "https://linktr.ee/api/profiles/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if isinstance(lt_data, dict) and lt_data.get("id"):
             profile_title = lt_data.get("profile_title") or handle
@@ -127,8 +126,6 @@ async def linktree_bio(client: Client, seed: str) -> ModuleResult:
         bc_resp = await client.get(
             "https://beacons.ai/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if bc_resp.status_code == 200:
             html = bc_resp.text
@@ -155,8 +152,6 @@ async def linktree_bio(client: Client, seed: str) -> ModuleResult:
         am_resp = await client.get(
             "https://about.me/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if am_resp.status_code == 200:
             html = am_resp.text
@@ -192,8 +187,6 @@ async def linktree_bio(client: Client, seed: str) -> ModuleResult:
         cb_resp = await client.get(
             "https://campsite.bio/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if cb_resp.status_code == 200:
             html = cb_resp.text

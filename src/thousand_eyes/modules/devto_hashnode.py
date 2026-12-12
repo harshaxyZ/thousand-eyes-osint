@@ -53,7 +53,6 @@ async def devto_hashnode(client: Client, seed: str) -> ModuleResult:
         devto_data = await client.get_json(
             "https://dev.to/api/users/by_username",
             params={"url": handle},
-            timeout=4.0,
         )
         if isinstance(devto_data, dict) and devto_data.get("name"):
             dt_name = devto_data.get("name") or ""
@@ -117,7 +116,6 @@ async def devto_hashnode(client: Client, seed: str) -> ModuleResult:
                 articles = await client.get_json(
                     "https://dev.to/api/articles",
                     params={"username": handle, "per_page": "10"},
-                    timeout=3.0,
                 )
                 if isinstance(articles, list) and articles:
                     all_tags = []
@@ -159,7 +157,6 @@ async def devto_hashnode(client: Client, seed: str) -> ModuleResult:
             "https://gql.hashnode.com/",
             json_data={"query": hn_query, "variables": {"username": handle}},
             headers={"Content-Type": "application/json"},
-            timeout=5.0,
         )
         if hn_resp.status_code == 200:
             hn_data = hn_resp.json()
@@ -199,8 +196,6 @@ async def devto_hashnode(client: Client, seed: str) -> ModuleResult:
             "https://medium.com/@" + handle,
             headers={"User-Agent": "Mozilla/5.0",
                      "Accept": "text/html"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if med_resp.status_code == 200:
             html = med_resp.text

@@ -47,7 +47,7 @@ async def naukri_deep_intel(client: Client, seed: str) -> ModuleResult:
     # 1. Naukri public profile URL (handle-handle format)
     naukri_url = "https://www.naukri.com/" + handle + "-" + handle
     try:
-        resp = await client.get(naukri_url, headers=headers, follow_redirects=True)
+        resp = await client.get(naukri_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             og_title = extract_og(html, "title")
@@ -80,7 +80,7 @@ async def naukri_deep_intel(client: Client, seed: str) -> ModuleResult:
     # 2. Shine.com (Indian job portal) profile
     shine_url = "https://www.shine.com/profiles/" + handle
     try:
-        resp = await client.get(shine_url, headers=headers, follow_redirects=True)
+        resp = await client.get(shine_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             og_title = extract_og(html, "title")
@@ -105,7 +105,7 @@ async def naukri_deep_intel(client: Client, seed: str) -> ModuleResult:
         + "&country=in"
     )
     try:
-        resp = await client.get(li_dir_url, headers=headers, follow_redirects=True)
+        resp = await client.get(li_dir_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             # Count results
@@ -139,7 +139,7 @@ async def naukri_deep_intel(client: Client, seed: str) -> ModuleResult:
     if is_email:
         tj_url = "https://www.timesjobs.com/candidate/resume-search.html?searchType=personalizedSearch&from=submit&txtKeywords=" + handle
         try:
-            resp = await client.get(tj_url, headers=headers, follow_redirects=True)
+            resp = await client.get(tj_url, headers=headers)
             if resp.status_code == 200:
                 html = resp.text
                 name_m = re.search(r'<h3[^>]*class="[^"]*candidate-name[^"]*"[^>]*>([^<]{3,60})</h3>', html)

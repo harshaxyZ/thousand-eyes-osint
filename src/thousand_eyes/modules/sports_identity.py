@@ -40,7 +40,6 @@ async def sports_identity(client: Client, seed: str) -> ModuleResult:
         pelo_data = await client.get_json(
             "https://api.onepeloton.com/api/user/" + handle,
             headers={"Accept": "application/json"},
-            timeout=5.0,
         )
         if isinstance(pelo_data, dict) and not pelo_data.get("message"):
             pelo_name = pelo_data.get("name") or ""
@@ -112,8 +111,6 @@ async def sports_identity(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if at_resp.status_code == 200:
             html = at_resp.text

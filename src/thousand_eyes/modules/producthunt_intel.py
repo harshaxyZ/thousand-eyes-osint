@@ -44,7 +44,7 @@ async def producthunt_intel(client: Client, seed: str) -> ModuleResult:
     # 1. Product Hunt profile page
     ph_url = "https://www.producthunt.com/@" + handle
     try:
-        resp = await client.get(ph_url, headers=headers, follow_redirects=True)
+        resp = await client.get(ph_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             og_title = extract_og(html, "title")
@@ -117,7 +117,7 @@ async def producthunt_intel(client: Client, seed: str) -> ModuleResult:
     # 2. Product Hunt stories/blog
     stories_url = "https://www.producthunt.com/stories/" + handle
     try:
-        resp = await client.get(stories_url, headers=headers, follow_redirects=True)
+        resp = await client.get(stories_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             # Count story posts

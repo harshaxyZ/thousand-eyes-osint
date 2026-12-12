@@ -51,8 +51,6 @@ async def telegram_groups_intel(client: Client, seed: str) -> ModuleResult:
         tm_resp = await client.get(
             "https://t.me/" + handle,
             headers={"User-Agent": "TelegramBot (like TwitterBot)"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if tm_resp.status_code == 200:
             html = tm_resp.text
@@ -113,8 +111,6 @@ async def telegram_groups_intel(client: Client, seed: str) -> ModuleResult:
         tgs_resp = await client.get(
             "https://tgstat.com/channel/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if tgs_resp.status_code == 200:
             html = tgs_resp.text

@@ -74,7 +74,6 @@ async def osint_frameworks(client: Client, seed: str) -> ModuleResult:
         iu_resp = await client.get(
             "https://instantusername.com/api/check/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if iu_resp.status_code == 200:
             iu_data = iu_resp.json()
@@ -126,8 +125,6 @@ async def osint_frameworks(client: Client, seed: str) -> ModuleResult:
             "https://epieos.com/",
             params={"q": handle},
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if ep_resp.status_code == 200:
             html = ep_resp.text

@@ -89,7 +89,6 @@ async def email_intel_advanced(client: Client, seed: str) -> ModuleResult:
         try:
             disp_data = await client.get_json(
                 "https://open.kickbox.com/v1/disposable/" + domain,
-                timeout=4.0,
             )
             if isinstance(disp_data, dict) and disp_data.get("disposable"):
                 findings.append(Finding(
@@ -123,7 +122,6 @@ async def email_intel_advanced(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "OSINT-audit-selfcheck/1.0",
                 "hibp-api-key": "",  # graceful without key
             },
-            timeout=4.0,
         )
         if isinstance(hibp_data, list):
             count = len(hibp_data)

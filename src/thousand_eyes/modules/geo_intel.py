@@ -63,7 +63,6 @@ async def geo_intel(client: Client, seed: str) -> ModuleResult:
                 "addressdetails": "1",
             },
             headers={"User-Agent": "thousand-eyes-osint/1.0"},
-            timeout=5.0,
         )
         if isinstance(nom_data, list) and nom_data:
             best = nom_data[0]
@@ -111,7 +110,6 @@ async def geo_intel(client: Client, seed: str) -> ModuleResult:
         # Use worldtimeapi.org for timezone lookup
         tz_resp = await client.get_json(
             "https://worldtimeapi.org/api/timezone",
-            timeout=3.0,
         )
         if isinstance(tz_resp, list):
             # Find timezone matching country_code
@@ -122,7 +120,6 @@ async def geo_intel(client: Client, seed: str) -> ModuleResult:
                     try:
                         tz_detail = await client.get_json(
                             "https://worldtimeapi.org/api/timezone/" + tz_name,
-                            timeout=2.0,
                         )
                         if isinstance(tz_detail, dict):
                             utc_offset = tz_detail.get("utc_offset") or ""

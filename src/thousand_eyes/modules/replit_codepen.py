@@ -45,8 +45,6 @@ async def replit_codepen(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if repl_resp.status_code == 200:
             html = repl_resp.text
@@ -123,8 +121,6 @@ async def replit_codepen(client: Client, seed: str) -> ModuleResult:
         cp_resp = await client.get(
             "https://codepen.io/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if cp_resp.status_code == 200:
             html = cp_resp.text
@@ -179,7 +175,6 @@ async def replit_codepen(client: Client, seed: str) -> ModuleResult:
         gl_data = await client.get_json(
             "https://api.glitch.com/v1/users/by/login?login=" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
         )
         if isinstance(gl_data, dict) and gl_data.get("login"):
             gl_name = gl_data.get("name") or ""

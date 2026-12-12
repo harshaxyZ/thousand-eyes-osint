@@ -30,7 +30,7 @@ async def crunchbase_person_intel(client: Client, seed: str) -> ModuleResult:
     # 1. Crunchbase person page
     cb_url = "https://www.crunchbase.com/person/" + handle
     try:
-        resp = await client.get(cb_url, headers=headers, follow_redirects=True)
+        resp = await client.get(cb_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             # og:title
@@ -96,7 +96,7 @@ async def crunchbase_person_intel(client: Client, seed: str) -> ModuleResult:
     # 2. HackerNews Firebase API (keyless, no auth required)
     hn_url = "https://hacker-news.firebaseio.com/v0/user/" + handle + ".json"
     try:
-        resp = await client.get(hn_url, follow_redirects=True)
+        resp = await client.get(hn_url)
         if resp.status_code == 200:
             try:
                 data = resp.json()

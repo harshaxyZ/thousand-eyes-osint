@@ -48,7 +48,6 @@ async def wayback_email(client: Client, seed: str) -> ModuleResult:
                         "output": "json", "limit": "5",
                         "fl": "timestamp,original,statuscode,mimetype",
                         "filter": "statuscode:200"},
-                timeout=6.0,
             )
             if cdx_data and len(cdx_data) > 1:
                 for row in cdx_data[1:4]:  # skip header
@@ -73,7 +72,6 @@ async def wayback_email(client: Client, seed: str) -> ModuleResult:
             resp = await client.get(
                 "https://archive.org/search",
                 params={"query": '"' + email + '"', "output": "json"},
-                timeout=5.0,
             )
             if resp.status_code == 200:
                 data = resp.json()
@@ -109,7 +107,6 @@ async def wayback_email(client: Client, seed: str) -> ModuleResult:
                     params={"url": purl, "output": "json", "limit": "1",
                             "fl": "timestamp,original,statuscode",
                             "filter": "statuscode:200"},
-                    timeout=4.0,
                 )
                 if cdx_data and len(cdx_data) > 1:
                     ts, orig_url, status = cdx_data[1][0], cdx_data[1][1], cdx_data[1][2]
@@ -141,7 +138,6 @@ async def wayback_email(client: Client, seed: str) -> ModuleResult:
                     _CDX,
                     params={"url": purl, "output": "json", "limit": "1",
                             "fl": "timestamp,original,statuscode"},
-                    timeout=4.0,
                 )
                 if cdx_data and len(cdx_data) > 1:
                     ts, orig_url, status = cdx_data[1][0], cdx_data[1][1], cdx_data[1][2]

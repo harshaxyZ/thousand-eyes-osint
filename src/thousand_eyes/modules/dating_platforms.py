@@ -53,8 +53,6 @@ async def dating_platforms(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept": "text/html",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if okcupid_resp.status_code == 200:
             html = okcupid_resp.text
@@ -112,8 +110,6 @@ async def dating_platforms(client: Client, seed: str) -> ModuleResult:
         pof_resp = await client.get(
             "https://www.pof.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if pof_resp.status_code == 200:
             html = pof_resp.text
@@ -136,8 +132,6 @@ async def dating_platforms(client: Client, seed: str) -> ModuleResult:
         badoo_resp = await client.get(
             "https://badoo.com/en/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if badoo_resp.status_code == 200:
             html = badoo_resp.text

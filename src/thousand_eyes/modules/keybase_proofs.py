@@ -36,7 +36,6 @@ async def keybase_proofs(client: Client, seed: str) -> ModuleResult:
         kb_data = await client.get_json(
             "https://keybase.io/_/api/1.0/user/lookup.json",
             params={"username": handle, "fields": "proofs_summary,profile,basics,cryptocurrency_addresses,public_keys"},
-            timeout=5.0,
         )
         if not kb_data or kb_data.get("status", {}).get("code") != 0:
             return ModuleResult(error="keybase_proofs: user not found on Keybase")

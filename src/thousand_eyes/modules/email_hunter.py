@@ -69,8 +69,7 @@ def _candidates(first: str, last: str, domain: str) -> list[str]:
 async def _gravatar_exists(client: Client, email: str) -> bool:
     digest = hashlib.md5(email.strip().lower().encode()).hexdigest()
     try:
-        resp = await client.get("https://www.gravatar.com/avatar/" + digest + ".json",
-                                timeout=4.0)
+        resp = await client.get("https://www.gravatar.com/avatar/" + digest + ".json")
         return resp.status_code == 200
     except Exception:
         return False
@@ -83,7 +82,6 @@ async def _github_commit_check(client: Client, email: str) -> str:
             "https://api.github.com/search/commits",
             params={"q": f"author-email:{email}", "per_page": "1"},
             headers={"Accept": "application/vnd.github.cloak-preview"},
-            timeout=6.0,
         )
         items = (data or {}).get("items") or []
         if items:

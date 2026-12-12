@@ -33,7 +33,6 @@ async def glassdoor_intel(client: Client, seed: str) -> ModuleResult:
         cb_data = await client.get_json(
             "https://autocomplete.clearbit.com/v1/companies/suggest",
             params={"query": company_name},
-            timeout=5.0,
         )
         if isinstance(cb_data, list) and cb_data:
             top = cb_data[0]
@@ -65,8 +64,6 @@ async def glassdoor_intel(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=6.0,
-            follow_redirects=True,
         )
         if li_resp.status_code == 200:
             html = li_resp.text
@@ -128,7 +125,6 @@ async def glassdoor_intel(client: Client, seed: str) -> ModuleResult:
                               "(KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept": "application/json",
             },
-            timeout=5.0,
         )
         if cb_resp.status_code == 200:
             cb_json = cb_resp.json()

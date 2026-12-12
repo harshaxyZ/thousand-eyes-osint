@@ -57,8 +57,6 @@ async def people_search(client: Client, seed: str) -> ModuleResult:
                                   "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                     "Accept": "text/html",
                 },
-                timeout=5.0,
-                follow_redirects=True,
             )
             if tt_resp.status_code == 200:
                 html = tt_resp.text
@@ -109,8 +107,6 @@ async def people_search(client: Client, seed: str) -> ModuleResult:
                     "User-Agent": "Mozilla/5.0",
                     "Accept": "text/html,application/xhtml+xml",
                 },
-                timeout=6.0,
-                follow_redirects=True,
             )
             if tps_resp.status_code == 200:
                 html = tps_resp.text
@@ -149,8 +145,6 @@ async def people_search(client: Client, seed: str) -> ModuleResult:
                 "https://www.spokeo.com/search",
                 params={"q": query},
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=5.0,
-                follow_redirects=True,
             )
             if spok_resp.status_code == 200:
                 html = spok_resp.text

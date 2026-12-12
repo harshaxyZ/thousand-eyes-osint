@@ -44,7 +44,6 @@ async def mastodon_handle_deep(client: Client, seed: str) -> ModuleResult:
             acct_data = await client.get_json(
                 "https://" + instance + "/api/v1/accounts/lookup",
                 params={"acct": handle},
-                timeout=4.0,
             )
             if isinstance(acct_data, dict) and acct_data.get("id"):
                 display_name = acct_data.get("display_name") or ""

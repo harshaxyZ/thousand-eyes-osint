@@ -36,7 +36,6 @@ async def cms_author(client: Client, seed: str) -> ModuleResult:
     try:
         wp_data = await client.get_json(
             "https://public-api.wordpress.com/rest/v1.1/users/" + handle,
-            timeout=5.0,
         )
         if wp_data and not (wp_data or {}).get("error"):
             wp_name = wp_data.get("display_name") or wp_data.get("nice_name") or ""
@@ -105,7 +104,6 @@ async def cms_author(client: Client, seed: str) -> ModuleResult:
     try:
         sub_data = await client.get_json(
             "https://" + handle + ".substack.com/api/v1/homepage_data",
-            timeout=5.0,
         )
         if sub_data and sub_data.get("publication"):
             pub = sub_data["publication"]
@@ -159,7 +157,6 @@ async def cms_author(client: Client, seed: str) -> ModuleResult:
             "https://api.hashnode.com",
             json={"query": gql_query},
             headers={"Content-Type": "application/json"},
-            timeout=5.0,
         )
         user = ((hn_data or {}).get("data") or {}).get("user") or {}
         if user and user.get("name"):

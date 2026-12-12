@@ -22,7 +22,7 @@ async def ubuntu_keyserver(client: Client, seed: str) -> ModuleResult:
     if "@" not in seed:
         return ModuleResult(skipped="keyserver: needs an email")
     try:
-        resp = await client.get(LOOKUP, params={"op": "index", "search": seed}, timeout=20.0)
+        resp = await client.get(LOOKUP, params={"op": "index", "search": seed})
     except Exception as exc:
         return ModuleResult(error="keyserver: " + describe(exc))
     if resp.status_code == 404:

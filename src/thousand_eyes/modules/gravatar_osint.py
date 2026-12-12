@@ -46,7 +46,6 @@ async def gravatar_osint(client: Client, seed: str) -> ModuleResult:
     try:
         resp_data = await client.get_json(
             profile_url,
-            timeout=5.0,
         )
         entries = (resp_data or {}).get("entry") or []
         if not entries:

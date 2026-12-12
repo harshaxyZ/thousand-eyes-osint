@@ -19,7 +19,7 @@ async def bluesky_name(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(skipped="bluesky_name: needs a person's name")
     tokens = [t for t in seed.lower().split() if len(t) >= 3]
     try:
-        data = await client.get_json(SEARCH, params={"q": seed, "limit": 25}, timeout=20.0)
+        data = await client.get_json(SEARCH, params={"q": seed, "limit": 25})
     except Exception as exc:
         return ModuleResult(error="bluesky_name: " + describe(exc))
     actors = (data or {}).get("actors")

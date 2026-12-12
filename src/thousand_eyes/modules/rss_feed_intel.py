@@ -130,8 +130,6 @@ async def rss_feed_intel(client: Client, seed: str) -> ModuleResult:
             resp = await client.get(
                 feed_url,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=4.0,
-                follow_redirects=True,
             )
             if resp.status_code != 200:
                 continue

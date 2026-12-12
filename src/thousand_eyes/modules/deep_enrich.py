@@ -30,7 +30,7 @@ async def linkedin_public(client: Client, seed: str) -> ModuleResult:
     # LinkedIn public profiles use /in/{handle}
     url = "https://www.linkedin.com/in/" + handle
     try:
-        resp = await client.get(url, headers={"User-Agent": _UA}, timeout=12.0)
+        resp = await client.get(url, headers={"User-Agent": _UA})
     except Exception as exc:
         return ModuleResult(error="linkedin: " + describe(exc))
 
@@ -139,7 +139,7 @@ async def reddit_deep(client: Client, seed: str) -> ModuleResult:
     try:
         data = await client.get_json(url, headers={
             "User-Agent": "thousand-eyes/1.0 osint-self-audit"
-        }, timeout=10.0)
+        })
     except Exception as exc:
         return ModuleResult(error="reddit_deep: " + describe(exc))
 
@@ -205,7 +205,7 @@ async def spotify_public(client: Client, seed: str) -> ModuleResult:
 
     url = "https://open.spotify.com/user/" + handle
     try:
-        resp = await client.get(url, headers={"User-Agent": _UA}, timeout=10.0)
+        resp = await client.get(url, headers={"User-Agent": _UA})
     except Exception as exc:
         return ModuleResult(error="spotify: " + describe(exc))
 
@@ -277,7 +277,7 @@ async def github_orgs(client: Client, seed: str) -> ModuleResult:
         data = await client.get_json(url, headers={
             "Accept": "application/vnd.github.v3+json",
             "User-Agent": "thousand-eyes/1.0 osint-self-audit",
-        }, timeout=10.0)
+        })
     except Exception as exc:
         return ModuleResult(error="github_orgs: " + describe(exc))
 
@@ -319,7 +319,7 @@ async def github_repos_stats(client: Client, seed: str) -> ModuleResult:
         repos = await client.get_json(url, headers={
             "Accept": "application/vnd.github.v3+json",
             "User-Agent": "thousand-eyes/1.0 osint-self-audit",
-        }, timeout=10.0)
+        })
     except Exception as exc:
         return ModuleResult(error="github_repos_stats: " + describe(exc))
 

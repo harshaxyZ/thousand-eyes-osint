@@ -70,7 +70,6 @@ async def product_intel(client: Client, seed: str) -> ModuleResult:
         ph_resp = await client.get(
             "https://www.producthunt.com/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=True,
         )
         if ph_resp.status_code == 200:
             html = ph_resp.text
@@ -115,7 +114,6 @@ async def product_intel(client: Client, seed: str) -> ModuleResult:
         ih_resp = await client.get(
             "https://www.indiehackers.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=True,
         )
         if ih_resp.status_code == 200:
             html = ih_resp.text
@@ -193,7 +191,6 @@ async def product_intel(client: Client, seed: str) -> ModuleResult:
         ks_resp = await client.get(
             "https://www.kickstarter.com/profile/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            follow_redirects=True,
         )
         if ks_resp.status_code == 200:
             html = ks_resp.text

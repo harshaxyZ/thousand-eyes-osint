@@ -47,7 +47,7 @@ async def gmail_osint(client: Client, seed: str) -> ModuleResult:
     email_hash = hashlib.md5(seed.encode("utf-8")).hexdigest()
     gravatar_url = "https://www.gravatar.com/avatar/" + email_hash + "?d=404"
     try:
-        resp = await client.get(gravatar_url, timeout=5.0)
+        resp = await client.get(gravatar_url)
         if resp.status_code == 200:
             findings.append(Finding(
                 kind="signal", source="gmail_osint",
@@ -64,7 +64,7 @@ async def gmail_osint(client: Client, seed: str) -> ModuleResult:
     # 2. YouTube channel search using the Gmail handle
     yt_url = "https://www.youtube.com/@" + handle
     try:
-        resp = await client.get(yt_url, timeout=6.0, follow_redirects=True)
+        resp = await client.get(yt_url)
         if resp.status_code == 200 and "youtube.com" in str(resp.url):
             html = resp.text[:5000]
             # Check it's a real channel (has 'subscriberCountText' or 'channelId')
@@ -88,8 +88,7 @@ async def gmail_osint(client: Client, seed: str) -> ModuleResult:
                    "?view_op=search_authors&mauthors=" + seed)
     try:
         resp = await client.get(scholar_url, timeout=8.0,
-                                headers={"User-Agent": "Mozilla/5.0"},
-                                follow_redirects=True)
+                                headers={"User-Agent": "Mozilla/5.0"})
         if resp.status_code == 200:
             html = resp.text
             # Find profile links

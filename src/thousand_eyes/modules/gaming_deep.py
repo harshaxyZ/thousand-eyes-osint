@@ -40,7 +40,6 @@ async def gaming_deep(client: Client, seed: str) -> ModuleResult:
             "https://users.roblox.com/v1/usernames/users",
             json={"usernames": [handle], "excludeBannedUsers": False},
             headers={"Content-Type": "application/json"},
-            timeout=5.0,
         )
         roblox_users = (roblox_search or {}).get("data") or []
         if roblox_users:
@@ -65,7 +64,6 @@ async def gaming_deep(client: Client, seed: str) -> ModuleResult:
                 try:
                     profile = await client.get_json(
                         "https://users.roblox.com/v1/users/" + str(roblox_id),
-                        timeout=5.0,
                     )
                     bio = (profile or {}).get("description") or ""
                     created = (profile or {}).get("created") or ""
@@ -120,7 +118,6 @@ async def gaming_deep(client: Client, seed: str) -> ModuleResult:
     try:
         resp = await client.get(
             "https://xboxapi.com/v2/xuid/" + handle,
-            timeout=5.0,
         )
         if resp.status_code == 200 and resp.text.strip().isdigit():
             xuid = resp.text.strip()
@@ -141,7 +138,6 @@ async def gaming_deep(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(
             "https://steamcommunity.com/id/" + handle,
             params={"xml": "1"},
-            timeout=5.0,
         )
         if resp.status_code == 200 and "<steamID64>" in resp.text:
             steam_id_m = re.search(r"<steamID64>(\d+)</steamID64>", resp.text)
@@ -192,7 +188,6 @@ async def gaming_deep(client: Client, seed: str) -> ModuleResult:
         epic_resp = await client.get(
             "https://www.epicgames.com/id/api/reputation",
             params={"id": handle},
-            timeout=5.0,
         )
         # If 200, account exists
         if epic_resp.status_code == 200:

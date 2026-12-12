@@ -45,7 +45,7 @@ def _skeleton(s: str) -> str:
 
 async def naver(client: Client, seed: str) -> ModuleResult:
     try:
-        resp = await client.get(NAVER, params={"query": seed}, cache=False, timeout=25.0)
+        resp = await client.get(NAVER, params={"query": seed}, cache=False)
     except Exception as exc:
         return ModuleResult(error="naver: " + describe(exc))
     if resp.status_code in (403, 429):

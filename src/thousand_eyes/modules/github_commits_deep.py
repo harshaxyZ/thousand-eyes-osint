@@ -63,7 +63,6 @@ async def github_commits_deep(client: Client, seed: str) -> ModuleResult:
         events = await client.get_json(
             "https://api.github.com/users/" + handle + "/events/public",
             params={"per_page": "100"},
-            timeout=5.0,
         )
         if isinstance(events, list):
             for event in events:
@@ -139,7 +138,6 @@ async def github_commits_deep(client: Client, seed: str) -> ModuleResult:
             repos = await client.get_json(
                 "https://api.github.com/users/" + handle + "/repos",
                 params={"sort": "pushed", "per_page": "5", "type": "public"},
-                timeout=4.0,
             )
             if isinstance(repos, list):
                 for repo in repos[:3]:
@@ -150,7 +148,6 @@ async def github_commits_deep(client: Client, seed: str) -> ModuleResult:
                         commits = await client.get_json(
                             "https://api.github.com/repos/" + handle + "/" + repo_name + "/commits",
                             params={"author": handle, "per_page": "5"},
-                            timeout=3.0,
                         )
                         if isinstance(commits, list):
                             for commit in commits:

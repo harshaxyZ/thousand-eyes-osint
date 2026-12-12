@@ -75,13 +75,13 @@ async def _doh(client, name, rtype):
     """Try Cloudflare, then Google. Returns the JSON dict or None."""
     try:
         data = await client.get_json(DOH, params={"name": name, "type": rtype},
-                                     headers={"Accept": "application/dns-json"}, timeout=12.0)
+                                     headers={"Accept": "application/dns-json"})
         if isinstance(data, dict) and "Status" in data:
             return data
     except Exception:
         pass
     try:
-        data = await client.get_json(DOH_FALLBACK, params={"name": name, "type": rtype}, timeout=12.0)
+        data = await client.get_json(DOH_FALLBACK, params={"name": name, "type": rtype})
         if isinstance(data, dict) and "Status" in data:
             return data
     except Exception:

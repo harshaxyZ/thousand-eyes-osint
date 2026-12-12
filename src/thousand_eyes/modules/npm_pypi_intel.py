@@ -66,7 +66,6 @@ async def npm_pypi_intel(client: Client, seed: str) -> ModuleResult:
         npm_resp = await client.get_json(
             "https://registry.npmjs.org/-/v1/search",
             params={"text": "maintainer:" + username, "size": "5"},
-            timeout=4.0,
         )
         if isinstance(npm_resp, dict) and npm_resp.get("total") and npm_resp["total"] > 0:
             total = npm_resp["total"]
@@ -81,7 +80,6 @@ async def npm_pypi_intel(client: Client, seed: str) -> ModuleResult:
                     try:
                         pkg_data = await client.get_json(
                             "https://registry.npmjs.org/" + pkg_name,
-                            timeout=3.0,
                         )
                         if isinstance(pkg_data, dict):
                             author = pkg_data.get("author") or {}
@@ -120,8 +118,6 @@ async def npm_pypi_intel(client: Client, seed: str) -> ModuleResult:
             "https://pypi.org/search/",
             params={"q": username, "o": "-created"},
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if pypi_search.status_code == 200:
             html = pypi_search.text
@@ -133,7 +129,6 @@ async def npm_pypi_intel(client: Client, seed: str) -> ModuleResult:
                 try:
                     pypi_data = await client.get_json(
                         "https://pypi.org/pypi/" + pkg_links[0] + "/json",
-                        timeout=3.0,
                     )
                     if isinstance(pypi_data, dict):
                         info = pypi_data.get("info") or {}
@@ -173,7 +168,6 @@ async def npm_pypi_intel(client: Client, seed: str) -> ModuleResult:
     try:
         gems_data = await client.get_json(
             "https://rubygems.org/api/v1/owners/" + username + "/gems.json",
-            timeout=4.0,
         )
         if isinstance(gems_data, list) and gems_data:
             gem_names = [g.get("name", "") for g in gems_data[:5]]
@@ -196,7 +190,6 @@ async def npm_pypi_intel(client: Client, seed: str) -> ModuleResult:
             "https://crates.io/api/v1/crates",
             params={"q": username, "user_id": username},
             headers={"User-Agent": "thousand-eyes-osint/1.0"},
-            timeout=4.0,
         )
         if isinstance(crates_data, dict) and crates_data.get("crates"):
             crates = crates_data["crates"]
@@ -218,8 +211,6 @@ async def npm_pypi_intel(client: Client, seed: str) -> ModuleResult:
         nuget_resp = await client.get(
             "https://www.nuget.org/profiles/" + username,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if nuget_resp.status_code == 200:
             html = nuget_resp.text

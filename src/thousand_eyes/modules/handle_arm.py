@@ -25,7 +25,7 @@ async def github_user(client: Client, seed: str) -> ModuleResult:
         # API quota is 60/hr unauthenticated. The public profile page carries the
         # same identity facts, so fall back to it rather than reporting a gap.
         try:
-            page = await client.get_text("https://github.com/" + handle, timeout=15.0)
+            page = await client.get_text("https://github.com/" + handle)
         except Exception as exc:
             return ModuleResult(error="github: rate limited, html fallback failed (" + describe(exc) + ")")
         import re as _re
@@ -36,7 +36,7 @@ async def github_user(client: Client, seed: str) -> ModuleResult:
             # github.com/<handle> returns 404 for a non-existent user, and calling
             # that a gap would hide a true negative behind a failure.
             try:
-                probe = await client.get("https://github.com/" + handle, timeout=12.0)
+                probe = await client.get("https://github.com/" + handle)
                 if probe.status_code == 404:
                     return ModuleResult()      # no such user: a real negative
             except Exception:

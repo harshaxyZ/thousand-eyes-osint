@@ -166,7 +166,7 @@ async def instagram(client: Client, handle: str) -> ModuleResult:
             "User-Agent": _IG_UA,
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9",
-        }, timeout=15.0)
+        })
     except Exception as exc:
         return ModuleResult(error="instagram: " + describe(exc))
     if resp.status_code == 404:
@@ -283,7 +283,7 @@ async def twitter(client: Client, handle: str) -> ModuleResult:
         for base in _X_NITTER_BASES[:1]:
             n_url = base + "/" + h
             try:
-                resp = await client.get(n_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=5.0)
+                resp = await client.get(n_url, headers={"User-Agent": "Mozilla/5.0"})
                 if resp.status_code == 200 and "profile" in resp.text.lower():
                     body = resp.text
                     final_url = n_url
@@ -619,7 +619,7 @@ async def medium_profile(client: Client, handle: str) -> ModuleResult:
         return ModuleResult(skipped="medium: no handle")
     url = "https://medium.com/@" + h
     try:
-        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12.0)
+        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
     except Exception as exc:
         return ModuleResult(error="medium: " + describe(exc))
     if resp.status_code == 404:
@@ -651,7 +651,7 @@ async def twitch_profile(client: Client, handle: str) -> ModuleResult:
         return ModuleResult(skipped="twitch: no handle")
     url = "https://www.twitch.tv/" + h
     try:
-        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12.0)
+        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
     except Exception as exc:
         return ModuleResult(error="twitch: " + describe(exc))
     if resp.status_code == 404:
@@ -683,7 +683,7 @@ async def pinterest_profile(client: Client, handle: str) -> ModuleResult:
         return ModuleResult(skipped="pinterest: no handle")
     url = "https://www.pinterest.com/" + h + "/"
     try:
-        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12.0)
+        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
     except Exception as exc:
         return ModuleResult(error="pinterest: " + describe(exc))
     if resp.status_code == 404:
@@ -710,8 +710,7 @@ async def pinterest_profile(client: Client, handle: str) -> ModuleResult:
             params={"source_url": "/" + h + "/",
                     "data": '{"options":{"username":"' + h + '"},"context":{}}'},
             headers={"User-Agent": "Mozilla/5.0",
-                     "X-Requested-With": "XMLHttpRequest"},
-            timeout=8.0)
+                     "X-Requested-With": "XMLHttpRequest"})
         if api_resp.status_code == 200:
             import json as _json
             try:

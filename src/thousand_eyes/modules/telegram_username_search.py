@@ -38,8 +38,6 @@ async def telegram_username_search(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if frag_resp.status_code == 200:
             html = frag_resp.text
@@ -92,8 +90,6 @@ async def telegram_username_search(client: Client, seed: str) -> ModuleResult:
         tgstat_resp = await client.get(
             "https://tgstat.com/channel/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if tgstat_resp.status_code == 200:
             html = tgstat_resp.text
@@ -122,8 +118,6 @@ async def telegram_username_search(client: Client, seed: str) -> ModuleResult:
         tme_resp = await client.get(
             "https://t.me/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if tme_resp.status_code == 200:
             html = tme_resp.text

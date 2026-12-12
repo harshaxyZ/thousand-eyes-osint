@@ -43,7 +43,6 @@ async def freecodecamp_credly(client: Client, seed: str) -> ModuleResult:
         fcc_data = await client.get_json(
             "https://api.freecodecamp.org/api/users/get-public-profile",
             params={"username": handle},
-            timeout=5.0,
         )
         if isinstance(fcc_data, dict):
             entities = fcc_data.get("entities") or {}
@@ -127,7 +126,6 @@ async def freecodecamp_credly(client: Client, seed: str) -> ModuleResult:
             "https://api.credly.com/v1/users/" + handle + "/badges",
             params={"page": "1", "page_size": "10", "sort": "-state_updated_at"},
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if isinstance(credly_data, dict):
             badges = credly_data.get("data") or []

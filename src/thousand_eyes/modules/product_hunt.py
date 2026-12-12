@@ -58,7 +58,6 @@ async def product_hunt(client: Client, seed: str) -> ModuleResult:
                 "Content-Type": "application/json",
                 "Accept": "application/json",
             },
-            timeout=6.0,
         )
         user = ((gql_resp or {}).get("data") or {}).get("user") or {}
         if not user or not user.get("id"):

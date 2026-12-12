@@ -100,7 +100,6 @@ async def email_pattern_gen(client: Client, seed: str) -> ModuleResult:
             hunter_resp = await client.get_json(
                 "https://api.hunter.io/v2/email-verifier",
                 params={"email": email, "api_key": ""},  # graceful without key
-                timeout=5.0,
             )
             hunter_data = (hunter_resp or {}).get("data") or {}
             status = hunter_data.get("status") or ""

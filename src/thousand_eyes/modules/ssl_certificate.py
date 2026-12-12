@@ -60,7 +60,6 @@ async def ssl_certificate(client: Client, seed: str) -> ModuleResult:
         crtsh_data = await client.get_json(
             "https://crt.sh/",
             params={"q": domain, "output": "json"},
-            timeout=6.0,
         )
         if isinstance(crtsh_data, list) and crtsh_data:
             # Sort by newest
@@ -140,7 +139,6 @@ async def ssl_certificate(client: Client, seed: str) -> ModuleResult:
         san_data = await client.get_json(
             "https://crt.sh/",
             params={"q": "%" + domain + "%", "output": "json"},
-            timeout=5.0,
         )
         if isinstance(san_data, list):
             # Look for email-looking SANs

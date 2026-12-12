@@ -57,8 +57,6 @@ async def linkedin_public(client: Client, seed: str) -> ModuleResult:
                 "Accept-Language": "en-US,en;q=0.9",
                 "Accept": "text/html,application/xhtml+xml",
             },
-            timeout=8.0,
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             text = resp.text

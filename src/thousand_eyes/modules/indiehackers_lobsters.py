@@ -42,7 +42,6 @@ async def indiehackers_lobsters(client: Client, seed: str) -> ModuleResult:
         ih_data = await client.get_json(
             "https://www.indiehackers.com/api/v2/users/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if isinstance(ih_data, dict) and ih_data.get("id"):
             ih_name = ih_data.get("displayName") or handle
@@ -115,7 +114,6 @@ async def indiehackers_lobsters(client: Client, seed: str) -> ModuleResult:
         lob_data = await client.get_json(
             "https://lobste.rs/u/" + handle + ".json",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
         )
         if isinstance(lob_data, dict) and lob_data.get("username"):
             lob_about = lob_data.get("about") or ""
@@ -177,7 +175,6 @@ async def indiehackers_lobsters(client: Client, seed: str) -> ModuleResult:
     try:
         hn_data = await client.get_json(
             "https://hacker-news.firebaseio.com/v0/user/" + handle + ".json",
-            timeout=4.0,
         )
         if isinstance(hn_data, dict) and hn_data.get("id"):
             hn_about = hn_data.get("about") or ""

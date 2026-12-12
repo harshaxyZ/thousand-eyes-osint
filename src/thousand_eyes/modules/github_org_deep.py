@@ -47,7 +47,6 @@ async def github_org_deep(client: Client, seed: str) -> ModuleResult:
     try:
         orgs_data = await client.get_json(
             "https://api.github.com/users/" + handle + "/orgs",
-            timeout=4.0,
         )
         if not isinstance(orgs_data, list) or not orgs_data:
             return ModuleResult(error="github_org_deep: no public orgs for: " + handle)
@@ -64,7 +63,6 @@ async def github_org_deep(client: Client, seed: str) -> ModuleResult:
         try:
             org_detail = await client.get_json(
                 "https://api.github.com/orgs/" + org_login,
-                timeout=3.0,
             )
             if not isinstance(org_detail, dict):
                 continue
@@ -120,7 +118,6 @@ async def github_org_deep(client: Client, seed: str) -> ModuleResult:
                 members = await client.get_json(
                     "https://api.github.com/orgs/" + org_login + "/members",
                     params={"per_page": "5"},
-                    timeout=3.0,
                 )
                 if isinstance(members, list) and len(members) > 1:
                     member_logins = [m.get("login") or "" for m in members if m.get("login") != handle][:4]
@@ -141,7 +138,6 @@ async def github_org_deep(client: Client, seed: str) -> ModuleResult:
                 repos = await client.get_json(
                     "https://api.github.com/orgs/" + org_login + "/repos",
                     params={"sort": "pushed", "per_page": "5"},
-                    timeout=3.0,
                 )
                 if isinstance(repos, list):
                     languages = [r.get("language") or "" for r in repos if r.get("language")]

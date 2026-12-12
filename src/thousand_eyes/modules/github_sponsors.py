@@ -62,7 +62,6 @@ async def github_sponsors(client: Client, seed: str) -> ModuleResult:
             "https://api.github.com/graphql",
             json={"query": gql_query, "variables": {"login": handle}},
             headers={**headers, "Authorization": ""},  # graceful without token
-            timeout=6.0,
         )
         user = ((gql_resp or {}).get("data") or {}).get("user") or {}
         if user:
@@ -127,7 +126,6 @@ async def github_sponsors(client: Client, seed: str) -> ModuleResult:
         oc_data = await client.get_json(
             "https://opencollective.com/" + handle + "/",
             headers={"Accept": "application/json"},
-            timeout=5.0,
         )
         if isinstance(oc_data, dict) and oc_data.get("slug"):
             oc_name = oc_data.get("name") or ""
@@ -160,8 +158,6 @@ async def github_sponsors(client: Client, seed: str) -> ModuleResult:
     try:
         kofi_resp = await client.get(
             "https://ko-fi.com/" + handle,
-            timeout=5.0,
-            follow_redirects=True,
         )
         if kofi_resp.status_code == 200 and "ko-fi.com" in kofi_resp.url:
             kofi_text = kofi_resp.text

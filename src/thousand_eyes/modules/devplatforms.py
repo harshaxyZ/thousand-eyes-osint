@@ -22,7 +22,7 @@ def _h(seed: str) -> str:
 async def huggingface(client: Client, seed: str) -> ModuleResult:
     handle = _h(seed)
     try:
-        models = await client.get_json(HF_API + "/models", params={"author": handle, "limit": 5}, timeout=20.0)
+        models = await client.get_json(HF_API + "/models", params={"author": handle, "limit": 5})
     except Exception as exc:
         return ModuleResult(error="huggingface: " + describe(exc))
     if isinstance(models, list) and models:
@@ -33,7 +33,7 @@ async def huggingface(client: Client, seed: str) -> ModuleResult:
             snippet="published models: " + names[:150], tier=2,
             data={"platform": "huggingface", "constellation": ["huggingface"]})])
     try:
-        user = await client.get_json(HF_API + "/users/" + handle + "/overview", timeout=20.0)
+        user = await client.get_json(HF_API + "/users/" + handle + "/overview")
     except Exception:
         user = None
     if not isinstance(user, dict):
@@ -63,8 +63,7 @@ async def semantic_scholar(client: Client, seed: str) -> ModuleResult:
         return ModuleResult(skipped="semantic_scholar: needs a person's name")
     try:
         data = await client.get_json(S2, params={"query": seed,
-                                                 "fields": "name,affiliations,paperCount,hIndex"},
-                                     timeout=25.0)
+                                                 "fields": "name,affiliations,paperCount,hIndex"})
     except Exception as exc:
         return ModuleResult(error="semantic_scholar: " + describe(exc))
     rows = (data or {}).get("data") or []

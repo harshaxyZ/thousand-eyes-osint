@@ -76,7 +76,6 @@ async def internet_identity(client: Client, seed: str) -> ModuleResult:
     try:
         ipinfo_data = await client.get_json(
             "https://ipinfo.io/" + ip + "/json",
-            timeout=4.0,
         )
         if isinstance(ipinfo_data, dict):
             hostname = ipinfo_data.get("hostname") or ""
@@ -120,7 +119,6 @@ async def internet_identity(client: Client, seed: str) -> ModuleResult:
     try:
         idb_data = await client.get_json(
             "https://internetdb.shodan.io/" + ip,
-            timeout=4.0,
         )
         if isinstance(idb_data, dict):
             ports = idb_data.get("ports") or []
@@ -171,7 +169,6 @@ async def internet_identity(client: Client, seed: str) -> ModuleResult:
         gn_data = await client.get_json(
             "https://api.greynoise.io/v3/community/" + ip,
             headers={"User-Agent": "curl/7.74.0"},
-            timeout=4.0,
         )
         if isinstance(gn_data, dict) and gn_data.get("ip"):
             noise = gn_data.get("noise") or False

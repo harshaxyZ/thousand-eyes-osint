@@ -47,8 +47,6 @@ async def github_pages_intel(client: Client, seed: str) -> ModuleResult:
                     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                                   "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 },
-                timeout=5.0,
-                follow_redirects=True,
             )
             if resp.status_code not in (200, 304):
                 if path == "":

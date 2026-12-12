@@ -40,8 +40,6 @@ async def wellfound_profile(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=6.0,
-            follow_redirects=True,
         )
         if resp.status_code == 404:
             return ModuleResult(error="wellfound_profile: not found on Wellfound")

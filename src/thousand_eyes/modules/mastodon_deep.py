@@ -69,7 +69,6 @@ async def mastodon_deep(client: Client, seed: str) -> ModuleResult:
             account = await client.get_json(
                 "https://" + instance_domain + "/api/v1/accounts/lookup",
                 params={"acct": handle},
-                timeout=4.0,
             )
             if not isinstance(account, dict) or not account.get("id"):
                 continue

@@ -65,7 +65,6 @@ async def leetcode_profile(client: Client, seed: str) -> ModuleResult:
             json={"query": query, "variables": {"username": handle}},
             headers={"Referer": "https://leetcode.com",
                      "Content-Type": "application/json"},
-            timeout=8.0,
         )
         user = ((resp or {}).get("data") or {}).get("matchedUser") or {}
         if user:
@@ -177,7 +176,6 @@ async def leetcode_profile(client: Client, seed: str) -> ModuleResult:
         cf_data = await client.get_json(
             "https://codeforces.com/api/user.info",
             params={"handles": handle},
-            timeout=5.0,
         )
         result = ((cf_data or {}).get("result") or [{}])[0] if (cf_data or {}).get("result") else {}
         if result:
@@ -234,7 +232,6 @@ async def leetcode_profile(client: Client, seed: str) -> ModuleResult:
     try:
         resp = await client.get(
             "https://www.codechef.com/users/" + handle,
-            timeout=5.0,
         )
         if resp.status_code == 200:
             text = resp.text

@@ -54,7 +54,6 @@ async def github_gist_intel(client: Client, seed: str) -> ModuleResult:
             params={"per_page": "10"},
             headers={"User-Agent": "thousand-eyes-osint/1.0",
                      "Accept": "application/vnd.github.v3+json"},
-            timeout=5.0,
         )
         if isinstance(gists_data, list) and gists_data:
             gist_count = len(gists_data)
@@ -96,7 +95,7 @@ async def github_gist_intel(client: Client, seed: str) -> ModuleResult:
                     file_size = (fdata or {}).get("size") or 0
                     if raw_url and file_size < 8000:  # Only scan small files
                         try:
-                            raw_resp = await client.get(raw_url, timeout=3.0)
+                            raw_resp = await client.get(raw_url)
                             if raw_resp.status_code == 200:
                                 content = raw_resp.text[:4000]
                                 for em in _EMAIL_RE.findall(content):
@@ -140,8 +139,6 @@ async def github_gist_intel(client: Client, seed: str) -> ModuleResult:
         srht_resp = await client.get(
             "https://sr.ht/~" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if srht_resp.status_code == 200:
             html = srht_resp.text

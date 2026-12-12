@@ -45,7 +45,7 @@ async def image_dorks(client: Client, seed: str) -> ModuleResult:
         gravatar_img = "https://www.gravatar.com/avatar/" + email_hash + "?d=404&s=200"
 
         try:
-            g_resp = await client.get(gravatar_img, timeout=4.0)
+            g_resp = await client.get(gravatar_img)
             if g_resp.status_code == 200 and len(g_resp.content) > 1000:
                 findings.append(Finding(
                     kind="signal", source="image_dorks",
@@ -76,7 +76,6 @@ async def image_dorks(client: Client, seed: str) -> ModuleResult:
             gh_data = await client.get_json(
                 "https://api.github.com/users/" + handle,
                 headers={"User-Agent": "OSINT-audit-selfcheck/1.0"},
-                timeout=4.0,
             )
             if isinstance(gh_data, dict) and gh_data.get("avatar_url"):
                 avatar_url = gh_data["avatar_url"]
@@ -107,7 +106,6 @@ async def image_dorks(client: Client, seed: str) -> ModuleResult:
             reddit_data = await client.get_json(
                 "https://www.reddit.com/user/" + handle + "/about.json",
                 headers={"User-Agent": "OSINT-audit-selfcheck/1.0"},
-                timeout=4.0,
             )
             if isinstance(reddit_data, dict):
                 rdata = reddit_data.get("data") or {}

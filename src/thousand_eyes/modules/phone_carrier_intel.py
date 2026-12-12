@@ -189,8 +189,6 @@ async def phone_carrier_intel(client: Client, seed: str) -> ModuleResult:
         notes_resp = await client.get(
             "https://800notes.com/Phone.aspx/" + phone_for_url,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if notes_resp.status_code == 200:
             html = notes_resp.text

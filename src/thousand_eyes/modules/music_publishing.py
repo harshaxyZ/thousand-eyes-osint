@@ -51,8 +51,6 @@ async def music_publishing(client: Client, seed: str) -> ModuleResult:
             bc_resp = await client.get(
                 bc_url,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=4.0,
-                follow_redirects=True,
             )
             if bc_resp.status_code == 200:
                 html = bc_resp.text
@@ -111,8 +109,6 @@ async def music_publishing(client: Client, seed: str) -> ModuleResult:
         lfm_resp = await client.get(
             "https://www.last.fm/user/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if lfm_resp.status_code == 200:
             html = lfm_resp.text
@@ -157,7 +153,6 @@ async def music_publishing(client: Client, seed: str) -> ModuleResult:
             "https://musicbrainz.org/ws/2/artist/",
             params={"query": "artist:" + handle, "limit": "3", "fmt": "json"},
             headers={"User-Agent": "thousand-eyes-osint/1.0 (contact: osint@example.com)"},
-            timeout=5.0,
         )
         if isinstance(mb_data, dict):
             artists = mb_data.get("artists") or []
@@ -191,8 +186,6 @@ async def music_publishing(client: Client, seed: str) -> ModuleResult:
         mix_resp = await client.get(
             "https://www.mixcloud.com/" + handle + "/",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if mix_resp.status_code == 200:
             html = mix_resp.text

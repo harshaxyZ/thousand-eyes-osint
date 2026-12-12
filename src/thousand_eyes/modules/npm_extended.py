@@ -35,8 +35,6 @@ async def npm_extended(client: Client, seed: str) -> ModuleResult:
     try:
         profile_resp = await client.get(
             profile_url,
-            timeout=5.0,
-            follow_redirects=True,
         )
         if profile_resp.status_code == 200:
             html = profile_resp.text
@@ -87,7 +85,6 @@ async def npm_extended(client: Client, seed: str) -> ModuleResult:
         search_data = await client.get_json(
             _NPM + "/-/v1/search",
             params={"text": "maintainer:" + handle, "size": "5"},
-            timeout=5.0,
         )
         if isinstance(search_data, dict):
             packages = search_data.get("objects") or []

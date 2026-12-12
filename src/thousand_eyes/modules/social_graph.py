@@ -95,7 +95,7 @@ async def reddit_activity(client: Client, seed: str) -> ModuleResult:
     # Fetch last 100 comments (reveals subreddit activity)
     url = "https://www.reddit.com/user/" + handle + "/comments.json?limit=100&raw_json=1"
     try:
-        data = await client.get_json(url, headers=_REDDIT_HEADERS, timeout=12.0)
+        data = await client.get_json(url, headers=_REDDIT_HEADERS)
     except Exception as exc:
         return ModuleResult(error="reddit_activity: " + describe(exc))
 

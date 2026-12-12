@@ -46,8 +46,6 @@ async def google_scholar(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=6.0,
-            follow_redirects=True,
         )
         if search_resp.status_code == 200:
             html = search_resp.text
@@ -68,8 +66,6 @@ async def google_scholar(client: Client, seed: str) -> ModuleResult:
                             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                                           "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                         },
-                        timeout=6.0,
-                        follow_redirects=True,
                     )
                     if prof_resp.status_code == 200:
                         prof_html = prof_resp.text

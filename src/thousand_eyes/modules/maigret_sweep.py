@@ -144,7 +144,7 @@ def _detect(body: str, status: int, entry: dict) -> bool | None:
 async def _check_site(client: Client, entry: dict, handle: str) -> Finding | None:
     url = entry["url"].replace("{username}", handle)
     try:
-        resp = await client.get(url, timeout=8.0)
+        resp = await client.get(url)
         result = _detect(resp.text, resp.status_code, entry)
         if result is True:
             from urllib.parse import urlsplit

@@ -48,7 +48,6 @@ async def dns_history(client: Client, seed: str) -> ModuleResult:
         ht_resp = await client.get(
             "https://api.hackertarget.com/dnslookup/",
             params={"q": domain},
-            timeout=5.0,
         )
         if ht_resp.status_code == 200 and not ht_resp.text.startswith("error"):
             lines = ht_resp.text.strip().split("\n")
@@ -78,7 +77,6 @@ async def dns_history(client: Client, seed: str) -> ModuleResult:
                     ip_info = await client.get_json(
                         "https://ipinfo.io/" + a_records[0],
                         params={"token": ""},
-                        timeout=4.0,
                     )
                     if isinstance(ip_info, dict):
                         city = ip_info.get("city") or ""
@@ -148,7 +146,6 @@ async def dns_history(client: Client, seed: str) -> ModuleResult:
         sub_resp = await client.get(
             "https://api.hackertarget.com/hostsearch/",
             params={"q": domain},
-            timeout=5.0,
         )
         if sub_resp.status_code == 200 and not sub_resp.text.startswith("error"):
             subdomains = []

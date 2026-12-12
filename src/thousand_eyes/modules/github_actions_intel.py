@@ -47,7 +47,6 @@ async def github_actions_intel(client: Client, seed: str) -> ModuleResult:
         repos_data = await client.get_json(
             "https://api.github.com/users/" + handle + "/repos",
             params={"sort": "updated", "per_page": "10", "type": "public"},
-            timeout=5.0,
         )
         if not isinstance(repos_data, list) or not repos_data:
             return ModuleResult(error="github_actions_intel: no repos for: " + handle)
@@ -66,7 +65,6 @@ async def github_actions_intel(client: Client, seed: str) -> ModuleResult:
         try:
             workflows_data = await client.get_json(
                 "https://api.github.com/repos/" + full_name + "/contents/.github/workflows",
-                timeout=3.0,
             )
             if not isinstance(workflows_data, list) or not workflows_data:
                 continue
@@ -79,12 +77,11 @@ async def github_actions_intel(client: Client, seed: str) -> ModuleResult:
 
                 try:
                     if wf_download:
-                        wf_resp = await client.get(wf_download, timeout=3.0)
+                        wf_resp = await client.get(wf_download)
                         wf_text = wf_resp.text
                     else:
                         wf_content = await client.get_json(
                             "https://api.github.com/repos/" + full_name + "/contents/.github/workflows/" + wf_name,
-                            timeout=3.0,
                         )
                         if isinstance(wf_content, dict) and wf_content.get("content"):
                             wf_text = base64.b64decode(wf_content["content"]).decode("utf-8", errors="replace")

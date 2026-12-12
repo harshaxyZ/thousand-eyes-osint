@@ -71,7 +71,6 @@ async def apple_developer_intel(client: Client, seed: str) -> ModuleResult:
                 "limit": "5",
                 "country": "US",
             },
-            timeout=5.0,
         )
         if isinstance(search_data, dict) and search_data.get("results"):
             results = search_data["results"]
@@ -139,7 +138,6 @@ async def apple_developer_intel(client: Client, seed: str) -> ModuleResult:
                     "attribute": "authorTerm",
                     "limit": "3",
                 },
-                timeout=5.0,
             )
             if isinstance(dev_search, dict) and dev_search.get("results"):
                 for app in dev_search["results"][:2]:

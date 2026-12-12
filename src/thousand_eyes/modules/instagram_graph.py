@@ -43,8 +43,6 @@ async def instagram_graph(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.9",
             },
-            timeout=6.0,
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             html = resp.text
@@ -116,8 +114,6 @@ async def instagram_graph(client: Client, seed: str) -> ModuleResult:
                         try:
                             tree_resp = await client.get(
                                 website,
-                                timeout=5.0,
-                                follow_redirects=True,
                             )
                             if tree_resp.status_code == 200:
                                 tree_html = tree_resp.text

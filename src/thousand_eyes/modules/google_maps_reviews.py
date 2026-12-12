@@ -100,7 +100,6 @@ async def _fetch_maps_profile(client: Client, maps_id: str) -> ModuleResult:
         resp = await client.get(
             profile_url,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=8.0,
         )
         if resp.status_code != 200:
             return ModuleResult(error="google_maps_reviews: status " + str(resp.status_code))

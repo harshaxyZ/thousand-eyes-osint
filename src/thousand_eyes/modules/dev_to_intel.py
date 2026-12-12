@@ -36,7 +36,6 @@ async def dev_to_intel(client: Client, seed: str) -> ModuleResult:
             api_url,
             params={"url": handle},
             headers=headers,
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             try:
@@ -133,7 +132,6 @@ async def dev_to_intel(client: Client, seed: str) -> ModuleResult:
             resp = await client.get(
                 profile_url,
                 headers={**headers, "Accept": "text/html"},
-                follow_redirects=True,
             )
             if resp.status_code == 200:
                 html = resp.text
@@ -163,7 +161,6 @@ async def dev_to_intel(client: Client, seed: str) -> ModuleResult:
             articles_url,
             params={"username": handle, "per_page": "5"},
             headers=headers,
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             try:

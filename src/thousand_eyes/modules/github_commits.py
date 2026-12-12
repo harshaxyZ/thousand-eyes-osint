@@ -47,7 +47,6 @@ async def github_commits(client: Client, seed: str) -> ModuleResult:
                 _GITHUB + "/users/" + handle + "/events/public",
                 params={"per_page": "100", "page": str(page)},
                 headers=headers,
-                timeout=6.0,
             )
             if not events or not isinstance(events, list):
                 break
@@ -91,7 +90,6 @@ async def github_commits(client: Client, seed: str) -> ModuleResult:
                 _GITHUB + "/users/" + handle + "/repos",
                 params={"sort": "pushed", "per_page": "5"},
                 headers=headers,
-                timeout=5.0,
             )
             if isinstance(repos, list):
                 for repo in repos[:3]:
@@ -103,7 +101,6 @@ async def github_commits(client: Client, seed: str) -> ModuleResult:
                             _GITHUB + "/repos/" + handle + "/" + repo_name + "/commits",
                             params={"author": handle, "per_page": "5"},
                             headers=headers,
-                            timeout=5.0,
                         )
                         if not isinstance(commits, list):
                             continue

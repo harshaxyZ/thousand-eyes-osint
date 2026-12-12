@@ -44,8 +44,6 @@ async def peerlist_profile(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             html = resp.text
@@ -145,8 +143,6 @@ async def peerlist_profile(client: Client, seed: str) -> ModuleResult:
         rcv_resp = await client.get(
             "https://read.cv/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if rcv_resp.status_code == 200:
             html = rcv_resp.text

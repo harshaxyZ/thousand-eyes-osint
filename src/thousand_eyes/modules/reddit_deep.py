@@ -80,7 +80,6 @@ async def reddit_deep(client: Client, seed: str) -> ModuleResult:
         about = await client.get_json(
             "https://www.reddit.com/user/" + handle + "/about.json",
             headers=headers,
-            timeout=5.0,
         )
         if isinstance(about, dict):
             data = about.get("data") or {}
@@ -118,7 +117,6 @@ async def reddit_deep(client: Client, seed: str) -> ModuleResult:
             "https://www.reddit.com/user/" + handle + "/submitted.json",
             params={"sort": "new", "limit": "50"},
             headers=headers,
-            timeout=5.0,
         )
         if isinstance(posts, dict):
             items = (posts.get("data") or {}).get("children") or []
@@ -178,7 +176,6 @@ async def reddit_deep(client: Client, seed: str) -> ModuleResult:
             "https://www.reddit.com/user/" + handle + "/comments.json",
             params={"sort": "new", "limit": "50"},
             headers=headers,
-            timeout=5.0,
         )
         if isinstance(comments, dict):
             items = (comments.get("data") or {}).get("children") or []

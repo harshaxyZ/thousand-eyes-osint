@@ -47,8 +47,6 @@ async def document_dorks(client: Client, seed: str) -> ModuleResult:
         ss_resp = await client.get(
             "https://www.slideshare.net/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if ss_resp.status_code == 200:
             html = ss_resp.text
@@ -130,8 +128,6 @@ async def document_dorks(client: Client, seed: str) -> ModuleResult:
         scribd_resp = await client.get(
             "https://www.scribd.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if scribd_resp.status_code == 200:
             html = scribd_resp.text

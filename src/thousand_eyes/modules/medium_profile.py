@@ -31,7 +31,6 @@ async def medium_profile(client: Client, seed: str) -> ModuleResult:
             "https://medium.com/@" + handle,
             params={"format": "json"},
             headers={"Accept": "application/json"},
-            timeout=5.0,
         )
         # Medium JSON has a prefix to prevent XSSI
         if isinstance(json_data, dict):
@@ -91,7 +90,6 @@ async def medium_profile(client: Client, seed: str) -> ModuleResult:
     try:
         rss_text = await client.get_text(
             "https://medium.com/feed/@" + handle,
-            timeout=5.0,
         )
         if rss_text and "<rss" in rss_text:
             # Extract article titles

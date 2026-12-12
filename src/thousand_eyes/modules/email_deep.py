@@ -161,7 +161,6 @@ async def email_deep(client: Client, seed: str) -> ModuleResult:
         grav_resp = await client.get(
             "https://www.gravatar.com/avatar/" + email_hash,
             params={"d": "404", "s": "80"},
-            timeout=3.0,
             follow_redirects=False,
         )
         if grav_resp.status_code == 200:
@@ -178,7 +177,6 @@ async def email_deep(client: Client, seed: str) -> ModuleResult:
             try:
                 gdata = await client.get_json(
                     "https://en.gravatar.com/" + email_hash + ".json",
-                    timeout=3.0,
                 )
                 if isinstance(gdata, dict):
                     entries = gdata.get("entry") or [{}]
@@ -214,8 +212,6 @@ async def email_deep(client: Client, seed: str) -> ModuleResult:
                 "Accept": "application/json",
                 "Referer": "https://haveibeenpwned.com/",
             },
-            timeout=4.0,
-            follow_redirects=True,
         )
         if hibp_resp.status_code == 200:
             hibp_data = hibp_resp.json()

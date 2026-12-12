@@ -43,7 +43,6 @@ async def tryhackme_htb(client: Client, seed: str) -> ModuleResult:
     try:
         thm_data = await client.get_json(
             "https://tryhackme.com/api/user/" + handle,
-            timeout=5.0,
         )
         if isinstance(thm_data, dict) and not thm_data.get("error"):
             thm_username = thm_data.get("username") or handle
@@ -96,7 +95,6 @@ async def tryhackme_htb(client: Client, seed: str) -> ModuleResult:
                 "Accept": "application/json",
                 "User-Agent": "Mozilla/5.0",
             },
-            timeout=5.0,
         )
         if isinstance(htb_resp, dict):
             profile = htb_resp.get("profile") or htb_resp

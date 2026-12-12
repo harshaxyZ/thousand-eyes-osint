@@ -63,7 +63,6 @@ async def ens_web3(client: Client, seed: str) -> ModuleResult:
         try:
             ens_data = await client.get_json(
                 "https://ensideas.com/ens/resolve/" + ens_name,
-                timeout=5.0,
             )
             if isinstance(ens_data, dict) and ens_data.get("address"):
                 address = ens_data.get("address") or ""
@@ -114,8 +113,6 @@ async def ens_web3(client: Client, seed: str) -> ModuleResult:
             eth_resp = await client.get(
                 "https://etherscan.io/address/" + query,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=5.0,
-                follow_redirects=True,
             )
             if eth_resp.status_code == 200:
                 html = eth_resp.text
@@ -153,7 +150,6 @@ async def ens_web3(client: Client, seed: str) -> ModuleResult:
         try:
             ud_data = await client.get_json(
                 "https://api.unstoppabledomains.com/resolve/domains/" + ud_name,
-                timeout=4.0,
             )
             if isinstance(ud_data, dict):
                 owner = ud_data.get("owner") or ""

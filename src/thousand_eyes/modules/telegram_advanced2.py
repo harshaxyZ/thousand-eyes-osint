@@ -51,8 +51,6 @@ async def telegram_advanced2(client: Client, seed: str) -> ModuleResult:
         preview_resp = await client.get(
             "https://t.me/s/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if preview_resp.status_code == 200:
             html = preview_resp.text
@@ -128,8 +126,6 @@ async def telegram_advanced2(client: Client, seed: str) -> ModuleResult:
         tgstat_resp = await client.get(
             "https://tgstat.com/en/channel/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if tgstat_resp.status_code == 200:
             html = tgstat_resp.text

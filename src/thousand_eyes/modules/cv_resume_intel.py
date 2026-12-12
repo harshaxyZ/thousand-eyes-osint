@@ -68,7 +68,6 @@ async def cv_resume_intel(client: Client, seed: str) -> ModuleResult:
         jr_data = await client.get_json(
             "https://registry.jsonresume.org/" + handle + ".json",
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
         )
         if isinstance(jr_data, dict):
             basics = jr_data.get("basics") or {}
@@ -196,8 +195,6 @@ async def cv_resume_intel(client: Client, seed: str) -> ModuleResult:
         vcv_resp = await client.get(
             "https://www.visualcv.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if vcv_resp.status_code == 200:
             html = vcv_resp.text

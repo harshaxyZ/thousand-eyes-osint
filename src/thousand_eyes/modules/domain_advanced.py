@@ -37,7 +37,6 @@ async def domain_advanced(client: Client, seed: str) -> ModuleResult:
         bw_data = await client.get_json(
             "https://api.builtwith.com/free1/api.json",
             params={"KEY": "free", "LOOKUP": domain},
-            timeout=5.0,
         )
         if isinstance(bw_data, dict) and bw_data.get("Results"):
             results = bw_data["Results"]
@@ -65,7 +64,6 @@ async def domain_advanced(client: Client, seed: str) -> ModuleResult:
         wb_data = await client.get_json(
             "https://archive.org/wayback/available",
             params={"url": domain, "timestamp": "19960101"},
-            timeout=5.0,
         )
         if isinstance(wb_data, dict):
             snap = wb_data.get("archived_snapshots") or {}
@@ -91,8 +89,6 @@ async def domain_advanced(client: Client, seed: str) -> ModuleResult:
     try:
         site_resp = await client.get(
             "https://" + domain,
-            timeout=6.0,
-            follow_redirects=True,
         )
         if site_resp.status_code == 200:
             html = site_resp.text
@@ -141,7 +137,6 @@ async def domain_advanced(client: Client, seed: str) -> ModuleResult:
         ripe_data = await client.get_json(
             "https://stat.ripe.net/data/dns-chain/data.json",
             params={"resource": domain, "sourceapp": "osint-audit"},
-            timeout=5.0,
         )
         if isinstance(ripe_data, dict):
             data = ripe_data.get("data") or {}

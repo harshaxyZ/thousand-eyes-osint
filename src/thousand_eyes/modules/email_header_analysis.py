@@ -172,7 +172,6 @@ async def email_header_analysis(client: Client, seed: str) -> ModuleResult:
         abs_data = await client.get_json(
             "https://emailvalidation.abstractapi.com/v1/",
             params={"api_key": "", "email": email},  # graceful without key
-            timeout=5.0,
         )
         if isinstance(abs_data, dict) and abs_data.get("deliverability"):
             deliverability = abs_data.get("deliverability") or ""

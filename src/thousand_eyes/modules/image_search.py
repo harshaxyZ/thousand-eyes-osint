@@ -81,7 +81,6 @@ async def image_search(client: Client, seed: str) -> ModuleResult:
                 try:
                     wp_check = await client.get(
                         "https://en.gravatar.com/" + email_hash + ".json",
-                        timeout=3.0,
                     )
                     if wp_check.status_code == 200:
                         gdata = wp_check.json()
@@ -110,8 +109,6 @@ async def image_search(client: Client, seed: str) -> ModuleResult:
             # GitHub avatar redirect — returns actual CDN URL
             gh_resp = await client.get(
                 "https://github.com/" + handle + ".png",
-                timeout=3.0,
-                follow_redirects=True,
             )
             if gh_resp.status_code == 200:
                 # The final URL contains the user ID
@@ -138,8 +135,6 @@ async def image_search(client: Client, seed: str) -> ModuleResult:
                 try:
                     kb_resp = await client.get(
                         "https://keybase.io/" + handle + "/picture",
-                        timeout=3.0,
-                        follow_redirects=True,
                     )
                     if kb_resp.status_code == 200 and len(kb_resp.content) > 1000:
                         findings.append(Finding(
@@ -159,7 +154,6 @@ async def image_search(client: Client, seed: str) -> ModuleResult:
         try:
             kb_data = await client.get_json(
                 "https://keybase.io/" + handle + "/lookup.json",
-                timeout=3.0,
             )
             if isinstance(kb_data, dict):
                 them = (kb_data.get("them") or [{}])[0] if isinstance(

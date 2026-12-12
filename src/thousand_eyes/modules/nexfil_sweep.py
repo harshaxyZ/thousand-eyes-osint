@@ -63,7 +63,7 @@ async def nexfil_sweep(client: Client, seed: str) -> ModuleResult:
         url = url_tpl.replace("{}", handle)
         try:
             async with semaphore:
-                resp = await client.get(url, timeout=7.0)
+                resp = await client.get(url)
             if resp.status_code == 200:
                 # Basic false-positive filter: some sites 200 everything
                 body = resp.text

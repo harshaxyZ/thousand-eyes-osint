@@ -45,7 +45,6 @@ async def appstore_lookup(client: Client, seed: str) -> ModuleResult:
             "https://itunes.apple.com/search",
             params={"term": query, "entity": "software", "limit": "5",
                     "country": "us"},
-            timeout=6.0,
         )
         results = (itunes_data or {}).get("results") or []
         developers_seen: set[str] = set()
@@ -105,7 +104,6 @@ async def appstore_lookup(client: Client, seed: str) -> ModuleResult:
             "https://play.google.com/store/search",
             params={"q": query, "c": "apps"},
             headers={"Accept-Language": "en-US,en;q=0.9"},
-            timeout=6.0,
         )
         if resp.status_code == 200:
             text = resp.text

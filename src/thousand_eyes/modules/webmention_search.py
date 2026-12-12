@@ -40,7 +40,6 @@ async def webmention_search(client: Client, seed: str) -> ModuleResult:
         ddg_data = await client.get_json(
             "https://api.duckduckgo.com/",
             params={"q": query, "format": "json", "no_html": "1", "no_redirect": "1"},
-            timeout=5.0,
         )
         if ddg_data:
             abstract = ddg_data.get("AbstractText") or ""
@@ -96,7 +95,6 @@ async def webmention_search(client: Client, seed: str) -> ModuleResult:
             "https://api.marginalia.nu/api/search/" + urllib.parse.quote(seed.lstrip("@")),
             params={"count": "5"},
             headers={"Accept": "application/json"},
-            timeout=6.0,
         )
         results = (marginalia_data or {}).get("results") or []
         for result in results[:3]:
@@ -121,7 +119,6 @@ async def webmention_search(client: Client, seed: str) -> ModuleResult:
             "http://index.commoncrawl.org/CC-MAIN-2024-26-index",
             params={"url": "*" + display.replace('"', '') + "*",
                     "output": "json", "limit": "3"},
-            timeout=6.0,
         )
         if isinstance(cc_resp, list) and cc_resp:
             findings.append(Finding(

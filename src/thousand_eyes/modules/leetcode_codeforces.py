@@ -92,7 +92,6 @@ async def leetcode_codeforces(client: Client, seed: str) -> ModuleResult:
                 "Referer": "https://leetcode.com/",
                 "User-Agent": "Mozilla/5.0",
             },
-            timeout=5.0,
         )
         if lc_resp.status_code == 200:
             lc_data = lc_resp.json()
@@ -170,7 +169,6 @@ async def leetcode_codeforces(client: Client, seed: str) -> ModuleResult:
         cf_data = await client.get_json(
             "https://codeforces.com/api/user.info",
             params={"handles": handle},
-            timeout=4.0,
         )
         if isinstance(cf_data, dict) and cf_data.get("status") == "OK":
             users = cf_data.get("result") or []
@@ -224,8 +222,6 @@ async def leetcode_codeforces(client: Client, seed: str) -> ModuleResult:
         cc_resp = await client.get(
             "https://www.codechef.com/users/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if cc_resp.status_code == 200:
             html = cc_resp.text

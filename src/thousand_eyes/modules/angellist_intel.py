@@ -45,7 +45,7 @@ async def angellist_intel(client: Client, seed: str) -> ModuleResult:
     # 1. Wellfound (formerly AngelList Talent)
     wf_url = "https://wellfound.com/u/" + handle
     try:
-        resp = await client.get(wf_url, headers=headers, follow_redirects=True)
+        resp = await client.get(wf_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             og_title = extract_og(html, "title")
@@ -104,7 +104,7 @@ async def angellist_intel(client: Client, seed: str) -> ModuleResult:
     if not findings:
         angel_url = "https://angel.co/" + handle
         try:
-            resp = await client.get(angel_url, headers=headers, follow_redirects=True)
+            resp = await client.get(angel_url, headers=headers)
             if resp.status_code == 200:
                 html = resp.text
                 og_title = extract_og(html, "title")
@@ -125,7 +125,7 @@ async def angellist_intel(client: Client, seed: str) -> ModuleResult:
     # 3. F6S startup community
     f6s_url = "https://www.f6s.com/" + handle
     try:
-        resp = await client.get(f6s_url, headers=headers, follow_redirects=True)
+        resp = await client.get(f6s_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             og_title = extract_og(html, "title")

@@ -26,7 +26,7 @@ async def _search_psbdmp(client: Client, query: str) -> list[dict]:
     """PSBDMP aggregator — indexes millions of public pastes."""
     url = "https://psbdmp.ws/api/v3/search/" + quote(query)
     try:
-        data = await client.get_json(url, timeout=12.0)
+        data = await client.get_json(url)
     except Exception:
         return []
     if not isinstance(data, dict):

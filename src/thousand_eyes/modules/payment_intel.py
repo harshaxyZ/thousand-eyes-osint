@@ -63,8 +63,6 @@ async def payment_intel(client: Client, seed: str) -> ModuleResult:
         pp_resp = await client.get(
             "https://www.paypal.com/paypalme/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if pp_resp.status_code == 200:
             html = pp_resp.text
@@ -92,8 +90,6 @@ async def payment_intel(client: Client, seed: str) -> ModuleResult:
         venmo_resp = await client.get(
             "https://account.venmo.com/u/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if venmo_resp.status_code == 200:
             html = venmo_resp.text
@@ -121,8 +117,6 @@ async def payment_intel(client: Client, seed: str) -> ModuleResult:
         kofi_resp = await client.get(
             "https://ko-fi.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if kofi_resp.status_code == 200:
             html = kofi_resp.text
@@ -168,8 +162,6 @@ async def payment_intel(client: Client, seed: str) -> ModuleResult:
         bmc_resp = await client.get(
             "https://www.buymeacoffee.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if bmc_resp.status_code == 200:
             html = bmc_resp.text
@@ -195,7 +187,6 @@ async def payment_intel(client: Client, seed: str) -> ModuleResult:
     try:
         oc_resp = await client.get_json(
             "https://opencollective.com/" + handle + ".json",
-            timeout=3.0,
         )
         if isinstance(oc_resp, dict) and oc_resp.get("name"):
             oc_name = oc_resp.get("name") or ""

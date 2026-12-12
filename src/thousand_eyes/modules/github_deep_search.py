@@ -65,7 +65,6 @@ async def github_deep_search(client: Client, seed: str) -> ModuleResult:
                 "https://api.github.com/search/code",
                 params={"q": query + " filename:.gitconfig", "per_page": "5"},
                 headers=headers,
-                timeout=5.0,
             )
             if isinstance(gitconfig_data, dict):
                 total = gitconfig_data.get("total_count") or 0
@@ -94,7 +93,6 @@ async def github_deep_search(client: Client, seed: str) -> ModuleResult:
                             if repo_full:
                                 raw_resp = await client.get(
                                     "https://raw.githubusercontent.com/" + repo_full + "/main/" + filepath,
-                                    timeout=3.0,
                                 )
                                 if raw_resp.status_code == 200:
                                     content = raw_resp.text
@@ -122,7 +120,6 @@ async def github_deep_search(client: Client, seed: str) -> ModuleResult:
                 "https://api.github.com/search/code",
                 params={"q": query + " filename:package.json in:file", "per_page": "3"},
                 headers=headers,
-                timeout=5.0,
             )
             if isinstance(pkg_data, dict):
                 total = pkg_data.get("total_count") or 0
@@ -146,7 +143,6 @@ async def github_deep_search(client: Client, seed: str) -> ModuleResult:
                 "https://api.github.com/search/code",
                 params={"q": '"' + query + '"', "per_page": "5"},
                 headers=headers,
-                timeout=5.0,
             )
             if isinstance(name_data, dict):
                 total = name_data.get("total_count") or 0

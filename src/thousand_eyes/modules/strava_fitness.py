@@ -57,8 +57,6 @@ async def strava_fitness(client: Client, seed: str) -> ModuleResult:
         strava_resp = await client.get(
             "https://www.strava.com/athletes/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if strava_resp.status_code == 200:
             html = strava_resp.text
@@ -120,8 +118,6 @@ async def strava_fitness(client: Client, seed: str) -> ModuleResult:
         at_resp = await client.get(
             "https://www.alltrails.com/members/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if at_resp.status_code == 200:
             html = at_resp.text
@@ -150,8 +146,6 @@ async def strava_fitness(client: Client, seed: str) -> ModuleResult:
         km_resp = await client.get(
             "https://www.komoot.com/user/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if km_resp.status_code == 200:
             html = km_resp.text

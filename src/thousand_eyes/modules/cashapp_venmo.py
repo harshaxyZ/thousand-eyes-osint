@@ -45,8 +45,6 @@ async def cashapp_venmo(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if cash_resp.status_code == 200:
             html = cash_resp.text
@@ -103,8 +101,6 @@ async def cashapp_venmo(client: Client, seed: str) -> ModuleResult:
         pp_resp = await client.get(
             "https://www.paypal.com/paypalme/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if pp_resp.status_code == 200:
             html = pp_resp.text
@@ -139,8 +135,6 @@ async def cashapp_venmo(client: Client, seed: str) -> ModuleResult:
         kofi_resp = await client.get(
             "https://ko-fi.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if kofi_resp.status_code == 200:
             html = kofi_resp.text

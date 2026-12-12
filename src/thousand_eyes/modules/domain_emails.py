@@ -46,7 +46,6 @@ async def domain_emails(client: Client, seed: str) -> ModuleResult:
         hunter_data = await client.get_json(
             "https://api.hunter.io/v2/domain-search",
             params={"domain": domain, "limit": "10"},
-            timeout=5.0,
         )
         if isinstance(hunter_data, dict):
             hunter_data_inner = hunter_data.get("data") or {}
@@ -117,8 +116,6 @@ async def domain_emails(client: Client, seed: str) -> ModuleResult:
             resp = await client.get(
                 base_url + path,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=4.0,
-                follow_redirects=True,
             )
             if resp.status_code == 200:
                 html = resp.text
@@ -161,7 +158,6 @@ async def domain_emails(client: Client, seed: str) -> ModuleResult:
         crt_data = await client.get_json(
             "https://crt.sh/",
             params={"q": "%" + domain + "&output=json"},
-            timeout=5.0,
         )
         if isinstance(crt_data, list):
             san_emails: set[str] = set()

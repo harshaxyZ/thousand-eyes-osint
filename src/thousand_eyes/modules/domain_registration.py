@@ -63,8 +63,6 @@ async def domain_registration(client: Client, seed: str) -> ModuleResult:
     try:
         rdap_data = await client.get_json(
             "https://rdap.org/domain/" + domain,
-            timeout=5.0,
-            follow_redirects=True,
         )
         if isinstance(rdap_data, dict):
             # Extract entities (registrant, admin, tech)
@@ -142,8 +140,6 @@ async def domain_registration(client: Client, seed: str) -> ModuleResult:
             "https://viewdns.info/reverseip/",
             params={"host": domain, "t": "1"},
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=5.0,
-            follow_redirects=True,
         )
         if vdns_resp.status_code == 200:
             html = vdns_resp.text

@@ -55,7 +55,6 @@ async def ip_geolocation(client: Client, seed: str) -> ModuleResult:
             params={
                 "fields": "status,country,regionName,city,zip,lat,lon,timezone,isp,org,as,reverse,mobile,proxy,hosting"
             },
-            timeout=4.0,
         )
         if isinstance(ipapi_data, dict) and ipapi_data.get("status") == "success":
             country = ipapi_data.get("country") or ""
@@ -127,7 +126,6 @@ async def ip_geolocation(client: Client, seed: str) -> ModuleResult:
         ripe_data = await client.get_json(
             "https://stat.ripe.net/data/whois/data.json",
             params={"resource": ip},
-            timeout=4.0,
         )
         if isinstance(ripe_data, dict) and ripe_data.get("status") == "ok":
             records = (ripe_data.get("data") or {}).get("records") or []
@@ -152,7 +150,6 @@ async def ip_geolocation(client: Client, seed: str) -> ModuleResult:
     try:
         shodan_data = await client.get_json(
             "https://internetdb.shodan.io/" + ip,
-            timeout=3.0,
         )
         if isinstance(shodan_data, dict) and shodan_data.get("ip"):
             ports = shodan_data.get("ports") or []

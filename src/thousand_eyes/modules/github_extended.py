@@ -44,7 +44,7 @@ async def github_extended(client: Client, seed: str) -> ModuleResult:
     # 1. SSH public keys (keyless endpoint)
     try:
         resp = await client.get(_API + "/users/" + handle + "/keys",
-                                headers=headers, timeout=5.0)
+                                headers=headers)
         if resp.status_code == 200:
             keys = resp.json()
             if isinstance(keys, list) and keys:
@@ -63,7 +63,7 @@ async def github_extended(client: Client, seed: str) -> ModuleResult:
     # 2. GPG public keys — may embed email addresses
     try:
         resp = await client.get(_API + "/users/" + handle + "/gpg_keys",
-                                headers=headers, timeout=5.0)
+                                headers=headers)
         if resp.status_code == 200:
             gpg_keys = resp.json()
             if isinstance(gpg_keys, list):

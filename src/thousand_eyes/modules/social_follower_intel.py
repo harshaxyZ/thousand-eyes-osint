@@ -45,7 +45,6 @@ async def social_follower_intel(client: Client, seed: str) -> ModuleResult:
         user_data = await client.get_json(
             "https://api.github.com/users/" + handle,
             headers={"User-Agent": "OSINT-audit-selfcheck/1.0"},
-            timeout=4.0,
         )
         if isinstance(user_data, dict):
             following_count = user_data.get("following") or 0
@@ -58,7 +57,6 @@ async def social_follower_intel(client: Client, seed: str) -> ModuleResult:
                     "https://api.github.com/users/" + handle + "/following",
                     params={"per_page": "100"},
                     headers={"User-Agent": "OSINT-audit-selfcheck/1.0"},
-                    timeout=5.0,
                 )
                 if isinstance(following_data, list):
                     org_logins: list[str] = []
@@ -108,8 +106,6 @@ async def social_follower_intel(client: Client, seed: str) -> ModuleResult:
         tw_resp = await client.get(
             "https://nitter.privacydev.net/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=4.0,
-            follow_redirects=True,
         )
         if tw_resp.status_code == 200:
             html = tw_resp.text

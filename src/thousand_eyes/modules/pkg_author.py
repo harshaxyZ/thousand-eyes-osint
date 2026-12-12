@@ -49,7 +49,6 @@ async def pkg_author(client: Client, seed: str) -> ModuleResult:
     try:
         npm_data = await client.get_json(
             "https://registry.npmjs.org/-/user/" + handle + "/package",
-            timeout=6.0,
         )
         if isinstance(npm_data, dict) and npm_data:
             pkg_names = list(npm_data.keys())[:5]
@@ -69,7 +68,6 @@ async def pkg_author(client: Client, seed: str) -> ModuleResult:
                 try:
                     pkg_data = await client.get_json(
                         "https://registry.npmjs.org/" + pkg_name,
-                        timeout=5.0,
                     )
                     if not pkg_data:
                         continue
@@ -126,7 +124,6 @@ async def pkg_author(client: Client, seed: str) -> ModuleResult:
     try:
         resp = await client.get(
             "https://pypi.org/user/" + handle + "/",
-            timeout=6.0,
         )
         if resp.status_code == 200:
             parser = _PyPIPackageParser()
@@ -147,7 +144,6 @@ async def pkg_author(client: Client, seed: str) -> ModuleResult:
                     try:
                         pkg_json = await client.get_json(
                             "https://pypi.org/pypi/" + pkg_name + "/json",
-                            timeout=5.0,
                         )
                         info = (pkg_json or {}).get("info") or {}
                         a_email = info.get("author_email") or ""
@@ -184,7 +180,6 @@ async def pkg_author(client: Client, seed: str) -> ModuleResult:
     try:
         gems_data = await client.get_json(
             "https://rubygems.org/api/v1/owners/" + handle + "/gems.json",
-            timeout=5.0,
         )
         if isinstance(gems_data, list) and gems_data:
             gem_names = [g.get("name") or "" for g in gems_data[:5] if g.get("name")]
@@ -206,13 +201,11 @@ async def pkg_author(client: Client, seed: str) -> ModuleResult:
         user_search = await client.get_json(
             "https://crates.io/api/v1/users?q=" + handle,
             headers={"User-Agent": "OSINT-audit/1.0"},
-            timeout=5.0,
         )
         # crates.io doesn't have user search, but we can try direct
         user_data = await client.get_json(
             "https://crates.io/api/v1/users/" + handle,
             headers={"User-Agent": "OSINT-audit/1.0"},
-            timeout=5.0,
         )
         user_info = (user_data or {}).get("user") or {}
         user_id = user_info.get("id")
@@ -220,7 +213,6 @@ async def pkg_author(client: Client, seed: str) -> ModuleResult:
             crates_data = await client.get_json(
                 "https://crates.io/api/v1/crates?user_id=" + str(user_id),
                 headers={"User-Agent": "OSINT-audit/1.0"},
-                timeout=5.0,
             )
             crates = (crates_data or {}).get("crates") or []
             if crates:

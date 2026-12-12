@@ -22,7 +22,6 @@ async def github_commits(client: Client, seed: str) -> ModuleResult:
             SEARCH,
             params={"q": "author-email:" + seed, "per_page": 20},
             headers={"Accept": "application/vnd.github.cloak-preview+json"},
-            timeout=25.0,
         )
     except Exception as exc:
         return ModuleResult(error="github_commits: " + describe(exc))

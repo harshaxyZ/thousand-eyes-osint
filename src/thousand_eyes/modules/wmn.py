@@ -43,7 +43,7 @@ async def _load(client: Client) -> list:
         except Exception:
             pass
     try:
-        resp = await client.get(DATA_URL, timeout=40.0)
+        resp = await client.get(DATA_URL)
         if resp.status_code != 200:
             return []
         data = resp.json()

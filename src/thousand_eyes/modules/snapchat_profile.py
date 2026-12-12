@@ -36,8 +36,6 @@ async def snapchat_profile(client: Client, seed: str) -> ModuleResult:
                               "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
                 "Accept": "text/html,application/xhtml+xml",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if resp.status_code != 200:
             return ModuleResult(error="snapchat_profile: profile not found (HTTP " + str(resp.status_code) + ")")

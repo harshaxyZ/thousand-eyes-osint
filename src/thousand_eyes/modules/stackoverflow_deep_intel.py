@@ -43,7 +43,6 @@ async def stackoverflow_deep_intel(client: Client, seed: str) -> ModuleResult:
                 "sort": "reputation",
             },
             headers=headers,
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             try:
@@ -105,7 +104,6 @@ async def stackoverflow_deep_intel(client: Client, seed: str) -> ModuleResult:
         resp = await client.get(
             so_url,
             headers={**headers, "Accept": "text/html"},
-            follow_redirects=True,
         )
         if resp.status_code == 200:
             html = resp.text
@@ -145,7 +143,6 @@ async def stackoverflow_deep_intel(client: Client, seed: str) -> ModuleResult:
                     "sort": "reputation",
                 },
                 headers=headers,
-                follow_redirects=True,
             )
             if resp.status_code == 200:
                 try:

@@ -31,7 +31,6 @@ async def glassdoor_deep_intel(client: Client, seed: str) -> ModuleResult:
         try:
             resp = await client.get(
                 "https://logo.clearbit.com/" + email_domain,
-                follow_redirects=True,
             )
             if resp.status_code == 200:
                 findings.append(Finding(
@@ -54,7 +53,7 @@ async def glassdoor_deep_intel(client: Client, seed: str) -> ModuleResult:
     # 2. Glassdoor profile URL (US)
     profile_url = "https://www.glassdoor.com/profile/" + handle
     try:
-        resp = await client.get(profile_url, headers=headers, follow_redirects=True)
+        resp = await client.get(profile_url, headers=headers)
         if resp.status_code == 200:
             html = resp.text
             m = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', html)
@@ -81,7 +80,7 @@ async def glassdoor_deep_intel(client: Client, seed: str) -> ModuleResult:
     already_found_name = any(f.data.get("class") == "real_name" for f in findings)
     if not already_found_name:
         try:
-            resp = await client.get(alt_url, headers=headers, follow_redirects=True)
+            resp = await client.get(alt_url, headers=headers)
             if resp.status_code == 200:
                 html = resp.text
                 m = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', html)

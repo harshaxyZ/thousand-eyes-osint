@@ -60,8 +60,6 @@ async def instagram_threads(client: Client, seed: str) -> ModuleResult:
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
                 "Accept": "text/html",
             },
-            timeout=5.0,
-            follow_redirects=True,
         )
         if threads_resp.status_code == 200:
             html = threads_resp.text
@@ -108,7 +106,6 @@ async def instagram_threads(client: Client, seed: str) -> ModuleResult:
         fc_data = await client.get_json(
             "https://api.warpcast.com/v2/user-by-username",
             params={"username": handle},
-            timeout=4.0,
         )
         if isinstance(fc_data, dict):
             user = fc_data.get("result", {}).get("user") or {}
@@ -162,7 +159,6 @@ async def instagram_threads(client: Client, seed: str) -> ModuleResult:
         # Try common NIP-05 provider patterns for handles
         nostr_resp = await client.get_json(
             "https://nostr.band/api/v1/profiles/" + handle,
-            timeout=3.0,
         )
         if isinstance(nostr_resp, dict):
             profiles = nostr_resp.get("profiles") or []

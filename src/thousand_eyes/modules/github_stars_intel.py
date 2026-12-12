@@ -61,7 +61,6 @@ async def github_stars_intel(client: Client, seed: str) -> ModuleResult:
         starred = await client.get_json(
             "https://api.github.com/users/" + handle + "/starred",
             params={"per_page": "30"},
-            timeout=4.0,
         )
         if isinstance(starred, list) and starred:
             # Count languages in starred repos
@@ -131,7 +130,6 @@ async def github_stars_intel(client: Client, seed: str) -> ModuleResult:
         gists = await client.get_json(
             "https://api.github.com/users/" + handle + "/gists",
             params={"per_page": "10"},
-            timeout=4.0,
         )
         if isinstance(gists, list) and gists:
             gist_count = len(gists)
@@ -164,7 +162,7 @@ async def github_stars_intel(client: Client, seed: str) -> ModuleResult:
 
                 if raw_url:
                     try:
-                        gist_text = (await client.get(raw_url, timeout=3.0)).text
+                        gist_text = (await client.get(raw_url)).text
                         emails = re.findall(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,}', gist_text)
                         for em in emails[:1]:
                             em_lower = em.lower()
@@ -188,7 +186,6 @@ async def github_stars_intel(client: Client, seed: str) -> ModuleResult:
         following = await client.get_json(
             "https://api.github.com/users/" + handle + "/following",
             params={"per_page": "10"},
-            timeout=3.0,
         )
         if isinstance(following, list) and len(following) > 0:
             follow_logins = [f.get("login") or "" for f in following[:5] if f.get("login")]

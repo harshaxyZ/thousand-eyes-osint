@@ -72,7 +72,6 @@ async def academic_search(client: Client, seed: str) -> ModuleResult:
             "https://api.semanticscholar.org/graph/v1/author/search",
             params={"query": query, "fields": "name,affiliations,hIndex,paperCount,externalIds",
                     "limit": "3"},
-            timeout=6.0,
         )
         authors = (ss_data or {}).get("data") or []
         for author in authors[:2]:
@@ -129,7 +128,6 @@ async def academic_search(client: Client, seed: str) -> ModuleResult:
         arxiv_resp = await client.get(
             "https://arxiv.org/search/",
             params={"searchtype": "author", "query": query, "start": "0"},
-            timeout=6.0,
         )
         if arxiv_resp.status_code == 200:
             text = arxiv_resp.text
@@ -154,7 +152,6 @@ async def academic_search(client: Client, seed: str) -> ModuleResult:
         try:
             resp = await client.get(
                 "https://www.researchgate.net/profile/" + query,
-                timeout=5.0,
             )
             if resp.status_code == 200 and "researchgate" in resp.url:
                 # Look for real name in page

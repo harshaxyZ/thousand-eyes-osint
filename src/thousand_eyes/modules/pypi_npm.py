@@ -23,7 +23,6 @@ async def _pypi_by_email(client: Client, email: str) -> list[Finding]:
             "https://pypi.org/search/",
             params={"q": email, "o": "", "c": ""},
             headers={"Accept": "application/json"},
-            timeout=10.0,
         )
     except Exception:
         # PyPI search doesn't return JSON - use their search page
@@ -40,8 +39,7 @@ async def _pypi_by_handle(client: Client, handle: str) -> list[Finding]:
     findings: list[Finding] = []
     try:
         # PyPI user page shows packages
-        resp = await client.get("https://pypi.org/user/" + handle + "/",
-                                timeout=8.0)
+        resp = await client.get("https://pypi.org/user/" + handle + "/")
         if resp.status_code == 200:
             import re
             body = resp.text
@@ -64,8 +62,7 @@ async def _pypi_by_handle(client: Client, handle: str) -> list[Finding]:
             if pkg_matches:
                 try:
                     pkg_data = await client.get_json(
-                        "https://pypi.org/pypi/" + pkg_matches[0] + "/json",
-                        timeout=8.0)
+                        "https://pypi.org/pypi/" + pkg_matches[0] + "/json")
                     if pkg_data:
                         info = pkg_data.get("info") or {}
                         author = info.get("author") or ""
@@ -112,7 +109,6 @@ async def _npm_by_handle(client: Client, handle: str) -> list[Finding]:
         data = await client.get_json(
             "https://registry.npmjs.org/-/v1/search",
             params={"text": "maintainer:" + handle, "size": "10"},
-            timeout=10.0,
         )
         objects = (data or {}).get("objects") or []
         for obj in objects[:6]:
