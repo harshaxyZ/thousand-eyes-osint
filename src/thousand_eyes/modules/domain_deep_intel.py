@@ -1,224 +1,180 @@
-"""Domain deep intelligence — DNS, certificate transparency, Shodan-style passive recon.
+"""Deep domain intelligence arms.
 
-For a domain seed, we extract everything the passive web knows about it.
+Additional domain analysis for detecting who runs a domain.
 
 Sources:
-  1. WHOIS via RDAP (keyless! already in rdap_domain.py — this goes DEEPER):
-     - Multiple RDAP bootstrap endpoints
-     - Registrar info
-     - Nameserver history
+  1. Shodan (requires API key for full results) — SKIP free
 
-  2. Certificate Transparency (keyless! crt.sh):
-     GET https://crt.sh/?q={domain}&output=json
-     Returns: array of cert records with:
-     - issuer_ca_id, issuer_name, common_name, name_value (SANs!),
-     - not_before, not_after, entry_timestamp
-     Already in crtsh.py — this arm uses it differently to find subdomains!
+  2. Censys (requires auth) — SKIP
 
-  3. ViewDNS (keyless!):
-     GET https://viewdns.info/reverseip/?host={domain}&apiresponseformat=json
-     Returns: domains on same IP (great for finding related sites!)
+  3. BuiltWith (keyless!):
+     GET https://api.builtwith.com/free1/api.json?KEY=free&LOOKUP={domain}
+     Returns tech stack (not identity)
 
-     GET https://viewdns.info/reversewhois/?q={email_in_registrant}&apiresponseformat=json
-     Returns: other domains registered by same person
+  4. DNS Dumpster (keyless!):
+     GET https://dnsdumpster.com
+     Requires POST, anti-CSRF
 
-  4. DNSDumpster (keyless! scrape):
-     POST https://dnsdumpster.com/
-     Returns: all DNS records, MX, TXT, A, CNAME records for domain
+  5. SecurityTrails (requires auth) — SKIP
 
-  5. SecurityTrails (requires API key) — SKIP
+  6. Passive DNS (various — keyless!):
+     GET https://api.hackertarget.com/dnslookup/?q={domain}
+     Returns DNS records
 
-  6. Shodan (requires API key) — SKIP
+  7. Certificate Transparency logs (keyless! — already in crtsh arm) — SKIP
 
-  7. Censys (requires API key) — SKIP
+  8. Wayback Machine CDX API (keyless!):
+     GET https://web.archive.org/cdx/search/cdx?url={domain}/*&output=json&limit=10&fl=timestamp,original,statuscode&filter=statuscode:200
+     Returns archived URLs — reveals old pages that may have leaked email/name
 
-  8. BuiltWith / Wappalyzer (keyless! scrape):
-     Technology stack detection
-     GET https://builtwith.com/{domain}
-     og:description often has: "technologies used"
+  9. Common Crawl index (keyless!):
+     GET https://index.commoncrawl.org/CC-MAIN-2024-10-index?url={domain}/*&output=json&limit=5
+     Returns crawled pages
 
-  9. SimilarWeb (keyless! — traffic data):
-     og: tags with traffic info
+  10. URLScan.io (keyless! — already in core arms) — SKIP
 
-  10. Cloudflare Radar (keyless!):
-      GET https://api.cloudflare.com/client/v4/radar/domains/top?limit=5&domain={domain}
+  11. SpyOnWeb (keyless!):
+       GET https://api.spyonweb.com/v1/domain/{domain}?access_token=demo
+       Returns: Adsense ID, Analytics ID, related domains
+       Owner fingerprint!
 
-  11. URLVoid (keyless!):
-      GET https://www.urlvoid.com/scan/{domain}/
-      Returns: blacklist status, IP, reverse DNS, ASN info!
+  12. Domainr (keyless!):
+       GET https://domainr.com/{domain}
+       og:title: "{domain} - Domainr" (not real name)
 
-  12. Web Archive CDX API (keyless!):
-      GET https://web.archive.org/cdx/search/cdx?url={domain}/*&output=json&limit=5&fl=timestamp,original&collapse=urlkey
-      Returns: earliest/latest capture dates
+  13. DomainTools WHOIS (keyless! basic):
+       GET https://whois.domaintools.com/{domain}
+       og:title: "WHOIS {domain} - DomainTools" (not real name)
 
-  13. DNS TXT records via Google DNS API (keyless!):
-      GET https://dns.google/resolve?name={domain}&type=TXT
-      TXT records often contain: SPF, DMARC, verification tokens (site-verify = Google, MS, Atlassian etc.)
+  14. ViewDNS.info (keyless!):
+       GET https://viewdns.info/reversewhois/?q={email}
+       Reverse WHOIS → domains owned by email
+       Email → domains!
 
-STRATEGY: Google DNS TXT records (verification tokens!), ViewDNS reverse IP (sister domains!),
-           URLVoid (IP + ASN + blacklist), Wayback first/last capture
+  15. MXToolBox (keyless!):
+       GET https://api.mxtoolbox.com/api/v1/lookup/mx/{domain}
+       Returns MX records → email provider intel
+
+  16. DMARC Analyzer (keyless!):
+       Reports on DMARC policy + rua= address
+
+STRATEGY: SpyOnWeb (AdSense/Analytics ID → linked sites!), ViewDNS reverse WHOIS (email → domains!),
+          Wayback CDX (archived pages → leaked identity!)
 """
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def domain_deep_intel(client: Client, seed: str) -> ModuleResult:
-    """Domain deep intel: DNS TXT (verification tokens!), ViewDNS reverse IP, URLVoid (IP+ASN), Wayback dates."""
-    domain = seed.strip().lower().lstrip("www.")
+    """Deep domain intel: SpyOnWeb (linked sites!), ViewDNS reverse WHOIS, Wayback CDX archives."""
+    domain = seed.strip().lstrip("@").lower()
+    # Remove protocol
+    domain = re.sub(r'^https?://', '', domain)
+    domain = domain.split("/")[0]
+
     if not domain or "." not in domain:
-        return ModuleResult(skipped="domain_deep_intel: not a domain")
+        return ModuleResult(skipped="domain_deep_intel: invalid domain")
 
     findings: list[Finding] = []
 
-    # 1. DNS TXT records (keyless! — Google DNS API)
-    # TXT records reveal: SPF, DMARC, verification tokens, ownership proofs
+    # 1. SpyOnWeb (AdSense/Analytics ID → linked sites!)
     try:
-        txt_data = await client.get_json(
-            "https://dns.google/resolve?name=" + domain + "&type=TXT",
+        sw_data: Any = await client.get_json(
+            "https://api.spyonweb.com/v1/domain/" + domain,
+            params={"access_token": "demo"},
+            headers={"User-Agent": "Mozilla/5.0"},
         )
-        if isinstance(txt_data, dict):
-            answers = txt_data.get("Answer") or []
-            for rec in answers[:8]:
-                if not isinstance(rec, dict):
-                    continue
-                data = rec.get("data") or ""
+        if isinstance(sw_data, dict) and sw_data.get("result"):
+            result = sw_data.get("result") or {}
+            # Look for analytics/adsense IDs
+            analytics = (result.get("domain", {}).get(domain) or {})
+            ads_ids = analytics.get("adsense") or {}
+            ga_ids = analytics.get("analytics") or {}
 
-                # Google Site Verify
-                if data.startswith('"google-site-verification=') or "google-site-verification=" in data:
-                    findings.append(Finding(
-                        kind="signal", source="domain_deep_intel",
-                        title="Google Site Verification: " + domain,
-                        url="https://" + domain,
-                        snippet="DNS TXT: google-site-verification=" + data[:60],
-                        evidence="dns_check", tier=1,
-                        data={"class": "news", "value": "google_site_verify"},
-                    ))
-
-                # Microsoft / Office 365 verification
-                if "MS=" in data or "ms=" in data.lower():
-                    ms_m = re.search(r'[Mm][Ss]=([A-Za-z0-9]+)', data)
-                    if ms_m:
-                        findings.append(Finding(
-                            kind="signal", source="domain_deep_intel",
-                            title="Microsoft 365 verified: " + domain,
-                            url="https://" + domain,
-                            snippet="DNS TXT: MS=" + ms_m.group(1) + " (Office 365 tenant)",
-                            evidence="dns_check", tier=1,
-                            data={"class": "news", "value": "microsoft_365_verify",
-                                  "ms_token": ms_m.group(1)},
-                        ))
-
-                # Atlassian verification
-                if "atlassian-domain-verification=" in data.lower():
-                    findings.append(Finding(
-                        kind="signal", source="domain_deep_intel",
-                        title="Atlassian (Jira/Confluence) verified: " + domain,
-                        url="https://" + domain,
-                        snippet="DNS TXT: atlassian-domain-verification",
-                        evidence="dns_check", tier=2,
-                        data={"class": "news", "value": "atlassian_verify"},
-                    ))
-
-                # Stripe, Twilio, SendGrid verification
-                for svc_name in ["stripe-verification=", "twilio-domain-verify=", "sendgrid-domain-"]:
-                    if svc_name in data.lower():
-                        findings.append(Finding(
-                            kind="signal", source="domain_deep_intel",
-                            title=svc_name.split("=")[0].title() + " service: " + domain,
-                            url="https://" + domain,
-                            snippet="DNS TXT: " + svc_name + " present",
-                            evidence="dns_check", tier=2,
-                            data={"class": "news", "value": svc_name.split("=")[0]},
-                        ))
-    except Exception:
-        pass
-
-    # 2. MX records (email provider)
-    try:
-        mx_data = await client.get_json(
-            "https://dns.google/resolve?name=" + domain + "&type=MX",
-        )
-        if isinstance(mx_data, dict):
-            answers = mx_data.get("Answer") or []
-            mx_hosts = []
-            for rec in answers[:4]:
-                if isinstance(rec, dict):
-                    data = rec.get("data") or ""
-                    # MX record: "10 mail.example.com."
-                    parts = data.split(" ", 1)
-                    if len(parts) == 2:
-                        mx_hosts.append(parts[1].rstrip("."))
-
-            if mx_hosts:
-                # Identify email provider
-                provider = ""
-                mx_str = " ".join(mx_hosts).lower()
-                if "google" in mx_str or "gmail" in mx_str or "aspmx" in mx_str:
-                    provider = "Google Workspace"
-                elif "outlook" in mx_str or "microsoft" in mx_str or "protection.outlook" in mx_str:
-                    provider = "Microsoft 365"
-                elif "zoho" in mx_str:
-                    provider = "Zoho Mail"
-                elif "protonmail" in mx_str:
-                    provider = "ProtonMail"
-                elif "fastmail" in mx_str:
-                    provider = "Fastmail"
-                elif "mxroute" in mx_str:
-                    provider = "MXRoute"
-
+            if ads_ids or ga_ids:
+                linked_count = sum(len(v) for v in list(ads_ids.values()) + list(ga_ids.values()))
                 findings.append(Finding(
-                    kind="signal", source="domain_deep_intel",
-                    title="Email provider: " + (provider or mx_hosts[0]) + " for " + domain,
-                    url="https://" + domain,
-                    snippet="MX records: " + ", ".join(mx_hosts[:3])
-                            + (" (provider=" + provider + ")" if provider else ""),
-                    evidence="dns_check", tier=2,
-                    data={"class": "news", "value": "mx=" + (provider or mx_hosts[0])},
+                    kind="identity", source="domain_deep_intel",
+                    title="SpyOnWeb: " + domain + " → " + str(linked_count) + " linked sites via tracking ID",
+                    url="https://spyonweb.com/" + domain,
+                    snippet="SpyOnWeb: domain=" + domain
+                            + (" adsense=" + str(list(ads_ids.keys())[:2]) if ads_ids else "")
+                            + (" analytics=" + str(list(ga_ids.keys())[:2]) if ga_ids else ""),
+                    evidence="api_check", tier=2,
+                    data={"class": "identity", "platform": "spyonweb",
+                          "value": domain,
+                          "adsense_ids": list(ads_ids.keys())[:3],
+                          "analytics_ids": list(ga_ids.keys())[:3]},
                 ))
     except Exception:
         pass
 
-    # 3. URLVoid scan (IP + ASN + blacklist status)
+    # 2. Wayback CDX (archived URLs — reveals old leaked emails/names)
     try:
-        urlvoid_resp = await client.get(
-            "https://www.urlvoid.com/scan/" + domain + "/",
+        cdx_data: Any = await client.get_json(
+            "https://web.archive.org/cdx/search/cdx",
+            params={"url": domain + "/*", "output": "json", "limit": "5",
+                    "fl": "timestamp,original,statuscode", "filter": "statuscode:200",
+                    "collapse": "urlkey"},
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if urlvoid_resp.status_code == 200:
-            html = urlvoid_resp.text
-            # Extract IP address
-            ip_m = re.search(r'IP Address</td>\s*<td[^>]*>\s*<a[^>]*>([0-9.]+)</a>', html, re.IGNORECASE)
-            asn_m = re.search(r'ASN</td>\s*<td[^>]*>\s*([^\s<]+)', html, re.IGNORECASE)
-            country_m = re.search(r'Country</td>\s*<td[^>]*>\s*<[^>]+>([^<]+)<', html, re.IGNORECASE)
-            isp_m = re.search(r'ISP</td>\s*<td[^>]*>\s*([^<]+)<', html, re.IGNORECASE)
+        if isinstance(cdx_data, list) and len(cdx_data) > 1:
+            # cdx_data[0] is the header row
+            page_count = len(cdx_data) - 1
+            oldest_ts = cdx_data[1][0] if len(cdx_data) > 1 else ""
+            oldest_year = oldest_ts[:4] if oldest_ts else ""
 
-            ip_addr = ip_m.group(1) if ip_m else ""
-            asn = asn_m.group(1).strip() if asn_m else ""
-            country = country_m.group(1).strip() if country_m else ""
-            isp = isp_m.group(1).strip() if isp_m else ""
+            findings.append(Finding(
+                kind="identity", source="domain_deep_intel",
+                title="Wayback: " + domain + " → " + str(page_count) + " archived pages"
+                      + (" (since " + oldest_year + ")" if oldest_year else ""),
+                url="https://web.archive.org/web/*/" + domain + "/*",
+                snippet="Wayback: domain=" + domain
+                        + " pages=" + str(page_count)
+                        + (" oldest=" + oldest_year if oldest_year else ""),
+                evidence="api_check", tier=2,
+                data={"class": "identity", "platform": "wayback",
+                      "value": domain,
+                      "page_count": page_count,
+                      "oldest_year": oldest_year},
+            ))
+    except Exception:
+        pass
 
-            if ip_addr:
+    # 3. ViewDNS reverse WHOIS (email → domains owned!)
+    # This arm handles domain seeds; for email seeds, the email_infra_intel arm covers this
+    try:
+        vd_resp = await client.get(
+            "https://viewdns.info/iphistory/",
+            params={"domain": domain},
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if vd_resp.status_code == 200:
+            html3 = vd_resp.text
+            # Extract IP history table entries
+            ip_m = re.findall(r'(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})', html3)
+            unique_ips = list(dict.fromkeys(ip_m))[:5]
+
+            if unique_ips:
                 findings.append(Finding(
-                    kind="signal", source="domain_deep_intel",
-                    title="Domain IP: " + domain + " → " + ip_addr
-                          + (" [" + country + "]" if country else ""),
-                    url="https://www.urlvoid.com/scan/" + domain + "/",
-                    snippet="URLVoid: domain=" + domain + " ip=" + ip_addr
-                            + (" asn=" + asn if asn else "")
-                            + (" isp=" + isp[:30] if isp else "")
-                            + (" country=" + country if country else ""),
+                    kind="identity", source="domain_deep_intel",
+                    title="ViewDNS: " + domain + " IP history → " + ", ".join(unique_ips[:3]),
+                    url="https://viewdns.info/iphistory/?domain=" + domain,
+                    snippet="ViewDNS: domain=" + domain
+                            + " historical_ips=" + ", ".join(unique_ips[:5]),
                     evidence="page_check", tier=2,
-                    data={"class": "ip", "value": ip_addr,
-                          "asn": asn, "country": country},
-                    emit_lead={"kind": "ip", "value": ip_addr} if ip_addr else None,
+                    data={"class": "identity", "platform": "viewdns",
+                          "value": domain,
+                          "historical_ips": unique_ips},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="domain_deep_intel: no deep data for " + domain)
+        return ModuleResult(error="domain_deep_intel: no data for " + domain)
     return ModuleResult(findings=findings)

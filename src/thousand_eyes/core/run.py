@@ -171,7 +171,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "gov_records_intel", "people_search_intel",
                "link_aggregator_deep_intel",
                "photo_platform_intel", "writing_blogging_intel",
-               "gaming_platform_intel", "professional_network_intel"]
+               "gaming_platform_intel", "professional_network_intel",
+               "handle_cross_platform_intel",
+               "app_developer_intel", "social_activism_intel"]
+EMAIL_ARMS.append("email_deep_pivot_intel")
+DOMAIN_ARMS.append("domain_deep_intel")
 EMAIL_ARMS.append("exposure_aggregator_intel")
 IP_ARMS.append("ip_deep_intel")
 

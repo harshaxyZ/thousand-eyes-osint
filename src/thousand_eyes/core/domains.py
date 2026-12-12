@@ -415,6 +415,11 @@ ARM_DOMAIN = {
     "writing_blogging_intel": "social",
     "gaming_platform_intel": "social",
     "professional_network_intel": "work",
+    "domain_deep_intel": "work",
+    "email_deep_pivot_intel": "biodata",
+    "handle_cross_platform_intel": "social",
+    "app_developer_intel": "work",
+    "social_activism_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -829,6 +834,11 @@ YIELD_PRIOR = {
     "writing_blogging_intel": 0.55,     # Write.as (real name!), Micro.blog (real name!), Svbtle (real name!)
     "gaming_platform_intel": 0.55,      # Itch.io (real name!), GameJolt (real name!), Mod DB (real name!)
     "professional_network_intel": 0.55, # Freelancer.com (real name!), Clarity.fm (real name!), MentorCruise
+    "domain_deep_intel": 0.65,          # SpyOnWeb (linked sites via tracking ID!), Wayback CDX (archived pages!), ViewDNS IP history
+    "email_deep_pivot_intel": 0.90,     # Email provider fingerprint (privacy/custom domain!), Gravatar (real name!), handle pivot
+    "handle_cross_platform_intel": 0.70, # Pinterest (real name!), Vimeo (real name!), Wattpad, Amino
+    "app_developer_intel": 0.60,         # iTunes App Store (developer name + website!), Google Play (real name!), Firefox Add-ons
+    "social_activism_intel": 0.45,       # Kickstarter (real name!), Indiegogo (real name!), Change.org profile
 }
 
 DEFAULT_PRIOR = 0.35

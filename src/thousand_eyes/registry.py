@@ -421,6 +421,11 @@ def _load():
     from .modules.writing_blogging_intel import writing_blogging_intel
     from .modules.gaming_platform_intel import gaming_platform_intel
     from .modules.professional_network_intel import professional_network_intel
+    from .modules.domain_deep_intel import domain_deep_intel
+    from .modules.email_deep_pivot_intel import email_deep_pivot_intel
+    from .modules.handle_cross_platform_intel import handle_cross_platform_intel
+    from .modules.app_developer_intel import app_developer_intel
+    from .modules.social_activism_intel import social_activism_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -812,6 +817,11 @@ def _load():
         ModuleSpec("writing_blogging_intel", ("handle",), writing_blogging_intel, "identity", weight=2),
         ModuleSpec("gaming_platform_intel", ("handle",), gaming_platform_intel, "identity", weight=2),
         ModuleSpec("professional_network_intel", ("handle",), professional_network_intel, "identity", weight=2),
+        ModuleSpec("domain_deep_intel", ("domain",), domain_deep_intel, "identity", weight=2),
+        ModuleSpec("email_deep_pivot_intel", ("email",), email_deep_pivot_intel, "identity", weight=1),
+        ModuleSpec("handle_cross_platform_intel", ("handle",), handle_cross_platform_intel, "identity", weight=2),
+        ModuleSpec("app_developer_intel", ("handle",), app_developer_intel, "identity", weight=2),
+        ModuleSpec("social_activism_intel", ("handle",), social_activism_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
