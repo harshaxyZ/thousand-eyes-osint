@@ -464,6 +464,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "tandem_intel", "italki_intel",
                "clozemaster_intel", "busuu_intel",
                "lingq_intel", "memrise_intel",
+               "duolingo_intel", "anki_shared_intel",
+               "pons_intel", "hello_talk_intel", "preply_intel",
                # Security and hacker community (security_hacker_intel.py)
                "hackerone_intel", "bugcrowd_intel",
                "intigriti_intel", "ctftime_intel",
@@ -794,7 +796,25 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "monster_intel", "ziprecruiter_intel", "wellfound_intel",
                "hired_intel", "toptal_intel", "upwork_intel",
                "fiverr_deep_intel", "freelancer_intel", "guru_intel",
-               "people_per_hour_intel", "workmarket_intel", "designs_99_intel"]
+               "people_per_hour_intel", "workmarket_intel", "designs_99_intel",
+               # --- writing_publishing_intel.py: 15 arms ---
+               "medium_deep_intel", "substack_deep_intel", "ghost_intel",
+               "wordpress_deep_intel", "typepad_intel", "blogger_deep_intel",
+               "write_as_intel", "dev_to_deep_intel", "hashnode_intel",
+               "beehiiv_intel", "mirror_xyz_intel", "paragraph_xyz_intel",
+               "readable_intel", "vocal_media_intel", "buttondown_intel",
+               # --- community_forum_intel.py: 15 arms ---
+               "discourse_intel", "flarum_intel", "vanilla_forums_intel",
+               "phpbb_intel", "xenforo_intel", "invision_intel",
+               "lemmy_deep_intel", "beehaw_deep_intel", "kbin_deep_intel",
+               "lobsters_deep_intel", "tildes_deep_intel", "saidit_deep_intel",
+               "voat_deep_intel", "mefi_intel", "slashdot_intel",
+               # --- sports_news_intel.py: 15 arms ---
+               "twitch_deep_intel", "youtube_gaming_intel", "dlive_intel",
+               "trovo_intel", "kick_intel", "rumble_intel",
+               "odysee_intel", "bitchute_intel", "nicovideo_intel",
+               "afreecatv_intel", "nimo_intel", "booyah_intel",
+               "medal_intel", "outplayed_intel", "streamable_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

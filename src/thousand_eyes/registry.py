@@ -882,6 +882,30 @@ def _load():
         avito_intel, cian_intel, hh_ru_intel, superjob_intel,
         linkedin_russia_intel,
     )
+    # --- food_beverage_intel.py: 15 food/beverage arms ---
+    from .modules.food_beverage_intel import (
+        yelp_profile_intel, zomato_intel, opentable_intel,
+        allrecipes_intel, food52_intel, seriouseats_intel,
+        epicurious_intel, cookpad_intel, tasting_table_intel,
+        untappd_intel, beeradvocate_intel, ratebeer_intel,
+        vivino_intel, delish_intel, kitchn_intel,
+    )
+    # --- pet_animal_intel.py: 15 pet/animal arms ---
+    from .modules.pet_animal_intel import (
+        petfinder_intel, adoptapet_intel, rescue_time_intel,
+        dogster_intel, catster_intel, rover_intel,
+        wagwalking_intel, bringfido_intel, pawshake_intel,
+        petco_intel, petsmart_intel, iheartdogs_intel,
+        thedodo_intel, bored_panda_pets_intel, chewy_intel,
+    )
+    # --- fitness_sport_tracking_intel.py: 15 fitness/sport arms ---
+    from .modules.fitness_sport_tracking_intel import (
+        runkeeper_intel, mapmyfitness_intel, nike_run_club_intel,
+        adidas_running_intel, garmin_connect_deep_intel, polar_flow_intel,
+        wahoo_intel, sports_tracker_intel, endomondo_intel,
+        fitbit_deep_intel, whoop_intel, oura_ring_intel,
+        eight_sleep_intel, noom_intel, myfitnesspal_deep_intel,
+    )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1994,6 +2018,54 @@ def _load():
         ModuleSpec("hh_ru_intel", ("handle",), hh_ru_intel, "identity", weight=2),
         ModuleSpec("superjob_intel", ("handle",), superjob_intel, "identity", weight=1),
         ModuleSpec("linkedin_russia_intel", ("handle",), linkedin_russia_intel, "identity", weight=2),
+        # --- food_beverage_intel.py: 15 food/beverage arms ---
+        ModuleSpec("yelp_profile_intel", ("handle",), yelp_profile_intel, "account", weight=1),
+        ModuleSpec("zomato_intel", ("handle",), zomato_intel, "account", weight=1),
+        ModuleSpec("opentable_intel", ("handle",), opentable_intel, "account", weight=1),
+        ModuleSpec("allrecipes_intel", ("handle",), allrecipes_intel, "account", weight=1),
+        ModuleSpec("food52_intel", ("handle",), food52_intel, "account", weight=1),
+        ModuleSpec("seriouseats_intel", ("handle",), seriouseats_intel, "account", weight=1),
+        ModuleSpec("epicurious_intel", ("handle",), epicurious_intel, "account", weight=1),
+        ModuleSpec("cookpad_intel", ("handle",), cookpad_intel, "account", weight=1),
+        ModuleSpec("tasting_table_intel", ("handle",), tasting_table_intel, "account", weight=1),
+        ModuleSpec("untappd_intel", ("handle",), untappd_intel, "account", weight=1),
+        ModuleSpec("beeradvocate_intel", ("handle",), beeradvocate_intel, "account", weight=1),
+        ModuleSpec("ratebeer_intel", ("handle",), ratebeer_intel, "account", weight=1),
+        ModuleSpec("vivino_intel", ("handle",), vivino_intel, "account", weight=1),
+        ModuleSpec("delish_intel", ("handle",), delish_intel, "account", weight=1),
+        ModuleSpec("kitchn_intel", ("handle",), kitchn_intel, "account", weight=1),
+        # --- pet_animal_intel.py: 15 pet/animal arms ---
+        ModuleSpec("petfinder_intel", ("handle",), petfinder_intel, "account", weight=1),
+        ModuleSpec("adoptapet_intel", ("handle",), adoptapet_intel, "account", weight=1),
+        ModuleSpec("rescue_time_intel", ("handle",), rescue_time_intel, "account", weight=1),
+        ModuleSpec("dogster_intel", ("handle",), dogster_intel, "account", weight=1),
+        ModuleSpec("catster_intel", ("handle",), catster_intel, "account", weight=1),
+        ModuleSpec("rover_intel", ("handle",), rover_intel, "account", weight=1),
+        ModuleSpec("wagwalking_intel", ("handle",), wagwalking_intel, "account", weight=1),
+        ModuleSpec("bringfido_intel", ("handle",), bringfido_intel, "account", weight=1),
+        ModuleSpec("pawshake_intel", ("handle",), pawshake_intel, "account", weight=1),
+        ModuleSpec("petco_intel", ("handle",), petco_intel, "account", weight=1),
+        ModuleSpec("petsmart_intel", ("handle",), petsmart_intel, "account", weight=1),
+        ModuleSpec("iheartdogs_intel", ("handle",), iheartdogs_intel, "account", weight=1),
+        ModuleSpec("thedodo_intel", ("handle",), thedodo_intel, "account", weight=1),
+        ModuleSpec("bored_panda_pets_intel", ("handle",), bored_panda_pets_intel, "account", weight=1),
+        ModuleSpec("chewy_intel", ("handle",), chewy_intel, "account", weight=1),
+        # --- fitness_sport_tracking_intel.py: 15 fitness/sport tracking arms ---
+        ModuleSpec("runkeeper_intel", ("handle",), runkeeper_intel, "account", weight=1),
+        ModuleSpec("mapmyfitness_intel", ("handle",), mapmyfitness_intel, "account", weight=1),
+        ModuleSpec("nike_run_club_intel", ("handle",), nike_run_club_intel, "account", weight=1),
+        ModuleSpec("adidas_running_intel", ("handle",), adidas_running_intel, "account", weight=1),
+        ModuleSpec("garmin_connect_deep_intel", ("handle",), garmin_connect_deep_intel, "account", weight=1),
+        ModuleSpec("polar_flow_intel", ("handle",), polar_flow_intel, "account", weight=1),
+        ModuleSpec("wahoo_intel", ("handle",), wahoo_intel, "account", weight=1),
+        ModuleSpec("sports_tracker_intel", ("handle",), sports_tracker_intel, "account", weight=1),
+        ModuleSpec("endomondo_intel", ("handle",), endomondo_intel, "account", weight=1),
+        ModuleSpec("fitbit_deep_intel", ("handle",), fitbit_deep_intel, "account", weight=1),
+        ModuleSpec("whoop_intel", ("handle",), whoop_intel, "account", weight=1),
+        ModuleSpec("oura_ring_intel", ("handle",), oura_ring_intel, "account", weight=1),
+        ModuleSpec("eight_sleep_intel", ("handle",), eight_sleep_intel, "account", weight=1),
+        ModuleSpec("noom_intel", ("handle",), noom_intel, "account", weight=1),
+        ModuleSpec("myfitnesspal_deep_intel", ("handle",), myfitnesspal_deep_intel, "account", weight=1),
     ]
 
 

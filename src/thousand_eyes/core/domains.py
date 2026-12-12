@@ -1,4 +1,4 @@
-﻿"""Which domain owns which arm, and what a node is worth asking.
+"""Which domain owns which arm, and what a node is worth asking.
 
 The brief asks for four domain workers - personal, social, job and education, biodata - and
 for them to run in parallel rather than in a queue. That only works if every arm belongs to
@@ -1015,6 +1015,9 @@ ARM_DOMAIN = {
     "tandem_intel": "social", "italki_intel": "social",
     "clozemaster_intel": "social", "busuu_intel": "social",
     "lingq_intel": "social", "memrise_intel": "social",
+    "duolingo_intel": "social", "anki_shared_intel": "social",
+    "pons_intel": "social", "hello_talk_intel": "social",
+    "preply_intel": "social",
     # --- New job board arms ---
     "indeed_profile": "work", "ziprecruiter_profile": "work",
     "careerbuilder_profile": "work", "monster_profile": "work",
@@ -1243,28 +1246,7 @@ ARM_DOMAIN = {
     "behance_deep_intel": "work", "dribbble_deep_intel": "work",
     "artstation_deep_intel": "work", "deviantart_deep_intel": "social",
     "canva_intel": "work", "figma_intel": "work",
-    # --- indian_platforms_intel.py: 15 India-specific platform arms ---
-    "moj_intel": "social", "josh_intel": "social", "sharechat_intel": "social",
-    "koo_intel": "social", "naukri_intel": "work", "shine_intel": "work",
-    "acres_99_intel": "personal", "magicbricks_intel": "personal",
-    "flipkart_profile_intel": "social", "meesho_intel": "social",
-    "snapdeal_intel": "social", "zomato_profile_intel": "social",
-    "swiggy_intel": "social", "paytm_intel": "personal", "phonepe_intel": "personal",
-    # --- chinese_platforms_intel.py: 15 Chinese/Asian platform arms ---
-    "weibo_deep_intel": "social", "wechat_intel": "social", "bilibili_intel": "social",
-    "douyin_intel": "social", "zhihu_intel": "social", "tiktok_global_intel": "social",
-    "xhs_intel": "social", "kuaishou_intel": "social", "line_deep_intel": "social",
-    "kakao_intel": "social", "naver_blog_intel": "social", "naver_cafe_intel": "social",
-    "cyworld_intel": "social", "twitter_jp_intel": "social", "mixi_intel": "social",
-    # --- russian_platforms_intel.py: 15 Russian/Eastern European platform arms ---
-    "vk_deep_intel": "social", "ok_ru_deep_intel": "social",
-    "telegram_public_intel": "social", "yandex_map_intel": "personal",
-    "habr_intel": "work", "pikabu_intel": "social", "livejournal_intel": "social",
-    "myspace_russia_intel": "social", "mail_ru_intel": "social",
-    "zveronline_intel": "personal", "avito_intel": "personal",
-    "cian_intel": "personal", "hh_ru_intel": "work", "superjob_intel": "work",
-    "linkedin_russia_intel": "work",
-    # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
+        # --- archive_web_intel.py: 15 web archive & corporate registry arms ---
     "wayback_machine_intel": "work",
     "wayback_snapshots_intel": "work",
     "archive_today_intel": "work",
@@ -1552,6 +1534,54 @@ ARM_DOMAIN = {
     "people_per_hour_intel": "work",
     "workmarket_intel": "work",
     "designs_99_intel": "work",
+    # --- writing_publishing_intel.py: 15 writing/publishing platform arms ---
+    "medium_deep_intel": "social",
+    "substack_deep_intel": "social",
+    "ghost_intel": "social",
+    "wordpress_deep_intel": "social",
+    "typepad_intel": "social",
+    "blogger_deep_intel": "social",
+    "write_as_intel": "social",
+    "dev_to_deep_intel": "social",
+    "hashnode_intel": "social",
+    "beehiiv_intel": "social",
+    "mirror_xyz_intel": "social",
+    "paragraph_xyz_intel": "social",
+    "readable_intel": "social",
+    "vocal_media_intel": "social",
+    "buttondown_intel": "social",
+    # --- community_forum_intel.py: 15 community/forum platform arms ---
+    "discourse_intel": "social",
+    "flarum_intel": "social",
+    "vanilla_forums_intel": "social",
+    "phpbb_intel": "social",
+    "xenforo_intel": "social",
+    "invision_intel": "social",
+    "lemmy_deep_intel": "social",
+    "beehaw_deep_intel": "social",
+    "kbin_deep_intel": "social",
+    "lobsters_deep_intel": "social",
+    "tildes_deep_intel": "social",
+    "saidit_deep_intel": "social",
+    "voat_deep_intel": "social",
+    "mefi_intel": "social",
+    "slashdot_intel": "social",
+    # --- sports_news_intel.py: 15 sports/streaming platform arms ---
+    "twitch_deep_intel": "social",
+    "youtube_gaming_intel": "social",
+    "dlive_intel": "social",
+    "trovo_intel": "social",
+    "kick_intel": "social",
+    "rumble_intel": "social",
+    "odysee_intel": "social",
+    "bitchute_intel": "social",
+    "nicovideo_intel": "social",
+    "afreecatv_intel": "social",
+    "nimo_intel": "social",
+    "booyah_intel": "social",
+    "medal_intel": "social",
+    "outplayed_intel": "social",
+    "streamable_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2517,6 +2547,8 @@ YIELD_PRIOR = {
     "tandem_intel": 0.42, "italki_intel": 0.45,
     "clozemaster_intel": 0.40, "busuu_intel": 0.40,
     "lingq_intel": 0.40, "memrise_intel": 0.40,
+    "duolingo_intel": 0.75, "anki_shared_intel": 0.65,
+    "pons_intel": 0.50, "hello_talk_intel": 0.50, "preply_intel": 0.55,
     # security and hacker community arms
     "hackerone_intel": 0.65, "bugcrowd_intel": 0.60,
     "intigriti_intel": 0.55, "ctftime_intel": 0.60,
