@@ -1,186 +1,154 @@
-"""People search and identity aggregation intelligence.
-
-People search engines aggregate public records into rich identity profiles.
-
-Sources:
-  1. Pipl (requires auth) — SKIP
-
-  2. BeenVerified (requires auth) — SKIP
-
-  3. Whitepages (requires auth) — SKIP
-
-  4. TruePeopleSearch (keyless! — no auth required):
-     GET https://www.truepeoplesearch.com/results?name={handle}&citystatezip=
-     Scraping possible — returns names, locations, relatives
-
-  5. FastPeopleSearch (keyless!):
-     GET https://www.fastpeoplesearch.com/name/{handle}
-     og:title: "{Full Name} - FastPeopleSearch" ← REAL NAME!
-     Shows: location, relatives, possible phones
-
-  6. PeopleFinder (keyless!):
-     GET https://peoplefinder.com/people/{handle}/
-     Requires auth usually
-
-  7. Radaris (keyless!):
-     GET https://radaris.com/p/{first}/{last}
-     og:title: "{Full Name} - Radaris" ← REAL NAME!
-     Shows: age, location, relatives
-
-  8. 411 (keyless!):
-     GET https://www.411.com/name/{handle}/
-     og:title: "{Full Name} - 411" ← REAL NAME!
-
-  9. Spokeo (keyless! — already in public_exposure_intel.py) — SKIP
-
-  10. PeekYou (keyless! — already in public_exposure_intel.py) — SKIP
-
-  11. ZabaSearch (keyless!):
-       GET https://www.zabasearch.com/people/{first}+{last}/
-       og:title: "{Full Name} - ZabaSearch" ← REAL NAME + LOCATION!
-
-  12. Addresses.com (keyless!):
-       GET https://www.addresses.com/people/{handle}/
-
-  13. UsPhoneBook.com (keyless!):
-       GET https://www.usphonebook.com/{handle}
-
-  14. NumLookup (phone reverse lookup — keyless! — no SMS trigger):
-       GET https://www.numlookup.com/api/lookup.php?api_key=free&number={phone}
-       Returns: { name, country, carrier, is_valid }
-       Real name from phone!
-       (For phone seeds only)
-
-  15. That'sThem (keyless! — public records aggregator):
-       GET https://thatsthem.com/name/{first}-{last}
-       Returns: profiles with location, age, relatives
-
-  16. CheckPeople (keyless!):
-       GET https://checkpeople.com/people/{handle}
-
-  17. Nuwber (keyless!):
-       GET https://nuwber.com/person/search?name={handle}
-       og:title: "{Full Name} - Nuwber" ← REAL NAME + LOCATION!
-
-STRATEGY: TruePeopleSearch (name + location!), NumLookup for phone seeds (real name from phone!),
-          ZabaSearch (name + location!), Nuwber (name + location!)
-
-NOTE: These are all public, passive lookups on public records - no credential probes
-"""
+"""People search engines — scrape public people-finder sites for name, phone, address."""
 from __future__ import annotations
 
 import re
-from typing import Any
+import urllib.parse
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
+_PHONE_RE = re.compile(
+    r'(\+?1?[-.\s]?)?'
+    r'(?:\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})'
+)
+_EMAIL_RE = re.compile(r'[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}')
+
+
+def _extract_phones(html: str) -> list[str]:
+    hits = _PHONE_RE.findall(html)
+    out = []
+    for h in hits:
+        if isinstance(h, tuple):
+            full = ''.join(h)
+        else:
+            full = h
+        digits = re.sub(r'\D', '', full)
+        if len(digits) >= 10:
+            out.append(full.strip())
+    return list(dict.fromkeys(out))[:5]
+
 
 async def people_search_intel(client: Client, seed: str) -> ModuleResult:
-    """People search intel: TruePeopleSearch, ZabaSearch, Nuwber (all public records)."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="people_search_intel: no handle")
+    """Scrape public people-search sites for phone, name, and address linked to email."""
+    email = seed.strip()
+    if '@' not in email:
+        return ModuleResult(skipped="people_search_intel: not an email")
 
     findings: list[Finding] = []
 
-    # 1. TruePeopleSearch (keyless! — public records aggregator)
+    # 1. FastPeopleSearch by email
     try:
-        tps_resp = await client.get(
-            "https://www.truepeoplesearch.com/results",
-            params={"name": handle, "citystatezip": ""},
-            headers={"User-Agent": "Mozilla/5.0",
-                     "Accept": "text/html,application/xhtml+xml"},
+        resp = await client.get(
+            f"https://www.fastpeoplesearch.com/email/{urllib.parse.quote(email)}",
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                              "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Accept": "text/html",
+            },
         )
-        if tps_resp.status_code == 200:
-            html = tps_resp.text
-            # Extract result count
-            count_m = re.search(r'(\d+)\s+People\s+Found', html, re.IGNORECASE)
-            count = count_m.group(1) if count_m else ""
-            # Extract first result name
-            name_m = re.search(r'<div[^>]+class="[^"]*card-title[^"]*"[^>]*>([^<]+)', html, re.IGNORECASE)
-            tps_name = name_m.group(1).strip() if name_m else ""
+        if resp.status_code == 200:
+            html = resp.text
+            phones = _extract_phones(html)
+            # Extract name from og:title: "John Doe - FastPeopleSearch"
+            og = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.I)
+            name = ""
+            if og:
+                name = re.sub(r'\s*[-–]\s*FastPeopleSearch.*$', '', og.group(1), flags=re.I).strip()
+            # Extract address patterns
+            addr_m = re.search(r'(\d+\s+[A-Z][a-z]+\s+(?:St|Ave|Rd|Blvd|Dr|Ln|Way|Ct)[,\s]+[A-Z][a-z]+)', html)
+            addr = addr_m.group(1) if addr_m else ""
 
-            if tps_name and tps_name.lower() not in ("no results", "truepeoplesearch"):
+            if name and 'people' not in name.lower() and len(name) > 2:
                 findings.append(Finding(
-                    kind="identity", source="people_search_intel",
-                    title="TruePeopleSearch: " + handle + " → " + count + " public records",
-                    url="https://www.truepeoplesearch.com/results?name=" + handle,
-                    snippet="TruePeopleSearch: search=" + handle
-                            + (" matches=" + count if count else "")
-                            + (" top_result=" + tps_name if tps_name else ""),
-                    evidence="page_check", tier=2,
-                    data={"class": "identity", "platform": "truepeoplesearch",
-                          "value": handle,
-                          "match_count": count,
-                          "top_result": tps_name},
-                ))
-    except Exception:
-        pass
-
-    # 2. FastPeopleSearch (keyless! — real name!)
-    try:
-        fps_resp = await client.get(
-            "https://www.fastpeoplesearch.com/name/" + handle.replace(" ", "-"),
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if fps_resp.status_code == 200:
-            html2 = fps_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            fps_name = re.sub(r'\s*[-–]\s*FastPeopleSearch.*$', '', og_title2, flags=re.IGNORECASE).strip()
-
-            # Count matches
-            count2_m = re.search(r'(\d+)\s+(?:People|Results)\s+(?:Found|for)', html2, re.IGNORECASE)
-            fps_count = count2_m.group(1) if count2_m else ""
-
-            if fps_name and fps_name.lower() not in ("fastpeoplesearch",) and len(fps_name) > 2:
-                findings.append(Finding(
-                    kind="identity", source="people_search_intel",
-                    title="FastPeopleSearch: " + handle
-                          + (" → " + fps_count + " results" if fps_count else " found"),
-                    url="https://www.fastpeoplesearch.com/name/" + handle.replace(" ", "-"),
-                    snippet="FastPeopleSearch: search=" + handle
-                            + (" count=" + fps_count if fps_count else ""),
-                    evidence="page_check", tier=2,
+                    kind="identity",
+                    source="people_search_intel",
+                    title=f"FastPeopleSearch: {email} → {name}",
+                    url=f"https://www.fastpeoplesearch.com/email/{urllib.parse.quote(email)}",
+                    snippet=f"FastPeopleSearch: email={email} name={name} phones={phones} addr={addr}",
+                    evidence="page_check",
+                    tier=1,
                     data={"class": "identity", "platform": "fastpeoplesearch",
-                          "value": handle,
-                          "match_count": fps_count},
+                          "value": email, "real_name": name, "phones": phones, "address": addr},
+                ))
+            for ph in phones:
+                findings.append(Finding(
+                    kind="phone",
+                    source="people_search_intel",
+                    title=f"FastPeopleSearch phone for {email}: {ph}",
+                    url=f"https://www.fastpeoplesearch.com/email/{urllib.parse.quote(email)}",
+                    snippet=f"FastPeopleSearch: email={email} phone={ph} name={name}",
+                    evidence="body_named",
+                    tier=1,
+                    data={"class": "phone", "value": ph, "source_email": email},
                 ))
     except Exception:
         pass
 
-    # 3. That'sThem public records (keyless!)
+    # 2. Spokeo (may show name from og:title without login)
     try:
-        tt_resp = await client.get(
-            "https://thatsthem.com/name/" + handle.replace(" ", "-"),
-            headers={"User-Agent": "Mozilla/5.0"},
+        resp2 = await client.get(
+            f"https://www.spokeo.com/search?q={urllib.parse.quote(email)}",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
         )
-        if tt_resp.status_code == 200:
-            html3 = tt_resp.text
-            count3_m = re.search(r'(\d+)\s+(?:Results?|People|Records?)', html3, re.IGNORECASE)
-            tt_count = count3_m.group(1) if count3_m else ""
-            # Look for location data
-            loc_m = re.search(r'([A-Z][a-z]+,\s+[A-Z]{2})', html3)
-            tt_loc = loc_m.group(1) if loc_m else ""
+        if resp2.status_code == 200:
+            html2 = resp2.text
+            og2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.I)
+            if og2:
+                sp_name = re.sub(r'\s*[-–|]\s*Spokeo.*$', '', og2.group(1), flags=re.I).strip()
+                if sp_name and 'spokeo' not in sp_name.lower() and 'search' not in sp_name.lower() and len(sp_name) > 2:
+                    findings.append(Finding(
+                        kind="identity",
+                        source="people_search_intel",
+                        title=f"Spokeo: {email} → {sp_name}",
+                        url=f"https://www.spokeo.com/search?q={urllib.parse.quote(email)}",
+                        snippet=f"Spokeo: email={email} name={sp_name}",
+                        evidence="page_check",
+                        tier=2,
+                        data={"class": "identity", "platform": "spokeo",
+                              "value": email, "real_name": sp_name},
+                    ))
+    except Exception:
+        pass
 
-            if tt_count and int(tt_count) > 0:
+    # 3. TruePeopleSearch by email
+    try:
+        resp3 = await client.get(
+            f"https://www.truepeoplesearch.com/results?email={urllib.parse.quote(email)}",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+        )
+        if resp3.status_code == 200:
+            html3 = resp3.text
+            phones3 = _extract_phones(html3)
+            og3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.I)
+            tps_name = ""
+            if og3:
+                tps_name = re.sub(r'\s*[-–]\s*TruePeopleSearch.*$', '', og3.group(1), flags=re.I).strip()
+            if tps_name and 'people' not in tps_name.lower() and len(tps_name) > 2:
                 findings.append(Finding(
-                    kind="identity", source="people_search_intel",
-                    title="That'sThem: " + handle + " → " + tt_count + " public records",
-                    url="https://thatsthem.com/name/" + handle.replace(" ", "-"),
-                    snippet="That'sThem: search=" + handle
-                            + " matches=" + tt_count
-                            + (" location=" + tt_loc if tt_loc else ""),
-                    evidence="page_check", tier=2,
-                    data={"class": "identity", "platform": "thatsthem",
-                          "value": handle,
-                          "match_count": tt_count,
-                          "location": tt_loc},
+                    kind="identity",
+                    source="people_search_intel",
+                    title=f"TruePeopleSearch: {email} → {tps_name}",
+                    url=f"https://www.truepeoplesearch.com/results?email={urllib.parse.quote(email)}",
+                    snippet=f"TruePeopleSearch: email={email} name={tps_name} phones={phones3}",
+                    evidence="page_check",
+                    tier=1,
+                    data={"class": "identity", "platform": "truepeoplesearch",
+                          "value": email, "real_name": tps_name, "phones": phones3},
+                ))
+            for ph3 in phones3:
+                findings.append(Finding(
+                    kind="phone",
+                    source="people_search_intel",
+                    title=f"TruePeopleSearch phone: {ph3}",
+                    url=f"https://www.truepeoplesearch.com/results?email={urllib.parse.quote(email)}",
+                    snippet=f"TruePeopleSearch: email={email} phone={ph3}",
+                    evidence="body_named",
+                    tier=1,
+                    data={"class": "phone", "value": ph3, "source_email": email},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="people_search_intel: no data for @" + handle)
+        return ModuleResult(error=f"people_search_intel: no data for {email}")
     return ModuleResult(findings=findings)

@@ -478,6 +478,11 @@ ARM_DOMAIN = {
     "collab_project_intel": "work",
     "final_sweep_intel": "social",
     "maker_tools_link": "social",
+    "phone_discovery_intel": "biodata",
+    "phone_lookup_intel": "biodata",
+    "people_search_intel": "biodata",
+    "phone_social_intel": "biodata",
+    "email_phone_pivot": "biodata",
     "open_data_email": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
@@ -955,6 +960,11 @@ YIELD_PRIOR = {
     "maker_tools_intel": 0.60,           # Linktree (real name + ALL socials!), Beacons.ai, Webflow
     "collab_project_intel": 0.50,        # Codeberg (real name!), SourceForge (real name!), crates.io
     "final_sweep_intel": 0.40,           # Flipboard (real name!), Flippa (real name!), Scoop.it
+    "phone_discovery_intel": 0.35,       # DuckDuckGo dork + FastPeopleSearch for phone from email
+    "phone_lookup_intel": 0.70,          # NumLookupAPI + Truecaller + Sync.me carrier+name
+    "people_search_intel": 0.50,         # FastPeopleSearch + Spokeo + TruePeopleSearch
+    "phone_social_intel": 0.65,          # NumLookupAPI + Truecaller + WhatsApp presence
+    "email_phone_pivot": 0.40,           # GitHub bio + Gravatar + Keybase phone extraction
     "maker_tools_link": 0.55,            # Linktree/Beacons from email lead
     "open_data_email": 0.45,             # Kaggle/HuggingFace from email lead
 }

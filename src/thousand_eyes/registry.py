@@ -483,6 +483,11 @@ def _load():
     from .modules.maker_tools_intel import maker_tools_intel
     from .modules.collab_project_intel import collab_project_intel
     from .modules.final_sweep_intel import final_sweep_intel
+    from .modules.phone_discovery_intel import phone_discovery_intel
+    from .modules.phone_lookup_intel import phone_lookup_intel
+    from .modules.people_search_intel import people_search_intel
+    from .modules.phone_social_intel import phone_social_intel
+    from .modules.email_phone_pivot import email_phone_pivot
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -938,6 +943,11 @@ def _load():
         ModuleSpec("final_sweep_intel", ("handle",), final_sweep_intel, "identity", weight=2),
         ModuleSpec("maker_tools_link", ("email",), maker_tools_intel, "identity", weight=2),
         ModuleSpec("open_data_email", ("email",), open_data_intel, "identity", weight=2),
+        ModuleSpec("phone_discovery_intel", ("email",), phone_discovery_intel, "phone", weight=2),
+        ModuleSpec("phone_lookup_intel", ("phone",), phone_lookup_intel, "phone", weight=2),
+        ModuleSpec("people_search_intel", ("email",), people_search_intel, "phone", weight=2),
+        ModuleSpec("phone_social_intel", ("phone",), phone_social_intel, "phone", weight=2),
+        ModuleSpec("email_phone_pivot", ("email",), email_phone_pivot, "phone", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
