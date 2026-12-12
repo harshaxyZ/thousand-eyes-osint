@@ -253,7 +253,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # New arms: replit, huggingface, opensea/web3, peerlist, matrix/fediverse, wattpad/fanfic, academic research, job history
                "replit_intel", "huggingface_intel", "opensea_web3_intel", "peerlist_intel",
                "matrix_fediverse_intel", "wattpad_bookshelf_intel",
-               "academic_research_intel", "job_history_intel"]
+               "academic_research_intel", "job_history_intel",
+               "llm_profile_scraper"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

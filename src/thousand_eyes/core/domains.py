@@ -239,6 +239,7 @@ ARM_DOMAIN = {
     "telegram_deep2": "social",
     "domain_history": "work",
     "llm_enrichment": "personal",
+    "llm_profile_scraper": "social",
     "people_intel": "personal",
     "instagram_deep2": "social",
     "tiktok_deep2": "social",
@@ -864,6 +865,7 @@ YIELD_PRIOR = {
     "telegram_deep2": 0.80,        # t.me preview, TGStat analytics, Telemetr.io
     "domain_history": 0.80,        # HackerTarget WHOIS, Wayback first crawl, ICANN RDAP
     "llm_enrichment": 0.90,        # Groq LLM bio parsing + regex fallback; always extracts facts
+    "llm_profile_scraper": 0.80,  # LLM extracts real name from Instagram/LinkedIn HTML
     "people_intel": 0.70,          # Wikipedia/Wikidata, OpenSanctions PEPs, Companies House UK, SEC
     "instagram_deep2": 0.80,       # Instagram og:title fullname, bio links, Social Blade
     "tiktok_deep2": 0.80,          # TikTok oEmbed name (keyless!), og:title, bio links

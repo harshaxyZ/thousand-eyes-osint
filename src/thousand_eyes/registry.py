@@ -245,6 +245,7 @@ def _load():
     from .modules.telegram_deep2 import telegram_deep2
     from .modules.domain_history import domain_history
     from .modules.llm_enrichment import llm_enrichment
+    from .modules.llm_profile_scraper import llm_profile_scraper
     from .modules.people_intel import people_intel
     from .modules.instagram_deep2 import instagram_deep2
     from .modules.tiktok_deep2 import tiktok_deep2
@@ -846,6 +847,7 @@ def _load():
         ModuleSpec("telegram_deep2", ("handle",), telegram_deep2, "account", weight=2),
         ModuleSpec("domain_history", ("domain",), domain_history, "signal", weight=2),
         ModuleSpec("llm_enrichment", ("handle", "email", "name"), llm_enrichment, "signal", weight=1),
+        ModuleSpec("llm_profile_scraper", ("handle",), llm_profile_scraper, "profile", weight=3),
         ModuleSpec("people_intel", ("name",), people_intel, "identity", weight=2),
         ModuleSpec("instagram_deep2", ("handle",), instagram_deep2, "account", weight=2),
         ModuleSpec("tiktok_deep2", ("handle",), tiktok_deep2, "account", weight=2),
