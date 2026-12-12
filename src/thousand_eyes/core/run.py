@@ -233,7 +233,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "professional_network_intel",
                "anime_manga_intel", "startup_entrepreneur_intel", "political_civic_intel",
                "sports_reference_intel", "lifestyle_fashion_intel", "github_extended_intel",
-               "travel_booking_intel", "volunteer_service_intel", "genealogy_heritage_intel"]
+               "travel_booking_intel", "volunteer_service_intel", "genealogy_heritage_intel",
+               "finance_intel", "art_creative_intel", "real_estate_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
