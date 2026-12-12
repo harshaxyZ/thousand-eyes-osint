@@ -225,6 +225,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "chess_deep_intel", "letterboxd_intel", "gig_economy_intel",
                "coding_platform_intel",
                "goodreads_intel", "travel_nomad_intel", "music_deep_intel",
+               "chess_gaming_intel", "spotify_deep_intel", "steam_gaming_intel",
+               "strava_intel", "yelp_intel", "tripadvisor_intel",
                "knowledge_sharing_intel", "niche_social_intel",
                "ecommerce_seller_deep_intel", "portfolio_site_intel",
                "review_intel_deep",
@@ -264,7 +266,8 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # --- New 10 social media deep intel arms ---
                "discord_deep_intel", "behance_intel", "substack_intel",
                "mastodon_intel", "flickr_intel", "vk_intel",
-               "telegram_channel_intel"]
+               "telegram_channel_intel",
+               "mega_account_check"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

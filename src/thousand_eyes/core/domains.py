@@ -669,6 +669,18 @@ ARM_DOMAIN = {
     "flickr_intel": "social",
     "vk_intel": "social",
     "telegram_channel_intel": "social",
+    # --- New 8 platform arms ---
+    "chess_gaming_intel": "social",
+    "spotify_deep_intel": "social",
+    "steam_gaming_intel": "social",
+    "strava_intel": "personal",
+    "yelp_intel": "personal",
+    "tripadvisor_intel": "personal",
+    "mega_account_check": "social",
+    # --- 3 high-priority breach/dark-web arms ---
+    "darkweb_mention_intel": "biodata",
+    "credential_exposure_intel": "biodata",
+    "paste_full_intel": "biodata",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -1329,6 +1341,14 @@ YIELD_PRIOR = {
     "flickr_intel": 0.68,               # Flickr og:title: real name + keyless nsid API
     "vk_intel": 0.80,                   # VK og:title: real name (Cyrillic + Latin) + location
     "telegram_channel_intel": 0.65,     # t.me preview + public posts: channel name + member count
+    # --- New 8 platform arms ---
+    "chess_gaming_intel": 0.75,         # Chess.com API (real name + country!) + Lichess open API (real name + bio!)
+    "spotify_deep_intel": 0.65,         # Spotify open og:title (display name!) + public users API (keyless!)
+    "steam_gaming_intel": 0.65,         # Steam community og:title (display name!) + profile location
+    "strava_intel": 0.70,               # Strava og:title (real name!) + athlete search JSON (firstname + lastname + city!)
+    "yelp_intel": 0.70,                 # Yelp user_details og:title (real name!) + location + review count
+    "tripadvisor_intel": 0.68,          # TripAdvisor members og:title (real name!) + hometown + review count
+    "mega_account_check": 0.80,         # 40-platform parallel account checker + og:title real name extraction
 }
 
 DEFAULT_PRIOR = 0.35

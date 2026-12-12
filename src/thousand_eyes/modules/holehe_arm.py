@@ -84,6 +84,75 @@ async def holehe(client: Client, seed: str) -> ModuleResult:
         except Exception:
             pass
 
+    # Map holehe platform names (lowercase) to real profile URL templates.
+    # {handle} is replaced with the email local-part.
+    _PROFILE_URL: dict[str, str] = {
+        "twitter": "https://twitter.com/{handle}",
+        "x": "https://x.com/{handle}",
+        "instagram": "https://www.instagram.com/{handle}/",
+        "facebook": "https://www.facebook.com/{handle}",
+        "github": "https://github.com/{handle}",
+        "gitlab": "https://gitlab.com/{handle}",
+        "reddit": "https://www.reddit.com/u/{handle}",
+        "tumblr": "https://{handle}.tumblr.com",
+        "pinterest": "https://www.pinterest.com/{handle}/",
+        "snapchat": "https://www.snapchat.com/add/{handle}",
+        "tiktok": "https://www.tiktok.com/@{handle}",
+        "spotify": "https://open.spotify.com/user/{handle}",
+        "soundcloud": "https://soundcloud.com/{handle}",
+        "lastfm": "https://www.last.fm/user/{handle}",
+        "myspace": "https://myspace.com/{handle}",
+        "flickr": "https://www.flickr.com/people/{handle}/",
+        "vimeo": "https://vimeo.com/{handle}",
+        "imgur": "https://imgur.com/user/{handle}",
+        "medium": "https://medium.com/@{handle}",
+        "quora": "https://www.quora.com/profile/{handle}",
+        "wordpress": "https://{handle}.wordpress.com",
+        "steam": "https://steamcommunity.com/id/{handle}",
+        "twitch": "https://www.twitch.tv/{handle}",
+        "discord": "https://discord.com/users/{handle}",
+        "linkedin": "https://www.linkedin.com/in/{handle}",
+        "deviantart": "https://www.deviantart.com/{handle}",
+        "behance": "https://www.behance.net/{handle}",
+        "dribbble": "https://dribbble.com/{handle}",
+        "500px": "https://500px.com/p/{handle}",
+        "patreon": "https://www.patreon.com/{handle}",
+        "etsy": "https://www.etsy.com/shop/{handle}",
+        "ebay": "https://www.ebay.com/usr/{handle}",
+        "amazon": "https://www.amazon.com/gp/profile/amzn1.account.{handle}",
+        "imdb": "https://www.imdb.com/user/{handle}/",
+        "letterboxd": "https://letterboxd.com/{handle}/",
+        "goodreads": "https://www.goodreads.com/{handle}",
+        "chess": "https://www.chess.com/member/{handle}",
+        "lichess": "https://lichess.org/@/{handle}",
+        "kahoot": "https://create.kahoot.it/profiles/{handle}",
+        "apple": "https://discussions.apple.com/profile/{handle}",
+        "adobe": "https://account.adobe.com/",
+        "netflix": "https://www.netflix.com/",
+        "badoo": "https://badoo.com/profile/{handle}",
+        "ok": "https://ok.ru/{handle}",
+        "vk": "https://vk.com/{handle}",
+        "protonmail": "https://mail.proton.me/",
+        "mailru": "https://mail.ru/",
+        "yahoo": "https://yahoo.com/",
+        "google": "https://myaccount.google.com/",
+        "hubspot": "https://app.hubspot.com/",
+        "deezer": "https://www.deezer.com/en/profile/{handle}",
+        "myanimelist": "https://myanimelist.net/profile/{handle}",
+        "smashcast": "https://smashcast.tv/{handle}",
+        "bitly": "https://bitly.com/{handle}",
+        "eventbrite": "https://www.eventbrite.com/u/{handle}/",
+        "samsung": "https://account.samsung.com/",
+        "shutterstock": "https://www.shutterstock.com/g/{handle}",
+        "envato": "https://envato.com/u/{handle}",
+        "freelancer": "https://www.freelancer.com/u/{handle}",
+        "fiverr": "https://www.fiverr.com/{handle}",
+        "pe": "https://www.pastebin.com/u/{handle}",
+        "pastebin": "https://pastebin.com/u/{handle}",
+    }
+
+    local_part = seed.split("@")[0] if "@" in seed else ""
+
     findings = []
     for r in results:
         if not isinstance(r, dict):
@@ -94,8 +163,14 @@ async def holehe(client: Client, seed: str) -> ModuleResult:
             continue
         name = str(r.get("name") or r.get("domain") or "unknown")
         domain = str(r.get("domain") or "")
-        # holehe returns a profile URL for some platforms
+        # holehe returns a profile URL for some platforms; prefer it over our template
         url = str(r.get("profileUrl") or r.get("profile_url") or "")
+        if not url and local_part:
+            # Build the real profile URL from email local-part + platform template
+            key = name.lower().split(".")[0]  # "twitter" from "Twitter" or "twitter.com"
+            tmpl = _PROFILE_URL.get(key)
+            if tmpl:
+                url = tmpl.replace("{handle}", local_part)
         if not url:
             url = "https://" + domain if domain else ""
         # Email recovery address: strong additional evidence

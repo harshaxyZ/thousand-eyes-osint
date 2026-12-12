@@ -641,6 +641,16 @@ def _load():
     from .modules.flickr_intel import flickr_intel
     from .modules.vk_intel import vk_intel
     from .modules.telegram_channel_intel import telegram_channel_intel
+    from .modules.chess_gaming_intel import chess_gaming_intel
+    from .modules.spotify_deep_intel import spotify_deep_intel
+    from .modules.steam_gaming_intel import steam_gaming_intel
+    from .modules.strava_intel import strava_intel
+    from .modules.yelp_intel import yelp_intel
+    from .modules.tripadvisor_intel import tripadvisor_intel
+    from .modules.mega_account_check import mega_account_check
+    from .modules.darkweb_mention_intel import darkweb_mention_intel
+    from .modules.credential_exposure_intel import credential_exposure_intel
+    from .modules.paste_full_intel import paste_full_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1313,6 +1323,18 @@ def _load():
         ModuleSpec("flickr_intel", ("handle",), flickr_intel, "identity", weight=1),
         ModuleSpec("vk_intel", ("handle",), vk_intel, "identity", weight=1),
         ModuleSpec("telegram_channel_intel", ("handle",), telegram_channel_intel, "account", weight=1),
+        # --- New 8 platform arms: chess, spotify, steam, goodreads, strava, yelp, letterboxd, tripadvisor ---
+        ModuleSpec("chess_gaming_intel", ("handle",), chess_gaming_intel, "identity", weight=1),
+        ModuleSpec("spotify_deep_intel", ("handle",), spotify_deep_intel, "identity", weight=1),
+        ModuleSpec("steam_gaming_intel", ("handle",), steam_gaming_intel, "identity", weight=1),
+        ModuleSpec("strava_intel", ("handle",), strava_intel, "identity", weight=1),
+        ModuleSpec("yelp_intel", ("handle",), yelp_intel, "identity", weight=1),
+        ModuleSpec("tripadvisor_intel", ("handle",), tripadvisor_intel, "identity", weight=1),
+        ModuleSpec("mega_account_check", ("handle",), mega_account_check, "account", weight=3),
+        # --- 3 high-priority breach/dark-web arms ---
+        ModuleSpec("darkweb_mention_intel", ("email",), darkweb_mention_intel, "breach", weight=2),
+        ModuleSpec("credential_exposure_intel", ("email",), credential_exposure_intel, "breach", weight=2),
+        ModuleSpec("paste_full_intel", ("email",), paste_full_intel, "breach", weight=1),
     ]
 
 

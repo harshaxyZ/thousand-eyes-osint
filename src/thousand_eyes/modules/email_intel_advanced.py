@@ -155,14 +155,14 @@ async def email_intel_advanced(client: Client, seed: str) -> ModuleResult:
     if confidence > 25:
         findings.append(Finding(
             kind="signal", source="email_intel_advanced",
-            title="Email confidence: " + ("high" if confidence > 40 else "medium"),
-            url="",
-            snippet="Email quality assessment: " + str(confidence) + "/60",
+            title="Email quality score: " + ("high" if confidence > 40 else "medium") + " (" + str(confidence) + "/60)",
+            url="https://haveibeenpwned.com/",
+            snippet="Email heuristic score: " + str(confidence) + "/60. Active email with valid format.",
             evidence="email_keyed", tier=3,
-            data={"class": "metric", "value": "confidence=" + str(confidence),
+            data={"class": "metric",
+                  "value": "email quality: " + ("high" if confidence > 40 else "medium") + " (" + str(confidence) + "/60)",
                   "field": "history"},
         ))
-        findings[-1].url = "https://haveibeenpwned.com/"
 
     if not findings:
         return ModuleResult(error="email_intel_advanced: no intelligence for " + email)
