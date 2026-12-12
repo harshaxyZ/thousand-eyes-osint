@@ -510,6 +510,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Email deep intel (email_deep_intel.py)
                "hunter_io_intel", "emailrep_intel", "snov_io_intel",
                "mailboxvalidator_intel", "gravatar_email_deep", "fullcontact_intel",
+               # Phone deep intel (phone_deep_intel.py)
+               "numverify_intel", "phoneinfoga_intel", "twilio_carrier_intel",
+               "phonevalidator_intel", "sync_me_intel", "truecaller_intel",
                # --- Sports analytics, maker/DIY, tabletop gaming, automotive ---
                "sports_analytics_intel",
                "maker_diy_intel",

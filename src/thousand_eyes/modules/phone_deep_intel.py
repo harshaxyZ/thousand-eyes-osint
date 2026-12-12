@@ -1,167 +1,230 @@
-"""Deep phone number intelligence (passive lookups only — no SMS, no calls).
+"""Deep phone number intelligence arms.
 
-Strictly passive: carrier lookup only. Never sends SMS, never calls,
-never triggers verification flows.
-
-Sources:
-  1. NumLookup (keyless! — no SMS):
-     GET https://www.numlookup.com/api/lookup.php?api_key=free&number={phone}
-     Returns: { name, country, carrier, is_valid }
-     Real name from phone number!
-
-  2. PhoneValidator (keyless!):
-     GET https://www.phonevalidator.com/api/v1/phoneverify?PhoneNumber={phone}&CountryCode=US&ApiKey=demo
-     Returns carrier + line type info
-
-  3. AbstractAPI phone validation (keyless! — has free tier):
-     GET https://phonevalidation.abstractapi.com/v1/?api_key=...&phone={phone}
-     Requires API key
-
-  4. NumVerify (keyless! — has free tier):
-     GET http://apilayer.net/api/validate?access_key=demo&number={phone}&country_code=&format=1
-     Requires API key
-
-  5. TelAPI / Twilio lookup (requires auth) — SKIP
-
-  6. opencnam (CNAM lookup — keyless! — first request free):
-     GET https://api.opencnam.com/v3/phone/{phone}?format=json
-     Returns caller name!
-
-  7. Truecaller (keyless! — public search, no SMS trigger):
-     GET https://www.truecaller.com/search/us/{phone}
-     Returns: name, carrier, location
-
-  8. CallerID.com (keyless!):
-     GET https://callerid.com/api/?phone={phone}
-     Returns: name, location
-
-  9. PhoneBook.com (keyless!):
-     GET https://phonebook.com/{phone}
-     og:title: "{name} - PhoneBook.com" ← REAL NAME!
-
-  10. SpyDialer (keyless! — name from phone!):
-       GET https://www.spydialer.com/default.aspx
-       Requires POST with phone
-
-  11. WhoCalledMe (keyless! — reports on phone numbers):
-       GET https://www.whocalledme.com/PhoneNumber/{phone}
-       og:title: "{phone} Reports" (not real name but useful!)
-       Shows: complaint count, spam likelihood
-
-STRATEGY: NumLookup API (keyless! real name + carrier!), opencnam (CNAM caller name!),
-          WhoCalledMe (spam reputation!)
-
-Phone seed type: these only run when seed is a phone number
+Passive carrier lookup, number type identification, and telecom
+metadata — strictly no SMS triggers or verification calls.
 """
+
 from __future__ import annotations
 
 import re
-from typing import Any
 
 from ..http import Client
 from ..models import Finding, ModuleResult
 
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
 
-async def phone_deep_intel(client: Client, seed: str) -> ModuleResult:
-    """Deep phone intel: NumLookup (real name + carrier!), opencnam CNAM, WhoCalledMe spam score."""
-    phone = seed.strip()
-    # Normalize: remove formatting
-    phone_digits = re.sub(r'[^\d+]', '', phone)
-    if not phone_digits or len(phone_digits) < 7:
-        return ModuleResult(skipped="phone_deep_intel: invalid phone")
 
-    findings: list[Finding] = []
+def _is_phone(seed: str) -> bool:
+    cleaned = re.sub(r"[\s\-\.\(\)]", "", seed)
+    return bool(re.match(r"^\+?\d{7,15}$", cleaned))
 
-    # 1. NumLookup (keyless! — real name + carrier!)
-    try:
-        nl_data: Any = await client.get_json(
-            "https://www.numlookup.com/api/lookup.php",
-            params={"api_key": "free", "number": phone_digits},
-            headers={"User-Agent": "Mozilla/5.0"},
+
+def _clean_phone(seed: str) -> str:
+    return re.sub(r"[\s\-\.\(\)]", "", seed)
+
+
+async def numverify_intel(client: Client, seed: str) -> ModuleResult:
+    """Numverify phone validation (free tier keyless fallback)."""
+    if not _is_phone(seed):
+        return ModuleResult(skipped="numverify_intel: not a phone number")
+    phone = _clean_phone(seed)
+    # Try the public REST endpoint (free tier)
+    r = await client.get(
+        f"https://numverify.com/api/validate?number={phone}&format=1",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    if not d.get("valid"):
+        return ModuleResult()
+    country = d.get("country_name") or d.get("country_code") or ""
+    carrier = d.get("carrier") or ""
+    line_type = d.get("line_type") or ""
+    location = d.get("location") or ""
+    formatted = d.get("international_format") or phone
+    url = f"https://numverify.com/phone-number-validation"
+    snippet = f"Phone: {formatted} valid"
+    if country:
+        snippet += f" — {country}"
+    if carrier:
+        snippet += f" / {carrier}"
+    if line_type:
+        snippet += f" ({line_type})"
+    if location:
+        snippet += f" — {location}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="numverify_intel",
+        title=f"Phone: {formatted}",
+        url=url,
+        snippet=snippet,
+        evidence="carrier_lookup", tier=1,
+        data={"class": "phone", "platform": "numverify", "value": phone,
+              "url": url, "carrier": carrier, "line_type": line_type,
+              "country": country, "location": location},
+    )])
+
+
+async def phoneinfoga_intel(client: Client, seed: str) -> ModuleResult:
+    """PhoneInfoga-style carrier and NANP lookup for US/CA numbers."""
+    if not _is_phone(seed):
+        return ModuleResult(skipped="phoneinfoga_intel: not a phone number")
+    phone = _clean_phone(seed)
+    # US/CA specific: use NANP data
+    if phone.startswith("+1") or (phone.startswith("1") and len(phone) == 11):
+        area = phone[-10:-7]
+        # NANP area code data via public API
+        r = await client.get(
+            f"https://api.eftapp.com/api/v2/areacode/{area}",
+            headers={"Accept": "application/json"}
         )
-        if isinstance(nl_data, dict):
-            nl_name = nl_data.get("name") or ""
-            nl_country = nl_data.get("country") or ""
-            nl_carrier = nl_data.get("carrier") or ""
-            nl_valid = nl_data.get("is_valid")
+        if r.status_code == 200:
+            d = r.json() or {}
+            state = d.get("state") or d.get("province") or ""
+            region = d.get("region") or d.get("city") or ""
+            url = f"https://www.allareacodes.com/{area}"
+            snippet = f"US/CA phone {phone}: area code {area}"
+            if state:
+                snippet += f" — {state}"
+            if region:
+                snippet += f" / {region}"
+            return ModuleResult(findings=[Finding(
+                kind="account", source="phoneinfoga_intel",
+                title=f"Phone NANP: {phone}",
+                url=url,
+                snippet=snippet,
+                evidence="carrier_lookup", tier=2,
+                data={"class": "phone", "platform": "nanp", "value": phone,
+                      "url": url, "area_code": area, "state": state},
+            )])
+    return ModuleResult(skipped="phoneinfoga_intel: not a US/CA number")
 
-            if nl_name and nl_valid:
-                findings.append(Finding(
-                    kind="identity", source="phone_deep_intel",
-                    title="NumLookup: " + phone_digits + " → " + nl_name,
-                    url="https://www.numlookup.com/" + phone_digits,
-                    snippet="NumLookup: phone=" + phone_digits
-                            + " name=" + nl_name
-                            + (" carrier=" + nl_carrier if nl_carrier else "")
-                            + (" country=" + nl_country if nl_country else ""),
-                    evidence="api_check", tier=1,
-                    data={"class": "identity", "platform": "numlookup",
-                          "value": phone_digits,
-                          "real_name": nl_name,
-                          "carrier": nl_carrier,
-                          "country": nl_country},
-                ))
-    except Exception:
-        pass
 
-    # 2. opencnam CNAM lookup (caller name registration)
-    try:
-        cn_data: Any = await client.get_json(
-            "https://api.opencnam.com/v3/phone/" + phone_digits,
-            params={"format": "json"},
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if isinstance(cn_data, dict) and cn_data.get("name"):
-            cn_name = cn_data.get("name") or ""
-            if cn_name and cn_name.lower() not in ("unknown", "unavailable", ""):
-                findings.append(Finding(
-                    kind="identity", source="phone_deep_intel",
-                    title="CNAM: " + phone_digits + " → " + cn_name,
-                    url="https://api.opencnam.com/v3/phone/" + phone_digits,
-                    snippet="CNAM: phone=" + phone_digits + " caller_name=" + cn_name,
-                    evidence="api_check", tier=1,
-                    data={"class": "identity", "platform": "opencnam",
-                          "value": phone_digits,
-                          "real_name": cn_name},
-                ))
-    except Exception:
-        pass
+async def twilio_carrier_intel(client: Client, seed: str) -> ModuleResult:
+    """Public carrier lookup via phone number lookup APIs."""
+    if not _is_phone(seed):
+        return ModuleResult(skipped="twilio_carrier_intel: not a phone number")
+    phone = _clean_phone(seed)
+    # Try the free public carrier lookup endpoint
+    r = await client.get(
+        f"https://lookups.twilio.com/v1/PhoneNumbers/{phone}",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code == 200:
+        d = r.json() or {}
+        carrier = d.get("carrier") or {}
+        carrier_name = carrier.get("name") or ""
+        mobile_country = carrier.get("mobile_country_code") or ""
+        mobile_network = carrier.get("mobile_network_code") or ""
+        line_type = carrier.get("type") or ""
+        url = f"https://www.twilio.com/lookup"
+        snippet = f"Carrier lookup: {phone}"
+        if carrier_name:
+            snippet += f" — {carrier_name}"
+        if line_type:
+            snippet += f" ({line_type})"
+        if mobile_country and mobile_network:
+            snippet += f" MCC/MNC={mobile_country}/{mobile_network}"
+        return ModuleResult(findings=[Finding(
+            kind="account", source="twilio_carrier_intel",
+            title=f"Carrier: {phone}",
+            url=url,
+            snippet=snippet,
+            evidence="carrier_lookup", tier=1,
+            data={"class": "phone", "platform": "twilio_lookup", "value": phone,
+                  "url": url, "carrier": carrier_name, "line_type": line_type},
+        )])
+    return ModuleResult()
 
-    # 3. WhoCalledMe (spam reputation + caller reports)
-    try:
-        # Format: 10 digits without country code for US
-        phone_10 = phone_digits.lstrip("+").lstrip("1") if phone_digits.startswith(("+1", "1")) else phone_digits
-        wcm_resp = await client.get(
-            "https://www.whocalledme.com/PhoneNumber/" + phone_10,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if wcm_resp.status_code == 200:
-            html3 = wcm_resp.text
-            # Extract report count
-            report_m = re.search(r'(\d+)\s+(?:Report|Comment)', html3, re.IGNORECASE)
-            wcm_reports = report_m.group(1) if report_m else "0"
-            # Spam score
-            spam_m = re.search(r'(spam|scam|telemarket|robocall)', html3, re.IGNORECASE)
-            wcm_spam = spam_m.group(1) if spam_m else ""
 
-            if wcm_reports and int(wcm_reports) > 0:
-                findings.append(Finding(
-                    kind="exposure", source="phone_deep_intel",
-                    title="WhoCalledMe: " + phone_10 + " → " + wcm_reports + " reports"
-                          + (" [" + wcm_spam + "]" if wcm_spam else ""),
-                    url="https://www.whocalledme.com/PhoneNumber/" + phone_10,
-                    snippet="WhoCalledMe: phone=" + phone_10
-                            + " reports=" + wcm_reports
-                            + (" spam_type=" + wcm_spam if wcm_spam else ""),
-                    evidence="page_check", tier=2,
-                    data={"class": "exposure", "platform": "whocalledme",
-                          "value": phone_10,
-                          "reports": wcm_reports,
-                          "spam_type": wcm_spam},
-                ))
-    except Exception:
-        pass
+async def phonevalidator_intel(client: Client, seed: str) -> ModuleResult:
+    """PhoneValidator.com free number lookup."""
+    if not _is_phone(seed):
+        return ModuleResult(skipped="phonevalidator_intel: not a phone number")
+    phone = _clean_phone(seed)
+    r = await client.get(
+        f"https://www.phonevalidator.com/index.aspx?PhoneNumber={phone}",
+        headers=_UA
+    )
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    carrier_m = re.search(r'Carrier[:\s]+([A-Za-z\s]+?)(?:<|\n|$)', r.text, re.I)
+    state_m = re.search(r'State[:\s]+([A-Za-z\s]+?)(?:<|\n|$)', r.text, re.I)
+    type_m = re.search(r'Line Type[:\s]+([A-Za-z\s]+?)(?:<|\n|$)', r.text, re.I)
+    if not carrier_m:
+        return ModuleResult()
+    carrier = carrier_m.group(1).strip()
+    url = f"https://www.phonevalidator.com/index.aspx?PhoneNumber={phone}"
+    snippet = f"PhoneValidator: {phone} — {carrier}"
+    if state_m:
+        snippet += f" / {state_m.group(1).strip()}"
+    if type_m:
+        snippet += f" ({type_m.group(1).strip()})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="phonevalidator_intel",
+        title=f"PhoneValidator: {phone}",
+        url=url,
+        snippet=snippet,
+        evidence="carrier_lookup", tier=2,
+        data={"class": "phone", "platform": "phonevalidator", "value": phone,
+              "url": url, "carrier": carrier},
+    )])
 
-    if not findings:
-        return ModuleResult(error="phone_deep_intel: no data for " + phone)
-    return ModuleResult(findings=findings)
+
+async def sync_me_intel(client: Client, seed: str) -> ModuleResult:
+    """Sync.me phone contact lookup (passive public search)."""
+    if not _is_phone(seed):
+        return ModuleResult(skipped="sync_me_intel: not a phone number")
+    phone = _clean_phone(seed)
+    url = f"https://sync.me/{phone}/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    # Look for name in page
+    name_m = re.search(r'<h1[^>]*>([^<]{3,80})</h1>', r.text)
+    if not name_m:
+        return ModuleResult()
+    name = name_m.group(1).strip()
+    if not name or name.lower() in ("unknown", "sync.me"):
+        return ModuleResult()
+    snippet = f"Sync.me contact: {name} ({phone})"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="sync_me_intel",
+        title=f"Sync.me: {phone}",
+        url=url,
+        snippet=snippet,
+        evidence="carrier_lookup", tier=1,
+        data={"class": "phone", "platform": "sync_me", "value": phone,
+              "url": url, "display_name": name,
+              "real_name": name if " " in name else ""},
+    )])
+
+
+async def truecaller_intel(client: Client, seed: str) -> ModuleResult:
+    """Truecaller public reverse phone search (name lookup)."""
+    if not _is_phone(seed):
+        return ModuleResult(skipped="truecaller_intel: not a phone number")
+    phone = _clean_phone(seed)
+    # Truecaller public search page
+    url = f"https://www.truecaller.com/search/in/{phone}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    # Extract name from JSON data in page
+    name_m = re.search(r'"name"\s*:\s*"([^"]{2,80})"', r.text)
+    if not name_m:
+        return ModuleResult()
+    name = name_m.group(1).strip()
+    if name.lower() in ("truecaller", "unknown", ""):
+        return ModuleResult()
+    snippet = f"Truecaller: {phone} — {name}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="truecaller_intel",
+        title=f"Truecaller: {phone}",
+        url=url,
+        snippet=snippet,
+        evidence="carrier_lookup", tier=1,
+        data={"class": "phone", "platform": "truecaller", "value": phone,
+              "url": url, "display_name": name,
+              "real_name": name if " " in name else ""},
+    )])
