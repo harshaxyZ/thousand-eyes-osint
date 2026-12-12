@@ -80,9 +80,7 @@ async def _quick_check(client: Client, handle: str, platform: str, url_tpl: str,
     """Return (platform, url, found) with 3s timeout."""
     url = url_tpl.replace("{h}", handle)
     try:
-        resp = await asyncio.wait_for(
-            client.get(url, headers={"User-Agent": "Mozilla/5.0"}),
-        )
+        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
         found = resp.status_code in success_codes
         # Additional check: page should contain handle (avoid false positives)
         if found and resp.text and len(resp.text) > 200:
