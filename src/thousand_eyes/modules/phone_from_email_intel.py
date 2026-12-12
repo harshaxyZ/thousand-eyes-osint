@@ -1,9 +1,8 @@
 from __future__ import annotations
 import re
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from ..core.client import Client
-from ..models import Finding
+
+from ..http import Client
+from ..models import Finding, ModuleResult
 
 _PHONE_RE = re.compile(r'\(?\d{3}\)?[\s.\-]\d{3}[\s.\-]\d{4}')
 _INTL_PHONE_RE = re.compile(r'\+\d{1,3}[\s\-]?\(?\d{1,4}\)?[\s\-]?\d{3,4}[\s\-]?\d{4}')
@@ -20,7 +19,10 @@ def _extract_phones(text: str) -> list[str]:
     return list(phones)
 
 
-async def phone_from_email_intel(email: str, client: "Client") -> list[Finding]:
+async def phone_from_email_intel(client: Client, seed: str) -> ModuleResult:
+    email = seed.strip().lower()
+    if "@" not in email:
+        return ModuleResult(skipped="phone_from_email_intel: not an email")
     findings: list[Finding] = []
     seen_phones: set[str] = set()
 
@@ -112,4 +114,6 @@ async def phone_from_email_intel(email: str, client: "Client") -> list[Finding]:
     except Exception:
         pass
 
-    return findings
+    if not findings:
+        return ModuleResult(error=f"phone_from_email_intel: no phones found for {email}")
+    return ModuleResult(findings=findings)

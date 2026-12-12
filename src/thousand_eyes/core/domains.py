@@ -525,6 +525,16 @@ ARM_DOMAIN = {
     "real_identity_pivot": "personal", "google_dork_intel": "personal",
     "speedrun_gaming_intel": "social",
     "crypto_web3_intel": "social",
+    "dev_community_intel": "work",
+    "art_design_intel": "social",
+    "sports_fitness_intel": "social",
+    "language_learning_intel": "social",
+    "crowdfunding_intel": "social",
+    "photography_intel": "social",
+    "news_blogging_intel": "work",
+    "book_reading_intel": "social",
+    "food_cooking_intel": "social",
+    "dating_social_intel": "social",
     "podcast_host_intel": "social",
     "open_source_intel": "work",
     "volunteer_nonprofit_intel": "social",
@@ -1062,6 +1072,16 @@ YIELD_PRIOR = {
     "location_checkin_intel": 0.50,    # Foursquare (real name!) + AllTrails + komoot
     "gaming_esports_deep_intel": 0.60, # FACEIT (real name!) + ESL + Battlefy esports profiles
     "professional_learning_intel": 0.55, # Coursera instructor + edX + Pluralsight + Udemy profiles
+    "dev_community_intel": 0.70,         # DEV.to (real name!) + Hashnode
+    "art_design_intel": 0.65,            # ArtStation (real name!) + DeviantArt + 500px
+    "sports_fitness_intel": 0.60,        # Strava (real name!) + Garmin Connect
+    "language_learning_intel": 0.65,     # Duolingo JSON API (fullname + streak!) + Memrise
+    "crowdfunding_intel": 0.55,          # Kickstarter (real name!) + Indiegogo + GoFundMe
+    "photography_intel": 0.65,           # Flickr (real name!) + Unsplash + 500px
+    "news_blogging_intel": 0.60,         # Substack (real name!) + Ghost + WordPress.com
+    "book_reading_intel": 0.55,          # LibraryThing (real name!) + StoryGraph + BookWyrm
+    "food_cooking_intel": 0.45,          # Cookpad + Allrecipes + Food52
+    "dating_social_intel": 0.30,         # OkCupid + Zoosk (real name when exposed)
 }
 
 DEFAULT_PRIOR = 0.35

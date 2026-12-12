@@ -1,13 +1,14 @@
 from __future__ import annotations
 import hashlib
-import re
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from ..core.client import Client
-from ..models import Finding
+
+from ..http import Client
+from ..models import Finding, ModuleResult
 
 
-async def mass_account_checker(email: str, client: "Client") -> list[Finding]:
+async def mass_account_checker(client: Client, seed: str) -> ModuleResult:
+    email = seed.strip().lower()
+    if "@" not in email:
+        return ModuleResult(skipped="mass_account_checker: not an email")
     findings: list[Finding] = []
     email_prefix = email.split("@")[0]
     md5 = hashlib.md5(email.lower().strip().encode()).hexdigest()
@@ -155,4 +156,6 @@ async def mass_account_checker(email: str, client: "Client") -> list[Finding]:
     except Exception:
         pass
 
-    return findings
+    if not findings:
+        return ModuleResult(error=f"mass_account_checker: no accounts found for {email}")
+    return ModuleResult(findings=findings)

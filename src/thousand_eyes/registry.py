@@ -530,6 +530,16 @@ def _load():
     from .modules.location_checkin_intel import location_checkin_intel
     from .modules.gaming_esports_deep_intel import gaming_esports_deep_intel
     from .modules.professional_learning_intel import professional_learning_intel
+    from .modules.dev_community_intel import dev_community_intel
+    from .modules.art_design_intel import art_design_intel
+    from .modules.sports_fitness_intel import sports_fitness_intel
+    from .modules.language_learning_intel import language_learning_intel
+    from .modules.crowdfunding_intel import crowdfunding_intel
+    from .modules.photography_intel import photography_intel
+    from .modules.news_blogging_intel import news_blogging_intel
+    from .modules.book_reading_intel import book_reading_intel
+    from .modules.food_cooking_intel import food_cooking_intel
+    from .modules.dating_social_intel import dating_social_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1032,6 +1042,16 @@ def _load():
         ModuleSpec("location_checkin_intel", ("handle",), location_checkin_intel, "identity", weight=2),
         ModuleSpec("gaming_esports_deep_intel", ("handle",), gaming_esports_deep_intel, "identity", weight=2),
         ModuleSpec("professional_learning_intel", ("handle",), professional_learning_intel, "identity", weight=2),
+        ModuleSpec("dev_community_intel", ("handle",), dev_community_intel, "identity", weight=2),
+        ModuleSpec("art_design_intel", ("handle",), art_design_intel, "identity", weight=2),
+        ModuleSpec("sports_fitness_intel", ("handle",), sports_fitness_intel, "identity", weight=2),
+        ModuleSpec("language_learning_intel", ("handle",), language_learning_intel, "identity", weight=2),
+        ModuleSpec("crowdfunding_intel", ("handle",), crowdfunding_intel, "identity", weight=2),
+        ModuleSpec("photography_intel", ("handle",), photography_intel, "identity", weight=2),
+        ModuleSpec("news_blogging_intel", ("handle",), news_blogging_intel, "identity", weight=2),
+        ModuleSpec("book_reading_intel", ("handle",), book_reading_intel, "identity", weight=2),
+        ModuleSpec("food_cooking_intel", ("handle",), food_cooking_intel, "identity", weight=2),
+        ModuleSpec("dating_social_intel", ("handle",), dating_social_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

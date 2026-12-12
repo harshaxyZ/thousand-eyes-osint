@@ -1,9 +1,8 @@
 from __future__ import annotations
 import re
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from ..core.client import Client
-from ..models import Finding
+
+from ..http import Client
+from ..models import Finding, ModuleResult
 
 _NOT_FOUND_PATTERNS = re.compile(
     r'(page not found|404|user not found|this account doesn|doesn\'t exist|no user|profile not found)',
@@ -41,7 +40,10 @@ def _og_title(html: str) -> str:
     return m.group(1).strip() if m else ""
 
 
-async def social_graph_account_intel(handle: str, client: "Client") -> list[Finding]:
+async def social_graph_account_intel(client: Client, seed: str) -> ModuleResult:
+    handle = seed.strip().lstrip("@")
+    if not handle:
+        return ModuleResult(skipped="social_graph_account_intel: no handle")
     findings: list[Finding] = []
 
     # Check top 6 platforms to stay under time budget
@@ -72,4 +74,6 @@ async def social_graph_account_intel(handle: str, client: "Client") -> list[Find
         except Exception:
             continue
 
-    return findings
+    if not findings:
+        return ModuleResult(error=f"social_graph_account_intel: no accounts found for @{handle}")
+    return ModuleResult(findings=findings)

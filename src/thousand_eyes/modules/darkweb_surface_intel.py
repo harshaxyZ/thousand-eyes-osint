@@ -1,12 +1,14 @@
 from __future__ import annotations
 import re
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from ..core.client import Client
-from ..models import Finding
+
+from ..http import Client
+from ..models import Finding, ModuleResult
 
 
-async def darkweb_surface_intel(email: str, client: "Client") -> list[Finding]:
+async def darkweb_surface_intel(client: Client, seed: str) -> ModuleResult:
+    email = seed.strip().lower()
+    if "@" not in email:
+        return ModuleResult(skipped="darkweb_surface_intel: not an email")
     findings: list[Finding] = []
 
     # IntelligenceX free tier search
@@ -119,4 +121,6 @@ async def darkweb_surface_intel(email: str, client: "Client") -> list[Finding]:
     except Exception:
         pass
 
-    return findings
+    if not findings:
+        return ModuleResult(error=f"darkweb_surface_intel: no dark web indicators for {email}")
+    return ModuleResult(findings=findings)
