@@ -752,6 +752,16 @@ ARM_DOMAIN = {
     "tastebook_intel": "social", "myfitnesspal_intel": "social",
     "cronometer_intel": "social", "vivino_intel": "social",
     "untappd_intel": "social",
+    # --- Crypto and blockchain identity arms ---
+    "mirror_xyz_intel": "work", "farcaster_deep_intel": "social",
+    "lens_protocol_intel": "social", "etherscan_profile_intel": "work",
+    "coingecko_intel": "work", "opensea_deep_intel": "work",
+    "gitcoin_intel": "work",
+    # --- Academic and research arms ---
+    "academia_edu_intel": "work", "researchgate_intel": "work",
+    "mendeley_intel": "work", "semantic_scholar_deep": "work",
+    "arxiv_author_intel": "work", "pubmed_author_intel": "work",
+    "ieee_xplore_intel": "work",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -864,7 +874,7 @@ ARM_DOMAIN = {
     # --- Crypto / blockchain social arms ---
     "opensea_profile": "social", "rarible_user": "social", "foundation_app": "social",
     "zora_profile": "social", "lens_protocol": "social", "farcaster_profile": "social",
-    "coinmarketcap_user": "social", "etherscan_ens": "social",
+    "coinmarketcap_user": "social", "etherscan_ens_deep": "social",
     # --- Art / creative platform arms ---
     "artfol_profile": "social", "cara_app": "social", "newgrounds_user": "social",
     "inkblot_art": "social", "redbubble_deep": "social", "society6_shop": "social",
@@ -1661,7 +1671,7 @@ YIELD_PRIOR = {
     "lens_protocol": 0.60,     # Lens/Hey.xyz og:title: decentralized social name
     "farcaster_profile": 0.60, # Farcaster/Warpcast og:title: Web3 social display name
     "coinmarketcap_user": 0.55,# CMC community og:title: crypto enthusiast name
-    "etherscan_ens": 0.65,     # ENS .eth resolve: Ethereum address + Twitter/GitHub links
+    "etherscan_ens_deep": 0.65, # ENS .eth resolve: Ethereum address + Twitter/GitHub links
     # Art / creative platforms
     "artfol_profile": 0.55,    # Artfol og:title: artist portfolio name
     "cara_app": 0.60,          # Cara.app og:title: anti-AI artist platform name
@@ -1755,6 +1765,16 @@ YIELD_PRIOR = {
     "tastebook_intel": 0.45, "myfitnesspal_intel": 0.55,
     "cronometer_intel": 0.45, "vivino_intel": 0.50,
     "untappd_intel": 0.55,
+    # crypto identity arms
+    "mirror_xyz_intel": 0.50, "farcaster_deep_intel": 0.60,
+    "lens_protocol_intel": 0.50, "etherscan_profile_intel": 0.55,
+    "coingecko_intel": 0.45, "opensea_deep_intel": 0.55,
+    "gitcoin_intel": 0.50,
+    # academic and research arms
+    "academia_edu_intel": 0.60, "researchgate_intel": 0.65,
+    "mendeley_intel": 0.55, "semantic_scholar_deep": 0.60,
+    "arxiv_author_intel": 0.60, "pubmed_author_intel": 0.55,
+    "ieee_xplore_intel": 0.55,
 }
 
 DEFAULT_PRIOR = 0.35

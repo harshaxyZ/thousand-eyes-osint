@@ -347,7 +347,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "exercism_profile", "brilliant_org", "pluralsight_profile",
                # Crypto / blockchain social
                "opensea_profile", "rarible_user", "foundation_app", "zora_profile",
-               "lens_protocol", "farcaster_profile", "coinmarketcap_user", "etherscan_ens",
+               "lens_protocol", "farcaster_profile", "coinmarketcap_user", "etherscan_ens_deep",
                # Art / creative platforms
                "artfol_profile", "cara_app", "newgrounds_user", "inkblot_art",
                "redbubble_deep", "society6_shop", "zazzle_shop", "spreadshirt",
@@ -406,7 +406,15 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Food and lifestyle (food_lifestyle_intel.py)
                "allrecipes_intel", "food_com_intel",
                "tastebook_intel", "myfitnesspal_intel",
-               "cronometer_intel", "vivino_intel", "untappd_intel"]
+               "cronometer_intel", "vivino_intel", "untappd_intel",
+               # Crypto and blockchain identity (crypto_identity_intel.py)
+               "mirror_xyz_intel", "farcaster_deep_intel",
+               "lens_protocol_intel", "etherscan_profile_intel",
+               "coingecko_intel", "opensea_deep_intel", "gitcoin_intel",
+               # Academic and research arms (academic_research_intel.py)
+               "academia_edu_intel", "researchgate_intel",
+               "mendeley_intel", "semantic_scholar_deep",
+               "arxiv_author_intel", "pubmed_author_intel", "ieee_xplore_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

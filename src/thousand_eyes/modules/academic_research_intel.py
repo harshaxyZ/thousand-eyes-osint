@@ -1,15 +1,9 @@
-"""Academic research OSINT — Scholar, Semantic Scholar, ORCID, OpenAlex.
+"""Academic and research platform arms.
 
-HIGH SIGNAL for academics and researchers.
-
-Sources:
-  - Google Scholar: citations, h-index, institution, interests
-  - Semantic Scholar API: affiliation, paper count, citation count (keyless)
-  - ORCID registry: ORCID ID, institution, employment, works
-  - OpenAlex API: author works count, cited-by count, institution
-
-No API key required for any of these.
+Covers academic social networks, citation tracking, researcher profiles.
+All passive — public APIs and profile pages only.
 """
+
 from __future__ import annotations
 
 import re
@@ -17,195 +11,213 @@ import re
 from ..http import Client
 from ..models import Finding, ModuleResult
 
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
 
-async def academic_research_intel(client: Client, seed: str) -> ModuleResult:
-    """Google Scholar, Semantic Scholar, ORCID, OpenAlex: academic identity."""
-    is_email = "@" in seed
-    handle = (seed.split("@")[0] if is_email else seed).strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="academic_research_intel: no handle")
 
-    findings: list[Finding] = []
+def _h(seed: str) -> str:
+    return seed.split("@")[0].lower() if "@" in seed else seed.lower()
 
-    # 1. Google Scholar — user={handle} is a Scholar user ID
-    try:
-        scholar_resp = await client.get(
-            f"https://scholar.google.com/citations",
-            params={"hl": "en", "user": handle},
-            headers={"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)"},
-        )
-        if scholar_resp.status_code == 200:
-            html = scholar_resp.text
-            # Scholar page title: "Name - Google Scholar"
-            m = re.search(r'<meta[^>]+name="?og:title"?[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            if not m:
-                m = re.search(r'<title>([^<]+)</title>', html, re.IGNORECASE)
-            if m:
-                title_text = m.group(1).strip()
-                name = re.sub(r'\s*[-–]\s*Google Scholar.*$', '', title_text, flags=re.IGNORECASE).strip()
-                if name and name.lower() not in (handle.lower(), "google scholar", "citations"):
-                    findings.append(Finding(
-                        kind="identity", source="academic_research_intel",
-                        title=f"Google Scholar: {name}",
-                        url=f"https://scholar.google.com/citations?user={handle}",
-                        snippet=f"Google Scholar profile: {name}",
-                        evidence="body_named", tier=1,
-                        data={"class": "name", "value": name, "platform": "google_scholar"},
-                    ))
 
-            # Citation count
-            cite_match = re.search(r'Citations.*?(\d[\d,]+)', html[:8000], re.IGNORECASE | re.DOTALL)
-            if cite_match:
-                cite_count = cite_match.group(1).replace(",", "")
-                findings.append(Finding(
-                    kind="signal", source="academic_research_intel",
-                    title=f"Google Scholar citations: {cite_count}",
-                    url=f"https://scholar.google.com/citations?user={handle}",
-                    snippet=f"Total citations: {cite_count}",
-                    evidence="handle_only", tier=2,
-                    data={"class": "metric", "value": f"citations={cite_count}", "platform": "google_scholar"},
-                ))
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']'
+        r'|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])',
+        html, re.I
+    )
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
 
-            # Affiliation
-            aff_match = re.search(r'<div[^>]+class="[^"]*gs_prf_in[^"]*"[^>]*>([^<]+)<', html)
-            if aff_match:
-                affil = aff_match.group(1).strip()
-                if affil and len(affil) > 2:
-                    findings.append(Finding(
-                        kind="identity", source="academic_research_intel",
-                        title=f"Google Scholar affiliation: {affil[:80]}",
-                        url=f"https://scholar.google.com/citations?user={handle}",
-                        snippet=f"Affiliation: {affil}",
-                        evidence="body_named", tier=1,
-                        data={"class": "employer", "value": affil, "platform": "google_scholar"},
-                    ))
-    except Exception:
-        pass
 
-    # 2. Semantic Scholar author search (keyless public API)
-    try:
-        ss_resp = await client.get(
-            "https://api.semanticscholar.org/graph/v1/author/search",
-            params={
-                "query": handle,
-                "fields": "name,affiliations,paperCount,citationCount,hIndex",
-            },
-            headers={"Accept": "application/json"},
-        )
-        if ss_resp.status_code == 200:
-            ss_data = ss_resp.json() or {}
-            authors = ss_data.get("data") or []
-            if authors:
-                top = authors[0]
-                ss_name = (top.get("name") or "").strip()
-                paper_count = top.get("paperCount") or 0
-                cite_count = top.get("citationCount") or 0
-                h_index = top.get("hIndex") or 0
-                affiliations = top.get("affiliations") or []
-                author_id = top.get("authorId") or ""
+def _strip(title: str, *suffixes) -> str:
+    for suf in suffixes:
+        title = re.sub(re.escape(suf) + r"$", "", title, flags=re.I).strip()
+    return title
 
-                if ss_name and ss_name.lower() not in (handle.lower(), ""):
-                    findings.append(Finding(
-                        kind="identity", source="academic_research_intel",
-                        title=f"Semantic Scholar: {ss_name}",
-                        url=f"https://www.semanticscholar.org/author/{author_id}" if author_id else "https://semanticscholar.org",
-                        snippet=f"papers={paper_count} citations={cite_count} h={h_index}",
-                        evidence="body_named", tier=1,
-                        data={"class": "name", "value": ss_name, "platform": "semantic_scholar"},
-                    ))
 
-                if affiliations:
-                    aff_name = affiliations[0].get("name") or "" if isinstance(affiliations[0], dict) else str(affiliations[0])
-                    if aff_name:
-                        findings.append(Finding(
-                            kind="identity", source="academic_research_intel",
-                            title=f"Semantic Scholar affiliation: {aff_name[:80]}",
-                            url=f"https://www.semanticscholar.org/author/{author_id}" if author_id else "https://semanticscholar.org",
-                            snippet=f"Semantic Scholar: affiliation={aff_name}",
-                            evidence="body_named", tier=1,
-                            data={"class": "employer", "value": aff_name, "platform": "semantic_scholar"},
-                        ))
+async def academia_edu_intel(client: Client, seed: str) -> ModuleResult:
+    """Academia.edu researcher profile lookup."""
+    h = _h(seed)
+    url = f"https://independent.academia.edu/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | Academia.edu", " - Academia.edu")
+    if not title or title.lower() in ("academia.edu", "academia", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="academia_edu_intel",
+        title=f"Academia.edu: {h}",
+        url=url,
+        snippet=f"Academia.edu researcher: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "academia_edu", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
 
-                if paper_count:
-                    findings.append(Finding(
-                        kind="signal", source="academic_research_intel",
-                        title=f"Semantic Scholar: {paper_count} papers, {cite_count} citations",
-                        url=f"https://www.semanticscholar.org/author/{author_id}" if author_id else "https://semanticscholar.org",
-                        snippet=f"papers={paper_count} citations={cite_count} h-index={h_index}",
-                        evidence="handle_only", tier=2,
-                        data={"class": "metric", "value": f"papers={paper_count}", "platform": "semantic_scholar"},
-                    ))
-    except Exception:
-        pass
 
-    # 3. ORCID registry (search by email or name)
-    if is_email:
-        try:
-            orcid_query = f"email:{seed}"
-            orcid_resp = await client.get(
-                "https://pub.orcid.org/v3.0/search",
-                params={"q": orcid_query, "rows": "5"},
-                headers={"Accept": "application/json"},
-            )
-            if orcid_resp.status_code == 200:
-                orcid_data = orcid_resp.json() or {}
-                results = orcid_data.get("result") or []
-                for r in results[:2]:
-                    orcid_id_obj = r.get("orcid-identifier") or {}
-                    orcid_id = orcid_id_obj.get("path") or ""
-                    if orcid_id:
-                        findings.append(Finding(
-                            kind="identity", source="academic_research_intel",
-                            title=f"ORCID: {orcid_id}",
-                            url=f"https://orcid.org/{orcid_id}",
-                            snippet=f"ORCID registry: found via email",
-                            evidence="body_named", tier=1,
-                            data={"class": "record", "value": orcid_id, "field": "orcid_id", "platform": "orcid"},
-                        ))
-        except Exception:
-            pass
+async def researchgate_intel(client: Client, seed: str) -> ModuleResult:
+    """ResearchGate academic social network profile."""
+    h = _h(seed)
+    url = f"https://www.researchgate.net/profile/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), " | ResearchGate", " - ResearchGate")
+    if not title or title.lower() in ("researchgate", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="researchgate_intel",
+        title=f"ResearchGate: {h}",
+        url=url,
+        snippet=f"ResearchGate researcher: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "researchgate", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
 
-    # 4. OpenAlex author search (completely open, no key)
-    try:
-        oa_resp = await client.get(
-            "https://api.openalex.org/authors",
-            params={"search": handle, "per-page": "3"},
-            headers={"Accept": "application/json"},
-        )
-        if oa_resp.status_code == 200:
-            oa_data = oa_resp.json() or {}
-            oa_results = oa_data.get("results") or []
-            if oa_results:
-                top_oa = oa_results[0]
-                oa_name = (top_oa.get("display_name") or "").strip()
-                oa_works = top_oa.get("works_count") or 0
-                oa_cited = top_oa.get("cited_by_count") or 0
-                oa_id = top_oa.get("id") or ""
-                # Institution
-                oa_inst = ((top_oa.get("last_known_institution") or {}).get("display_name") or "").strip()
 
-                if oa_name and oa_name.lower() not in (handle.lower(), ""):
-                    findings.append(Finding(
-                        kind="identity", source="academic_research_intel",
-                        title=f"OpenAlex author: {oa_name}",
-                        url=oa_id if oa_id.startswith("http") else "https://openalex.org",
-                        snippet=f"OpenAlex: {oa_works} works, {oa_cited} cited by",
-                        evidence="body_named", tier=1,
-                        data={"class": "name", "value": oa_name, "platform": "openalex"},
-                    ))
+async def mendeley_intel(client: Client, seed: str) -> ModuleResult:
+    """Mendeley academic reference manager profile."""
+    h = _h(seed)
+    url = f"https://www.mendeley.com/profiles/{h}/"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    title = _strip(_og(r.text), "'s Profile | Mendeley", " | Mendeley")
+    if not title or title.lower() in ("mendeley", ""):
+        return ModuleResult()
+    return ModuleResult(findings=[Finding(
+        kind="account", source="mendeley_intel",
+        title=f"Mendeley: {h}",
+        url=url,
+        snippet=f"Mendeley academic profile: {title}",
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "mendeley", "value": h,
+              "url": url, "display_name": title,
+              "real_name": title if " " in title else ""},
+    )])
 
-                if oa_inst:
-                    findings.append(Finding(
-                        kind="identity", source="academic_research_intel",
-                        title=f"OpenAlex institution: {oa_inst[:80]}",
-                        url=oa_id if oa_id.startswith("http") else "https://openalex.org",
-                        snippet=f"OpenAlex last known institution: {oa_inst}",
-                        evidence="body_named", tier=1,
-                        data={"class": "employer", "value": oa_inst, "platform": "openalex"},
-                    ))
-    except Exception:
-        pass
 
-    if not findings:
-        return ModuleResult(error=f"academic_research_intel: no academic data for {handle}")
-    return ModuleResult(findings=findings)
+async def semantic_scholar_deep(client: Client, seed: str) -> ModuleResult:
+    """Semantic Scholar AI-powered research profile (REST API)."""
+    h = _h(seed)
+    r = await client.get(
+        f"https://api.semanticscholar.org/graph/v1/author/search?query={h}&fields=name,url,paperCount",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    data_list = d.get("data", [])
+    if not data_list:
+        return ModuleResult()
+    # Match by name fragment
+    best = None
+    h_low = h.lower().replace(".", " ").replace("-", " ").replace("_", " ")
+    for author in data_list[:5]:
+        name_low = str(author.get("name", "")).lower()
+        if h_low in name_low or name_low.replace(" ", "") == h_low.replace(" ", ""):
+            best = author
+            break
+    if not best:
+        return ModuleResult()
+    name = best.get("name") or h
+    author_id = best.get("authorId") or ""
+    url = best.get("url") or f"https://www.semanticscholar.org/author/{author_id}"
+    papers = best.get("paperCount", 0)
+    snippet = f"Semantic Scholar author: {name}"
+    if papers:
+        snippet += f" — {papers} papers"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="semantic_scholar_deep",
+        title=f"Semantic Scholar: {h}",
+        url=url,
+        snippet=snippet,
+        evidence="profile_page", tier=1,
+        data={"class": "account", "platform": "semantic_scholar", "value": h,
+              "url": url, "display_name": name,
+              "real_name": name if " " in name else ""},
+    )])
+
+
+async def arxiv_author_intel(client: Client, seed: str) -> ModuleResult:
+    """arXiv preprint author search via Atom API."""
+    h = _h(seed)
+    # Convert handle to likely name query (harsha_n → harsha n)
+    query = h.replace("_", " ").replace("-", " ").replace(".", " ")
+    r = await client.get(
+        f"https://export.arxiv.org/api/query?searchtype=author&query={query}&max_results=3",
+        headers={"Accept": "application/atom+xml"}
+    )
+    if r.status_code != 200 or "<entry>" not in r.text:
+        return ModuleResult()
+    # Parse first author entry
+    title_m = re.search(r"<entry>.*?<title>(.*?)</title>", r.text, re.S)
+    link_m = re.search(r'<id>(https://arxiv\.org/abs/[^<]+)</id>', r.text)
+    if not title_m or not link_m:
+        return ModuleResult()
+    paper_title = title_m.group(1).strip()
+    paper_url = link_m.group(1)
+    author_url = f"https://arxiv.org/search/?searchtype=author&query={query}"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="arxiv_author_intel",
+        title=f"arXiv author: {h}",
+        url=author_url,
+        snippet=f"arXiv preprint author — latest: {paper_title[:80]}",
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "arxiv", "value": h,
+              "url": author_url, "display_name": query.title()},
+    )])
+
+
+async def pubmed_author_intel(client: Client, seed: str) -> ModuleResult:
+    """PubMed/NCBI author publication search via E-utilities."""
+    h = _h(seed)
+    query = h.replace("_", " ").replace("-", " ")
+    # ESearch for author
+    r = await client.get(
+        f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+        f"?db=pubmed&term={query}[Author]&retmax=1&retmode=json",
+        headers={"Accept": "application/json"}
+    )
+    if r.status_code != 200:
+        return ModuleResult()
+    d = r.json() or {}
+    count = int(d.get("esearchresult", {}).get("count", 0))
+    if count == 0:
+        return ModuleResult()
+    url = f"https://pubmed.ncbi.nlm.nih.gov/?term={query}%5BAuthor%5D"
+    return ModuleResult(findings=[Finding(
+        kind="account", source="pubmed_author_intel",
+        title=f"PubMed author: {h}",
+        url=url,
+        snippet=f"PubMed/NCBI: {count} publication(s) attributed to '{query}'",
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "pubmed", "value": h,
+              "url": url, "display_name": query.title()},
+    )])
+
+
+async def ieee_xplore_intel(client: Client, seed: str) -> ModuleResult:
+    """IEEE Xplore author publication search."""
+    h = _h(seed)
+    query = h.replace("_", " ").replace("-", " ")
+    url = f"https://ieeexplore.ieee.org/search/searchresult.jsp?queryText={query}&newsearch=true&searchType=Author"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500:
+        return ModuleResult()
+    # Look for result count
+    count_m = re.search(r'(\d[\d,]+)\s+Results?\s+for', r.text, re.I)
+    if not count_m:
+        return ModuleResult()
+    count = count_m.group(1).replace(",", "")
+    return ModuleResult(findings=[Finding(
+        kind="account", source="ieee_xplore_intel",
+        title=f"IEEE Xplore author: {h}",
+        url=url,
+        snippet=f"IEEE Xplore: {count} paper(s) attributed to '{query}'",
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": "ieee_xplore", "value": h,
+              "url": url, "display_name": query.title()},
+    )])

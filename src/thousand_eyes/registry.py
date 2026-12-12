@@ -568,7 +568,7 @@ def _load():
     from .modules.dating_social_intel import dating_social_intel
     from .modules.music_production_intel import music_production_intel
     from .modules.video_streaming_intel import video_streaming_intel
-    from .modules.academic_research_intel import academic_research_intel
+    from .modules.academic_research_intel import arxiv_author_intel as academic_research_intel
     from .modules.finance_investing_intel import finance_investing_intel
     from .modules.diy_maker_intel import diy_maker_intel
     from .modules.gaming_platform_intel import gaming_platform_intel
@@ -618,7 +618,7 @@ def _load():
     from .modules.peerlist_intel import peerlist_intel as peerlist_intel_deep
     from .modules.matrix_fediverse_intel import matrix_fediverse_intel
     from .modules.wattpad_bookshelf_intel import wattpad_bookshelf_intel
-    from .modules.academic_research_intel import academic_research_intel
+    from .modules.academic_research_intel import arxiv_author_intel as academic_research_intel
     from .modules.job_history_intel import job_history_intel
     from .modules.username_intelligence import username_intelligence
     from .modules.dehashed_intel import dehashed_intel
@@ -1551,6 +1551,77 @@ def _load():
         ModuleSpec("slideshare_deep", ("handle",), slideshare_deep, "account", weight=1),
         ModuleSpec("about_me_deep", ("handle",), about_me_deep, "account", weight=1),
         ModuleSpec("gravatar_profile", ("handle",), gravatar_profile, "account", weight=1),
+        # --- New 70-arm batch ---
+        ModuleSpec("crates_io_deep", ("handle",), crates_io_deep, "account", weight=1),
+        ModuleSpec("nuget_gallery", ("handle",), nuget_gallery, "account", weight=1),
+        ModuleSpec("rubygems_deep", ("handle",), rubygems_deep, "account", weight=1),
+        ModuleSpec("hex_packages", ("handle",), hex_packages, "identity", weight=1),
+        ModuleSpec("maven_central", ("handle",), maven_central, "account", weight=1),
+        ModuleSpec("conda_forge", ("handle",), conda_forge, "account", weight=1),
+        ModuleSpec("pub_dev", ("handle",), pub_dev, "account", weight=1),
+        ModuleSpec("coursera_profile", ("handle",), coursera_profile, "account", weight=1),
+        ModuleSpec("edx_profile", ("handle",), edx_profile, "account", weight=1),
+        ModuleSpec("udemy_profile", ("handle",), udemy_profile, "account", weight=1),
+        ModuleSpec("khan_academy", ("handle",), khan_academy, "account", weight=1),
+        ModuleSpec("duolingo_profile", ("handle",), duolingo_profile, "account", weight=1),
+        ModuleSpec("codecademy_profile", ("handle",), codecademy_profile, "account", weight=1),
+        ModuleSpec("codewars_profile", ("handle",), codewars_profile, "account", weight=1),
+        ModuleSpec("exercism_profile", ("handle",), exercism_profile, "account", weight=1),
+        ModuleSpec("brilliant_org", ("handle",), brilliant_org, "account", weight=1),
+        ModuleSpec("pluralsight_profile", ("handle",), pluralsight_profile, "account", weight=1),
+        ModuleSpec("opensea_profile", ("handle",), opensea_profile, "account", weight=1),
+        ModuleSpec("rarible_user", ("handle",), rarible_user, "account", weight=1),
+        ModuleSpec("foundation_app", ("handle",), foundation_app, "account", weight=1),
+        ModuleSpec("zora_profile", ("handle",), zora_profile, "account", weight=1),
+        ModuleSpec("lens_protocol", ("handle",), lens_protocol, "account", weight=1),
+        ModuleSpec("farcaster_profile", ("handle",), farcaster_profile, "account", weight=1),
+        ModuleSpec("coinmarketcap_user", ("handle",), coinmarketcap_user, "account", weight=1),
+        ModuleSpec("etherscan_ens_deep", ("handle",), etherscan_ens_new, "identity", weight=1),
+        ModuleSpec("artfol_profile", ("handle",), artfol_profile, "account", weight=1),
+        ModuleSpec("cara_app", ("handle",), cara_app, "account", weight=1),
+        ModuleSpec("newgrounds_user", ("handle",), newgrounds_user, "account", weight=1),
+        ModuleSpec("inkblot_art", ("handle",), inkblot_art, "account", weight=1),
+        ModuleSpec("redbubble_deep", ("handle",), redbubble_deep, "account", weight=1),
+        ModuleSpec("society6_shop", ("handle",), society6_shop, "account", weight=1),
+        ModuleSpec("zazzle_shop", ("handle",), zazzle_shop, "account", weight=1),
+        ModuleSpec("spreadshirt", ("handle",), spreadshirt, "account", weight=1),
+        ModuleSpec("toptal_profile", ("handle",), toptal_profile, "account", weight=1),
+        ModuleSpec("hired_profile", ("handle",), hired_profile, "account", weight=1),
+        ModuleSpec("contra_profile", ("handle",), contra_profile, "account", weight=1),
+        ModuleSpec("malt_profile", ("handle",), malt_profile, "account", weight=1),
+        ModuleSpec("coroflot_profile", ("handle",), coroflot_profile, "account", weight=1),
+        ModuleSpec("designhill_designer", ("handle",), designhill_designer, "account", weight=1),
+        ModuleSpec("ign_user", ("handle",), ign_user, "account", weight=1),
+        ModuleSpec("gamespot_user", ("handle",), gamespot_user, "account", weight=1),
+        ModuleSpec("destructoid_user", ("handle",), destructoid_user, "account", weight=1),
+        ModuleSpec("backloggd", ("handle",), backloggd, "account", weight=1),
+        ModuleSpec("howlongtobeat", ("handle",), howlongtobeat, "account", weight=1),
+        ModuleSpec("giantbomb_user", ("handle",), giantbomb_user, "account", weight=1),
+        ModuleSpec("raptr_profile", ("handle",), raptr_profile, "account", weight=1),
+        ModuleSpec("exophase", ("handle",), exophase, "account", weight=1),
+        ModuleSpec("psn_profiles_deep", ("handle",), psn_profiles_deep, "account", weight=1),
+        ModuleSpec("truetrophies", ("handle",), truetrophies, "account", weight=1),
+        ModuleSpec("trueachievements", ("handle",), trueachievements, "account", weight=1),
+        ModuleSpec("retroachievements", ("handle",), retroachievements, "account", weight=1),
+        ModuleSpec("setlist_fm", ("handle",), setlist_fm, "account", weight=1),
+        ModuleSpec("discogs_profile", ("handle",), discogs_profile, "account", weight=1),
+        ModuleSpec("rateyourmusic", ("handle",), rateyourmusic, "account", weight=1),
+        ModuleSpec("musicbrainz_user", ("handle",), musicbrainz_user, "account", weight=1),
+        ModuleSpec("allmusic_artist", ("handle",), allmusic_artist, "account", weight=1),
+        ModuleSpec("genius_user", ("handle",), genius_user, "account", weight=1),
+        ModuleSpec("yelp_user", ("handle",), yelp_user, "account", weight=1),
+        ModuleSpec("foursquare_user", ("handle",), foursquare_user, "account", weight=1),
+        ModuleSpec("zomato_user", ("handle",), zomato_user, "account", weight=1),
+        ModuleSpec("tripadvisor_member", ("handle",), tripadvisor_member, "account", weight=1),
+        ModuleSpec("airbnb_user", ("handle",), airbnb_user, "account", weight=1),
+        ModuleSpec("about_me_profile", ("handle",), about_me_profile, "account", weight=1),
+        ModuleSpec("linktree_deep", ("handle",), linktree_deep, "account", weight=1),
+        ModuleSpec("taplink", ("handle",), taplink, "account", weight=1),
+        ModuleSpec("carrd_site", ("handle",), carrd_site, "account", weight=1),
+        ModuleSpec("notion_public", ("handle",), notion_public, "account", weight=1),
+        ModuleSpec("bio_link", ("handle",), bio_link, "account", weight=1),
+        ModuleSpec("beacons_ai", ("handle",), beacons_ai, "account", weight=1),
+        ModuleSpec("milkshake_app", ("handle",), milkshake_app, "account", weight=1),
     ]
 
 
