@@ -414,7 +414,16 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Academic and research arms (academic_research_intel.py)
                "academia_edu_intel", "researchgate_intel",
                "mendeley_intel", "semantic_scholar_deep",
-               "arxiv_author_intel", "pubmed_author_intel", "ieee_xplore_intel"]
+               "arxiv_author_intel", "pubmed_author_intel", "ieee_xplore_intel",
+               # Music platforms deep (music_platforms_deep.py)
+               "lastfm_deep", "spotify_profile_intel",
+               "bandcamp_intel", "audiomack_intel",
+               "reverbnation_intel", "mixcloud_intel",
+               "jamendo_intel", "genius_deep_intel",
+               # Volunteer and nonprofit (volunteer_nonprofit_intel.py)
+               "github_sponsors_intel", "open_collective_intel",
+               "change_org_intel", "crowdfunding_intel",
+               "indiegogo_intel", "volunteermatch_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

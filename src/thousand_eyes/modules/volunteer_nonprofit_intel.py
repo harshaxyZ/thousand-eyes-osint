@@ -1,42 +1,62 @@
+"""Volunteer, nonprofit, and crowdfunding platform arms."""
 from __future__ import annotations
 import re
 from ..http import Client
 from ..models import Finding, ModuleResult
 
+_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
+def _h(s): return s.split("@")[0].lower() if "@" in s else s.lower()
+def _og(html):
+    m = re.search(r'<meta[^>]+(?:property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']|content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\'])', html, re.I)
+    return (m.group(1) or m.group(2) or "").strip() if m else ""
+def _strip(t, *s):
+    for suf in s: t = re.sub(re.escape(suf) + r"$", "", t, flags=re.I).strip()
+    return t
 
-async def volunteer_nonprofit_intel(client: Client, seed: str) -> ModuleResult:
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="volunteer_nonprofit_intel: no handle")
-    findings: list[Finding] = []
+async def github_sponsors_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed); url = f"https://github.com/sponsors/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code not in (200, 302) or len(r.text) < 500: return ModuleResult()
+    t = _strip(_og(r.text), " · GitHub Sponsors", " | GitHub")
+    if not t or t.lower() in ("github", ""): return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="github_sponsors_intel", title=f"GitHub Sponsors: {h}", url=url, snippet=f"GitHub Sponsors: {t}", evidence="profile_page", tier=1, data={"class": "account", "platform": "github_sponsors", "value": h, "url": url, "display_name": t})])
 
-    platforms = [
-        ("ko-fi", f"https://ko-fi.com/{handle}", r"Ko[-\s]?fi"),
-        ("opencollective", f"https://opencollective.com/{handle}", r"Open Collective"),
-        ("buymeacoffee", f"https://www.buymeacoffee.com/{handle}", r"Buy Me a Coffee"),
-        ("patreon", f"https://www.patreon.com/{handle}", r"Patreon"),
-    ]
+async def open_collective_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed); url = f"https://opencollective.com/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    t = _strip(_og(r.text), " | Open Collective", " - Open Collective")
+    if not t or t.lower() in ("open collective", ""): return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="open_collective_intel", title=f"OpenCollective: {h}", url=url, snippet=f"Open Collective nonprofit: {t}", evidence="profile_page", tier=1, data={"class": "account", "platform": "opencollective", "value": h, "url": url, "display_name": t})])
 
-    for platform, url, strip_pat in platforms:
-        try:
-            resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
-            if resp.status_code == 200:
-                html = resp.text
-                m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-                if m:
-                    name = re.sub(rf'\s*[-–|]\s*{strip_pat}.*$', '', m.group(1), flags=re.IGNORECASE).strip()
-                    if name and len(name) > 2:
-                        findings.append(Finding(
-                            kind="identity", source="volunteer_nonprofit_intel",
-                            title=f"{platform}: @{handle} → {name}",
-                            url=url,
-                            snippet=f"{platform}: name={name}",
-                            evidence="page_check", tier=1,
-                            data={"class": "identity", "platform": platform, "value": handle, "real_name": name},
-                        ))
-        except Exception:
-            pass
+async def change_org_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed); url = f"https://www.change.org/u/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    t = _strip(_og(r.text), "'s Petitions | Change.org", " | Change.org")
+    if not t or t.lower() in ("change.org", "change", ""): return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="change_org_intel", title=f"Change.org: {h}", url=url, snippet=f"Change.org petition: {t}", evidence="profile_page", tier=1, data={"class": "account", "platform": "change_org", "value": h, "url": url, "display_name": t, "real_name": t if " " in t else ""})])
 
-    if not findings:
-        return ModuleResult(error=f"volunteer_nonprofit_intel: no data for @{handle}")
-    return ModuleResult(findings=findings)
+async def crowdfunding_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed); url = f"https://www.kickstarter.com/profile/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    t = _strip(_og(r.text), " — Kickstarter", " | Kickstarter")
+    if not t or t.lower() in ("kickstarter", ""): return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="crowdfunding_intel", title=f"Kickstarter: {h}", url=url, snippet=f"Kickstarter creator: {t}", evidence="profile_page", tier=1, data={"class": "account", "platform": "kickstarter", "value": h, "url": url, "display_name": t, "real_name": t if " " in t else ""})])
+
+async def indiegogo_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed); url = f"https://www.indiegogo.com/individuals/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    t = _strip(_og(r.text), " | Indiegogo", " - Indiegogo")
+    if not t or t.lower() in ("indiegogo", ""): return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="indiegogo_intel", title=f"Indiegogo: {h}", url=url, snippet=f"Indiegogo backer: {t}", evidence="profile_page", tier=1, data={"class": "account", "platform": "indiegogo", "value": h, "url": url, "display_name": t, "real_name": t if " " in t else ""})])
+
+async def volunteermatch_intel(client: Client, seed: str) -> ModuleResult:
+    h = _h(seed); url = f"https://www.volunteermatch.org/volunteers/{h}"
+    r = await client.get(url, headers=_UA)
+    if r.status_code != 200 or len(r.text) < 500: return ModuleResult()
+    t = _strip(_og(r.text), " | VolunteerMatch", " - VolunteerMatch")
+    if not t or t.lower() in ("volunteermatch", ""): return ModuleResult()
+    return ModuleResult(findings=[Finding(kind="account", source="volunteermatch_intel", title=f"VolunteerMatch: {h}", url=url, snippet=f"VolunteerMatch volunteer: {t}", evidence="profile_page", tier=1, data={"class": "account", "platform": "volunteermatch", "value": h, "url": url, "display_name": t})])

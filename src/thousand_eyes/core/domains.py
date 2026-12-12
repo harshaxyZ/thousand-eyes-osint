@@ -762,6 +762,15 @@ ARM_DOMAIN = {
     "mendeley_intel": "work", "semantic_scholar_deep": "work",
     "arxiv_author_intel": "work", "pubmed_author_intel": "work",
     "ieee_xplore_intel": "work",
+    # --- Music platform deep arms ---
+    "lastfm_deep": "social", "spotify_profile_intel": "social",
+    "bandcamp_intel": "social", "audiomack_intel": "social",
+    "reverbnation_intel": "social", "mixcloud_intel": "social",
+    "jamendo_intel": "social", "genius_deep_intel": "social",
+    # --- Volunteer and nonprofit arms ---
+    "github_sponsors_intel": "work", "open_collective_intel": "work",
+    "change_org_intel": "social", "crowdfunding_intel": "social",
+    "indiegogo_intel": "social", "volunteermatch_intel": "social",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1775,6 +1784,15 @@ YIELD_PRIOR = {
     "mendeley_intel": 0.55, "semantic_scholar_deep": 0.60,
     "arxiv_author_intel": 0.60, "pubmed_author_intel": 0.55,
     "ieee_xplore_intel": 0.55,
+    # music platform deep arms
+    "lastfm_deep": 0.70, "spotify_profile_intel": 0.65,
+    "bandcamp_intel": 0.60, "audiomack_intel": 0.55,
+    "reverbnation_intel": 0.50, "mixcloud_intel": 0.60,
+    "jamendo_intel": 0.45, "genius_deep_intel": 0.55,
+    # volunteer and nonprofit arms
+    "github_sponsors_intel": 0.60, "open_collective_intel": 0.55,
+    "change_org_intel": 0.50, "crowdfunding_intel": 0.55,
+    "indiegogo_intel": 0.50, "volunteermatch_intel": 0.45,
 }
 
 DEFAULT_PRIOR = 0.35
