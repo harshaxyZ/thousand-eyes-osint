@@ -1028,7 +1028,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # --- crypto_social_intel.py: 15 crypto/DeFi/Web3 arms ---
                "bitfinex_intel", "kucoin_intel", "crypto_twitter_intel",
                "nansen_intel", "dune_intel", "flipside_intel",
-               "huobi_intel", "bybit_intel", "okx_intel"]
+               "huobi_intel", "bybit_intel", "okx_intel",
+               # african_middleeast_intel
+               "nairaland_intel", "jiji_intel", "jumia_intel", "konga_intel",
+               "olx_nigeria_intel", "bayt_intel", "naukrigulf_intel", "wuzzuf_intel",
+               "waseet_intel", "dubizzle_intel", "souq_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
