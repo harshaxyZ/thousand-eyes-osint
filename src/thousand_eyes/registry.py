@@ -1003,6 +1003,19 @@ def _load():
         rateyourmusic_intel, soundtrap_intel, splice_intel,
         looperman_intel, gigsalad_music_intel,
     )
+    from .modules.photography_art_intel import (
+        vsco_deep_intel, unsplash_deep_intel, pexels_intel, pixabay_intel,
+        artstation_deep_intel, behance_deep_intel, society6_intel,
+        redbubble_intel, teepublic_intel, threadless_intel,
+        shutterstock_deep_intel, adobe_stock_intel, canva_intel, envato_intel,
+    )
+    from .modules.esports_gaming_deep_intel import (
+        vlr_gg_intel, aoe_nexus_intel, leagueofgraphs_intel,
+        dotabuff_intel, stratz_intel, aligulac_intel,
+        trackmania_exchange_intel, rocket_league_intel, apex_tracker_intel,
+        overwatch_intel, warzone_intel, escape_from_tarkov_intel,
+        minecraft_intel, roblox_intel,
+    )
     from .modules.automotive_intel import (
         edmunds_intel, cars_com_intel, autotrader_intel,
         motorsport_intel, f1_fantasy_intel, bimmerpost_intel,
@@ -1034,6 +1047,39 @@ def _load():
         fold_io_intel,
         typedream_intel,
         universe_intel,
+    )
+    # --- spiritual_wellness_intel.py: 15 spiritual/wellness/crowdfunding arms ---
+    from .modules.spiritual_wellness_intel import (
+        insight_timer_deep_intel, headspace_community_intel,
+        calm_intel_deep, mindbodyonline_intel, yoga_journal_intel,
+        gaia_intel, eckharttv_intel, chopra_intel,
+        sound_cloud_spiritual, patreon_spiritual,
+        ko_fi_intel, donorbox_intel, gofundme_intel,
+        open_collective_intel, change_org_intel,
+    )
+    # --- travel_adventure_intel.py: 15 travel/adventure/tourism platform arms ---
+    from .modules.travel_adventure_intel import (
+        iata_intel, couchsurfing_intel, warmshowers_intel,
+        travelfish_intel, lonely_planet_intel, roughguides_intel,
+        matador_intel, travel_blog_intel, globalgrind_travel_intel,
+        thorn_tree_intel, world_nomads_intel, kayak_intel,
+        hostelworld_intel, booking_com_intel, wikivoyage_intel,
+    )
+    # --- blockchain_web3_intel.py: 15 blockchain/Web3/crypto/DeFi arms ---
+    from .modules.blockchain_web3_intel import (
+        etherscan_intel, opensea_intel, rarible_intel,
+        foundation_intel, superrare_intel, nifty_gateway_intel,
+        zora_intel, lens_intel, mirror_xyz_intel,
+        paragraph_xyz_intel, gitcoin_intel, dework_intel,
+        coordinape_intel, guild_xyz_intel, snapshot_intel,
+    )
+    # --- education_deep_intel.py: 15 education/learning/certification platform arms ---
+    from .modules.education_deep_intel import (
+        udemy_intel, coursera_intel_deep, edx_intel,
+        pluralsight_intel, skillshare_intel, khan_academy_intel,
+        codecademy_intel, treehouse_intel, freeCodeCamp_intel,
+        sololearn_intel, brilliant_intel, quizlet_intel,
+        open_university_intel, futurelearn_intel, credly_intel,
     )
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
@@ -2396,6 +2442,36 @@ def _load():
         ModuleSpec("hemmings_intel", ("handle",), hemmings_intel, "account", weight=2),
         ModuleSpec("bring_a_trailer_intel", ("handle",), bring_a_trailer_intel, "account", weight=2),
         ModuleSpec("rennlist_intel", ("handle",), rennlist_intel, "account", weight=1),
+        # esports_gaming_deep_intel
+        ModuleSpec("vlr_gg_intel", ("handle",), vlr_gg_intel, "account", weight=2),
+        ModuleSpec("aoe_nexus_intel", ("handle",), aoe_nexus_intel, "account", weight=1),
+        ModuleSpec("leagueofgraphs_intel", ("handle",), leagueofgraphs_intel, "account", weight=2),
+        ModuleSpec("dotabuff_intel", ("handle",), dotabuff_intel, "account", weight=2),
+        ModuleSpec("stratz_intel", ("handle",), stratz_intel, "account", weight=2),
+        ModuleSpec("aligulac_intel", ("handle",), aligulac_intel, "account", weight=2),
+        ModuleSpec("trackmania_exchange_intel", ("handle",), trackmania_exchange_intel, "account", weight=1),
+        ModuleSpec("rocket_league_intel", ("handle",), rocket_league_intel, "account", weight=2),
+        ModuleSpec("apex_tracker_intel", ("handle",), apex_tracker_intel, "account", weight=2),
+        ModuleSpec("overwatch_intel", ("handle",), overwatch_intel, "account", weight=2),
+        ModuleSpec("warzone_intel", ("handle",), warzone_intel, "account", weight=2),
+        ModuleSpec("escape_from_tarkov_intel", ("handle",), escape_from_tarkov_intel, "account", weight=1),
+        ModuleSpec("minecraft_intel", ("handle",), minecraft_intel, "account", weight=2),
+        ModuleSpec("roblox_intel", ("handle",), roblox_intel, "account", weight=2),
+        # photography_art_intel
+        ModuleSpec("vsco_deep_intel", ("handle",), vsco_deep_intel, "account", weight=2),
+        ModuleSpec("unsplash_deep_intel", ("handle",), unsplash_deep_intel, "account", weight=2),
+        ModuleSpec("pexels_intel", ("handle",), pexels_intel, "account", weight=2),
+        ModuleSpec("pixabay_intel", ("handle",), pixabay_intel, "account", weight=2),
+        ModuleSpec("artstation_deep_intel", ("handle",), artstation_deep_intel, "account", weight=2),
+        ModuleSpec("behance_deep_intel", ("handle",), behance_deep_intel, "account", weight=2),
+        ModuleSpec("society6_intel", ("handle",), society6_intel, "account", weight=2),
+        ModuleSpec("redbubble_intel", ("handle",), redbubble_intel, "account", weight=2),
+        ModuleSpec("teepublic_intel", ("handle",), teepublic_intel, "account", weight=2),
+        ModuleSpec("threadless_intel", ("handle",), threadless_intel, "account", weight=2),
+        ModuleSpec("shutterstock_deep_intel", ("handle",), shutterstock_deep_intel, "account", weight=2),
+        ModuleSpec("adobe_stock_intel", ("handle",), adobe_stock_intel, "account", weight=2),
+        ModuleSpec("canva_intel", ("handle",), canva_intel, "account", weight=2),
+        ModuleSpec("envato_intel", ("handle",), envato_intel, "account", weight=2),
         # --- local_business_intel.py: 15 local business directory arms ---
         ModuleSpec("yelp_deep_intel", ("handle",), yelp_deep_intel, "account", weight=1),
         ModuleSpec("google_maps_intel", ("handle",), google_maps_intel, "account", weight=1),
@@ -2428,6 +2504,70 @@ def _load():
         ModuleSpec("fold_io_intel", ("handle",), fold_io_intel, "account", weight=1),
         ModuleSpec("typedream_intel", ("handle",), typedream_intel, "account", weight=1),
         ModuleSpec("universe_intel", ("handle",), universe_intel, "account", weight=1),
+        # spiritual_wellness_intel
+        ModuleSpec("insight_timer_deep_intel", ("handle",), insight_timer_deep_intel, "account", weight=1),
+        ModuleSpec("headspace_community_intel", ("handle",), headspace_community_intel, "account", weight=1),
+        ModuleSpec("calm_intel_deep", ("handle",), calm_intel_deep, "account", weight=1),
+        ModuleSpec("mindbodyonline_intel", ("handle",), mindbodyonline_intel, "account", weight=1),
+        ModuleSpec("yoga_journal_intel", ("handle",), yoga_journal_intel, "account", weight=1),
+        ModuleSpec("gaia_intel", ("handle",), gaia_intel, "account", weight=1),
+        ModuleSpec("eckharttv_intel", ("handle",), eckharttv_intel, "account", weight=1),
+        ModuleSpec("chopra_intel", ("handle",), chopra_intel, "account", weight=1),
+        ModuleSpec("sound_cloud_spiritual", ("handle",), sound_cloud_spiritual, "account", weight=1),
+        ModuleSpec("patreon_spiritual", ("handle",), patreon_spiritual, "account", weight=1),
+        ModuleSpec("ko_fi_intel", ("handle",), ko_fi_intel, "account", weight=1),
+        ModuleSpec("donorbox_intel", ("handle",), donorbox_intel, "account", weight=1),
+        ModuleSpec("gofundme_intel", ("handle",), gofundme_intel, "account", weight=1),
+        ModuleSpec("open_collective_intel", ("handle",), open_collective_intel, "account", weight=2),
+        ModuleSpec("change_org_intel", ("handle",), change_org_intel, "account", weight=1),
+        # --- travel_adventure_intel.py: 15 travel/adventure/tourism platform arms ---
+        ModuleSpec("iata_intel", ("handle",), iata_intel, "account", weight=1),
+        ModuleSpec("couchsurfing_intel", ("handle",), couchsurfing_intel, "account", weight=2),
+        ModuleSpec("warmshowers_intel", ("handle",), warmshowers_intel, "account", weight=1),
+        ModuleSpec("travelfish_intel", ("handle",), travelfish_intel, "account", weight=1),
+        ModuleSpec("lonely_planet_intel", ("handle",), lonely_planet_intel, "account", weight=2),
+        ModuleSpec("roughguides_intel", ("handle",), roughguides_intel, "account", weight=1),
+        ModuleSpec("matador_intel", ("handle",), matador_intel, "account", weight=2),
+        ModuleSpec("travel_blog_intel", ("handle",), travel_blog_intel, "account", weight=1),
+        ModuleSpec("globalgrind_travel_intel", ("handle",), globalgrind_travel_intel, "account", weight=1),
+        ModuleSpec("thorn_tree_intel", ("handle",), thorn_tree_intel, "account", weight=1),
+        ModuleSpec("world_nomads_intel", ("handle",), world_nomads_intel, "account", weight=2),
+        ModuleSpec("kayak_intel", ("handle",), kayak_intel, "account", weight=1),
+        ModuleSpec("hostelworld_intel", ("handle",), hostelworld_intel, "account", weight=1),
+        ModuleSpec("booking_com_intel", ("handle",), booking_com_intel, "account", weight=2),
+        ModuleSpec("wikivoyage_intel", ("handle",), wikivoyage_intel, "account", weight=1),
+        # --- blockchain_web3_intel.py: 15 blockchain/Web3/crypto/DeFi arms ---
+        ModuleSpec("etherscan_intel", ("handle",), etherscan_intel, "account", weight=1),
+        ModuleSpec("opensea_intel", ("handle",), opensea_intel, "account", weight=1),
+        ModuleSpec("rarible_intel", ("handle",), rarible_intel, "account", weight=1),
+        ModuleSpec("foundation_intel", ("handle",), foundation_intel, "account", weight=1),
+        ModuleSpec("superrare_intel", ("handle",), superrare_intel, "account", weight=1),
+        ModuleSpec("nifty_gateway_intel", ("handle",), nifty_gateway_intel, "account", weight=1),
+        ModuleSpec("zora_intel", ("handle",), zora_intel, "account", weight=1),
+        ModuleSpec("lens_intel", ("handle",), lens_intel, "account", weight=2),
+        ModuleSpec("mirror_xyz_intel", ("handle",), mirror_xyz_intel, "account", weight=1),
+        ModuleSpec("paragraph_xyz_intel", ("handle",), paragraph_xyz_intel, "account", weight=1),
+        ModuleSpec("gitcoin_intel", ("handle",), gitcoin_intel, "account", weight=1),
+        ModuleSpec("dework_intel", ("handle",), dework_intel, "account", weight=1),
+        ModuleSpec("coordinape_intel", ("handle",), coordinape_intel, "account", weight=1),
+        ModuleSpec("guild_xyz_intel", ("handle",), guild_xyz_intel, "account", weight=1),
+        ModuleSpec("snapshot_intel", ("handle",), snapshot_intel, "account", weight=1),
+        # --- education_deep_intel.py: 15 education/learning/certification platform arms ---
+        ModuleSpec("udemy_intel", ("handle",), udemy_intel, "account", weight=2),
+        ModuleSpec("coursera_intel_deep", ("handle",), coursera_intel_deep, "account", weight=2),
+        ModuleSpec("edx_intel", ("handle",), edx_intel, "account", weight=1),
+        ModuleSpec("pluralsight_intel", ("handle",), pluralsight_intel, "account", weight=2),
+        ModuleSpec("skillshare_intel", ("handle",), skillshare_intel, "account", weight=1),
+        ModuleSpec("khan_academy_intel", ("handle",), khan_academy_intel, "account", weight=1),
+        ModuleSpec("codecademy_intel", ("handle",), codecademy_intel, "account", weight=1),
+        ModuleSpec("treehouse_intel", ("handle",), treehouse_intel, "account", weight=1),
+        ModuleSpec("freeCodeCamp_intel", ("handle",), freeCodeCamp_intel, "account", weight=2),
+        ModuleSpec("sololearn_intel", ("handle",), sololearn_intel, "account", weight=1),
+        ModuleSpec("brilliant_intel", ("handle",), brilliant_intel, "account", weight=1),
+        ModuleSpec("quizlet_intel", ("handle",), quizlet_intel, "account", weight=1),
+        ModuleSpec("open_university_intel", ("handle",), open_university_intel, "account", weight=1),
+        ModuleSpec("futurelearn_intel", ("handle",), futurelearn_intel, "account", weight=1),
+        ModuleSpec("credly_intel", ("handle",), credly_intel, "account", weight=2),
     ]
 
 

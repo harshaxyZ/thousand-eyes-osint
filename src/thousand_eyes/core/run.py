@@ -974,7 +974,25 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "later_intel", "lnk_bio_intel", "bio_link_deep_intel",
                "tap_bio_intel", "milkshake_intel", "carrd_deep_intel",
                "about_me_deep_intel", "flavors_intel", "fold_io_intel",
-               "typedream_intel", "universe_intel"]
+               "typedream_intel", "universe_intel",
+               # --- travel_adventure_intel.py: 15 travel/adventure/tourism platform arms ---
+               "iata_intel", "couchsurfing_intel", "warmshowers_intel",
+               "travelfish_intel", "lonely_planet_intel", "roughguides_intel",
+               "matador_intel", "travel_blog_intel", "globalgrind_travel_intel",
+               "thorn_tree_intel", "world_nomads_intel", "kayak_intel",
+               "hostelworld_intel", "booking_com_intel", "wikivoyage_intel",
+               # --- blockchain_web3_intel.py: 13 new Web3/NFT/DeFi arms ---
+               "rarible_intel", "foundation_intel", "superrare_intel",
+               "nifty_gateway_intel", "zora_intel", "lens_intel",
+               "mirror_xyz_intel", "paragraph_xyz_intel", "gitcoin_intel",
+               "dework_intel", "coordinape_intel", "guild_xyz_intel",
+               "snapshot_intel",
+               # --- education_deep_intel.py: 15 education/learning/certification platform arms ---
+               "udemy_intel", "coursera_intel_deep", "edx_intel",
+               "pluralsight_intel", "skillshare_intel", "khan_academy_intel",
+               "codecademy_intel", "treehouse_intel", "freeCodeCamp_intel",
+               "sololearn_intel", "brilliant_intel", "quizlet_intel",
+               "open_university_intel", "futurelearn_intel", "credly_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

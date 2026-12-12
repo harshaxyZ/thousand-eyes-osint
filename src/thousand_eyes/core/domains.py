@@ -1324,6 +1324,36 @@ ARM_DOMAIN = {
     "discogs_intel": "social", "soundtrap_intel": "social",
     "splice_intel": "social", "looperman_intel": "social",
     "gigsalad_music_intel": "social",
+    # esports_gaming_deep_intel.py: 14 arms
+    "vlr_gg_intel": "social",
+    "aoe_nexus_intel": "social",
+    "leagueofgraphs_intel": "social",
+    "dotabuff_intel": "social",
+    "stratz_intel": "social",
+    "aligulac_intel": "social",
+    "trackmania_exchange_intel": "social",
+    "rocket_league_intel": "social",
+    "apex_tracker_intel": "social",
+    "overwatch_intel": "social",
+    "warzone_intel": "social",
+    "escape_from_tarkov_intel": "social",
+    "minecraft_intel": "social",
+    "roblox_intel": "social",
+    # photography_art_intel.py: 14 arms
+    "vsco_deep_intel": "social",
+    "unsplash_deep_intel": "social",
+    "pexels_intel": "social",
+    "pixabay_intel": "social",
+    "artstation_deep_intel": "social",
+    "behance_deep_intel": "social",
+    "society6_intel": "social",
+    "redbubble_intel": "social",
+    "teepublic_intel": "social",
+    "threadless_intel": "social",
+    "shutterstock_deep_intel": "social",
+    "adobe_stock_intel": "social",
+    "canva_intel": "social",
+    "envato_intel": "social",
     "musicbrainz_intel": "social",
     "allmusic_intel": "social",
     "jamendo_deep_intel": "social",
@@ -1902,6 +1932,72 @@ ARM_DOMAIN = {
     "carrd_deep_intel": "social",
     "about_me_deep_intel": "social",
     "bio_link_deep_intel": "social",
+    # --- spiritual_wellness_intel.py: 10 new spiritual/wellness/crowdfunding arms ---
+    "insight_timer_deep_intel": "personal",
+    "headspace_community_intel": "personal",
+    "calm_intel_deep": "personal",
+    "mindbodyonline_intel": "personal",
+    "yoga_journal_intel": "personal",
+    "gaia_intel": "personal",
+    "eckharttv_intel": "personal",
+    "chopra_intel": "personal",
+    "sound_cloud_spiritual": "personal",
+    "patreon_spiritual": "personal",
+    # --- travel_adventure_intel.py: 15 travel/adventure/tourism platform arms ---
+    "iata_intel": "social",
+    "couchsurfing_intel": "social",
+    "warmshowers_intel": "social",
+    "travelfish_intel": "social",
+    "lonely_planet_intel": "social",
+    "roughguides_intel": "social",
+    "matador_intel": "social",
+    "travel_blog_intel": "social",
+    "globalgrind_travel_intel": "social",
+    "thorn_tree_intel": "social",
+    "world_nomads_intel": "social",
+    "kayak_intel": "social",
+    "hostelworld_intel": "social",
+    "booking_com_intel": "social",
+    "wikivoyage_intel": "social",
+    # --- blockchain_web3_intel.py: 13 new Web3/NFT/DeFi arms (etherscan/opensea already in crypto_blockchain_intel) ---
+    "rarible_intel": "social",
+    "foundation_intel": "social",
+    "superrare_intel": "social",
+    "nifty_gateway_intel": "social",
+    "zora_intel": "social",
+    "lens_intel": "social",
+    "mirror_xyz_intel": "social",
+    "paragraph_xyz_intel": "social",
+    "gitcoin_intel": "social",
+    "dework_intel": "social",
+    "coordinape_intel": "social",
+    "guild_xyz_intel": "social",
+    "snapshot_intel": "social",
+    # --- education_deep_intel.py: 15 education/learning/certification platform arms ---
+    "udemy_intel": "work",
+    "coursera_intel_deep": "work",
+    "edx_intel": "work",
+    "pluralsight_intel": "work",
+    "skillshare_intel": "work",
+    "khan_academy_intel": "work",
+    "codecademy_intel": "work",
+    "treehouse_intel": "work",
+    "freeCodeCamp_intel": "work",
+    "sololearn_intel": "work",
+    "brilliant_intel": "work",
+    "quizlet_intel": "work",
+    "open_university_intel": "work",
+    "futurelearn_intel": "work",
+    "credly_intel": "work",
+    # --- east_asian_intel.py: 15 Japanese/Korean/Chinese platform arms ---
+    "niconico_intel": "social", "pixiv_intel": "social",
+    "booth_pm_intel": "social", "fantia_intel": "social",
+    "skeb_intel": "social", "marshmallow_qa_intel": "social",
+    "naver_intel": "social", "kakao_story_intel": "social",
+    "weibo_cn_intel": "social", "zhihu_cn_intel": "social",
+    "bilibili_space_intel": "social", "douyin_user_intel": "social",
+    "vtuber_wiki_intel": "social", "twitter_ja_intel": "social",
+    "line_at_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -3902,6 +3998,63 @@ YIELD_PRIOR = {
     "carrd_deep_intel": 0.65,
     "about_me_deep_intel": 0.68,
     "bio_link_deep_intel": 0.65,
+    # --- spiritual_wellness_intel.py: 10 new spiritual/wellness/crowdfunding arms ---
+    "insight_timer_deep_intel": 0.55,       # Insight Timer teacher og:title
+    "headspace_community_intel": 0.52,      # Headspace community member og:title
+    "calm_intel_deep": 0.52,               # Calm community member og:title
+    "mindbodyonline_intel": 0.52,           # MindBody wellness staff og:title
+    "yoga_journal_intel": 0.55,             # Yoga Journal teacher og:title
+    "gaia_intel": 0.55,                    # Gaia spiritual contributor og:title
+    "eckharttv_intel": 0.52,               # Eckhart TV teacher og:title
+    "chopra_intel": 0.52,                  # Chopra Center contributor og:title
+    "sound_cloud_spiritual": 0.55,          # SoundCloud profile og:title
+    "patreon_spiritual": 0.55,              # Patreon creator og:title
+    # --- travel_adventure_intel.py: 15 travel/adventure/tourism platform arms ---
+    "iata_intel": 0.65,
+    "couchsurfing_intel": 0.68,
+    "warmshowers_intel": 0.65,
+    "travelfish_intel": 0.60,
+    "lonely_planet_intel": 0.68,
+    "roughguides_intel": 0.65,
+    "matador_intel": 0.67,
+    "travel_blog_intel": 0.60,
+    "globalgrind_travel_intel": 0.58,
+    "thorn_tree_intel": 0.65,
+    "world_nomads_intel": 0.65,
+    "kayak_intel": 0.60,
+    "hostelworld_intel": 0.60,
+    "booking_com_intel": 0.65,
+    "wikivoyage_intel": 0.68,
+    # --- blockchain_web3_intel.py: 13 new Web3/NFT/DeFi arms ---
+    "rarible_intel": 0.57,                 # Rarible creator og:title
+    "foundation_intel": 0.57,              # Foundation.app NFT artist og:title
+    "superrare_intel": 0.57,               # SuperRare artist og:title
+    "nifty_gateway_intel": 0.55,           # Nifty Gateway profile og:title
+    "zora_intel": 0.57,                    # Zora NFT creator og:title
+    "lens_intel": 0.68,                    # Lens Protocol JSON API → identity
+    "mirror_xyz_intel": 0.60,              # Mirror.xyz writer og:title
+    "paragraph_xyz_intel": 0.58,           # Paragraph.xyz newsletter og:title
+    "gitcoin_intel": 0.55,                 # Gitcoin grants og:title
+    "dework_intel": 0.57,                  # Dework DAO contributor og:title
+    "coordinape_intel": 0.55,              # Coordinape DAO team og:title
+    "guild_xyz_intel": 0.57,               # Guild.xyz community og:title
+    "snapshot_intel": 0.55,                # Snapshot governance voter og:title
+    # --- education_deep_intel.py: 15 education/learning/certification platform arms ---
+    "udemy_intel": 0.70,                   # Udemy instructor og:title (real name + courses!)
+    "coursera_intel_deep": 0.68,           # Coursera instructor og:title
+    "edx_intel": 0.65,                     # edX learner og:title
+    "pluralsight_intel": 0.70,             # Pluralsight author og:title (real name!)
+    "skillshare_intel": 0.67,              # Skillshare teacher og:title
+    "khan_academy_intel": 0.65,            # Khan Academy learner og:title
+    "codecademy_intel": 0.65,              # Codecademy learner og:title
+    "treehouse_intel": 0.67,               # Treehouse student og:title
+    "freeCodeCamp_intel": 0.68,            # freeCodeCamp news author og:title (real name!)
+    "sololearn_intel": 0.65,               # SoloLearn coder og:title
+    "brilliant_intel": 0.65,               # Brilliant.org learner og:title
+    "quizlet_intel": 0.67,                 # Quizlet flashcard creator og:title
+    "open_university_intel": 0.65,         # Open University learner og:title
+    "futurelearn_intel": 0.65,             # FutureLearn learner og:title
+    "credly_intel": 0.72,                  # Credly badge profile og:title (real name + certs!)
 }
 
 DEFAULT_PRIOR = 0.35
