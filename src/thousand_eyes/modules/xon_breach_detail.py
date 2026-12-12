@@ -120,6 +120,117 @@ async def xon_breach_detail(client: Client, seed: str) -> ModuleResult:
         except Exception:
             pass
 
+    # 3. EmailRep.io (keyless, shows breach data)
+    try:
+        er = await client.get(
+            f"https://emailrep.io/{email}",
+            headers={"User-Agent": "thousand-eyes/1.0", "Accept": "application/json"},
+        )
+        if er.status_code == 200:
+            ed = er.json()
+            details = ed.get("details", {})
+            breach_count = details.get("breach_count", 0)
+            profiles = details.get("profiles", [])
+            first_breach = details.get("first_seen", "")
+            last_breach = details.get("last_seen", "")
+            reputation = ed.get("reputation", "")
+            suspicious = ed.get("suspicious", False)
+
+            if breach_count and breach_count > 0:
+                findings.append(Finding(
+                    kind="breach", source="xon_breach_detail",
+                    title=f"EMAILREP: {breach_count} breach(es) for {email}"
+                          + (f" — first seen {first_breach}" if first_breach else ""),
+                    url=f"https://emailrep.io/{email}",
+                    snippet=f"EmailRep: {breach_count} breaches. Reputation: {reputation}. "
+                            + (f"Profiles: {', '.join(profiles[:5])}" if profiles else "")
+                            + (f". Suspicious: yes" if suspicious else ""),
+                    evidence="email_keyed", tier=1,
+                    data={"class": "exposure", "breach": "emailrep_aggregate",
+                          "total_breaches": breach_count,
+                          "data_classes": "emails, passwords (aggregate)",
+                          "critical_fields": ["passwords"] if breach_count > 0 else []},
+                ))
+            elif profiles:
+                findings.append(Finding(
+                    kind="signal", source="xon_breach_detail",
+                    title=f"EMAILREP: {email} linked to {len(profiles)} profile(s): {', '.join(profiles[:5])}",
+                    url=f"https://emailrep.io/{email}",
+                    snippet=f"EmailRep profiles: {', '.join(profiles)}. Reputation: {reputation}.",
+                    evidence="email_keyed", tier=2,
+                    data={"class": "exposure", "profiles": profiles},
+                ))
+    except Exception:
+        pass
+
+    # 4. HaveIBeenPwned free web endpoint (shows breach count without API key)
+    try:
+        hibp_web = await client.get(
+            f"https://haveibeenpwned.com/unifiedsearch/{email}",
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept": "application/json",
+                "Referer": "https://haveibeenpwned.com/",
+            },
+        )
+        if hibp_web.status_code == 200:
+            hd = hibp_web.json()
+            breaches = hd.get("Breaches", [])
+            pastes = hd.get("Pastes", [])
+            if breaches:
+                total = len(breaches)
+                breach_names = [b.get("Name", "") for b in breaches[:8]]
+                all_classes = []
+                for b in breaches[:8]:
+                    all_classes.extend(b.get("DataClasses", []))
+                high_val = [c for c in all_classes if any(kw in c.lower()
+                            for kw in ["password", "phone", "credit", "ssn", "social security",
+                                       "address", "date of birth", "passport"])]
+
+                for b in breaches[:6]:
+                    name = b.get("Name", "")
+                    year = str(b.get("BreachDate", ""))[:4]
+                    classes = b.get("DataClasses", [])
+                    is_verified = b.get("IsVerified", False)
+                    findings.append(Finding(
+                        kind="breach", source="xon_breach_detail",
+                        title=f"HIBP BREACH: {name}" + (f" ({year})" if year else "")
+                              + (f" ✓verified" if is_verified else "")
+                              + (f" — {', '.join(classes[:4])}" if classes else ""),
+                        url=f"https://haveibeenpwned.com/account/{email}",
+                        snippet=f"HIBP: {name} breach. Fields leaked: {', '.join(classes)}.",
+                        evidence="email_keyed", tier=1,
+                        data={"class": "exposure", "breach": name, "year": year,
+                              "data_classes": str(classes),
+                              "critical_fields": [c for c in classes if any(
+                                  kw in c.lower() for kw in ["password", "phone", "credit"])]},
+                    ))
+
+                findings.append(Finding(
+                    kind="breach", source="xon_breach_detail",
+                    title=f"HIBP: {total} breaches — {email} COMPROMISED"
+                          + (f" ⚠ {', '.join(set(high_val[:3]))}" if high_val else ""),
+                    url=f"https://haveibeenpwned.com/account/{email}",
+                    snippet=f"HaveIBeenPwned: {total} breach(es). Pastes: {len(pastes)}. "
+                            f"Breaches: {', '.join(breach_names[:6])}.",
+                    evidence="email_keyed", tier=1,
+                    data={"class": "exposure", "total_breaches": total,
+                          "breach_names": breach_names,
+                          "critical_fields": list(set(high_val))},
+                ))
+            if pastes:
+                findings.append(Finding(
+                    kind="breach", source="xon_breach_detail",
+                    title=f"HIBP PASTES: {len(pastes)} paste(s) contain {email}",
+                    url=f"https://haveibeenpwned.com/account/{email}",
+                    snippet=f"Found in {len(pastes)} paste(s) on Pastebin/etc.",
+                    evidence="email_keyed", tier=1,
+                    data={"class": "exposure", "breach": "paste",
+                          "total_pastes": len(pastes)},
+                ))
+    except Exception:
+        pass
+
     if not findings:
         return ModuleResult(error=f"xon_breach_detail: no breach data for {email}")
     return ModuleResult(findings=findings)
