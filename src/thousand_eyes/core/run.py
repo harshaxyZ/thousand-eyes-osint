@@ -55,7 +55,8 @@ EMAIL_ARMS = ["user_scanner", "github_commits", "gravatar", "pgp", "keyserver",
               "osint_dorker", "email_permutation_intel", "paste_deep",
               "email_intel_deep", "email_provider_intel",
               "deepweb_intel", "corporate_intel2",
-              "github_code_search", "email_dns_intel"]
+              "github_code_search", "email_dns_intel",
+              "email_account_intel", "email_forensics"]
 HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stackexchange",
                "telegram", "reddit", "npm", "gitlab", "dockerhub", "lichess", "devto",
                "steam", "codeberg", "namemc", "chess_com", "social_dorks",
@@ -144,7 +145,9 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "social_sharing_intel", "dating_app_intel",
                "professional_intel", "location_intel",
                "namecheck_intel", "newsletter_deep_intel",
-               "opensource_intel", "social_graph_deep"]
+               "opensource_intel", "social_graph_deep",
+               "alt_social_intel", "regional_social_intel",
+               "hobby_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
@@ -159,7 +162,8 @@ NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "workplace_intel", "academic_deep", "journalist_intel",
              "people_intel", "llm_enrichment",
              "people_search_deep", "academic_intel", "name_intel",
-             "public_records_intel", "academic_network_intel"]
+             "public_records_intel", "academic_network_intel",
+             "public_record_deep"]
 DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_recon",
                "corporate_intel", "social_links", "crt_email", "domain_advanced",
                "domain_emails", "linkedin_company", "dns_history", "domain_threat_intel",

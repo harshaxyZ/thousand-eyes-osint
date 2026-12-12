@@ -335,6 +335,11 @@ ARM_DOMAIN = {
     "opensource_intel": "work",
     "social_graph_deep": "social",
     "iot_intel": "work",
+    "alt_social_intel": "social",
+    "regional_social_intel": "social",
+    "hobby_intel": "social",
+    "public_record_deep": "personal",
+    "email_forensics": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -669,6 +674,11 @@ YIELD_PRIOR = {
     "opensource_intel": 0.80,      # RubyGems (email + name!), CPAN (author name!), Packagist, npm author
     "social_graph_deep": 0.75,     # GitHub org memberships (employer!), GitHub following, Bluesky graph
     "iot_intel": 0.70,             # AlienVault OTX (threat reputation!), GreyNoise (scanner?), URLhaus (malware?)
+    "alt_social_intel": 0.65,      # Ello API (real name + location!), Clubhouse (name!), Rumble, Odysee
+    "regional_social_intel": 0.60, # Xing (German - real name!), OK.ru (Russian - real name!), VK, Taringa
+    "hobby_intel": 0.70,           # Dribbble (real name + city!), Behance (name!), StockTwits (name + location!), Figma
+    "public_record_deep": 0.80,    # NPI healthcare registry (name + address + specialty!), NSF grants (academic + researcher!)
+    "email_forensics": 0.85,       # Cash App (real name!), PayPal.me (name!), email username decomposition + academic domain
 }
 
 DEFAULT_PRIOR = 0.35
