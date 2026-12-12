@@ -198,7 +198,7 @@ def _load():
     from .modules.corporate_registry import corporate_registry
     from .modules.geo_intel import geo_intel
     from .modules.email_deep import email_deep
-    from .modules.payment_intel import payment_intel
+    from .modules.payment_intel import patreon_intel as payment_intel
     from .modules.osint_frameworks import osint_frameworks
     from .modules.mastodon_handle_deep import mastodon_handle_deep
     from .modules.telegram_groups_intel import telegram_groups_intel

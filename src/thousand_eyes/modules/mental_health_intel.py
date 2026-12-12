@@ -1,39 +1,17 @@
-"""Mental health, wellness, and therapy platform intelligence.
+"""Mental health platform intelligence.
 
-Mental health advocates and wellness professionals expose real identities.
+Therapists and mental health support community members leave discoverable
+profiles on these public platforms.
 
 Sources:
-  1. BetterHelp (keyless! — real name!):
-     GET https://www.betterhelp.com/therapist/{handle}
-     og:title: "{Full Name} - BetterHelp" ← REAL NAME!
-     Shows: specializations, education, years experience
-  2. Talkspace (keyless! — real name!):
-     Not profile-based by username
-  3. Psychology Today (keyless! — real name!):
-     GET https://www.psychologytoday.com/us/therapists/{handle}
-     og:title: "{Full Name} | Psychology Today" ← REAL NAME!
-     Shows: specializations, location, insurance
-  4. GoodTherapy (keyless! — real name!):
-     GET https://www.goodtherapy.org/therapists/{handle}
-  5. TherapyTribe (keyless!):
-     Not profile-based by username
-  6. Open Path Collective (keyless!):
-     Not profile-based by username
-  7. Zocdoc (keyless! — real name!):
-     GET https://www.zocdoc.com/doctor/{handle}
-     og:title: "{Full Name} - Zocdoc" ← REAL NAME!
-     Shows: specialty, location, insurance, reviews
-  8. Healthgrades (already in health_wellness_intel.py) — SKIP
-  9. RateMDs (keyless! — real name!):
-     GET https://www.ratemds.com/doctor-ratings/{handle}
-     og:title: "{Full Name} - RateMDs" ← REAL NAME!
-     Shows: specialty, location, reviews
-  10. Vitals (already in health_wellness_intel.py) — SKIP
-  11. HealthProfs (keyless! — real name!):
-       GET https://www.healthprofs.com/cam/practitioner/{handle}
-       og:title: "{Full Name} - HealthProfs" ← REAL NAME!
-
-STRATEGY: Psychology Today (real name + specialization!), Zocdoc (real name!), RateMDs
+  1.  Talkspace therapist directory
+  2.  BetterHelp therapist directory
+  3.  Psychology Today therapist finder
+  4.  7 Cups peer support community
+  5.  MentalHealth.net forum
+  6.  Mind.org community
+  7.  ReachOut community (Australia)
+  8.  NAMI community (bonus)
 """
 from __future__ import annotations
 
@@ -43,89 +21,369 @@ from ..http import Client
 from ..models import Finding, ModuleResult
 
 
-async def mental_health_intel(client: Client, seed: str) -> ModuleResult:
-    """Mental health intel: Psychology Today (real name!), Zocdoc (real name!), RateMDs."""
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="mental_health_intel: no handle")
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _h(seed: str) -> str:
+    s = seed.strip()
+    return (s.split("@")[0] if "@" in s else s).lower()
+
+
+def _og(html: str) -> str:
+    m = re.search(
+        r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']',
+        html, re.IGNORECASE,
+    )
+    if not m:
+        m = re.search(
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:title["\']',
+            html, re.IGNORECASE,
+        )
+    return m.group(1).strip() if m else ""
+
+
+def _strip(text: str, *suffixes: str) -> str:
+    out = text
+    for suffix in suffixes:
+        if out.lower().endswith(suffix.lower()):
+            out = out[: -len(suffix)].strip()
+    return re.sub(r'[\s|–-]+$', '', out).strip()
+
+
+# ---------------------------------------------------------------------------
+# Arms
+# ---------------------------------------------------------------------------
+
+async def talkspace_intel(client: Client, seed: str) -> ModuleResult:
+    """Talkspace therapist directory profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="talkspace_intel: no handle")
 
     findings: list[Finding] = []
-
-    # 1. Psychology Today therapist (real name + specialization!)
+    url = f"https://www.talkspace.com/therapists/{h}"
     try:
-        pt_resp = await client.get(
-            "https://www.psychologytoday.com/us/therapists/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if pt_resp.status_code == 200:
-            html = pt_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            pt_name = re.sub(r'\s*\|\s*Psychology\s*Today.*$', '', og_title, flags=re.IGNORECASE).strip()
-
-            if pt_name and pt_name.lower() != handle.lower() and "psychology" not in pt_name.lower():
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Talkspace", " - Talkspace",
+                          " Therapist | Talkspace", " Counselor | Talkspace")
+            if not name:
+                m = re.search(r'"name"\s*:\s*"([^"]{3,80})"', r.text)
+                if m:
+                    name = m.group(1).strip()
+            if name and "talkspace" not in name.lower() and len(name) > 3:
                 findings.append(Finding(
-                    kind="identity", source="mental_health_intel",
-                    title="Psychology Today: @" + handle + " → " + pt_name,
-                    url="https://www.psychologytoday.com/us/therapists/" + handle,
-                    snippet="Psychology Today: handle=" + handle + " name=" + pt_name + " [specialization + location]",
+                    kind="identity", source="talkspace_intel",
+                    title=f"Talkspace therapist: {name}",
+                    url=url,
+                    snippet=f"Talkspace therapist profile: {name}",
                     evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "psychology_today",
-                          "value": handle, "real_name": pt_name},
-                ))
-    except Exception:
-        pass
-
-    # 2. Zocdoc (real name + specialty + location!)
-    try:
-        zd_resp = await client.get(
-            "https://www.zocdoc.com/doctor/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if zd_resp.status_code == 200:
-            html2 = zd_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            zd_name = re.sub(r'\s*[-–]\s*Zocdoc.*$', '', og_title2, flags=re.IGNORECASE).strip()
-
-            if zd_name and zd_name.lower() != handle.lower() and "zocdoc" not in zd_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="mental_health_intel",
-                    title="Zocdoc: @" + handle + " → " + zd_name,
-                    url="https://www.zocdoc.com/doctor/" + handle,
-                    snippet="Zocdoc: handle=" + handle + " name=" + zd_name + " [specialty + location + insurance]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "zocdoc",
-                          "value": handle, "real_name": zd_name},
-                ))
-    except Exception:
-        pass
-
-    # 3. RateMDs (real name + specialty!)
-    try:
-        rm_resp = await client.get(
-            "https://www.ratemds.com/doctor-ratings/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if rm_resp.status_code == 200:
-            html3 = rm_resp.text
-            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
-            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
-            rm_name = re.sub(r'\s*[-–]\s*RateMDs.*$', '', og_title3, flags=re.IGNORECASE).strip()
-
-            if rm_name and rm_name.lower() != handle.lower() and "ratemds" not in rm_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="mental_health_intel",
-                    title="RateMDs: @" + handle + " → " + rm_name,
-                    url="https://www.ratemds.com/doctor-ratings/" + handle,
-                    snippet="RateMDs: handle=" + handle + " name=" + rm_name + " [doctor ratings + specialty]",
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "ratemds",
-                          "value": handle, "real_name": rm_name},
+                    data={"class": "identity", "platform": "talkspace",
+                          "value": h, "real_name": name, "url": url},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="mental_health_intel: no data for @" + handle)
+        return ModuleResult(error=f"talkspace_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def betterhelp_intel(client: Client, seed: str) -> ModuleResult:
+    """BetterHelp therapist directory profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="betterhelp_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.betterhelp.com/counselor/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | BetterHelp", " - BetterHelp",
+                          " Online Therapist | BetterHelp", " Counselor | BetterHelp")
+            if not name:
+                m = re.search(r'"name"\s*:\s*"([^"]{3,80})"', r.text)
+                if m:
+                    name = m.group(1).strip()
+            if name and "betterhelp" not in name.lower() and len(name) > 3:
+                findings.append(Finding(
+                    kind="identity", source="betterhelp_intel",
+                    title=f"BetterHelp therapist: {name}",
+                    url=url,
+                    snippet=f"BetterHelp therapist profile: {name}",
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "betterhelp",
+                          "value": h, "real_name": name, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"betterhelp_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def psychology_today_intel(client: Client, seed: str) -> ModuleResult:
+    """Psychology Today therapist finder profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="psychology_today_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.psychologytoday.com/us/therapists/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Psychology Today", " - Psychology Today",
+                          " Therapist | Psychology Today")
+            # Try JSON-LD extraction
+            if not name:
+                m = re.search(r'"name"\s*:\s*"([^"]{3,80})"', r.text)
+                if m:
+                    name = m.group(1).strip()
+            if name and "psychology today" not in name.lower() and len(name) > 3:
+                # Try to extract specialty/location
+                spec_m = re.search(r'"jobTitle"\s*:\s*"([^"]+)"', r.text)
+                specialty = spec_m.group(1).strip() if spec_m else ""
+                loc_m = re.search(r'"addressLocality"\s*:\s*"([^"]+)"', r.text)
+                location = loc_m.group(1).strip() if loc_m else ""
+
+                snippet = f"Psychology Today therapist: {name}"
+                if specialty:
+                    snippet += f", {specialty}"
+                if location:
+                    snippet += f" in {location}"
+
+                findings.append(Finding(
+                    kind="identity", source="psychology_today_intel",
+                    title=f"Psychology Today: {name}",
+                    url=url,
+                    snippet=snippet,
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "psychology_today",
+                          "value": h, "real_name": name,
+                          "specialty": specialty, "location": location, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"psychology_today_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def sevencups_intel(client: Client, seed: str) -> ModuleResult:
+    """7 Cups peer support community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="sevencups_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.7cups.com/@{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | 7 Cups", " - 7 Cups",
+                          "'s Profile | 7 Cups", " on 7 Cups")
+            name = re.sub(r"'s Profile$", "", name, flags=re.IGNORECASE).strip()
+            if not name:
+                m = re.search(r'<title>([^<]+)</title>', r.text, re.IGNORECASE)
+                if m:
+                    name = _strip(m.group(1).strip(), " | 7 Cups", " - 7 Cups")
+            if name and "7 cups" not in name.lower() and h.lower() in r.text.lower():
+                findings.append(Finding(
+                    kind="account", source="sevencups_intel",
+                    title=f"7 Cups: @{h}",
+                    url=url,
+                    snippet=f"7 Cups peer support community: {name or h}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "7cups",
+                          "value": h, "display_name": name or h, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"sevencups_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def forums_mentalhealth_intel(client: Client, seed: str) -> ModuleResult:
+    """MentalHealth.net forums member profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="forums_mentalhealth_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.mentalhealth.net/members/{h}/"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | MentalHealth.net", " - MentalHealth.net",
+                          "'s Profile", " Forum")
+            name = re.sub(r"'s Profile$", "", name, flags=re.IGNORECASE).strip()
+            if not name:
+                m = re.search(r'<title>([^<]+)</title>', r.text, re.IGNORECASE)
+                if m:
+                    name = _strip(m.group(1).strip(), " | MentalHealth.net",
+                                  " - MentalHealth.net")
+            if name and "mentalhealth" not in name.lower():
+                findings.append(Finding(
+                    kind="account", source="forums_mentalhealth_intel",
+                    title=f"MentalHealth.net: @{h}",
+                    url=url,
+                    snippet=f"MentalHealth.net forum member: {name or h}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "mentalhealth_net",
+                          "value": h, "display_name": name or h, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"forums_mentalhealth_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def mind_org_intel(client: Client, seed: str) -> ModuleResult:
+    """Mind.org UK mental health community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="mind_org_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.mind.org.uk/member/{h}/"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | Mind", " - Mind", " - Mind, the mental health charity")
+            if not name:
+                m = re.search(r'<title>([^<]+)</title>', r.text, re.IGNORECASE)
+                if m:
+                    name = _strip(m.group(1).strip(), " | Mind", " - Mind")
+            if name and "mind" not in name.lower() and h in r.text.lower():
+                findings.append(Finding(
+                    kind="account", source="mind_org_intel",
+                    title=f"Mind.org: @{h}",
+                    url=url,
+                    snippet=f"Mind.org community: {name or h}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "mind_org",
+                          "value": h, "display_name": name or h, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"mind_org_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def reachout_intel(client: Client, seed: str) -> ModuleResult:
+    """ReachOut Australia mental health community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="reachout_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://au.reachout.com/members/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | ReachOut Australia", " - ReachOut Australia",
+                          " | ReachOut", " - ReachOut")
+            if not name:
+                m = re.search(r'<title>([^<]+)</title>', r.text, re.IGNORECASE)
+                if m:
+                    name = _strip(m.group(1).strip(), " | ReachOut", " - ReachOut")
+            if name and "reachout" not in name.lower():
+                findings.append(Finding(
+                    kind="account", source="reachout_intel",
+                    title=f"ReachOut AU: @{h}",
+                    url=url,
+                    snippet=f"ReachOut Australia community: {name or h}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "reachout",
+                          "value": h, "display_name": name or h, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"reachout_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def nami_community_intel(client: Client, seed: str) -> ModuleResult:
+    """NAMI (National Alliance on Mental Illness) community profile."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="nami_community_intel: no handle")
+
+    findings: list[Finding] = []
+    url = f"https://www.nami.org/members/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200 and len(r.text) > 500:
+            title = _og(r.text)
+            name = _strip(title, " | NAMI", " - NAMI",
+                          " - National Alliance on Mental Illness")
+            if not name:
+                m = re.search(r'<title>([^<]+)</title>', r.text, re.IGNORECASE)
+                if m:
+                    name = _strip(m.group(1).strip(), " | NAMI", " - NAMI")
+            if name and "nami" not in name.lower() and h in r.text.lower():
+                findings.append(Finding(
+                    kind="account", source="nami_community_intel",
+                    title=f"NAMI community: @{h}",
+                    url=url,
+                    snippet=f"NAMI mental health community: {name or h}",
+                    evidence="page_check", tier=2,
+                    data={"class": "account", "platform": "nami",
+                          "value": h, "display_name": name or h, "url": url},
+                ))
+    except Exception:
+        pass
+
+    if not findings:
+        return ModuleResult(error=f"nami_community_intel: no data for @{h}")
+    return ModuleResult(findings=findings)
+
+
+async def mental_health_intel(client: Client, seed: str) -> ModuleResult:
+    """Mental health platform sweep: therapist directories + community forums."""
+    h = _h(seed)
+    if not h:
+        return ModuleResult(skipped="mental_health_intel: no handle")
+
+    findings: list[Finding] = []
+
+    for arm_fn in (
+        talkspace_intel,
+        betterhelp_intel,
+        psychology_today_intel,
+        sevencups_intel,
+        forums_mentalhealth_intel,
+        mind_org_intel,
+        reachout_intel,
+        nami_community_intel,
+    ):
+        try:
+            result = await arm_fn(client, seed)
+            if result.findings:
+                findings.extend(result.findings)
+        except Exception:
+            pass
+
+    if not findings:
+        return ModuleResult(error=f"mental_health_intel: no data for @{h}")
     return ModuleResult(findings=findings)

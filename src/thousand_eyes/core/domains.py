@@ -1019,6 +1019,50 @@ ARM_DOMAIN = {
     "the_intercept_intel": "media", "vice_author_intel": "media",
     "buzzfeed_author_intel": "media", "vox_author_intel": "media",
     "verge_author_intel": "media", "techcrunch_author_intel": "media",
+    # --- fintech / crypto-exchange arms (fintech_intel.py) ---
+    "cashapp_intel": "personal", "venmo_intel": "personal",
+    "paypal_intel": "personal", "revolut_intel": "personal",
+    "wise_intel": "personal", "robinhood_intel": "work",
+    "coinbase_intel": "work", "binance_intel": "work",
+    "kraken_intel": "work", "crypto_com_intel": "work",
+    "debank_intel": "work", "zapper_intel": "work",
+    "zerion_intel": "work", "gitcoin_profile_intel": "work",
+    "uniswap_intel": "work",
+    # --- e-commerce / marketplace arms (ecommerce_intel.py) ---
+    "ebay_intel": "work", "amazon_seller_intel": "work",
+    "etsy_intel": "work", "depop_intel": "work",
+    "poshmark_intel": "work", "mercari_intel": "work",
+    "vinted_intel": "work", "grailed_intel": "work",
+    "stockx_intel": "work", "gumtree_intel": "work",
+    "olx_intel": "work", "flipkart_seller_intel": "work",
+    "shopee_intel": "work", "lazada_intel": "work",
+    "craigslist_intel": "personal",
+    # --- payment / creator monetisation arms (payment_intel.py) ---
+    "patreon_intel": "personal", "buymeacoffee_intel": "personal",
+    "kofi_intel": "personal", "gofundme_intel": "personal",
+    "streamlabs_intel": "personal", "throne_intel": "personal",
+    "boosty_intel": "personal", "subscribestar_intel": "personal",
+    "fanbox_intel": "personal", "benevity_intel": "personal",
+    # --- Health & wellness arms (health_wellness_intel.py) ---
+    "strava_health_intel": "personal", "fitbit_intel": "personal",
+    "garmin_connect_intel": "personal", "myfitnesspal_deep_intel": "personal",
+    "cronometer_deep_intel": "personal", "noom_intel": "personal",
+    "headspace_intel": "personal", "calm_intel": "personal",
+    "peloton_intel": "personal", "zwift_intel": "personal",
+    "fitocracy_intel": "personal", "dailymile_intel": "personal",
+    "sparkpeople_intel": "personal",
+    # --- Medical professional arms (medical_professional_intel.py) ---
+    "doximity_intel": "work", "healthgrades_intel": "work",
+    "vitals_intel": "work", "ratemds_intel": "work",
+    "practo_intel": "work", "zocdoc_intel": "work",
+    "webmd_doctor_intel": "work", "pubmed_researcher_intel": "work",
+    "orcid_deep_intel": "work", "researchgate_deep_intel": "work",
+    "medical_professional_intel": "work",
+    # --- Mental health arms (mental_health_intel.py) ---
+    "talkspace_intel": "work", "betterhelp_intel": "work",
+    "psychology_today_intel": "work", "sevencups_intel": "social",
+    "forums_mentalhealth_intel": "social", "mind_org_intel": "social",
+    "reachout_intel": "social", "nami_community_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -2048,6 +2092,49 @@ YIELD_PRIOR = {
     "vox_author_intel": 0.60,        # Vox author page: real name
     "verge_author_intel": 0.60,      # The Verge author page: real name
     "techcrunch_author_intel": 0.65, # TechCrunch author page: real name
+    # --- fintech / crypto-exchange arms ---
+    "cashapp_intel": 0.60,          # Cash App public $handle page
+    "venmo_intel": 0.60,            # Venmo public profile
+    "paypal_intel": 0.60,           # PayPal.me link
+    "revolut_intel": 0.60,          # Revolut payment link
+    "wise_intel": 0.60,             # Wise profile / invite link
+    "robinhood_intel": 0.60,        # Robinhood profile
+    "coinbase_intel": 0.60,         # Coinbase @handle profile
+    "binance_intel": 0.60,          # Binance Feed profile
+    "kraken_intel": 0.60,           # Kraken exchange profile
+    "crypto_com_intel": 0.60,       # Crypto.com user profile
+    "debank_intel": 0.65,           # DeBank DeFi portfolio + JSON API
+    "zapper_intel": 0.60,           # Zapper DeFi portfolio
+    "zerion_intel": 0.60,           # Zerion DeFi overview
+    "gitcoin_profile_intel": 0.60,  # Gitcoin open-source funding profile
+    "uniswap_intel": 0.65,          # Uniswap address + ENS resolve
+    # --- e-commerce / marketplace arms ---
+    "ebay_intel": 0.65,             # eBay seller with feedback count
+    "amazon_seller_intel": 0.60,    # Amazon marketplace seller
+    "etsy_intel": 0.65,             # Etsy shop / people profile
+    "depop_intel": 0.60,            # Depop seller
+    "poshmark_intel": 0.60,         # Poshmark closet
+    "mercari_intel": 0.60,          # Mercari seller
+    "vinted_intel": 0.60,           # Vinted member
+    "grailed_intel": 0.60,          # Grailed menswear seller
+    "stockx_intel": 0.60,           # StockX seller profile
+    "gumtree_intel": 0.60,          # Gumtree seller
+    "olx_intel": 0.60,              # OLX marketplace profile
+    "flipkart_seller_intel": 0.60,  # Flipkart seller
+    "shopee_intel": 0.60,           # Shopee seller
+    "lazada_intel": 0.60,           # Lazada seller
+    "craigslist_intel": 0.55,       # Craigslist username
+    # --- payment / creator monetisation arms ---
+    "patreon_intel": 0.65,          # Patreon creator og:title
+    "buymeacoffee_intel": 0.60,     # Buy Me a Coffee creator
+    "kofi_intel": 0.60,             # Ko-fi creator page
+    "gofundme_intel": 0.60,         # GoFundMe campaign/organizer
+    "streamlabs_intel": 0.60,       # Streamlabs tip page
+    "throne_intel": 0.60,           # Throne wishlist
+    "boosty_intel": 0.60,           # Boosty creator (Russian Patreon)
+    "subscribestar_intel": 0.60,    # SubscribeStar creator
+    "fanbox_intel": 0.60,           # Pixiv Fanbox creator
+    "benevity_intel": 0.55,         # Benevity charity search
 }
 
 DEFAULT_PRIOR = 0.35

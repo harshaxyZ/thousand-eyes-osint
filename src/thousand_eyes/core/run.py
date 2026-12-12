@@ -524,7 +524,21 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "journalism_co_uk_intel", "columbia_jr_intel",
                "the_intercept_intel", "vice_author_intel",
                "buzzfeed_author_intel", "vox_author_intel",
-               "verge_author_intel", "techcrunch_author_intel"]
+               "verge_author_intel", "techcrunch_author_intel",
+               # --- fintech / crypto-exchange arms (fintech_intel.py) ---
+               "cashapp_intel", "venmo_intel", "paypal_intel", "revolut_intel",
+               "wise_intel", "robinhood_intel", "coinbase_intel", "binance_intel",
+               "kraken_intel", "crypto_com_intel", "debank_intel", "zapper_intel",
+               "zerion_intel", "gitcoin_profile_intel", "uniswap_intel",
+               # --- e-commerce / marketplace arms (ecommerce_intel.py) ---
+               "ebay_intel", "amazon_seller_intel", "etsy_intel", "depop_intel",
+               "poshmark_intel", "mercari_intel", "vinted_intel", "grailed_intel",
+               "stockx_intel", "gumtree_intel", "olx_intel", "flipkart_seller_intel",
+               "shopee_intel", "lazada_intel", "craigslist_intel",
+               # --- payment / creator monetisation arms (payment_intel.py) ---
+               "patreon_intel", "buymeacoffee_intel", "kofi_intel", "gofundme_intel",
+               "streamlabs_intel", "throne_intel", "boosty_intel", "subscribestar_intel",
+               "fanbox_intel", "benevity_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
