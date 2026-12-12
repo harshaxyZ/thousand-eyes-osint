@@ -780,6 +780,11 @@ ARM_DOMAIN = {
     "psbdmp_intel": "personal", "pastebin_public_intel": "personal",
     "ghostbin_intel": "personal", "rentry_intel": "personal",
     "github_gist_intel": "work", "hastebin_intel": "personal",
+    # --- Security and hacker community arms ---
+    "hackerone_intel": "work", "bugcrowd_intel": "work",
+    "intigriti_intel": "work", "ctftime_intel": "work",
+    "vulnhub_intel": "work", "exploit_db_intel": "work",
+    "securitytrails_intel": "work", "shodan_intel": "work",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -915,6 +920,27 @@ ARM_DOMAIN = {
     "about_me_profile": "personal", "linktree_deep": "social", "taplink": "social",
     "carrd_site": "personal", "notion_public": "personal", "bio_link": "social",
     "beacons_ai": "social", "milkshake_app": "social",
+    # --- dating social intel arms (dating_social_intel.py) ---
+    "okcupid_social_intel": "social", "pof_social_intel": "social",
+    "hinge_social_intel": "social", "coffee_meets_bagel_intel": "social",
+    "zoosk_social_intel": "social", "bumble_social_intel": "social",
+    "eharmony_social_intel": "social", "match_social_intel": "social",
+    "badoo_social_intel": "social", "her_social_intel": "social",
+    # --- pets & animals intel arms (pets_animals_intel.py) ---
+    "rover_intel": "social", "petfinder_intel": "social",
+    "thecatsite_intel": "social", "bringfido_intel": "social",
+    "dogforum_intel": "social", "akc_intel": "social",
+    "petcoach_intel": "social", "petmd_intel": "social",
+    # --- parenting & family intel arms (parenting_family_intel.py) ---
+    "babycenter_intel": "social", "whattoexpect_intel": "social",
+    "thebump_intel": "social", "netmums_intel": "social",
+    "mumsnet_intel": "social", "cafemom_intel": "social",
+    "mothering_intel": "social", "babble_intel": "social",
+    # --- language learning intel arms (language_learning_intel.py) ---
+    "duolingo_social_intel": "social", "hellotalk_intel": "social",
+    "tandem_intel": "social", "italki_intel": "social",
+    "clozemaster_intel": "social", "busuu_intel": "social",
+    "lingq_intel": "social", "memrise_intel": "social",
 }
 
 # Starting scores. A registration keyed to the address confirms on its own, so it pays
@@ -1811,6 +1837,32 @@ YIELD_PRIOR = {
     "psbdmp_intel": 0.55, "pastebin_public_intel": 0.60,
     "ghostbin_intel": 0.45, "rentry_intel": 0.45,
     "github_gist_intel": 0.65, "hastebin_intel": 0.35,
+    # --- dating social intel arms (dating_social_intel.py) ---
+    "okcupid_social_intel": 0.45, "pof_social_intel": 0.40,
+    "hinge_social_intel": 0.38, "coffee_meets_bagel_intel": 0.38,
+    "zoosk_social_intel": 0.40, "bumble_social_intel": 0.38,
+    "eharmony_social_intel": 0.40, "match_social_intel": 0.42,
+    "badoo_social_intel": 0.40, "her_social_intel": 0.38,
+    # --- pets & animals intel arms (pets_animals_intel.py) ---
+    "rover_intel": 0.45, "petfinder_intel": 0.42,
+    "thecatsite_intel": 0.38, "bringfido_intel": 0.37,
+    "dogforum_intel": 0.37, "akc_intel": 0.42,
+    "petcoach_intel": 0.40, "petmd_intel": 0.42,
+    # --- parenting & family intel arms (parenting_family_intel.py) ---
+    "babycenter_intel": 0.42, "whattoexpect_intel": 0.40,
+    "thebump_intel": 0.40, "netmums_intel": 0.38,
+    "mumsnet_intel": 0.42, "cafemom_intel": 0.40,
+    "mothering_intel": 0.38, "babble_intel": 0.38,
+    # --- language learning intel arms (language_learning_intel.py) ---
+    "duolingo_social_intel": 0.50, "hellotalk_intel": 0.42,
+    "tandem_intel": 0.42, "italki_intel": 0.45,
+    "clozemaster_intel": 0.40, "busuu_intel": 0.40,
+    "lingq_intel": 0.40, "memrise_intel": 0.40,
+    # security and hacker community arms
+    "hackerone_intel": 0.65, "bugcrowd_intel": 0.60,
+    "intigriti_intel": 0.55, "ctftime_intel": 0.60,
+    "vulnhub_intel": 0.50, "exploit_db_intel": 0.55,
+    "securitytrails_intel": 0.50, "shodan_intel": 0.55,
 }
 
 DEFAULT_PRIOR = 0.35

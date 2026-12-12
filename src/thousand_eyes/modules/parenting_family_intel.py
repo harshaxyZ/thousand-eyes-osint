@@ -163,3 +163,29 @@ async def babble_intel(client: Client, seed: str) -> ModuleResult:
     except Exception:
         pass
     return ModuleResult(error=f"babble_intel: no profile for {h}")
+
+
+async def parenting_family_intel(client: Client, seed: str) -> ModuleResult:
+    """Combined parenting/family platform intel: checks BabyCenter, WhatToExpect,
+    TheBump, Netmums, and CafeMom for a given handle seed."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="parenting_family_intel: no handle")
+    findings = []
+    checks = [
+        (f"https://community.babycenter.com/profile/view/{h}", "BabyCenter", "babycenter"),
+        (f"https://www.whattoexpect.com/wom/profile/{h}", "WhatToExpect", "whattoexpect"),
+        (f"https://forums.thebump.com/profile/{h}", "TheBump", "thebump"),
+        (f"https://www.netmums.com/coffeehouse/members/{h}.html", "Netmums", "netmums"),
+        (f"https://www.cafemom.com/profiles/{h}", "CafeMom", "cafemom"),
+    ]
+    for url, label, platform in checks:
+        try:
+            r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+            if r.status_code == 200:
+                title = _og(r.text)
+                if title and platform not in title.lower()[:len(platform) + 2]:
+                    findings.append(_account("parenting_family_intel", label, h, url, title))
+        except Exception:
+            continue
+    return ModuleResult(findings=findings)

@@ -432,7 +432,33 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Paste sites (paste_darkweb_intel.py)
                "psbdmp_intel", "pastebin_public_intel",
                "ghostbin_intel", "rentry_intel",
-               "github_gist_intel", "hastebin_intel"]
+               "github_gist_intel", "hastebin_intel",
+               # Dating social intel (dating_social_intel.py)
+               "okcupid_social_intel", "pof_social_intel",
+               "hinge_social_intel", "coffee_meets_bagel_intel",
+               "zoosk_social_intel", "bumble_social_intel",
+               "eharmony_social_intel", "match_social_intel",
+               "badoo_social_intel", "her_social_intel",
+               # Pets & animals intel (pets_animals_intel.py)
+               "rover_intel", "petfinder_intel",
+               "thecatsite_intel", "bringfido_intel",
+               "dogforum_intel", "akc_intel",
+               "petcoach_intel", "petmd_intel",
+               # Parenting & family intel (parenting_family_intel.py)
+               "babycenter_intel", "whattoexpect_intel",
+               "thebump_intel", "netmums_intel",
+               "mumsnet_intel", "cafemom_intel",
+               "mothering_intel", "babble_intel",
+               # Language learning intel (language_learning_intel.py)
+               "duolingo_social_intel", "hellotalk_intel",
+               "tandem_intel", "italki_intel",
+               "clozemaster_intel", "busuu_intel",
+               "lingq_intel", "memrise_intel",
+               # Security and hacker community (security_hacker_intel.py)
+               "hackerone_intel", "bugcrowd_intel",
+               "intigriti_intel", "ctftime_intel",
+               "vulnhub_intel", "exploit_db_intel",
+               "securitytrails_intel", "shodan_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

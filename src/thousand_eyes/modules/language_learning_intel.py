@@ -1,64 +1,165 @@
+"""Language learning platform intelligence.
+
+Keyless og:title + 200/404 profile presence checks across 8 language learning platforms.
+"""
 from __future__ import annotations
+
 import re
+
 from ..http import Client
 from ..models import Finding, ModuleResult
 
+_OG_TITLE = re.compile(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']{2,120})["\']', re.I)
 
-async def language_learning_intel(client: Client, seed: str) -> ModuleResult:
-    handle = seed.strip().lstrip("@")
-    if not handle:
-        return ModuleResult(skipped="language_learning_intel: no handle")
-    findings: list[Finding] = []
 
-    # Duolingo JSON API
+def _og(html: str) -> str:
+    m = _OG_TITLE.search(html)
+    return m.group(1).strip() if m else ""
+
+
+def _account(source: str, platform: str, h: str, url: str, title: str) -> Finding:
+    return Finding(
+        kind="account", source=source,
+        title=f"{platform}: {title[:80]}" if title else f"{platform} profile",
+        url=url,
+        snippet=f"{platform} profile found for handle '{h}'" + (f": {title}" if title else ""),
+        evidence="profile_page", tier=2,
+        data={"class": "account", "platform": platform.lower().replace(" ", "_"),
+              "value": h, "url": url},
+    )
+
+
+async def duolingo_social_intel(client: Client, seed: str) -> ModuleResult:
+    """Duolingo — /profile/{h} og:title check (keyless JSON available too)."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="duolingo_social_intel: no handle")
+    url = f"https://www.duolingo.com/profile/{h}"
     try:
-        dl_resp = await client.get(
-            f"https://www.duolingo.com/2017-06-30/users?username={handle}",
-            headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
-        )
-        if dl_resp.status_code == 200:
-            dl_data = dl_resp.json()
-            users = dl_data.get("users", [])
-            if users:
-                user = users[0]
-                fullname = user.get("fullname") or user.get("name") or ""
-                streak = user.get("streak", 0)
-                if fullname and fullname.lower() != handle.lower() and len(fullname) > 2:
-                    findings.append(Finding(
-                        kind="identity", source="language_learning_intel",
-                        title=f"Duolingo: @{handle} → {fullname} (streak: {streak})",
-                        url=f"https://www.duolingo.com/profile/{handle}",
-                        snippet=f"Duolingo: name={fullname}, streak={streak}",
-                        evidence="api_keyed", tier=1,
-                        data={"class": "identity", "platform": "duolingo", "value": handle,
-                              "real_name": fullname, "streak": streak},
-                    ))
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "duolingo" not in title.lower()[:8]:
+                return ModuleResult(findings=[_account("duolingo_social_intel", "Duolingo", h, url, title)])
     except Exception:
         pass
+    return ModuleResult(error=f"duolingo_social_intel: no profile for {h}")
 
-    # Memrise
+
+async def hellotalk_intel(client: Client, seed: str) -> ModuleResult:
+    """HelloTalk — /p/{h} profile og:title check."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="hellotalk_intel: no handle")
+    url = f"https://www.hellotalk.com/p/{h}"
     try:
-        mem_resp = await client.get(
-            f"https://app.memrise.com/user/{handle}/",
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if mem_resp.status_code == 200:
-            html = mem_resp.text
-            m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            if m:
-                name = re.sub(r'\s*[-–|]\s*Memrise.*$', '', m.group(1), flags=re.IGNORECASE).strip()
-                if name and len(name) > 2 and "memrise" not in name.lower():
-                    findings.append(Finding(
-                        kind="identity", source="language_learning_intel",
-                        title=f"Memrise: @{handle} → {name}",
-                        url=f"https://app.memrise.com/user/{handle}/",
-                        snippet=f"Memrise: name={name}",
-                        evidence="page_check", tier=1,
-                        data={"class": "identity", "platform": "memrise", "value": handle, "real_name": name},
-                    ))
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "hellotalk" not in title.lower()[:9]:
+                return ModuleResult(findings=[_account("hellotalk_intel", "HelloTalk", h, url, title)])
     except Exception:
         pass
+    return ModuleResult(error=f"hellotalk_intel: no profile for {h}")
 
-    if not findings:
-        return ModuleResult(error=f"language_learning_intel: no data for @{handle}")
-    return ModuleResult(findings=findings)
+
+async def tandem_intel(client: Client, seed: str) -> ModuleResult:
+    """Tandem — /profile/{h} og:title check."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="tandem_intel: no handle")
+    url = f"https://www.tandem.net/profile/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "tandem" not in title.lower()[:6]:
+                return ModuleResult(findings=[_account("tandem_intel", "Tandem", h, url, title)])
+    except Exception:
+        pass
+    return ModuleResult(error=f"tandem_intel: no profile for {h}")
+
+
+async def italki_intel(client: Client, seed: str) -> ModuleResult:
+    """italki — /en/user/{h} profile og:title check."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="italki_intel: no handle")
+    url = f"https://www.italki.com/en/user/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "italki" not in title.lower()[:6]:
+                return ModuleResult(findings=[_account("italki_intel", "italki", h, url, title)])
+    except Exception:
+        pass
+    return ModuleResult(error=f"italki_intel: no profile for {h}")
+
+
+async def clozemaster_intel(client: Client, seed: str) -> ModuleResult:
+    """Clozemaster — /players/{h} profile og:title check."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="clozemaster_intel: no handle")
+    url = f"https://www.clozemaster.com/players/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "clozemaster" not in title.lower()[:11]:
+                return ModuleResult(findings=[_account("clozemaster_intel", "Clozemaster", h, url, title)])
+    except Exception:
+        pass
+    return ModuleResult(error=f"clozemaster_intel: no profile for {h}")
+
+
+async def busuu_intel(client: Client, seed: str) -> ModuleResult:
+    """Busuu — /en/member/{h} profile og:title check."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="busuu_intel: no handle")
+    url = f"https://www.busuu.com/en/member/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "busuu" not in title.lower()[:5]:
+                return ModuleResult(findings=[_account("busuu_intel", "Busuu", h, url, title)])
+    except Exception:
+        pass
+    return ModuleResult(error=f"busuu_intel: no profile for {h}")
+
+
+async def lingq_intel(client: Client, seed: str) -> ModuleResult:
+    """LingQ — language learning profile og:title check."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="lingq_intel: no handle")
+    url = f"https://www.lingq.com/en/learn/en/web/{h}"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "lingq" not in title.lower()[:4]:
+                return ModuleResult(findings=[_account("lingq_intel", "LingQ", h, url, title)])
+    except Exception:
+        pass
+    return ModuleResult(error=f"lingq_intel: no profile for {h}")
+
+
+async def memrise_intel(client: Client, seed: str) -> ModuleResult:
+    """Memrise — /user/{h}/ profile og:title check."""
+    h = seed.strip().lstrip("@")
+    if not h:
+        return ModuleResult(skipped="memrise_intel: no handle")
+    url = f"https://www.memrise.com/user/{h}/"
+    try:
+        r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        if r.status_code == 200:
+            title = _og(r.text)
+            if title and "memrise" not in title.lower()[:7]:
+                return ModuleResult(findings=[_account("memrise_intel", "Memrise", h, url, title)])
+    except Exception:
+        pass
+    return ModuleResult(error=f"memrise_intel: no profile for {h}")
