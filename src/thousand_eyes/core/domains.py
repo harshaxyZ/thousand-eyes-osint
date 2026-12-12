@@ -1725,6 +1725,15 @@ ARM_DOMAIN = {
     "vera_intel": "personal",
     "wink_intel": "personal",
     "particle_intel": "personal",
+    # lifestyle / fashion / beauty / style
+    "pinterest_deep_intel": "social", "tumblr_deep_intel": "social",
+    "lookbook_deep_intel": "social", "polyvore_intel": "social",
+    "depop_deep_intel": "social", "poshmark_deep_intel": "social",
+    "vinted_deep_intel": "social", "sephora_intel": "social",
+    "ulta_intel": "social", "beautylish_intel": "social",
+    "stylewe_intel": "social", "fashionbeans_intel": "social",
+    "coveteur_intel": "social", "hypebeast_intel": "social",
+    "stockx_intel": "social",
     # gaming hardware / console / peripheral community
     "razer_intel": "social", "logitech_intel": "social",
     "corsair_intel": "social", "asus_rog_intel": "social",
@@ -3642,6 +3651,22 @@ YIELD_PRIOR = {
     "psn_intel": 0.65,                   # PSNProfiles trophy count
     "nintendo_intel": 0.50,              # Nintendo profile
     "gog_intel": 0.65,                   # GOG.com game library
+    # lifestyle_fashion_intel.py: 15 arms
+    "pinterest_deep_intel": 0.68,        # Pinterest JSON embedded data
+    "tumblr_deep_intel": 0.65,           # Tumblr subdomain profile
+    "lookbook_deep_intel": 0.60,         # Lookbook.nu fashion hype
+    "polyvore_intel": 0.50,              # 21 Buttons fashion
+    "depop_deep_intel": 0.65,            # Depop seller items
+    "poshmark_deep_intel": 0.65,         # Poshmark closet followers
+    "vinted_deep_intel": 0.60,           # Vinted secondhand
+    "sephora_intel": 0.50,               # Sephora community
+    "ulta_intel": 0.50,                  # Ulta Beauty community
+    "beautylish_intel": 0.50,            # Beautylish makeup
+    "stylewe_intel": 0.45,               # StyleWe profile
+    "fashionbeans_intel": 0.50,          # FashionBeans author
+    "coveteur_intel": 0.50,              # Coveteur author
+    "hypebeast_intel": 0.55,             # Hypebeast streetwear
+    "stockx_intel": 0.65,                # StockX sneaker seller
 }
 
 DEFAULT_PRIOR = 0.35

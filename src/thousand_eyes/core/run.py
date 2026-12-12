@@ -919,7 +919,13 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "razer_intel", "logitech_intel", "corsair_intel", "asus_rog_intel",
                "nvidia_intel", "amd_intel", "steelseries_intel", "pcmasterrace_intel",
                "twitch_intel", "discord_lookup_intel",
-               "xbox_live_intel", "psn_intel", "nintendo_intel", "gog_intel"]
+               "xbox_live_intel", "psn_intel", "nintendo_intel", "gog_intel",
+               # --- lifestyle_fashion_intel.py: 15 arms ---
+               "pinterest_deep_intel", "tumblr_deep_intel", "lookbook_deep_intel",
+               "polyvore_intel", "depop_deep_intel", "poshmark_deep_intel",
+               "vinted_deep_intel", "sephora_intel", "ulta_intel", "beautylish_intel",
+               "stylewe_intel", "fashionbeans_intel", "coveteur_intel",
+               "hypebeast_intel", "stockx_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",

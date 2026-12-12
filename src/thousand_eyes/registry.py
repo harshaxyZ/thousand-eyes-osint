@@ -564,6 +564,13 @@ def _load():
         chess_com_deep_intel, lichess_deep_intel,
         faceit_deep_intel, op_gg_deep_intel, trackmania_intel,
     )
+    from .modules.lifestyle_fashion_intel import (
+        pinterest_deep_intel, tumblr_deep_intel, lookbook_deep_intel,
+        polyvore_intel, depop_deep_intel, poshmark_deep_intel,
+        vinted_deep_intel, sephora_intel, ulta_intel, beautylish_intel,
+        stylewe_intel, fashionbeans_intel, coveteur_intel,
+        hypebeast_intel, stockx_intel,
+    )
     from .modules.gaming_hardware_intel import (
         razer_intel, logitech_intel, corsair_intel, asus_rog_intel,
         nvidia_intel, amd_intel, steelseries_intel, pcmasterrace_intel,
@@ -625,7 +632,7 @@ def _load():
     from .modules.startup_entrepreneur_intel import startup_entrepreneur_intel
     from .modules.political_civic_intel import political_civic_intel
     from .modules.sports_reference_intel import sports_reference_intel
-    from .modules.lifestyle_fashion_intel import lifestyle_fashion_intel
+    from .modules.lifestyle_fashion_intel import pinterest_deep_intel as lifestyle_fashion_intel
     from .modules.github_extended_intel import github_extended_intel
     from .modules.travel_booking_intel import travel_booking_intel
     from .modules.volunteer_service_intel import volunteer_service_intel
@@ -2139,6 +2146,22 @@ def _load():
         ModuleSpec("sanction_list_intel", ("handle",), sanction_list_intel, "breach", weight=2),
         ModuleSpec("integrity_watch_intel", ("handle",), integrity_watch_intel, "account", weight=1),
         # security_research_intel
+        # lifestyle_fashion_intel
+        ModuleSpec("pinterest_deep_intel", ("handle",), pinterest_deep_intel, "account", weight=1),
+        ModuleSpec("tumblr_deep_intel", ("handle",), tumblr_deep_intel, "account", weight=1),
+        ModuleSpec("lookbook_deep_intel", ("handle",), lookbook_deep_intel, "account", weight=1),
+        ModuleSpec("polyvore_intel", ("handle",), polyvore_intel, "account", weight=1),
+        ModuleSpec("depop_deep_intel", ("handle",), depop_deep_intel, "account", weight=1),
+        ModuleSpec("poshmark_deep_intel", ("handle",), poshmark_deep_intel, "account", weight=1),
+        ModuleSpec("vinted_deep_intel", ("handle",), vinted_deep_intel, "account", weight=1),
+        ModuleSpec("sephora_intel", ("handle",), sephora_intel, "account", weight=1),
+        ModuleSpec("ulta_intel", ("handle",), ulta_intel, "account", weight=1),
+        ModuleSpec("beautylish_intel", ("handle",), beautylish_intel, "account", weight=1),
+        ModuleSpec("stylewe_intel", ("handle",), stylewe_intel, "account", weight=1),
+        ModuleSpec("fashionbeans_intel", ("handle",), fashionbeans_intel, "account", weight=1),
+        ModuleSpec("coveteur_intel", ("handle",), coveteur_intel, "account", weight=1),
+        ModuleSpec("hypebeast_intel", ("handle",), hypebeast_intel, "account", weight=1),
+        ModuleSpec("stockx_intel", ("handle",), stockx_intel, "account", weight=1),
         # gaming_hardware_intel
         ModuleSpec("razer_intel", ("handle",), razer_intel, "account", weight=1),
         ModuleSpec("logitech_intel", ("handle",), logitech_intel, "account", weight=1),
@@ -2169,6 +2192,38 @@ def _load():
         ModuleSpec("hackthebox_intel", ("handle",), hackthebox_intel, "account", weight=1),
         ModuleSpec("root_me_intel", ("handle",), root_me_intel, "account", weight=1),
         ModuleSpec("pwn_college_intel", ("handle",), pwn_college_intel, "account", weight=1),
+        # --- genealogy_ancestry_intel.py: 15 genealogy/ancestry arms ---
+        ModuleSpec("ancestry_intel", ("handle", "name"), ancestry_intel, "account", weight=1),
+        ModuleSpec("findagrave_intel", ("handle", "name"), findagrave_intel, "account", weight=1),
+        ModuleSpec("familysearch_intel", ("handle", "name"), familysearch_intel, "account", weight=1),
+        ModuleSpec("geni_intel", ("handle", "name"), geni_intel, "account", weight=1),
+        ModuleSpec("wikitree_intel", ("handle", "name"), wikitree_intel, "account", weight=1),
+        ModuleSpec("myheritage_intel", ("handle", "name"), myheritage_intel, "account", weight=1),
+        ModuleSpec("werelate_intel", ("handle", "name"), werelate_intel, "account", weight=1),
+        ModuleSpec("fold3_intel", ("handle", "name"), fold3_intel, "account", weight=1),
+        ModuleSpec("newspapers_com_intel", ("handle", "name"), newspapers_com_intel, "account", weight=1),
+        ModuleSpec("archives_gov_intel", ("handle", "name"), archives_gov_intel, "account", weight=1),
+        ModuleSpec("chronicling_america_intel", ("handle", "name"), chronicling_america_intel, "account", weight=1),
+        ModuleSpec("gramps_intel", ("handle", "name"), gramps_intel, "account", weight=1),
+        ModuleSpec("irishgenealogy_intel", ("handle", "name"), irishgenealogy_intel, "account", weight=1),
+        ModuleSpec("geneanet_intel", ("handle", "name"), geneanet_intel, "account", weight=1),
+        ModuleSpec("rootsweb_intel", ("handle", "name"), rootsweb_intel, "account", weight=1),
+        # --- dating_niche_intel.py: 15 dating/social/niche platform arms ---
+        ModuleSpec("tinder_intel", ("handle",), tinder_intel, "account", weight=2),
+        ModuleSpec("hinge_intel", ("handle",), hinge_intel, "account", weight=2),
+        ModuleSpec("bumble_deep_intel", ("handle",), bumble_deep_intel, "account", weight=2),
+        ModuleSpec("okcupid_intel", ("handle",), okcupid_intel, "account", weight=2),
+        ModuleSpec("plenty_of_fish_intel", ("handle",), plenty_of_fish_intel, "account", weight=2),
+        ModuleSpec("grindr_intel", ("handle",), grindr_intel, "account", weight=2),
+        ModuleSpec("scruff_intel", ("handle",), scruff_intel, "account", weight=2),
+        ModuleSpec("her_app_intel", ("handle",), her_app_intel, "account", weight=2),
+        ModuleSpec("badoo_intel", ("handle",), badoo_intel, "account", weight=2),
+        ModuleSpec("meetic_intel", ("handle",), meetic_intel, "account", weight=2),
+        ModuleSpec("match_intel", ("handle",), match_intel, "account", weight=2),
+        ModuleSpec("zoosk_intel", ("handle",), zoosk_intel, "account", weight=2),
+        ModuleSpec("coffee_meets_bagel_intel", ("handle",), coffee_meets_bagel_niche_intel, "account", weight=2),
+        ModuleSpec("eharmony_intel", ("handle",), eharmony_intel, "account", weight=2),
+        ModuleSpec("lovoo_intel", ("handle",), lovoo_intel, "account", weight=2),
     ]
 
 
