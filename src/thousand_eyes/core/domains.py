@@ -411,6 +411,10 @@ ARM_DOMAIN = {
     "people_search_intel": "personal",
     "link_aggregator_deep_intel": "social",
     "exposure_aggregator_intel": "biodata",
+    "photo_platform_intel": "social",
+    "writing_blogging_intel": "social",
+    "gaming_platform_intel": "social",
+    "professional_network_intel": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -821,6 +825,10 @@ YIELD_PRIOR = {
     "people_search_intel": 0.70,      # TruePeopleSearch, FastPeopleSearch, That'sThem (all public records)
     "link_aggregator_deep_intel": 0.80, # Carrd (real name + all links!), Bento (real name!), Solo.to
     "exposure_aggregator_intel": 0.65,  # Have I Been Sold (data broker!), AlienVault OTX (threat intel!), GreyNoise
+    "photo_platform_intel": 0.55,       # 500px (real name!), Unsplash (real name!), SmugMug (real name!)
+    "writing_blogging_intel": 0.55,     # Write.as (real name!), Micro.blog (real name!), Svbtle (real name!)
+    "gaming_platform_intel": 0.55,      # Itch.io (real name!), GameJolt (real name!), Mod DB (real name!)
+    "professional_network_intel": 0.55, # Freelancer.com (real name!), Clarity.fm (real name!), MentorCruise
 }
 
 DEFAULT_PRIOR = 0.35

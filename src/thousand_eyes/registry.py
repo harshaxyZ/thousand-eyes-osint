@@ -417,6 +417,10 @@ def _load():
     from .modules.people_search_intel import people_search_intel
     from .modules.link_aggregator_deep_intel import link_aggregator_deep_intel
     from .modules.exposure_aggregator_intel import exposure_aggregator_intel
+    from .modules.photo_platform_intel import photo_platform_intel
+    from .modules.writing_blogging_intel import writing_blogging_intel
+    from .modules.gaming_platform_intel import gaming_platform_intel
+    from .modules.professional_network_intel import professional_network_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -804,6 +808,10 @@ def _load():
         ModuleSpec("people_search_intel", ("handle",), people_search_intel, "identity", weight=3),
         ModuleSpec("link_aggregator_deep_intel", ("handle",), link_aggregator_deep_intel, "identity", weight=2),
         ModuleSpec("exposure_aggregator_intel", ("email",), exposure_aggregator_intel, "exposure", weight=2),
+        ModuleSpec("photo_platform_intel", ("handle",), photo_platform_intel, "identity", weight=2),
+        ModuleSpec("writing_blogging_intel", ("handle",), writing_blogging_intel, "identity", weight=2),
+        ModuleSpec("gaming_platform_intel", ("handle",), gaming_platform_intel, "identity", weight=2),
+        ModuleSpec("professional_network_intel", ("handle",), professional_network_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),
