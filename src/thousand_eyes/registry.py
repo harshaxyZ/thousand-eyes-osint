@@ -387,6 +387,10 @@ def _load():
     from .modules.startup_intel import startup_intel
     from .modules.public_exposure_intel import public_exposure_intel
     from .modules.ip_deep_intel import ip_deep_intel
+    from .modules.paste_intel import paste_intel
+    from .modules.art_design_intel import art_design_intel
+    from .modules.journalism_media_intel import journalism_media_intel
+    from .modules.fitness_intel import fitness_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -744,6 +748,10 @@ def _load():
         ModuleSpec("startup_intel", ("handle",), startup_intel, "identity", weight=2),
         ModuleSpec("public_exposure_intel", ("handle",), public_exposure_intel, "exposure", weight=2),
         ModuleSpec("ip_deep_intel", ("ip",), ip_deep_intel, "signal", weight=2),
+        ModuleSpec("paste_intel", ("handle",), paste_intel, "identity", weight=2),
+        ModuleSpec("art_design_intel", ("handle",), art_design_intel, "identity", weight=2),
+        ModuleSpec("journalism_media_intel", ("handle",), journalism_media_intel, "identity", weight=2),
+        ModuleSpec("fitness_intel", ("handle",), fitness_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

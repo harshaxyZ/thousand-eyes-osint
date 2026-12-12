@@ -381,6 +381,10 @@ ARM_DOMAIN = {
     "startup_intel": "work",
     "public_exposure_intel": "personal",
     "ip_deep_intel": "work",
+    "paste_intel": "work",
+    "art_design_intel": "social",
+    "journalism_media_intel": "work",
+    "fitness_intel": "personal",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -761,6 +765,10 @@ YIELD_PRIOR = {
     "startup_intel": 0.65,         # Crunchbase (name + role!), Indie Hackers (name + MRR!), F6S
     "public_exposure_intel": 0.70, # PeekYou (real name from aggregation!), Spokeo presence check
     "ip_deep_intel": 0.90,         # ip-api.com (geo + VPN/proxy/mobile flags!), GreyNoise (bot detection!)
+    "paste_intel": 0.75,           # HackMD (real name!), CodePen (real name + bio!), Glitch (real name!)
+    "art_design_intel": 0.75,      # ArtStation API (real name + location + headline keyless!), DeviantArt, Sketchfab
+    "journalism_media_intel": 0.60, # TechCrunch (real name!), The Guardian (real name!), Reuters (real name!)
+    "fitness_intel": 0.65,         # AllTrails (real name + hike locations!), Runkeeper, MapMyFitness
 }
 
 DEFAULT_PRIOR = 0.35

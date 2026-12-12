@@ -1,147 +1,168 @@
-"""Paste site intelligence — scan for exposed credentials, PII, and doxes.
+"""Paste and document sharing platform intelligence.
 
-Paste sites (Pastebin, GitHub Gist, Rentry, Hastebin, Ghostbin, etc.) are
-where leaked credentials and doxes get posted first. This arm searches them
-directly using their native search endpoints or APIs:
+Paste sites are often where data leaks, code snippets, and accidental
+credential exposure occurs. They also link to real identities.
 
-1. Pastebin scrape API: searches public pastes for email/handle mentions
-2. GitHub Gist search: direct API query
-3. IntelX / GrayhatWarfare style: search across paste aggregators
-4. GDPR data dumps: check if the email appears in known data dumps
+Sources:
+  1. Pastebin (keyless!):
+     GET https://pastebin.com/u/{handle}
+     og:title: "{handle} - Pastebin.com" (not real name)
+     But: paste list revealed + sometimes PII in pastes
 
-This arm is different from paste_search (which uses Google dorks).
-This arm queries the paste sites DIRECTLY for real-time results.
+  2. GitHub Gist (keyless! — via GitHub API):
+     GET https://api.github.com/users/{handle}/gists
+     Returns: gists with filenames, descriptions
+     Already covered by github arms
 
-Endpoints:
-  - api.psbdmp.ws: Pastebin dump mirror search API (keyless, free)
-  - gist.github.com: GitHub's API (keyless basic search)
-  - pastes.io: direct search
+  3. Ghostbin (keyless!):
+     GET https://ghostbin.co/u/{handle}
+
+  4. Paste.ee (keyless!):
+     GET https://paste.ee/u/{handle}
+
+  5. Rentry.co (keyless!):
+     GET https://rentry.co/{handle}
+     Markdown-rendered pages
+
+  6. HasteBin / pastebin clones:
+     Various instances
+
+  7. Notion public pages (keyless!):
+     GET https://www.notion.so/{handle}
+     Not searchable by username
+
+  8. HackMD (keyless!):
+     GET https://hackmd.io/@{handle}
+     og:title: "{Full Name} - HackMD" ← REAL NAME!
+     Collaborative markdown — often used by researchers with real names
+
+  9. Replit (keyless!):
+     GET https://replit.com/@{handle}
+     og:title: "{handle} - Replit" (sometimes real name)
+     But: linked GitHub username!
+
+  10. JSFiddle (keyless!):
+       GET https://jsfiddle.net/user/{handle}/
+       og:title: "{handle}'s Fiddles - JSFiddle" (handle, not real name)
+
+  11. CodePen (keyless!):
+       GET https://codepen.io/{handle}
+       og:title: "{Full Name} on CodePen" ← REAL NAME!
+       Also: bio, location, website!
+
+  12. CodeSandbox (keyless!):
+       GET https://codesandbox.io/u/{handle}
+       og:title: "{handle} - CodeSandbox"
+
+  13. StackBlitz (keyless!):
+       GET https://stackblitz.com/@{handle}
+
+  14. Glitch (keyless!):
+       GET https://glitch.com/@{handle}
+       og:title: "{Full Name} (@{handle}) - Glitch" ← REAL NAME!
+
+STRATEGY: HackMD (real name!), CodePen (real name + bio!), Glitch (real name!), Replit profile
 """
 from __future__ import annotations
 
 import re
 
-from ..http import Client, describe
+from ..http import Client
 from ..models import Finding, ModuleResult
 
 
 async def paste_intel(client: Client, seed: str) -> ModuleResult:
-    """Direct paste site search for exposed data."""
-    seed = seed.strip()
-    is_email = "@" in seed
+    """Paste/code intel: HackMD (real name!), CodePen (real name + bio!), Glitch (real name!)."""
+    handle = seed.strip().lstrip("@")
+    if not handle:
+        return ModuleResult(skipped="paste_intel: no handle")
+
     findings: list[Finding] = []
 
-    # 1. psbdmp.ws — Pastebin dump mirror search API (keyless)
-    # Note: searches publicly indexed pastes only
+    # 1. HackMD collaborative markdown (real name!)
     try:
-        resp = await client.get(
-            "https://psbdmp.ws/api/search/" + seed,
+        hm_resp = await client.get(
+            "https://hackmd.io/@" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=8.0,
         )
-        if resp.status_code == 200:
-            data = resp.json()
-            pastes = (data or {}).get("data") or []
-            for paste in pastes[:5]:
-                paste_id = paste.get("id") or ""
-                paste_text = paste.get("text") or ""
-                if not paste_id:
-                    continue
-                paste_url = "https://pastebin.com/" + paste_id
-                # Check if it looks like credentials/PII
-                lower = paste_text.lower()
-                is_sensitive = any(w in lower for w in
-                                   ["password", "passwd", "secret", "token", "credential",
-                                    "login", "username:", "email:", "phone:", "address:"])
+        if hm_resp.status_code == 200:
+            html = hm_resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+            hm_name = re.sub(r'\s*[-–]\s*HackMD.*$', '', og_title, flags=re.IGNORECASE).strip()
+
+            if hm_name and hm_name.lower() != handle.lower() and "hackmd" not in hm_name.lower():
                 findings.append(Finding(
-                    kind="breach" if is_sensitive else "exposure",
-                    source="paste_intel",
-                    title=("Pastebin dump" + (" (SENSITIVE)" if is_sensitive else "")
-                           + ": " + paste_text[:50].replace("\n", " ")),
-                    url=paste_url,
-                    snippet=paste_text[:160].replace("\n", " "),
-                    evidence="email_keyed" if is_email else "body_named",
-                    tier=1 if is_sensitive else 2,
-                    data={"class": "breach" if is_sensitive else "exposure",
-                          "value": paste_url, "field": "paste_mention"},
+                    kind="identity", source="paste_intel",
+                    title="HackMD: @" + handle + " → " + hm_name,
+                    url="https://hackmd.io/@" + handle,
+                    snippet="HackMD: handle=" + handle + " name=" + hm_name,
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "hackmd",
+                          "value": handle,
+                          "real_name": hm_name},
                 ))
     except Exception:
         pass
 
-    # 2. GitHub Gist search via API
+    # 2. CodePen (real name + bio + location!)
     try:
-        resp = await client.get(
-            "https://api.github.com/search/code",
-            params={"q": seed + " in:file extension:txt OR extension:log OR extension:env",
-                    "per_page": "5"},
-            headers={"Accept": "application/vnd.github+json",
-                     "X-GitHub-Api-Version": "2022-11-28"},
-            timeout=8.0,
+        cp_resp = await client.get(
+            "https://codepen.io/" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
         )
-        if resp.status_code == 200:
-            data = resp.json()
-            items = (data or {}).get("items") or []
-            for item in items[:3]:
-                file_url = item.get("html_url") or ""
-                repo_name = (item.get("repository") or {}).get("full_name") or ""
-                file_name = item.get("name") or ""
-                if not file_url:
-                    continue
-                # Flag sensitive filenames
-                fname_lower = file_name.lower()
-                is_sensitive = any(w in fname_lower for w in
-                                   [".env", "password", "secret", "credential",
-                                    "config", ".key", "token", "dump"])
+        if cp_resp.status_code == 200:
+            html2 = cp_resp.text
+            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_desc_m2 = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
+            og_desc2 = og_desc_m2.group(1).strip() if og_desc_m2 else ""
+            cp_name = re.sub(r'\s+on\s+CodePen.*$', '', og_title2, flags=re.IGNORECASE).strip()
+
+            if cp_name and cp_name.lower() != handle.lower() and "codepen" not in cp_name.lower():
                 findings.append(Finding(
-                    kind="breach" if is_sensitive else "exposure",
-                    source="paste_intel",
-                    title=("GitHub file" + (" (SENSITIVE NAME)" if is_sensitive else "")
-                           + ": " + file_name),
-                    url=file_url,
-                    snippet="Found in: " + repo_name + "/" + file_name,
-                    evidence="email_keyed" if is_email else "body_named",
-                    tier=1 if is_sensitive else 3,
-                    data={"class": "breach" if is_sensitive else "exposure",
-                          "value": file_url, "field": "paste_mention"},
+                    kind="identity", source="paste_intel",
+                    title="CodePen: @" + handle + " → " + cp_name,
+                    url="https://codepen.io/" + handle,
+                    snippet="CodePen: handle=" + handle
+                            + " name=" + cp_name
+                            + (" bio=" + og_desc2[:40] if og_desc2 else ""),
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "codepen",
+                          "value": handle,
+                          "real_name": cp_name},
                 ))
     except Exception:
         pass
 
-    # 3. IntelligenceX free tier check (keyless: returns last seen date)
+    # 3. Glitch (real name!)
     try:
-        resp = await client.get(
-            "https://2.intelx.io/phonebook/search",
-            params={"term": seed, "maxresults": "10", "media": "0", "target": "1",
-                    "timeout": "5", "datefrom": "", "dateto": ""},
-            headers={"x-key": "null"},  # triggers "demo" mode
-            timeout=6.0,
+        gl_resp = await client.get(
+            "https://glitch.com/@" + handle,
+            headers={"User-Agent": "Mozilla/5.0"},
         )
-        if resp.status_code == 200:
-            data = resp.json()
-            selectors = (data or {}).get("selectors") or []
-            for sel in selectors[:5]:
-                stype = sel.get("selectortype") or ""
-                svalue = sel.get("selector") or ""
-                if not svalue:
-                    continue
-                # Map selector types
-                field = "history"
-                if stype == 2:  # email
-                    field = "email_mention"
-                elif stype == 7:  # domain
-                    field = "webmention"
+        if gl_resp.status_code == 200:
+            html3 = gl_resp.text
+            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
+            # Format: "{Full Name} (@{handle}) - Glitch"
+            gl_name_m = re.match(r'^(.+?)\s*\(@[^)]+\)', og_title3)
+            gl_name = gl_name_m.group(1).strip() if gl_name_m else re.sub(r'\s*[-–]\s*Glitch.*$', '', og_title3).strip()
+
+            if gl_name and gl_name.lower() != handle.lower() and "glitch" not in gl_name.lower():
                 findings.append(Finding(
-                    kind="exposure", source="paste_intel",
-                    title="IntelX selector: " + str(svalue)[:80],
-                    url="https://intelx.io/?s=" + str(svalue)[:100],
-                    snippet="IntelligenceX found: type=" + str(stype) + " value=" + str(svalue)[:80],
-                    evidence="email_keyed" if is_email else "body_named",
-                    tier=2,
-                    data={"class": "exposure", "value": str(svalue), "field": field},
+                    kind="identity", source="paste_intel",
+                    title="Glitch: @" + handle + " → " + gl_name,
+                    url="https://glitch.com/@" + handle,
+                    snippet="Glitch: handle=" + handle + " name=" + gl_name,
+                    evidence="page_check", tier=1,
+                    data={"class": "identity", "platform": "glitch",
+                          "value": handle,
+                          "real_name": gl_name},
                 ))
     except Exception:
         pass
 
     if not findings:
-        return ModuleResult(error="paste_intel: no paste data found for " + seed[:40])
+        return ModuleResult(error="paste_intel: no data for @" + handle)
     return ModuleResult(findings=findings)
