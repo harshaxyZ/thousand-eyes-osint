@@ -794,6 +794,10 @@ ARM_DOMAIN = {
     "pinterest_deep_intel": "social", "snapchat_intel": "social",
     "telegram_deep": "social", "discord_profile_intel": "social",
     "whatsapp_business_intel": "personal", "line_intel": "social",
+    # --- Government and public records arms ---
+    "opensanctions_intel": "personal", "ofac_sdn_intel": "personal",
+    "uk_companies_house_intel": "work", "indian_mca_intel": "work",
+    "eu_vat_intel": "work", "fec_donor_intel": "personal",
     # --- Gaming platform arms (new) ---
     "riot_games": "social",
     "battle_net": "social",
@@ -1926,6 +1930,10 @@ YIELD_PRIOR = {
     "pinterest_deep_intel": 0.75, "snapchat_intel": 0.65,
     "telegram_deep": 0.65, "discord_profile_intel": 0.60,
     "whatsapp_business_intel": 0.50, "line_intel": 0.45,
+    # government and public records arms
+    "opensanctions_intel": 0.65, "ofac_sdn_intel": 0.55,
+    "uk_companies_house_intel": 0.60, "indian_mca_intel": 0.55,
+    "eu_vat_intel": 0.60, "fec_donor_intel": 0.60,
 }
 
 DEFAULT_PRIOR = 0.35

@@ -478,7 +478,11 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                # Milestone: messaging + social (milestone_arms.py)
                "pinterest_deep_intel", "snapchat_intel",
                "telegram_deep", "discord_profile_intel",
-               "whatsapp_business_intel", "line_intel"]
+               "whatsapp_business_intel", "line_intel",
+               # Government and public records (government_public_records.py)
+               "opensanctions_intel", "ofac_sdn_intel",
+               "uk_companies_house_intel", "indian_mca_intel",
+               "eu_vat_intel", "fec_donor_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
