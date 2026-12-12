@@ -452,6 +452,33 @@ ARM_DOMAIN = {
     "homeservices_intel": "work",
     "anime_manga_intel": "social",
     "book_reading_intel": "personal",
+    "sports_athlete_intel": "social",
+    "photography_stock_intel": "work",
+    "food_culinary_intel": "personal",
+    "mental_health_intel": "work",
+    "startup_funding_intel": "work",
+    "legal_court_intel": "work",
+    "gaming_achievement_intel": "social",
+    "academia_scholar_intel": "work",
+    "podcast_audio_intel": "social",
+    "elearning_course_intel": "work",
+    "community_forum_intel": "social",
+    "domain_blogger_intel": "social",
+    "art_design_intel": "social",
+    "finance_investing_intel": "work",
+    "tech_news_intel": "work",
+    "open_data_intel": "work",
+    "wellness_fitness_intel": "personal",
+    "music_production_intel": "social",
+    "localized_social_intel": "social",
+    "professional_cert_intel": "work",
+    "gaming_tabletop_intel": "social",
+    "genealogy_heritage_intel": "personal",
+    "maker_tools_intel": "social",
+    "collab_project_intel": "work",
+    "final_sweep_intel": "social",
+    "maker_tools_link": "social",
+    "open_data_email": "work",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -903,6 +930,33 @@ YIELD_PRIOR = {
     "homeservices_intel": 0.35,          # Zillow agent (real name!), BiggerPockets (real name!), Realtor.com
     "anime_manga_intel": 0.45,           # AniList (real name + country!), Kitsu (real name!), Crunchyroll
     "book_reading_intel": 0.40,          # LibraryThing (real name!), StoryGraph (real name!), BookBub
+    "sports_athlete_intel": 0.40,        # Ultimate-Guitar (real name!), SB Nation (real name!), FantasyPros
+    "photography_stock_intel": 0.45,     # Pexels (real name + downloads!), Adobe Stock (real name!)
+    "food_culinary_intel": 0.45,         # Zomato (real name + location!), Cookpad (real name!), Serious Eats
+    "mental_health_intel": 0.30,         # Psychology Today (real name + specialization!), Zocdoc (real name!)
+    "startup_funding_intel": 0.40,       # Crunchbase (real name + investments!), TechCrunch (real name!)
+    "legal_court_intel": 0.30,           # Justia (real name + bar!), Above the Law (real name!)
+    "gaming_achievement_intel": 0.50,    # TrueAchievements (real name!), PSNProfiles (real name!), Exophase
+    "academia_scholar_intel": 0.40,      # ORCID (real name + institution!), PhilPeople (real name!)
+    "podcast_audio_intel": 0.35,         # Podchaser (real name!), Spreaker (real name!), Audioboom
+    "elearning_course_intel": 0.45,      # Udemy (real name + students!), Khan Academy (real name!), Codecademy
+    "community_forum_intel": 0.45,       # XDA (real name!), Spiceworks (real name + company!)
+    "domain_blogger_intel": 0.45,        # Hashnode (real name!), Vocal.Media (real name!), HubPages
+    "art_design_intel": 0.50,            # DeviantArt (real name!), Society6 (real name!), Redbubble
+    "finance_investing_intel": 0.40,     # Seeking Alpha (real name!), StockTwits (real name!), Motley Fool
+    "tech_news_intel": 0.35,             # The Verge (real name!), Wired (real name!), Ars Technica
+    "open_data_intel": 0.50,             # Kaggle (real name!), Hugging Face (real name!), Replit
+    "wellness_fitness_intel": 0.30,      # Insight Timer (real name!), Gaia (real name!), ACE Fitness
+    "music_production_intel": 0.45,      # ReverbNation (real name + location!), Audiomack, Mixcloud
+    "localized_social_intel": 0.35,      # VK (real name!), Taringa! (real name!), Viadeo
+    "professional_cert_intel": 0.40,     # Credly (real name + certs!), Credential.net, Trailblazer
+    "gaming_tabletop_intel": 0.35,       # BoardGameGeek (real name!), DnDBeyond (real name!), DriveThruRPG
+    "genealogy_heritage_intel": 0.25,    # WikiTree (real name + family!), Geni.com (real name!)
+    "maker_tools_intel": 0.60,           # Linktree (real name + ALL socials!), Beacons.ai, Webflow
+    "collab_project_intel": 0.50,        # Codeberg (real name!), SourceForge (real name!), crates.io
+    "final_sweep_intel": 0.40,           # Flipboard (real name!), Flippa (real name!), Scoop.it
+    "maker_tools_link": 0.55,            # Linktree/Beacons from email lead
+    "open_data_email": 0.45,             # Kaggle/HuggingFace from email lead
 }
 
 DEFAULT_PRIOR = 0.35

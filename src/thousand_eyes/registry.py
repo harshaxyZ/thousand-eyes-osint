@@ -458,6 +458,31 @@ def _load():
     from .modules.homeservices_intel import homeservices_intel
     from .modules.anime_manga_intel import anime_manga_intel
     from .modules.book_reading_intel import book_reading_intel
+    from .modules.sports_athlete_intel import sports_athlete_intel
+    from .modules.photography_stock_intel import photography_stock_intel
+    from .modules.food_culinary_intel import food_culinary_intel
+    from .modules.mental_health_intel import mental_health_intel
+    from .modules.startup_funding_intel import startup_funding_intel
+    from .modules.legal_court_intel import legal_court_intel
+    from .modules.gaming_achievement_intel import gaming_achievement_intel
+    from .modules.academia_scholar_intel import academia_scholar_intel
+    from .modules.podcast_audio_intel import podcast_audio_intel
+    from .modules.elearning_course_intel import elearning_course_intel
+    from .modules.community_forum_intel import community_forum_intel
+    from .modules.domain_blogger_intel import domain_blogger_intel
+    from .modules.art_design_intel import art_design_intel
+    from .modules.finance_investing_intel import finance_investing_intel
+    from .modules.tech_news_intel import tech_news_intel
+    from .modules.open_data_intel import open_data_intel
+    from .modules.wellness_fitness_intel import wellness_fitness_intel
+    from .modules.music_production_intel import music_production_intel
+    from .modules.localized_social_intel import localized_social_intel
+    from .modules.professional_cert_intel import professional_cert_intel
+    from .modules.gaming_tabletop_intel import gaming_tabletop_intel
+    from .modules.genealogy_heritage_intel import genealogy_heritage_intel
+    from .modules.maker_tools_intel import maker_tools_intel
+    from .modules.collab_project_intel import collab_project_intel
+    from .modules.final_sweep_intel import final_sweep_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -886,6 +911,33 @@ def _load():
         ModuleSpec("homeservices_intel", ("handle",), homeservices_intel, "identity", weight=2),
         ModuleSpec("anime_manga_intel", ("handle",), anime_manga_intel, "identity", weight=2),
         ModuleSpec("book_reading_intel", ("handle",), book_reading_intel, "identity", weight=2),
+        ModuleSpec("sports_athlete_intel", ("handle",), sports_athlete_intel, "identity", weight=2),
+        ModuleSpec("photography_stock_intel", ("handle",), photography_stock_intel, "identity", weight=2),
+        ModuleSpec("food_culinary_intel", ("handle",), food_culinary_intel, "identity", weight=2),
+        ModuleSpec("mental_health_intel", ("handle",), mental_health_intel, "identity", weight=2),
+        ModuleSpec("startup_funding_intel", ("handle",), startup_funding_intel, "identity", weight=2),
+        ModuleSpec("legal_court_intel", ("handle",), legal_court_intel, "identity", weight=2),
+        ModuleSpec("gaming_achievement_intel", ("handle",), gaming_achievement_intel, "identity", weight=2),
+        ModuleSpec("academia_scholar_intel", ("handle",), academia_scholar_intel, "identity", weight=2),
+        ModuleSpec("podcast_audio_intel", ("handle",), podcast_audio_intel, "identity", weight=2),
+        ModuleSpec("elearning_course_intel", ("handle",), elearning_course_intel, "identity", weight=2),
+        ModuleSpec("community_forum_intel", ("handle",), community_forum_intel, "identity", weight=2),
+        ModuleSpec("domain_blogger_intel", ("handle",), domain_blogger_intel, "identity", weight=2),
+        ModuleSpec("art_design_intel", ("handle",), art_design_intel, "identity", weight=2),
+        ModuleSpec("finance_investing_intel", ("handle",), finance_investing_intel, "identity", weight=2),
+        ModuleSpec("tech_news_intel", ("handle",), tech_news_intel, "identity", weight=2),
+        ModuleSpec("open_data_intel", ("handle",), open_data_intel, "identity", weight=2),
+        ModuleSpec("wellness_fitness_intel", ("handle",), wellness_fitness_intel, "identity", weight=2),
+        ModuleSpec("music_production_intel", ("handle",), music_production_intel, "identity", weight=2),
+        ModuleSpec("localized_social_intel", ("handle",), localized_social_intel, "identity", weight=2),
+        ModuleSpec("professional_cert_intel", ("handle",), professional_cert_intel, "identity", weight=2),
+        ModuleSpec("gaming_tabletop_intel", ("handle",), gaming_tabletop_intel, "identity", weight=2),
+        ModuleSpec("genealogy_heritage_intel", ("handle",), genealogy_heritage_intel, "identity", weight=2),
+        ModuleSpec("maker_tools_intel", ("handle",), maker_tools_intel, "identity", weight=2),
+        ModuleSpec("collab_project_intel", ("handle",), collab_project_intel, "identity", weight=2),
+        ModuleSpec("final_sweep_intel", ("handle",), final_sweep_intel, "identity", weight=2),
+        ModuleSpec("maker_tools_link", ("email",), maker_tools_intel, "identity", weight=2),
+        ModuleSpec("open_data_email", ("email",), open_data_intel, "identity", weight=2),
         ModuleSpec("recovery_probe", ("email",), recovery_probe, "exposure", weight=3),
         ModuleSpec("bio_dorks", ("name",), bio_dorks, "exposure", weight=2),
         ModuleSpec("chess_com", ("handle",), chess_com, "account"),

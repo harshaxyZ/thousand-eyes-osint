@@ -190,7 +190,20 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "video_streaming_intel", "dating_app_intel",
                "science_research_intel", "political_civic_intel",
                "coding_challenge_intel", "homeservices_intel",
-               "anime_manga_intel", "book_reading_intel"]
+               "anime_manga_intel", "book_reading_intel",
+               "sports_athlete_intel", "photography_stock_intel",
+               "food_culinary_intel", "mental_health_intel",
+               "startup_funding_intel", "legal_court_intel",
+               "gaming_achievement_intel", "academia_scholar_intel",
+               "podcast_audio_intel", "elearning_course_intel",
+               "community_forum_intel", "domain_blogger_intel",
+               "art_design_intel", "finance_investing_intel",
+               "tech_news_intel", "open_data_intel",
+               "wellness_fitness_intel", "music_production_intel",
+               "localized_social_intel", "professional_cert_intel",
+               "gaming_tabletop_intel", "genealogy_heritage_intel",
+               "maker_tools_intel", "collab_project_intel",
+               "final_sweep_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
