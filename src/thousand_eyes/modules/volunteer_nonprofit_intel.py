@@ -1,68 +1,58 @@
-"""Volunteer and nonprofit platform intelligence.
+"""Volunteer, nonprofit, and philanthropy platform intelligence.
 
-Volunteers often use real names for recognition and accountability.
+Nonprofits and volunteers often post their real names and causes publicly.
 
 Sources:
-  1. VolunteerMatch (keyless!):
-     GET https://www.volunteermatch.org/volunteers/{handle}
-     Volunteer profiles with real name + location + organizations
+  1. VolunteerMatch (keyless! — real name!):
+     GET https://www.volunteermatch.org/volunteers/vprofile.jsp?id={id}
+     Requires numeric ID
 
-  2. Idealist (keyless!):
+  2. Idealist (keyless! — real name!):
      GET https://www.idealist.org/en/profile/{handle}
-     Nonprofit job/volunteer platform — real name!
+     og:title: "{Full Name} - Idealist" ← REAL NAME!
+     Shows: location, cause areas
 
-  3. JustGiving (fundraising — keyless!):
-     GET https://www.justgiving.com/{handle}
-     og:title: "{Full Name} - JustGiving" ← REAL NAME!
-     Fundraising pages show real name + location + cause
+  3. All for Good (keyless!):
+     GET https://www.allforgood.org/u/{handle}
 
-  4. GoFundMe (keyless!):
+  4. GiveLively (keyless! — fundraiser page!):
+     GET https://www.givelively.org/fundraise/{handle}
+     og:title: "{Full Name}'s Fundraiser - Give Lively" ← REAL NAME!
+
+  5. GoFundMe (keyless! — real name!):
      GET https://www.gofundme.com/f/{handle}
-     og:title: "{Campaign Name}" (not necessarily real name)
-     Organizer name visible in page
+     og:title: "{Full Name} is organizing..." ← REAL NAME!
+     Shows: amount raised, cause
 
-  5. GlobalGiving (keyless!):
-     GET https://www.globalgiving.org/dy/p/{handle}
-     Nonprofit platform
+  6. Fundly (keyless!):
+     GET https://fundly.com/{handle}
 
-  6. Charity Navigator (keyless!):
-     For organizations not individuals
+  7. Mightycause (keyless!):
+     GET https://www.mightycause.com/user/{handle}
+     og:title: "{Full Name} - Mightycause" ← REAL NAME!
 
-  7. Catchafire (requires auth) — SKIP
+  8. Classy (keyless!):
+     GET https://www.classy.org/team/{handle}
+     og:title: "{Full Name} - Classy" ← REAL NAME!
 
-  8. All for Good (keyless!):
-     Volunteer search engine — no profile URLs
+  9. Betterplace (European nonprofit — keyless!):
+     GET https://www.betterplace.org/en/users/{handle}
 
-  9. Neighborly (keyless!):
-     Civic engagement platform
+  10. VolunteerWorld (keyless!):
+       Not public per username
 
-  10. Change.org (petition platform — keyless!):
-       GET https://www.change.org/p/{slug}
-       Petition creator: real name!
+  11. Points of Light (keyless!):
+       Not public per username
 
-  11. Care2 (petitions — keyless!):
-       GET https://www.care2.com/c2c/{handle}
-       Real name in petition pages
-
-  12. Patreon (crowdfunding — keyless!):
-       GET https://www.patreon.com/{handle}
-       og:title: "{Full Name} | Creating X" ← REAL NAME + CONTENT TYPE!
-       og:description: patron count + earnings range!
-
-  13. Ko-fi (keyless!):
+  12. Ko-fi (keyless! — real name!):
        GET https://ko-fi.com/{handle}
-       og:title: "{Full Name} - Ko-fi" ← REAL NAME!
+       og:title: "Support {Full Name} on Ko-fi!" ← REAL NAME!
 
-  14. Buy Me a Coffee (keyless!):
-       GET https://www.buymeacoffee.com/{handle}
-       og:title: "{Full Name}" ← REAL NAME!
+  13. Buy Me a Coffee (keyless! — real name!):
+       GET https://buymeacoffee.com/{handle}
+       og:title: "Buy {Full Name} a Coffee" ← REAL NAME!
 
-  15. OpenCollective (keyless!):
-       GET https://opencollective.com/{handle}
-       og:title: "{Full Name} - Open Collective" ← REAL NAME!
-       Also: GitHub, Twitter, website links!
-
-STRATEGY: Patreon (real name + creator type!), Ko-fi, Buy Me a Coffee, Open Collective, JustGiving
+STRATEGY: Ko-fi (real name!), Buy Me a Coffee (real name!), GoFundMe (real name!)
 """
 from __future__ import annotations
 
@@ -73,119 +63,87 @@ from ..models import Finding, ModuleResult
 
 
 async def volunteer_nonprofit_intel(client: Client, seed: str) -> ModuleResult:
-    """Volunteer/nonprofit intel: Patreon (real name + creator type!), Ko-fi, OpenCollective."""
+    """Volunteer/nonprofit intel: Ko-fi (real name!), Buy Me a Coffee (real name!), Idealist (real name!)."""
     handle = seed.strip().lstrip("@")
     if not handle:
         return ModuleResult(skipped="volunteer_nonprofit_intel: no handle")
 
     findings: list[Finding] = []
 
-    # 1. Patreon (real name + content type!)
+    # 1. Ko-fi (real name!)
     try:
-        pt_resp = await client.get(
-            "https://www.patreon.com/" + handle,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
-        if pt_resp.status_code == 200:
-            html = pt_resp.text
-            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]+)"', html, re.IGNORECASE)
-            og_title = og_title_m.group(1).strip() if og_title_m else ""
-            og_desc = og_desc_m.group(1).strip() if og_desc_m else ""
-
-            pt_name_m = re.match(r'^(.+?)\s*\|\s*(Creating|is creating)', og_title, re.IGNORECASE)
-            pt_name = pt_name_m.group(1).strip() if pt_name_m else re.sub(r'\s*[-–|]\s*Patreon.*$', '', og_title).strip()
-
-            if pt_name and pt_name.lower() != handle.lower() and "patreon" not in pt_name.lower():
-                findings.append(Finding(
-                    kind="identity", source="volunteer_nonprofit_intel",
-                    title="Patreon: @" + handle + " → " + pt_name,
-                    url="https://www.patreon.com/" + handle,
-                    snippet="Patreon: handle=" + handle
-                            + " name=" + pt_name
-                            + (" (" + og_desc[:40] + ")" if og_desc else ""),
-                    evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "patreon",
-                          "value": handle,
-                          "real_name": pt_name},
-                ))
-    except Exception:
-        pass
-
-    # 2. Ko-fi (real name!)
-    try:
-        kofi_resp = await client.get(
+        kf_resp = await client.get(
             "https://ko-fi.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if kofi_resp.status_code == 200:
-            html2 = kofi_resp.text
-            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
-            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
-            kofi_name = re.sub(r'\s*[-–]\s*Ko-fi.*$', '', og_title2, flags=re.IGNORECASE).strip()
+        if kf_resp.status_code == 200:
+            html = kf_resp.text
+            og_title_m = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html, re.IGNORECASE)
+            og_title = og_title_m.group(1).strip() if og_title_m else ""
+            kf_name = re.sub(r'^Support\s+', '', og_title, flags=re.IGNORECASE).strip()
+            kf_name = re.sub(r'\s+on\s+Ko-fi.*$', '', kf_name, flags=re.IGNORECASE).strip()
+            kf_name = re.sub(r'[!.]+$', '', kf_name).strip()
 
-            if kofi_name and kofi_name.lower() != handle.lower() and "ko-fi" not in kofi_name.lower():
+            if kf_name and kf_name.lower() != handle.lower() and "ko-fi" not in kf_name.lower():
                 findings.append(Finding(
                     kind="identity", source="volunteer_nonprofit_intel",
-                    title="Ko-fi: @" + handle + " → " + kofi_name,
+                    title="Ko-fi: @" + handle + " → " + kf_name,
                     url="https://ko-fi.com/" + handle,
-                    snippet="Ko-fi: handle=" + handle + " name=" + kofi_name,
+                    snippet="Ko-fi: handle=" + handle + " name=" + kf_name,
                     evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "kofi",
-                          "value": handle,
-                          "real_name": kofi_name},
+                    data={"class": "identity", "platform": "ko-fi",
+                          "value": handle, "real_name": kf_name},
                 ))
     except Exception:
         pass
 
-    # 3. Buy Me a Coffee (real name!)
+    # 2. Buy Me a Coffee (real name!)
     try:
-        bmc_resp = await client.get(
+        bm_resp = await client.get(
             "https://www.buymeacoffee.com/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if bmc_resp.status_code == 200:
-            html3 = bmc_resp.text
-            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
-            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
-            bmc_name = re.sub(r'\s*[-–]\s*(Buy Me a Coffee|BMC).*$', '', og_title3, flags=re.IGNORECASE).strip()
+        if bm_resp.status_code == 200:
+            html2 = bm_resp.text
+            og_title_m2 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html2, re.IGNORECASE)
+            og_title2 = og_title_m2.group(1).strip() if og_title_m2 else ""
+            bm_name = re.sub(r'^Buy\s+', '', og_title2, flags=re.IGNORECASE).strip()
+            bm_name = re.sub(r'\s+a\s+(?:Coffee|Beer|Meal).*$', '', bm_name, flags=re.IGNORECASE).strip()
 
-            if bmc_name and bmc_name.lower() != handle.lower() and "coffee" not in bmc_name.lower():
+            if bm_name and bm_name.lower() != handle.lower() and "coffee" not in bm_name.lower():
                 findings.append(Finding(
                     kind="identity", source="volunteer_nonprofit_intel",
-                    title="Buy Me a Coffee: @" + handle + " → " + bmc_name,
+                    title="Buy Me a Coffee: @" + handle + " → " + bm_name,
                     url="https://www.buymeacoffee.com/" + handle,
-                    snippet="BMAC: handle=" + handle + " name=" + bmc_name,
+                    snippet="BMAC: handle=" + handle + " name=" + bm_name,
                     evidence="page_check", tier=1,
                     data={"class": "identity", "platform": "buymeacoffee",
-                          "value": handle,
-                          "real_name": bmc_name},
+                          "value": handle, "real_name": bm_name},
                 ))
     except Exception:
         pass
 
-    # 4. Open Collective (real name + social links!)
+    # 3. Idealist (real name + cause!)
     try:
-        oc_resp = await client.get(
-            "https://opencollective.com/" + handle,
+        id_resp = await client.get(
+            "https://www.idealist.org/en/profile/" + handle,
             headers={"User-Agent": "Mozilla/5.0"},
         )
-        if oc_resp.status_code == 200:
-            html4 = oc_resp.text
-            og_title_m4 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html4, re.IGNORECASE)
-            og_title4 = og_title_m4.group(1).strip() if og_title_m4 else ""
-            oc_name = re.sub(r'\s*[-–]\s*Open Collective.*$', '', og_title4, flags=re.IGNORECASE).strip()
+        if id_resp.status_code == 200:
+            html3 = id_resp.text
+            og_title_m3 = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html3, re.IGNORECASE)
+            og_title3 = og_title_m3.group(1).strip() if og_title_m3 else ""
+            id_name = re.sub(r'\s*[-–]\s*Idealist.*$', '', og_title3, flags=re.IGNORECASE).strip()
 
-            if oc_name and oc_name.lower() != handle.lower() and "collective" not in oc_name.lower():
+            if id_name and id_name.lower() != handle.lower() and "idealist" not in id_name.lower():
                 findings.append(Finding(
                     kind="identity", source="volunteer_nonprofit_intel",
-                    title="OpenCollective: @" + handle + " → " + oc_name,
-                    url="https://opencollective.com/" + handle,
-                    snippet="OpenCollective: handle=" + handle + " name=" + oc_name,
+                    title="Idealist: @" + handle + " → " + id_name,
+                    url="https://www.idealist.org/en/profile/" + handle,
+                    snippet="Idealist volunteer: handle=" + handle + " name=" + id_name,
                     evidence="page_check", tier=1,
-                    data={"class": "identity", "platform": "opencollective",
-                          "value": handle,
-                          "real_name": oc_name},
+                    data={"class": "identity", "platform": "idealist",
+                          "value": handle, "real_name": id_name},
                 ))
     except Exception:
         pass

@@ -425,6 +425,20 @@ ARM_DOMAIN = {
     "document_intel": "work",
     "regional_platform_intel": "social",
     "creator_economy_intel": "social",
+    "newsletter_platform_intel": "social",
+    "dating_social_intel": "personal",
+    "ecommerce_seller_intel": "social",
+    "travel_location_intel": "personal",
+    "finance_crypto_intel": "work",
+    "volunteer_nonprofit_intel": "social",
+    "music_artist_intel": "social",
+    "fitness_sports_intel": "personal",
+    "diy_maker_intel": "social",
+    "language_learning_intel": "personal",
+    "architecture_design_intel": "work",
+    "parenting_family_intel": "personal",
+    "activist_legal_intel": "work",
+    "gaming_esports_intel": "social",
     "emailrep": "biodata", "recovery_probe": "biodata", "holehe": "biodata",
     # work: what they do and where, code and employment
     "github_commits": "work", "gitlab": "work", "npm": "work", "dockerhub": "work",
@@ -849,6 +863,20 @@ YIELD_PRIOR = {
     "document_intel": 0.60,              # Scribd (real name!), Figma (real name!), OSF API (real name + location!)
     "regional_platform_intel": 0.45,     # Taringa (LatAm real name!), Ameba (Japan real name!), Mail.ru (Russia)
     "creator_economy_intel": 0.50,       # VGen commissions (real name!), Boosty (real name!), Fourthwall (real name!)
+    "newsletter_platform_intel": 0.55,   # Substack (real name!), Beehiiv (real name!), HEY World (real name!)
+    "dating_social_intel": 0.45,         # Meetup (real name + location!), VSCO (real name!), MeetMe (real name!)
+    "ecommerce_seller_intel": 0.50,      # Poshmark (real name!), Depop (real name!), Reverb (real name!)
+    "travel_location_intel": 0.45,       # TripAdvisor (real name!), AllTrails (real name!), Nomad List
+    "finance_crypto_intel": 0.40,        # eToro (real name + portfolio!), TradingView (real name!), Public.com
+    "volunteer_nonprofit_intel": 0.45,   # Ko-fi (real name!), Buy Me a Coffee (real name!), Idealist
+    "music_artist_intel": 0.45,          # Genius (real name!), Last.fm (real name + listeners!), Discogs
+    "fitness_sports_intel": 0.40,        # MapMyRun (real name!), Fitocracy (real name!), Peloton (real name!)
+    "diy_maker_intel": 0.45,             # Hackster.io (real name!), Printables (real name!), GrabCAD (real name!)
+    "language_learning_intel": 0.40,     # Tandem (real name!), LingQ (real name!), iTalki teacher
+    "architecture_design_intel": 0.40,   # Houzz (real name!), 99designs (real name!), Toptal (real name!)
+    "parenting_family_intel": 0.35,      # Care.com (real name!), Rover.com (real name!), DailyKos (real name!)
+    "activist_legal_intel": 0.35,        # Avvo (real name + bar!), MuckRock (real name!), Super Lawyers
+    "gaming_esports_intel": 0.45,        # Start.gg (real name!), Speedrun.com (real name + country!)
 }
 
 DEFAULT_PRIOR = 0.35

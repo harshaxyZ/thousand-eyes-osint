@@ -177,7 +177,14 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "app_developer_intel", "social_activism_intel",
                "startup_ecosystem_intel", "health_wellness_intel",
                "document_intel", "regional_platform_intel",
-               "creator_economy_intel"]
+               "creator_economy_intel", "newsletter_platform_intel",
+               "dating_social_intel", "ecommerce_seller_intel",
+               "travel_location_intel", "finance_crypto_intel",
+               "volunteer_nonprofit_intel", "music_artist_intel",
+               "fitness_sports_intel", "diy_maker_intel",
+               "language_learning_intel", "architecture_design_intel",
+               "parenting_family_intel", "activist_legal_intel",
+               "gaming_esports_intel"]
 
 NAME_ARMS = ["wikidata", "wikipedia", "opensanctions", "orcid", "openalex",
              "semantic_scholar", "huggingface", "dorks", "bio_dorks",
