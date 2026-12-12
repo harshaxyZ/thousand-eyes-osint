@@ -754,7 +754,7 @@ ARM_DOMAIN = {
     "angel_co": "work",
     "wellfound": "work",
     "mastodon_social": "social",
-    "bluesky_deep": "social",
+    "bluesky_deep_v2": "social",
     "threads_deep": "social",
     "bereal_profile": "social",
     "vsco": "social",
@@ -1568,7 +1568,7 @@ YIELD_PRIOR = {
     "hex_pm": 0.60, "packagist": 0.50,
     # --- New social platform arms ---
     "producthunt": 0.65, "indiehackers": 0.60, "angel_co": 0.65,
-    "wellfound": 0.65, "mastodon_social": 0.55, "bluesky_deep": 0.60,
+    "wellfound": 0.65, "mastodon_social": 0.55, "bluesky_deep_v2": 0.60,
     "threads_deep": 0.60, "bereal_profile": 0.45, "vsco": 0.50,
     "tumblr_deep": 0.55, "deviantart_deep": 0.55, "artstation_deep": 0.60,
     # --- New creator economy arms ---

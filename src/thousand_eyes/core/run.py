@@ -309,7 +309,7 @@ HANDLE_ARMS = ["github", "keybase", "bluesky", "mastodon", "hackernews", "stacke
                "hex_pm", "packagist",
                # --- New social platform arms ---
                "producthunt", "indiehackers", "angel_co",
-               "wellfound", "mastodon_social", "bluesky_deep",
+               "wellfound", "mastodon_social", "bluesky_deep_v2",
                "threads_deep", "bereal_profile", "vsco",
                "tumblr_deep", "deviantart_deep", "artstation_deep",
                # --- New creator economy arms ---
