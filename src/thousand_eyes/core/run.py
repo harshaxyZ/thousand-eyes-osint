@@ -1040,7 +1040,21 @@ DOMAIN_ARMS = ["crtsh", "rdap", "urlscan", "internetdb", "hackertarget", "dns_re
                "wayback_intel", "tech_stack_intel", "domain_deep",
                "certificate_intel", "threat_intel", "domain_pivot2",
                "domain_deep_intel", "iot_intel", "domain_history_intel",
-               "email_infra_intel"]
+               "email_infra_intel",
+               # --- fintech_analyst_intel.py: 13 arms ---
+               "seeking_alpha_intel",
+               "motley_fool_intel",
+               "investopedia_intel",
+               "tradingview_deep_intel",
+               "stocktwits_intel",
+               "marketwatch_intel",
+               "coingecko_deep_intel",
+               "coinmarketcap_intel",
+               "messari_intel",
+               "morning_star_intel",
+               "bloomberg_intel",
+               "forbes_intel",
+               "yahoo_finance_intel"]
 HEAVY_ARMS = ["wmn", "sherlock", "maigret"]
 DORK_ARMS = {"social_dorks", "brave_dorks", "dorks"}
 URL_ARMS = ["scrape_url", "url_seed_handler", "url_seed_deep", "url_intel", "pinterest_deep_intel"]
