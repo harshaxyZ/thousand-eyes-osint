@@ -617,6 +617,15 @@ def _load():
     from .modules.wattpad_bookshelf_intel import wattpad_bookshelf_intel
     from .modules.academic_research_intel import academic_research_intel
     from .modules.job_history_intel import job_history_intel
+    from .modules.username_intelligence import username_intelligence
+    from .modules.dehashed_intel import dehashed_intel
+    from .modules.intelx_intel import intelx_intel
+    from .modules.breachdirectory_intel import breachdirectory_intel
+    from .modules.truecaller_intel import truecaller_intel as truecaller_intel_new
+    from .modules.sync_me_intel import sync_me_intel
+    from .modules.callerid_intel import callerid_intel
+    from .modules.pipl_intel import pipl_intel
+    from .modules.whitepages_phone_intel import whitepages_phone_intel
     return [
         ModuleSpec("holehe", ("email",), holehe, "account", weight=4),
         ModuleSpec("social_analyzer", ("handle",), social_analyzer_sweep, "account", weight=5),
@@ -1262,6 +1271,16 @@ def _load():
         ModuleSpec("wattpad_bookshelf_intel", ("handle",), wattpad_bookshelf_intel, "identity", weight=2),
         ModuleSpec("academic_research_intel", ("handle", "email"), academic_research_intel, "identity", weight=2),
         ModuleSpec("job_history_intel", ("handle", "email"), job_history_intel, "identity", weight=2),
+        ModuleSpec("username_intelligence", ("handle",), username_intelligence, "identity", weight=2),
+        # --- New 8 breach/phone intel modules ---
+        ModuleSpec("dehashed_intel", ("email",), dehashed_intel, "breach", weight=2),
+        ModuleSpec("intelx_intel", ("email",), intelx_intel, "breach", weight=2),
+        ModuleSpec("breachdirectory_intel", ("email",), breachdirectory_intel, "breach", weight=1),
+        ModuleSpec("truecaller_intel_new", ("phone",), truecaller_intel_new, "identity", weight=2),
+        ModuleSpec("sync_me_intel", ("phone",), sync_me_intel, "identity", weight=2),
+        ModuleSpec("callerid_intel", ("phone",), callerid_intel, "identity", weight=1),
+        ModuleSpec("pipl_intel", ("email",), pipl_intel, "identity", weight=2),
+        ModuleSpec("whitepages_phone_intel", ("phone",), whitepages_phone_intel, "identity", weight=2),
     ]
 
 
